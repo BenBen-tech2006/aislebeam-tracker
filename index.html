@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AisleBeam5G · Bảng tiến độ</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo">📡</span>
+    <div>
+      <h1 id="projectName">AisleBeam5G</h1>
+      <div class="sub" id="nextMilestone"></div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button data-view="overview" class="active">Tổng quan</button>
+    <button data-view="board">Kanban</button>
+    <button data-view="people">Thành viên</button>
+    <button data-view="timeline">Lịch</button>
+    <button data-view="log">Nhật ký</button>
+  </nav>
+  <div class="actions">
+    <select id="filterMember" title="Lọc theo người"><option value="">Cả nhóm</option></select>
+    <button id="btnNewTask" class="primary">+ Task</button>
+    <button id="btnNewLog">+ Cập nhật</button>
+    <button id="btnSettings" title="Kết nối GitHub để sửa trực tiếp">⚙︎</button>
+  </div>
+</header>
+
+<main>
+  <section id="view-overview" class="view active"></section>
+  <section id="view-board" class="view"></section>
+  <section id="view-people" class="view"></section>
+  <section id="view-timeline" class="view"></section>
+  <section id="view-log" class="view"></section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<footer class="foot">
+  Dữ liệu: <code>data/*.json</code> trong repo · sửa bằng web (cần token) hoặc nhờ AI agent đọc <code>AGENTS.md</code>.
+  <span id="repoLink"></span>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "project": "AisleBeam5G – REV WIC 2026",
+  "repo": "BenBen-tech2006/aislebeam-tracker",
+  "members": [
+    { "id": "ben", "name": "Ben", "role": "Trưởng nhóm · anten & hệ thống", "github": "BenBen-tech2006", "color": "#2563eb" },
+    { "id": "tv2", "name": "Thành viên 2", "role": "Anten · HFSS", "github": "", "color": "#16a34a" },
+    { "id": "tv3", "name": "Thành viên 3", "role": "Mạch sau anten · MCU", "github": "", "color": "#d97706" }
+  ],
+  "milestones": [
+    { "date": "2026-12-31", "title": "Nộp vòng 1 (thuyết minh ≤5 trang + video 2–3 phút)" },
+    { "date": "2027-01-11", "title": "Công bố kết quả vòng 1" },
+    { "date": "2027-02-27", "title": "Bán kết (online)" },
+    { "date": "2027-03-27", "title": "Chung kết tại Cục Tần số, Hà Nội" }
+  ]
+}
