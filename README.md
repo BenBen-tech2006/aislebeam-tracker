@@ -28,6 +28,9 @@ scripts/validate.py  kiểm tra dữ liệu (chạy trước khi push; CI cũng 
 AGENTS.md          luật cho AI agent
 ```
 
+## Thành viên mới
+Xem **[HUONG_DAN.md](HUONG_DAN.md)**: cài đặt Antigravity + prompt mẫu.
+
 ## Thêm thành viên
 Sửa `name`, `role`, `github` của `tv2`, `tv3` trong `data/team.json`. Giữ nguyên `id`.
 Chủ repo thêm họ làm collaborator: Settings → Collaborators → Add people.

@@ -7,7 +7,7 @@ Web tĩnh (GitHub Pages) chỉ đọc 3 file JSON trong `data/`. Muốn cập nh
 
 1. `git pull --rebase origin main` **trước khi sửa** (3 người cùng sửa, tránh conflict).
 2. Sửa `data/tasks.json` và/hoặc thêm dòng vào `data/log.json` theo schema bên dưới.
-3. Chạy `python scripts/validate.py` → phải in `OK`.
+3. Chạy `python scripts/validate.py` (Windows có thể là `py scripts/validate.py`) → phải in `OK`. Nếu máy chưa có Python thì bỏ qua bước này, GitHub Actions sẽ kiểm tra sau khi push; khi đó tự soát kỹ JSON hợp lệ.
 4. Commit với message dạng `T-003: doing 40% – xong mô hình phần tử` hoặc `log: <tên> – <tóm tắt>`.
 5. `git push origin main`. Nếu bị từ chối → `git pull --rebase` rồi push lại. Không dùng `--force`.
 
@@ -15,7 +15,23 @@ Web tự cập nhật sau ~1 phút.
 
 ## Thành viên (`data/team.json`)
 
-`members[].id` là khoá dùng trong task/log: `ben`, `tv2`, `tv3`. Khi người dùng nói "tôi", hỏi họ là ai nếu chưa rõ, hoặc đọc `git config user.name` để đoán và xác nhận lại.
+`members[].id` là khoá dùng trong task/log:
+
+| id | Tên | Phụ trách chính |
+|----|-----|-----------------|
+| `ben` | Ben | trưởng nhóm, hệ thống, thuyết minh |
+| `tv2` | Phúc Khang | HFSS phần tử/mảng, video |
+| `tv3` | Côsin | mạch sau anten (phase shifter, MCU), ngân sách |
+
+Khi người dùng nói "tôi", xác định họ là ai theo thứ tự: họ tự xưng tên → `git config user.name` → hỏi lại. Luôn ghi `owner`/`member` bằng **id**, không ghi tên.
+
+## Lệnh "cập nhật tiến độ" (prompt ngắn)
+
+Khi người dùng chỉ nói kiểu "cập nhật tiến độ", "ghi log hôm nay", hãy:
+1. `git pull --rebase origin main`.
+2. Xem `git log --since=yesterday --author=<họ>` và các file họ vừa sửa ngoài repo này (nếu họ đưa thông tin) để gợi ý.
+3. Liệt kê task của họ đang `todo/doing/blocked`, **hỏi** từng ý còn thiếu: task nào, % bao nhiêu, đã làm gì, vướng gì, bước tiếp.
+4. Sửa JSON, chạy kiểm tra, cho họ xem diff ngắn rồi commit + push.
 
 ## Schema task (`data/tasks.json` – mảng)
 

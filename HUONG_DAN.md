@@ -1,0 +1,85 @@
+# Hướng dẫn cho Phúc Khang và Côsin: cập nhật tiến độ bằng Antigravity
+
+Web: https://benben-tech2006.github.io/aislebeam-tracker/
+Repo: https://github.com/BenBen-tech2006/aislebeam-tracker
+
+Làm **một lần** phần A (khoảng 10 phút), sau đó mỗi ngày chỉ cần phần B.
+
+## A. Cài đặt lần đầu
+
+1. **Tài khoản GitHub.** Gửi username GitHub cho Ben để Ben mời vào repo.
+2. **Chấp nhận lời mời.** Mở email từ GitHub hoặc vào
+   https://github.com/BenBen-tech2006/aislebeam-tracker/invitations → *Accept invitation*.
+   Chưa accept thì push sẽ báo lỗi 403.
+3. **Cài Git** (nếu máy chưa có): https://git-scm.com/download/win, cứ Next mặc định.
+   Mở terminal (trong Antigravity: *Terminal → New Terminal*) và chạy, thay bằng thông tin của bạn:
+   ```
+   git config --global user.name "Phuc Khang"
+   git config --global user.email "email-dang-ky-github@example.com"
+   ```
+4. **Clone repo trong Antigravity.** Trong terminal của Antigravity:
+   ```
+   cd ~/Documents
+   git clone https://github.com/BenBen-tech2006/aislebeam-tracker.git
+   ```
+   Lần đầu Git sẽ bật cửa sổ đăng nhập GitHub qua trình duyệt, đăng nhập rồi bấm *Authorize*.
+5. **Mở thư mục:** *File → Open Folder* → chọn `aislebeam-tracker`.
+   Antigravity tự đọc `AGENTS.md`, `GEMINI.md` và `.agent/rules/` nên agent đã biết luật của repo.
+6. **Cho phép agent chạy lệnh terminal** (git, python) khi nó hỏi, nếu không nó không push được.
+7. **Thử:** dán prompt số 1 ở phần C. Thấy commit mới trên web sau khoảng 1 phút là xong.
+
+## B. Mỗi ngày
+
+Mở Antigravity trong thư mục `aislebeam-tracker`, dán một trong các prompt bên dưới (đổi tên cho đúng). Agent sẽ pull bản mới, sửa `data/tasks.json` / `data/log.json`, kiểm tra, commit và push. Bạn chỉ cần trả lời câu nó hỏi và bấm cho phép.
+
+Gợi ý: cuối mỗi buổi làm việc ghi 1 dòng nhật ký (đã làm gì · vướng gì · mai làm gì), để cả nhóm nhìn web là biết.
+
+## C. Prompt mẫu
+
+**1. Cập nhật nhanh cuối ngày (dùng nhiều nhất)**
+```
+Tôi là Phúc Khang (tv2). Đọc AGENTS.md rồi cập nhật tiến độ hôm nay cho tôi:
+- T-003: đang làm, 50%. Đã ra S11 < -10 dB từ 3.55 đến 4.05 GHz, cách ly 2 port mới 15 dB, mai chỉnh lại vị trí probe.
+Pull trước, sửa tasks.json và thêm 1 dòng vào log.json, kiểm tra dữ liệu, rồi commit và push lên main.
+```
+
+**2. Để agent tự hỏi (khi lười soạn)**
+```
+Tôi là Côsin (tv3). Cập nhật tiến độ hôm nay theo AGENTS.md: liệt kê task của tôi đang mở, hỏi tôi từng task tiến độ thế nào, rồi ghi vào tasks.json, log.json, commit và push.
+```
+
+**3. Xong một task**
+```
+Tôi là tv2. Đánh dấu T-003 xong (done). Ghi log: kết quả cuối S11 < -10 dB toàn băng 3.6–4.0 GHz, cách ly > 20 dB, file HFSS để ở Drive nhóm. Commit và push.
+```
+
+**4. Bị vướng, cần người khác giúp**
+```
+Tôi là tv3. Chuyển T-005 sang blocked, ghi log: chưa tìm được IC phase shifter 6-bit dưới 300k cho 3.6–4.0 GHz, cần Ben duyệt dùng phương án Butler 8×8. Commit và push.
+```
+
+**5. Tạo task mới**
+```
+Tôi là tv3. Tạo task mới: "Đặt mua IC phase shifter và MCU", giao cho tv3, hạn 15/12, ưu tiên cao, phụ thuộc T-005. Commit và push.
+```
+
+**6. Chỉ xem, không sửa**
+```
+Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào trễ hạn hoặc bị chặn, còn bao nhiêu ngày tới hạn nộp vòng 1. Không sửa file nào.
+```
+
+## D. Lỗi thường gặp
+
+| Lỗi | Cách xử lý |
+|-----|-----------|
+| `403` / `Permission denied` khi push | Chưa accept lời mời ở bước A2, hoặc đăng nhập nhầm tài khoản GitHub. |
+| `rejected ... fetch first` | Người khác vừa push. Bảo agent: "pull --rebase rồi push lại". |
+| Conflict trong `tasks.json` | Bảo agent: "giải quyết conflict, giữ thay đổi của cả hai bên, kiểm tra JSON rồi push". |
+| Web chưa đổi | Đợi 1–2 phút rồi F5. Xem tab Actions trên repo xem có lỗi đỏ không. |
+| Actions báo `validate-data` đỏ | Dữ liệu sai schema. Bảo agent: "chạy scripts/validate.py và sửa lỗi". |
+
+## E. Sửa trực tiếp trên web (không cần Antigravity)
+
+Bấm ⚙︎ trên web → tạo fine-grained token tại https://github.com/settings/personal-access-tokens/new
+(Resource owner: **BenBen-tech2006**, chỉ chọn repo `aislebeam-tracker`, Permissions → Contents: *Read and write*) → dán vào, chọn tên mình.
+Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhật ký. Mỗi thao tác là 1 commit.
