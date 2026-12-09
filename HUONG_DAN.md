@@ -5,6 +5,8 @@ Repo: https://github.com/BenBen-tech2006/aislebeam-tracker
 
 Làm **một lần** phần A (khoảng 10 phút), sau đó mỗi ngày chỉ cần phần B.
 
+> Phần A đã có sẵn thành task trên web: **T-011** (Phúc Khang) và **T-012** (Côsin), hạn 11/12. Mở task, tick từng bước, xong thì đổi Trạng thái sang **Xong** và bấm Lưu để xác nhận.
+
 ## A. Cài đặt lần đầu
 
 1. **Tài khoản GitHub.** Gửi username GitHub cho Ben để Ben mời vào repo.

@@ -18,7 +18,7 @@
   const $ = (q, el = document) => el.querySelector(q);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const linkify = (s) => esc(s).replace(/https?:\/\/[^\s<)]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/`([^`]+)`/g, "<code>$1</code>");
+  const linkify = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/https?:\/\/[^\s<>"`]+[^\s<>"`.,;:)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 
   // ---------- dates ----------
   const todayStr = () => {
