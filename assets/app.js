@@ -18,6 +18,8 @@
   const $ = (q, el = document) => el.querySelector(q);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  const linkify = (s) => esc(s).replace(/https?:\/\/[^\s<)]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`).replace(/`([^`]+)`/g, "<code>$1</code>");
+
   // ---------- dates ----------
   const todayStr = () => {
     const d = new Date();
@@ -62,7 +64,13 @@
   }
 
   // Read-modify-write a JSON file on GitHub. mutate(data) returns new data. Retries on SHA conflict.
-  async function commitJson(file, mutate, message) {
+  let queue = Promise.resolve();
+  function commitJson(file, mutate, message) {
+    const run = queue.then(() => commitJsonNow(file, mutate, message));
+    queue = run.catch(() => {});
+    return run;
+  }
+  async function commitJsonNow(file, mutate, message) {
     if (!token()) throw new Error("Chưa kết nối GitHub (bấm ⚙︎).");
     for (let attempt = 0; attempt < 3; attempt++) {
       const cur = await gh(`/contents/${file}?ref=main&t=${Date.now()}`);
@@ -112,7 +120,7 @@
     return `<div class="task" style="--c:${esc(m.color)}" data-task="${esc(t.id)}" ${opts.drag ? 'draggable="true"' : ""}>
       <div class="meta"><span class="id">${esc(t.id)}</span><span class="pill ${esc(t.priority)}">${PRIO_LABEL[t.priority] || ""}</span>${dueBadge(t)}</div>
       <div class="t">${esc(t.title)}</div>
-      <div class="meta">${avatar(t.owner)} ${esc(m.name)}${t.progress ? ` · ${t.progress}%` : ""}</div>
+      <div class="meta">${avatar(t.owner)} ${esc(m.name)}${t.progress ? ` · ${t.progress}%` : ""}${t.checklist && t.checklist.length ? ` · ☑ ${t.checklist.filter((c) => c.done).length}/${t.checklist.length}` : ""}</div>
       ${t.progress ? `<div class="bar" style="margin-top:6px"><i style="width:${+t.progress}%"></i></div>` : ""}
     </div>`;
   }
@@ -238,10 +246,12 @@
     const isNew = !t;
     t = t || { id: nextId(), title: "", description: "", owner: me() || S.team.members[0].id, status: "todo", priority: "medium", due: "", progress: 0, tags: [], depends_on: [] };
     const logs = S.log.filter((l) => l.task === t.id).sort((a, b) => b.date.localeCompare(a.date));
+    const cl = (t.checklist || []).map((c) => ({ ...c }));
     openModal(`<h2>${isNew ? "Task mới" : esc(t.id)}</h2>
       <form class="form" id="taskForm">
         <label class="full">Tiêu đề<input name="title" required value="${esc(t.title)}"></label>
         <label class="full">Mô tả / tiêu chí xong<textarea name="description" rows="4">${esc(t.description)}</textarea></label>
+        ${cl.length ? `<div class="full checklist"><div class="hint"><b>Các bước (${cl.filter((c) => c.done).length}/${cl.length})</b>${token() ? " · tick là lưu ngay" : " · kết nối GitHub ở ⚙︎ để tick"}</div>${cl.map((c, i) => `<label class="ck"><input type="checkbox" data-ci="${i}" ${c.done ? "checked" : ""} ${token() ? "" : "disabled"}><span>${i + 1}. ${linkify(c.text)}</span></label>`).join("")}</div>` : ""}
         <label>Người phụ trách<select name="owner">${memberOptions(t.owner)}</select></label>
         <label>Trạng thái<select name="status">${STATUSES.map(([s, l]) => `<option value="${s}" ${s === t.status ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>Ưu tiên<select name="priority">${Object.entries(PRIO_LABEL).map(([k, l]) => `<option value="${k}" ${k === t.priority ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -259,10 +269,25 @@
       if (!f.title.trim()) return toast("Thiếu tiêu đề");
       const list = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
       const nt = { ...t, ...f, title: f.title.trim(), progress: Math.max(0, Math.min(100, +f.progress || 0)), tags: list(f.tags), depends_on: list(f.depends_on) };
+      if (cl.length) nt.checklist = cl;
       if (nt.status === "done") nt.progress = 100;
       saveTask(nt, isNew ? `${nt.id}: tạo task "${nt.title}"` : `${nt.id}: cập nhật`);
       closeModal();
     };
+    $("#modalBox").querySelectorAll("input[data-ci]").forEach((box) => box.addEventListener("change", () => {
+      cl[+box.dataset.ci].done = box.checked;
+      const n = cl.filter((c) => c.done).length;
+      const pf = $("#taskForm [name=progress]");
+      const st = $("#taskForm [name=status]").value;
+      const prog = st === "done" ? 100 : Math.round((n / cl.length) * 100);
+      if (pf) pf.value = prog;
+      const hint = $("#modalBox .checklist .hint b");
+      if (hint) hint.textContent = `Các bước (${n}/${cl.length})`;
+      const status = st === "todo" && n > 0 ? "doing" : st;
+      $("#taskForm [name=status]").value = status;
+      saveTask({ ...t, checklist: cl.map((c) => ({ ...c })), progress: prog, status }, `${t.id}: ${box.checked ? "✓" : "✗"} bước ${+box.dataset.ci + 1}${n === cl.length ? " (đủ bước, nhớ chuyển Xong)" : ""}`, true);
+      if (n === cl.length && st !== "done") toast("Đủ bước rồi! Đổi Trạng thái sang Xong rồi bấm Lưu để xác nhận.", 5000);
+    }));
     const del = $("#btnDel");
     if (del) del.onclick = async () => {
       if (!confirm(`Xoá ${t.id}?`)) return;
@@ -274,7 +299,7 @@
     };
   }
 
-  async function saveTask(nt, msg) {
+  async function saveTask(nt, msg, quiet) {
     nt.updated = todayStr();
     const idx = S.tasks.findIndex((x) => x.id === nt.id);
     const prev = S.tasks.slice();
@@ -286,7 +311,7 @@
         if (i >= 0) arr[i] = nt; else arr.push(nt);
         return arr;
       }, `${msg} (web${me() ? ", " + member(me()).name : ""})`);
-      renderAll(); toast("Đã lưu lên GitHub");
+      renderAll(); if (!quiet) toast("Đã lưu lên GitHub");
     } catch (e) { S.tasks = prev; renderAll(); toast(e.message, 5000); }
   }
 

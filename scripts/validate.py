@@ -44,6 +44,9 @@ for i, t in enumerate(tasks):
     p = t.get("progress")
     if not isinstance(p, (int, float)) or not 0 <= p <= 100:
         errs.append(f"{where}: progress phải 0–100")
+    cl = t.get("checklist", [])
+    if not isinstance(cl, list) or any(not isinstance(c, dict) or not str(c.get("text", "")).strip() or not isinstance(c.get("done"), bool) for c in cl):
+        errs.append(f"{where}: checklist phải là mảng {{text, done:true/false}}")
     for k in ("tags", "depends_on"):
         if not isinstance(t.get(k, []), list):
             errs.append(f"{where}: {k} phải là mảng")

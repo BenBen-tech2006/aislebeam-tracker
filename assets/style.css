@@ -80,3 +80,7 @@ h2{font-size:15px;margin:0 0 10px}
 .foot{color:var(--mute);font-size:12px;text-align:center;padding:24px}
 code{background:#f1f5f9;padding:1px 5px;border-radius:5px}
 @media (max-width:700px){.form{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.actions{margin-left:0}}
+.checklist{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.checklist .ck{flex-direction:row;align-items:flex-start;gap:8px;color:var(--ink);font-size:13px;padding:5px 0;line-height:1.45}
+.checklist .ck input{width:auto;margin-top:3px}
+.checklist .ck:has(input:checked) span{color:var(--mute);text-decoration:line-through}

@@ -47,7 +47,10 @@ Khi người dùng chỉ nói kiểu "cập nhật tiến độ", "ghi log hôm 
   "progress": 0,               // 0–100; status=done ⇒ 100
   "tags": ["HFSS"],
   "depends_on": ["T-003"],     // ID task phải xong trước
-  "updated": "2026-12-08"      // ngày sửa gần nhất, YYYY-MM-DD
+  "updated": "2026-12-08",     // ngày sửa gần nhất, YYYY-MM-DD
+  "checklist": [               // tuỳ chọn: các bước con, web hiện thành ô tick
+    { "text": "Bước 1 …", "done": false }
+  ]
 }
 ```
 
@@ -56,6 +59,7 @@ Quy tắc:
 - Luôn cập nhật `updated` = hôm nay khi sửa một task.
 - Đổi sang `blocked` thì ghi lý do vào `log.json`.
 - Không xoá task đã `done`; để nguyên làm lịch sử.
+- Task có `checklist`: khi người dùng báo xong bước nào thì đặt `done: true` cho bước đó và `progress` = % số bước xong. Chỉ chuyển `status` sang `done` khi người dùng xác nhận.
 
 ## Schema nhật ký (`data/log.json` – mảng, **mới nhất ở đầu**)
 
