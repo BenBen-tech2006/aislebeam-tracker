@@ -67,6 +67,21 @@ for i, l in enumerate(log):
     if not str(l.get("text", "")).strip():
         errs.append(f"{where}: text rỗng")
 
+ant_p = ROOT / "data" / "antenna" / "antenna.json"
+if ant_p.exists():
+    try:
+        ant = json.loads(ant_p.read_text(encoding="utf-8"))
+        for k in ("design", "specs", "charts", "images"):
+            if k not in ant: errs.append(f"antenna.json: thiếu '{k}'")
+        refs = [c.get("csv") for c in ant.get("charts", [])] + [s.get("check", {}).get("csv") for s in ant.get("specs", [])] + [i.get("file") for i in ant.get("images", [])] + [ant.get("model_stl")]
+        for r in filter(None, refs):
+            if not (ROOT / r).exists(): errs.append(f"antenna.json: không thấy file '{r}'")
+        for s in ant.get("specs", []):
+            m = s.get("measured")
+            if m and not isinstance(m.get("value"), (int, float)): errs.append(f"antenna.json {s.get('id')}: measured.value phải là số")
+    except Exception as e:
+        errs.append(f"antenna.json: JSON lỗi – {e}")
+
 if errs:
     print("\n".join(errs)); sys.exit(1)
 print(f"OK – {len(tasks)} task, {len(log)} dòng log, {len(members)} thành viên")

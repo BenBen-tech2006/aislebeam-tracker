@@ -1,7 +1,7 @@
 # AGENTS.md – hướng dẫn cho AI agent (Antigravity, Claude, Copilot…)
 
 Repo này là **bảng theo dõi tiến độ** của nhóm AisleBeam5G (REV WIC 2026).
-Web tĩnh (GitHub Pages) chỉ đọc 3 file JSON trong `data/`. Muốn cập nhật tiến độ = sửa các file này rồi commit + push lên `main`.
+Web tĩnh (GitHub Pages) chỉ đọc các file JSON trong `data/` (tiến độ: `team.json`, `tasks.json`, `log.json`; thiết kế anten: `data/antenna/antenna.json`). Muốn cập nhật tiến độ = sửa các file này rồi commit + push lên `main`.
 
 ## Quy trình bắt buộc mỗi lần cập nhật
 
@@ -69,14 +69,40 @@ Quy tắc:
 
 `task` để `""` nếu là cập nhật chung. Mỗi người nên có ít nhất 1 dòng/ngày làm việc.
 
+## Trang Anten (`data/antenna/antenna.json`)
+
+Tab **Anten** hiển thị mô hình 3D, bảng spec và đồ thị. Cập nhật khi có kết quả HFSS:
+
+**Thêm kết quả HFSS dạng CSV** (S-parameter, gain theo tần số, pattern):
+1. Người dùng xuất CSV từ HFSS (Results → chuột phải report → Export → `.csv`). Copy file vào `data/antenna/`, đặt tên ngắn không dấu, ví dụ `elem_v2_sparam.csv`. Cột đầu là trục x (`Freq [GHz]` hoặc `Theta [deg]`), các cột sau là dữ liệu.
+2. Thêm 1 mục vào `charts` (tối đa 3 cột mỗi đồ thị):
+   ```json
+   { "title": "S-parameter phần tử v2", "csv": "data/antenna/elem_v2_sparam.csv",
+     "cols": ["S(1,1)", "S(2,2)"], "labels": ["S11 port +45°", "S22 port −45°"],
+     "limit": -10, "limit_label": "−10 dB", "note": "patch 32.5 mm, khe 6.5 mm" }
+   ```
+   `cols` khớp theo chuỗi con của tiêu đề cột (bỏ qua dấu cách). Bỏ `cols` = vẽ 3 cột đầu.
+3. Gắn CSV vào spec để web **tự chấm Đạt/Chưa đạt**: trong `specs[i].check` đặt `"csv"` và `"cols"`. Luật `max_in_band` lấy giá trị **lớn nhất** trong băng `f_low_ghz…f_high_ghz` so với `limit` (dùng cho S11, S21, coupling); `min_in_band` lấy **nhỏ nhất** (dùng cho gain).
+4. Spec chỉ có 1 con số (gain, XPD, SLL, scan loss…): thêm `"measured": { "value": 7.6, "source": "HFSS elem_v2, 3.8 GHz", "date": "2026-12-12" }`. Luôn ghi nguồn.
+
+**Đổi thông số thiết kế** (kích thước patch, khe khí, dx/dy…): sửa `design`. Mô hình 3D và đồ thị lý thuyết tự vẽ lại theo số mới.
+
+**Mô hình 3D thật từ HFSS:** Modeler → Export → `.stl` (đơn vị mm), lưu `data/antenna/model.stl` (< 20 MB), đặt `"model_stl": "data/antenna/model.stl"`.
+
+**Hình chụp** (trường E, pattern 3D, dòng mặt): lưu PNG/JPG < 1 MB vào `data/antenna/img/`, thêm `{ "file": "data/antenna/img/efield_v2.png", "caption": "…" }` vào `images`.
+
+Mỗi lần cập nhật: sửa `stage` + `updated`, thêm 1 dòng vào `log` của antenna.json (`{date, member, text}`) và cập nhật % task T-003/T-004 trong `tasks.json`.
+**Không bịa số liệu**: chỉ ghi giá trị lấy từ file HFSS/đo thật. Không sửa `specs[].target`/`limit` nếu người dùng không yêu cầu rõ (spec do nhóm chốt).
+
 ## Prompt mẫu cho người dùng
 
 - "Tôi là tv2. Đánh dấu T-003 đang làm 50%, ghi log: đã ra S11 dưới -10 dB từ 3.55 đến 4.05 GHz, mai làm cách ly port."
 - "Tạo task mới cho tv3: đặt mua IC phase shifter, hạn 15/12, ưu tiên cao, phụ thuộc T-005."
 - "Tóm tắt hôm nay ai đang làm gì và task nào trễ hạn." (chỉ đọc, không commit)
+- "Tôi là tv2. Tôi vừa bỏ file elem_v2_sparam.csv vào data/antenna. Thêm đồ thị S11/S22/S21, gắn vào spec S1, S2, ghi gain 7.6 dBi cho S3, cập nhật log anten và T-003 lên 60%. Commit và push."
 
 ## Không được làm
 
 - Không sửa `index.html`, `assets/`, `scripts/` trừ khi người dùng yêu cầu rõ là sửa giao diện.
-- Không commit file mô phỏng nặng (.aedt, .hfssresults…) vào repo này.
+- Không commit file mô phỏng nặng (.aedt, .aedtresults, .hfssresults…) vào repo này; chỉ CSV, STL, ảnh.
 - Không đưa token/mật khẩu vào bất kỳ file nào.

@@ -375,5 +375,6 @@
   $("#btnSettings").onclick = () => settingsForm();
   if (location.hash) { const b = document.querySelector(`.tabs button[data-view="${location.hash.slice(1)}"]`); if (b) b.click(); }
 
+  window.ABT_TASKS = () => S.tasks;
   load().catch((e) => { $("#view-overview").innerHTML = `<div class="card">Không tải được dữ liệu: ${esc(e.message)}</div>`; });
 })();

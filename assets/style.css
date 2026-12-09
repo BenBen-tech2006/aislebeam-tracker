@@ -84,3 +84,24 @@ code{background:#f1f5f9;padding:1px 5px;border-radius:5px}
 .checklist .ck{flex-direction:row;align-items:flex-start;gap:8px;color:var(--ink);font-size:13px;padding:5px 0;line-height:1.45}
 .checklist .ck input{width:auto;margin-top:3px}
 .checklist .ck:has(input:checked) span{color:var(--mute);text-decoration:line-through}
+/* antenna tab */
+.ant3d{width:100%;height:380px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.scan{display:flex;gap:12px;align-items:center;margin-top:10px}
+.scan label{white-space:nowrap}
+.scan input{flex:1;padding:0}
+table.kv,table.spec{width:100%;border-collapse:collapse;font-size:13px}
+table.kv td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.kv td:first-child{color:var(--mute);width:120px}
+table.spec th{text-align:left;font-size:12px;color:var(--mute);font-weight:500;padding:6px;border-bottom:1px solid var(--line)}
+table.spec td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.spec tr.grp td{background:#f8fafc;font-weight:600;font-size:12px;color:var(--mute)}
+.pill.ok{background:#dcfce7;color:#166534}
+.pill.bad{background:#fee2e2;color:#991b1b}
+.chart .plot{position:relative}
+.chart svg{display:block;max-width:100%}
+.chart .ax{font-size:11px;fill:#666}
+.chart .lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:6px;color:var(--ink)}
+.chart .lgd i,.chart .tip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chart .tip{position:absolute;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.08);border-radius:8px;padding:6px 8px;font-size:12px;pointer-events:none;white-space:nowrap}
+.chart .tip.hidden{display:none}
+.fig{margin:0}.fig img{width:100%;border-radius:8px;border:1px solid var(--line)}.fig figcaption{font-size:12px;color:var(--mute);margin-top:4px}

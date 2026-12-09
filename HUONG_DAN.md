@@ -65,7 +65,12 @@ Tôi là tv3. Chuyển T-005 sang blocked, ghi log: chưa tìm được IC phase
 Tôi là tv3. Tạo task mới: "Đặt mua IC phase shifter và MCU", giao cho tv3, hạn 15/12, ưu tiên cao, phụ thuộc T-005. Commit và push.
 ```
 
-**6. Chỉ xem, không sửa**
+**6. Đưa kết quả HFSS lên tab Anten** (xuất CSV: Results → chuột phải report → Export → .csv, bỏ vào `data/antenna/`)
+```
+Tôi là Phúc Khang (tv2). Tôi vừa bỏ elem_v2_sparam.csv vào data/antenna. Theo AGENTS.md: thêm đồ thị S11, S22, S21 vào trang Anten, gắn vào spec S1 và S2 để tự chấm, ghi gain 7.6 dBi tại 3.8 GHz cho S3, đổi thông số patch thành 32.5 mm và khe khí 6.5 mm, thêm log anten, T-003 lên 60%. Commit và push.
+```
+
+**7. Chỉ xem, không sửa**
 ```
 Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào trễ hạn hoặc bị chặn, còn bao nhiêu ngày tới hạn nộp vòng 1. Không sửa file nào.
 ```
