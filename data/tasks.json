@@ -229,43 +229,43 @@
     "title": "Setup tracker: Antigravity + web (Phúc Khang)",
     "description": "Làm lần lượt các bước bên dưới, tick từng bước trên web. Xong hết thì chuyển task sang Xong để xác nhận. Hướng dẫn chi tiết + prompt mẫu: https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/HUONG_DAN.md",
     "owner": "tv3",
-    "status": "todo",
+    "status": "doing",
     "priority": "high",
     "due": "2026-12-11",
-    "progress": 0,
+    "progress": 78,
     "tags": [
       "setup"
     ],
     "depends_on": [],
-    "updated": "2026-12-09",
+    "updated": "2026-12-10",
     "checklist": [
       {
         "text": "Gửi username GitHub cho Ben (Ben mời vào repo).",
-        "done": false
+        "done": true
       },
       {
         "text": "Accept lời mời tại https://github.com/BenBen-tech2006/aislebeam-tracker/invitations (hoặc link trong email GitHub).",
-        "done": false
+        "done": true
       },
       {
         "text": "Cài Git: https://git-scm.com/download/win (Next mặc định).",
-        "done": false
+        "done": true
       },
       {
         "text": "Trong terminal của Antigravity: `git config --global user.name \"Phúc Khang\"` và `git config --global user.email \"<email GitHub>\"`.",
-        "done": false
+        "done": true
       },
       {
         "text": "Clone: `cd ~/Documents` rồi `git clone https://github.com/BenBen-tech2006/aislebeam-tracker.git`, đăng nhập GitHub khi cửa sổ bật lên.",
-        "done": false
+        "done": true
       },
       {
         "text": "Antigravity: File → Open Folder → chọn thư mục aislebeam-tracker. Cho phép agent chạy lệnh terminal khi được hỏi.",
-        "done": false
+        "done": true
       },
       {
         "text": "Thử agent, dán prompt: \"Tôi là Phúc Khang (tv3). Ghi 1 dòng log: đã setup xong tracker. Commit và push theo AGENTS.md.\" Kiểm tra web Nhật ký có dòng đó (đợi ~1 phút, F5).",
-        "done": false
+        "done": true
       },
       {
         "text": "Kết nối web: bấm ⚙︎ → tạo token tại https://github.com/settings/personal-access-tokens/new (Resource owner BenBen-tech2006, chỉ repo aislebeam-tracker, Contents: Read and write) → dán vào, chọn tên mình.",
