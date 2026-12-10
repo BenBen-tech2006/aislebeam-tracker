@@ -1,11 +1,11 @@
-# Hướng dẫn cho Phúc Khang và Côsin: cập nhật tiến độ bằng Antigravity
+# Hướng dẫn cho Côsin và Phúc Khang: cập nhật tiến độ bằng Antigravity
 
 Web: https://benben-tech2006.github.io/aislebeam-tracker/
 Repo: https://github.com/BenBen-tech2006/aislebeam-tracker
 
 Làm **một lần** phần A (khoảng 10 phút), sau đó mỗi ngày chỉ cần phần B.
 
-> Phần A đã có sẵn thành task trên web: **T-011** (Phúc Khang) và **T-012** (Côsin), hạn 11/12. Mở task, tick từng bước, xong thì đổi Trạng thái sang **Xong** và bấm Lưu để xác nhận.
+> Phần A đã có sẵn thành task trên web: **T-011** (Côsin) và **T-012** (Phúc Khang), hạn 11/12. Mở task, tick từng bước, xong thì đổi Trạng thái sang **Xong** và bấm Lưu để xác nhận.
 
 ## A. Cài đặt lần đầu
 
@@ -16,7 +16,7 @@ Làm **một lần** phần A (khoảng 10 phút), sau đó mỗi ngày chỉ c�
 3. **Cài Git** (nếu máy chưa có): https://git-scm.com/download/win, cứ Next mặc định.
    Mở terminal (trong Antigravity: *Terminal → New Terminal*) và chạy, thay bằng thông tin của bạn:
    ```
-   git config --global user.name "Phuc Khang"
+   git config --global user.name "Cosin"
    git config --global user.email "email-dang-ky-github@example.com"
    ```
 4. **Clone repo trong Antigravity.** Trong terminal của Antigravity:
@@ -40,14 +40,14 @@ Gợi ý: cuối mỗi buổi làm việc ghi 1 dòng nhật ký (đã làm gì 
 
 **1. Cập nhật nhanh cuối ngày (dùng nhiều nhất)**
 ```
-Tôi là Phúc Khang (tv2). Đọc AGENTS.md rồi cập nhật tiến độ hôm nay cho tôi:
+Tôi là Côsin (tv2). Đọc AGENTS.md rồi cập nhật tiến độ hôm nay cho tôi:
 - T-003: đang làm, 50%. Đã ra S11 < -10 dB từ 3.55 đến 4.05 GHz, cách ly 2 port mới 15 dB, mai chỉnh lại vị trí probe.
 Pull trước, sửa tasks.json và thêm 1 dòng vào log.json, kiểm tra dữ liệu, rồi commit và push lên main.
 ```
 
 **2. Để agent tự hỏi (khi lười soạn)**
 ```
-Tôi là Côsin (tv3). Cập nhật tiến độ hôm nay theo AGENTS.md: liệt kê task của tôi đang mở, hỏi tôi từng task tiến độ thế nào, rồi ghi vào tasks.json, log.json, commit và push.
+Tôi là Phúc Khang (tv3). Cập nhật tiến độ hôm nay theo AGENTS.md: liệt kê task của tôi đang mở, hỏi tôi từng task tiến độ thế nào, rồi ghi vào tasks.json, log.json, commit và push.
 ```
 
 **3. Xong một task**
@@ -67,7 +67,7 @@ Tôi là tv3. Tạo task mới: "Đặt mua IC phase shifter và MCU", giao cho 
 
 **6. Đưa kết quả HFSS lên tab Anten** (xuất CSV: Results → chuột phải report → Export → .csv, bỏ vào `data/antenna/`)
 ```
-Tôi là Phúc Khang (tv2). Tôi vừa bỏ elem_v2_sparam.csv vào data/antenna. Theo AGENTS.md: thêm đồ thị S11, S22, S21 vào trang Anten, gắn vào spec S1 và S2 để tự chấm, ghi gain 7.6 dBi tại 3.8 GHz cho S3, đổi thông số patch thành 32.5 mm và khe khí 6.5 mm, thêm log anten, T-003 lên 60%. Commit và push.
+Tôi là Côsin (tv2). Tôi vừa bỏ elem_v2_sparam.csv vào data/antenna. Theo AGENTS.md: thêm đồ thị S11, S22, S21 vào trang Anten, gắn vào spec S1 và S2 để tự chấm, ghi gain 7.6 dBi tại 3.8 GHz cho S3, đổi thông số patch thành 32.5 mm và khe khí 6.5 mm, thêm log anten, T-003 lên 60%. Commit và push.
 ```
 
 **7. Chỉ xem, không sửa**

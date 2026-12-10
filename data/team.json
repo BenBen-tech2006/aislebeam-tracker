@@ -11,14 +11,14 @@
     },
     {
       "id": "tv2",
-      "name": "Phúc Khang",
+      "name": "Côsin",
       "role": "Anten · HFSS",
       "github": "",
       "color": "#16a34a"
     },
     {
       "id": "tv3",
-      "name": "Côsin",
+      "name": "Phúc Khang",
       "role": "Mạch sau anten · MCU",
       "github": "",
       "color": "#d97706"

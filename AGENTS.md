@@ -20,8 +20,8 @@ Web tự cập nhật sau ~1 phút.
 | id | Tên | Phụ trách chính |
 |----|-----|-----------------|
 | `ben` | Ben | trưởng nhóm, hệ thống, thuyết minh |
-| `tv2` | Phúc Khang | HFSS phần tử/mảng, video |
-| `tv3` | Côsin | mạch sau anten (phase shifter, MCU), ngân sách |
+| `tv2` | Côsin | HFSS phần tử/mảng, video |
+| `tv3` | Phúc Khang | mạch sau anten (phase shifter, MCU), ngân sách |
 
 Khi người dùng nói "tôi", xác định họ là ai theo thứ tự: họ tự xưng tên → `git config user.name` → hỏi lại. Luôn ghi `owner`/`member` bằng **id**, không ghi tên.
 
