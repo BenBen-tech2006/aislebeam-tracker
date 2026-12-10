@@ -1,0 +1,32 @@
+name: backend
+on:
+  push:
+    paths: ["system/backend/**", "system/contracts/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["system/backend/**", "system/contracts/**", ".github/workflows/backend.yml"]
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r system/backend/ingest/requirements.txt -r system/contracts/requirements.txt pytest
+      - run: python -m pytest -q system/backend/tests
+  e2e:
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r system/backend/ingest/requirements.txt -r system/contracts/requirements.txt
+      - name: Dựng stack
+        working-directory: system/backend
+        run: docker compose up -d --build --wait
+      - name: Kịch bản 6 cảnh báo, 60 s
+        working-directory: system/backend
+        run: python tools/e2e_check.py --duration 60 --report e2e.md && cat e2e.md >> "$GITHUB_STEP_SUMMARY"
+      - if: failure()
+        working-directory: system/backend
+        run: docker compose logs --tail 200

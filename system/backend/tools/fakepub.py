@@ -90,12 +90,12 @@ class Agv:
         ang = math.degrees(math.atan2(self.x - nx, max(self.y - ny, 0.1)))
         beam = min(range(8), key=lambda k: abs(BEAMS[k] - ang))
         in_aisle = any(abs(self.x - a) < 1.2 for a in AISLES) and Y_LO < self.y < Y_HI
-        sinr = 24 - 18 * math.log10(max(d, 3) / 3) - (3 if in_aisle else 0) + self.rng.gauss(0, 1.2)
+        sinr = 27 - 15 * math.log10(max(d, 3) / 3) - (1.5 if in_aisle else 0) + self.rng.gauss(0, 1.0)
         return n, beam, max(-5.0, min(30.0, sinr))
 
 
 def dl_from_sinr(sinr: float, share: float) -> float:
-    se = min(5.5, 0.75 * math.log2(1 + 10 ** (sinr / 10)))
+    se = min(5.5, math.log2(1 + 10 ** (sinr / 10)))
     # 100 MHz / 273 PRB, 2000 slot/s, ~50 % slot DL, 25 % overhead; share = tỉ lệ slot của UE
     return max(0.3, 2000 * 273 * 12 * 14 * se * 0.75 * 0.5 / 1e6 * share)
 

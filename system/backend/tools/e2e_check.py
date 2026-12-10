@@ -54,6 +54,7 @@ def main() -> int:
     a = ap.parse_args()
 
     lat, invalid, n_fused, n_kpi = [], [], Counter(), 0
+    t_start = [time.time() + 1, 1e18]  # cửa sổ đếm fused = lúc publisher chạy
     alarms: list[tuple[float, dict]] = []
     lock = threading.Lock()
 
@@ -70,8 +71,14 @@ def main() -> int:
             if errs:
                 invalid.append((m.topic, errs[:2]))
             if m.topic.endswith("/fused"):
+                if not (t_start[0] <= rx <= t_start[1]):
+                    return
                 n_fused[obj["agv"]] += 1
-                if obj["state"] != "OFFLINE" and obj["age_ms"]["agent"] is not None:
+                # xe bị kịch bản cố ý cắt telemetry thì độ cũ tăng theo thời gian mất, không phải trễ đường ống
+                el = (rx - t_start[0]) % (120 if a.scenario == "loop" else 1e12)
+                cut = a.scenario != "none" and any(k == "AGV_LOST" and i == obj["agv"] and s <= el < e + 3.5
+                                                   for k, i, s, e in fakepub.SCEN)
+                if obj["state"] != "OFFLINE" and obj["age_ms"]["agent"] is not None and not cut:
                     t = fakepub.datetime.fromisoformat(obj["t"].replace("Z", "+00:00")).timestamp()
                     lat.append(obj["age_ms"]["agent"] + (rx - t) * 1000)
             elif m.topic.endswith("/kpi"):
@@ -85,10 +92,12 @@ def main() -> int:
     sub.subscribe([("wh1/agv/+/fused", 0), ("wh1/kpi", 0), ("wh1/alarm", 1)])
     sub.loop_start()
     time.sleep(1)
+    t_start[0] = time.time()
 
     print(f"chạy publisher giả {a.agvs} AGV × {a.rate:g} Hz trong {a.duration:g} s, kịch bản {a.scenario} …", flush=True)
     summ = fakepub.run(SimpleNamespace(host=a.host, port=1883, site="wh1", agvs=a.agvs, rate=a.rate, duration=a.duration,
                                        scenario=a.scenario, seed=7, summary=None))
+    t_start[1] = summ["t1"]
     time.sleep(4)  # chờ ingest ghi nốt (flush 0.25 s) và cảnh báo cuối tắt
     sub.loop_stop()
 
@@ -108,7 +117,11 @@ def main() -> int:
 
     t0 = summ["t0"]
     ev = defaultdict(list)
+    raised_ids = {m["id"] for rx, m in alarms if m["state"] == "RAISED" and rx <= summ["t1"]}
     for rx, m in alarms:
+        # bỏ cảnh báo còn sót từ lần chạy trước (vd AGV_LOST lúc publisher cũ dừng) và AGV_LOST lúc publisher này dừng
+        if m["id"] not in raised_ids:
+            continue
         ev[(m["type"], m["target"]["id"])].append((round(rx - t0, 1), m["state"]))
     expect_ok = True
     lines_alarm = []

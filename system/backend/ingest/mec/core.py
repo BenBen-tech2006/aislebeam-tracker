@@ -15,6 +15,7 @@ LOST_S = 3.0          # mất telemetry/heartbeat ≥ 3 s → OFFLINE (khớp lu
 RADIO_STALE_S = 3.0   # số đo modem/rtt/pin cũ hơn thế thì không dùng cho cảnh báo
 RAN_DROP_S = 10.0     # số liệu RAN cũ hơn thế thì fused để null
 NODE_STALE_S = 3.0
+FORGET_S = 600.0      # xe im lặng quá 10 phút thì thôi phát fused (vẫn còn trong DB)
 SAMPLE_KEEP_S = 60.0  # giữ mẫu 1 s tối đa 60 s cho cửa sổ KPI
 
 
@@ -249,7 +250,7 @@ class Fleet:
 
     # ---- fuse
     def fuse_one(self, r: AgvRec, now: float, active: list[str]) -> dict | None:
-        if r.pos is None:
+        if r.pos is None or r.heartbeat_age(now) > FORGET_S:
             return None
         online = r.online(now)
         state = r.state or "IDLE"
