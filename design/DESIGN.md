@@ -133,7 +133,7 @@ Dashboard giám sát W6 dùng cùng token và khung (thanh bên xanh, card trắ
 
 ### Theme mùa đông (tùy chọn)
 
-Lớp theme đè lên token gốc, bật bằng `<html data-theme="winter">`. Xanh rêu `brand-800/900/700` giữ nguyên, chỉ đổi `brand-lime` thành xanh băng và các nền `neutral-tint*` ngả lạnh; màu riêng ở `color.winter.*`, phần đè ở `themes.winter` trong `tokens.json` (build sinh khối `:root[data-theme="winter"]`). CSS ở `assets/winter.css`, tuyết rơi và nút bông tuyết ở `assets/winter.js`. Mặc định bật từ tháng 12 tới hết tháng 2, người xem bật/tắt bằng nút ❄ (nhớ trong trình duyệt). Hệ điều hành chọn giảm chuyển động thì chỉ còn trang trí tĩnh. Thêm theme mới (Tết chẳng hạn): thêm `themes.<tên>` + một file CSS cùng kiểu.
+Lớp theme đè lên token gốc, bật bằng `<html data-theme="winter">`. Xanh rêu `brand-800/900/700` giữ nguyên, chỉ đổi `brand-lime` thành xanh băng và các nền `neutral-tint*` ngả lạnh; màu riêng ở `color.winter.*`, phần đè ở `themes.winter` trong `tokens.json` (build sinh khối `:root[data-theme="winter"]`). CSS ở `assets/theme.css`, tuyết rơi và ô **Giao diện** (góc dưới bên trái: chọn chủ đề, bật/tắt tuyết, lượng tuyết) ở `assets/theme.js`. Mặc định bật từ tháng 12 tới hết tháng 2; lựa chọn của người xem nhớ trong trình duyệt. Hệ điều hành chọn giảm chuyển động thì chỉ còn trang trí tĩnh. Thêm theme mới (Tết chẳng hạn): thêm `themes.<tên>`, khối CSS `:root[data-theme="<tên>"]` và một nút `data-theme-opt` trong ô Giao diện.
 
 ## 6. Tài liệu in (thuyết minh, report)
 

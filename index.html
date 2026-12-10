@@ -9,8 +9,8 @@
 <link rel="preload" href="assets/vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="design/tokens.css">
 <link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/winter.css">
-<script src="assets/winter.js"></script>
+<link rel="stylesheet" href="assets/theme.css">
+<script src="assets/theme.js"></script>
 </head>
 <body>
 <div class="app">
@@ -30,6 +30,7 @@
       <button data-view="assistant"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/></svg><span>Trợ lý</span></button>
     </nav>
     <div class="side-foot">
+      <button id="btnLook" class="look" aria-expanded="false" aria-controls="lookPanel" title="Tùy chỉnh giao diện"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10" cy="7.3" r="1.2"/><circle cx="14.5" cy="7.3" r="1.2"/></svg><span>Giao diện</span><i class="look-dot" aria-hidden="true"></i></button>
       <button id="btnSettings" class="conn" title="Kết nối GitHub để sửa trực tiếp"></button>
       <span id="repoLink"></span>
     </div>
@@ -40,7 +41,6 @@
       <h1 id="viewTitle">Tổng quan</h1>
       <div class="who" id="filterChips" role="group" aria-label="Lọc theo người"></div>
       <div class="bar-acts">
-        <button id="btnTheme" class="ghost ico" aria-pressed="false" title="Bật giao diện mùa đông" aria-label="Giao diện mùa đông"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3 10.5l3.7-.6L5.5 6.5M18.5 17.5l-1.2-3.4 3.7-.6M3 13.5l3.7.6-1.2 3.4M18.5 6.5l-1.2 3.4 3.7.6"/></svg></button>
         <button id="btnNewLog" class="ghost">+ Cập nhật</button>
         <button id="btnNewTask" class="lime">+ Task</button>
       </div>
@@ -63,6 +63,16 @@
 </div>
 
 <div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
+<div id="lookPanel" class="look-panel" role="dialog" aria-label="Tùy chỉnh giao diện" hidden>
+  <div class="lp-h"><b>Giao diện</b><button class="lp-x" type="button" aria-label="Đóng">✕</button></div>
+  <div class="lp-themes" role="radiogroup" aria-label="Chủ đề">
+    <button type="button" role="radio" class="lp-th" data-theme-opt="default"><i class="sw sw-default"></i><span>Mặc định</span></button>
+    <button type="button" role="radio" class="lp-th" data-theme-opt="winter"><i class="sw sw-winter"></i><span>Mùa đông</span></button>
+  </div>
+  <label class="lp-row" for="lpSnow"><span>Tuyết rơi</span><input type="checkbox" id="lpSnow" role="switch"></label>
+  <div class="lp-row"><span>Lượng tuyết</span><div class="seg" role="radiogroup" aria-label="Lượng tuyết"><button type="button" role="radio" data-amt="it">Ít</button><button type="button" role="radio" data-amt="vua">Vừa</button><button type="button" role="radio" data-amt="nhieu">Nhiều</button></div></div>
+  <p class="lp-note" id="lpNote"></p>
+</div>
 <div id="toast" class="toast hidden"></div>
 <div id="tip" class="tipbox hidden" role="tooltip"></div>
 
