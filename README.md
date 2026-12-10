@@ -41,3 +41,7 @@ Xem **[HUONG_DAN.md](HUONG_DAN.md)**: cài đặt Antigravity + prompt mẫu.
 ## Thêm thành viên
 Sửa `name`, `role`, `github` của `tv2`, `tv3` trong `data/team.json`. Giữ nguyên `id`.
 Chủ repo thêm họ làm collaborator: Settings → Collaborators → Add people.
+
+## Hệ thống thiết kế
+
+Màu, chữ, quy ước biểu đồ, beam và cảnh 3D dùng chung cho web, report, hình và app 3D: `design/` (tài liệu `design/DESIGN.md`, xem trực quan tại `/design/` trên Pages). Nguồn duy nhất là `design/tokens.json`; sửa xong chạy `python3 design/build_tokens.py`.
