@@ -112,6 +112,14 @@ Chatbot riêng của nhóm, chạy bằng Gemini gói miễn phí qua trạm Goo
 - "/hoi Spec HPBW beam ±41° là bao nhiêu, đang đạt chưa?" (hỏi Trợ lý trên web rồi tóm tắt lại)
 - "Tôi là tv2. Tôi vừa bỏ file elem_v2_sparam.csv vào data/antenna. Thêm đồ thị S11/S22/S21, gắn vào spec S1, S2, ghi gain 7.6 dBi cho S3, cập nhật log anten và T-003 lên 60%. Commit và push."
 
+## Hệ thống thiết kế (màu, chữ, hình)
+
+Mọi màu, font, bo góc của web, hình matplotlib, tài liệu in và app 3D lấy từ `design/tokens.json` (tài liệu: `design/DESIGN.md`, xem trực quan: `/design/`).
+- Không viết mã màu hex mới trong `assets/*.css|js`; dùng `var(--ab-…)` hoặc `tok("…")`. CI chạy `python scripts/check_design.py`.
+- Màu mới: thêm vào `design/tokens.json`, chạy `python design/build_tokens.py`, không sửa tay `tokens.css` / `aislebeam.mplstyle`.
+- Hình Python: `import ab_style as ab; ab.apply()`; màu phương án dùng `ab.SCHEME`, màu beam dùng `ab.BEAM[beam_idx]`, bản đồ SINR dùng `cmap="ab_seq"` + `ab.threshold(...)`.
+- Thêm thành viên: thêm `color.member.<id>` vào tokens.json và cùng mã đó vào `data/team.json`.
+
 ## Không được làm
 
 - Không sửa `index.html`, `assets/`, `scripts/` trừ khi người dùng yêu cầu rõ là sửa giao diện.

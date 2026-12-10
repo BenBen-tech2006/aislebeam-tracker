@@ -16,6 +16,8 @@
 
   const S = { team: null, tasks: [], log: [], commits: [], filter: "", view: "overview" };
   const $ = (q, el = document) => el.querySelector(q);
+  // Đọc design token (design/tokens.css). Không viết mã màu hex trong JS.
+  const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const linkify = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/https?:\/\/[^\s<>"`]+[^\s<>"`.,;:)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
@@ -118,7 +120,7 @@
   const rel = (d) => { const n = dayDiff(todayStr(), d); return n === 0 ? "hôm nay" : n === 1 ? "hôm qua" : n > 1 && n < 7 ? `${n} ngày trước` : fmtFull(d); };
   const shortMs = (s) => String(s || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+tại\s+.*$/i, "").trim();
   const lc1 = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
-  const member = (id) => (S.team.members.find((m) => m.id === id) || { id, name: id || "Chưa giao", color: "#94a3b8" });
+  const member = (id) => (S.team.members.find((m) => m.id === id) || { id, name: id || "Chưa giao", color: tok("neutral-unassigned") });
   const avatar = (id) => { const m = member(id); return `<span class="avatar" style="--c:${esc(m.color)}" title="${esc(m.name)}">${esc((m.name || "?").trim().charAt(0).toUpperCase())}</span>`; };
   const visibleTasks = () => S.tasks.filter((t) => !S.filter || t.owner === S.filter);
   const visibleMembers = () => S.team.members.filter((m) => !S.filter || m.id === S.filter);
@@ -132,7 +134,7 @@
     const r = 15.5, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p));
     const arc = v > 0 ? `<circle cx="18" cy="18" r="${r}" fill="none" stroke="${color}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${((c * v) / 100).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 18 18)"/>` : "";
     const txt = label ? `<text x="18" y="18.5" text-anchor="middle" dominant-baseline="central" font-size="${opt.fs || 10}" font-weight="700" fill="${opt.ink || "currentColor"}" font-family="Inter Tight, Inter, sans-serif">${esc(label)}</text>` : "";
-    return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="${opt.track || "#e8efec"}" stroke-width="3.6"/>${arc}${txt}</svg>`;
+    return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="${opt.track || tok("neutral-tint-2")}" stroke-width="3.6"/>${arc}${txt}</svg>`;
   }
 
   function taskCard(t, opts = {}) {
@@ -210,7 +212,7 @@
     const show = [...now, ...next].slice(0, 3);
     const last = S.log.filter((l) => l.member === m.id).sort((a, b) => b.date.localeCompare(a.date))[0];
     return `<div class="card mem">
-      <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${done}/${mine.length}`, { ink: "#10201c", fs: 9.5 })}
+      <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${done}/${mine.length}`, { ink: tok("neutral-ink"), fs: 9.5 })}
         <div><div class="nm">${esc(m.name)}</div><div class="rl">${esc(m.role || "")}</div></div></div>
       <div class="mem-now">${show.map((t) => `<div class="row-t" data-task="${esc(t.id)}"><span class="status st-${esc(t.status)}"><span class="sdot"></span></span><span class="tt"><span class="id">${esc(t.id)}</span> ${esc(t.title)}</span>${dueBadge(t)}</div>`).join("") || '<div class="empty">Không còn task mở.</div>'}</div>
       <div class="mem-last">${last ? `Cập nhật <b>${rel(last.date)}</b>` : "Chưa có cập nhật"} · ${done} trên ${mine.length} task đã xong</div>
@@ -235,7 +237,7 @@
         <div class="hero-top">
           <div><h2>${title}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
           <div class="kpis">
-            <div class="kpi ring">${ring(pct, "#e6f5c8", "", { track: "rgba(255,255,255,.18)" })}<div><b>${pct}%</b><span>Tiến độ chung</span></div></div>
+            <div class="kpi ring">${ring(pct, tok("brand-lime"), "", { track: tok("on-brand-track-soft") })}<div><b>${pct}%</b><span>Tiến độ chung</span></div></div>
             <div class="kpi"><b>${done}/${ts.length}</b><span>Task xong</span></div>
             <div class="kpi"><b>${doing}</b><span>Đang làm</span></div>
             <div class="kpi ${late.length ? "warn" : ""}"><b>${late.length}</b><span>Trễ hạn</span></div>
@@ -281,7 +283,7 @@
       const logs = S.log.filter((l) => l.member === m.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
       const n = (s) => mine.filter((t) => t.status === s).length;
       return `<div class="card person">
-        <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${mine.length ? Math.round((done / mine.length) * 100) : 0}%`, { ink: "#10201c", fs: 9 })}
+        <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${mine.length ? Math.round((done / mine.length) * 100) : 0}%`, { ink: tok("neutral-ink"), fs: 9 })}
           <div><div class="nm">${esc(m.name)}</div><div class="rl">${esc(m.role || "")}</div>${m.github ? `<a class="hint" href="https://github.com/${esc(m.github)}" target="_blank" rel="noopener">@${esc(m.github)}</a>` : ""}</div></div>
         <div class="pstats"><div><b>${done}</b><span>Xong</span></div><div><b>${n("doing") + n("review") + n("blocked")}</b><span>Đang làm</span></div><div><b>${n("todo")}</b><span>Cần làm</span></div></div>
         <div class="sub-h">Việc đang mở</div>
@@ -337,7 +339,7 @@
     const logs = kind === "commit" ? [] : S.log.filter((l) => !S.filter || l.member === S.filter).map((l) => ({ day: l.date, t: l.date + "T99", html: `${avatar(l.member)}<div><b>${esc(member(l.member).name)}</b>${l.task ? ` <span class="id">${esc(l.task)}</span>` : ""}<div class="txt">${linkify(l.text)}</div><div class="when">${rel(l.date)}</div></div>` }));
     const commits = kind === "log" || S.filter ? [] : S.commits.map((c) => {
       const dt = new Date(c.commit.author.date);
-      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `<span class="avatar" style="--c:#5a6a66" title="commit">⎇</span><div><div class="commit">${esc(c.commit.message.split("\n")[0])}</div><div class="when">${esc(c.commit.author.name)}, ${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))} · <a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.sha.slice(0, 7))}</a></div></div>` };
+      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `<span class="avatar" style="--c:var(--ab-neutral-mute)" title="commit">⎇</span><div><div class="commit">${esc(c.commit.message.split("\n")[0])}</div><div class="when">${esc(c.commit.author.name)}, ${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))} · <a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.sha.slice(0, 7))}</a></div></div>` };
     });
     return [...logs, ...commits].sort((a, b) => b.t.localeCompare(a.t));
   }

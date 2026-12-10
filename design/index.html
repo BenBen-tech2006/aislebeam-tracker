@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AisleBeam5G · Hệ thống thiết kế</title>
+<meta name="theme-color" content="#00463c">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  body{background:var(--ab-neutral-surface)}
+  .ds-hero{background:var(--ab-brand-800);color:var(--ab-on-brand-text);padding:28px 32px 30px}
+  .ds-hero .row1{display:flex;gap:14px;align-items:center}
+  .ds-hero h1{font:700 clamp(28px,3.4vw,42px)/1.05 var(--ab-font-display);letter-spacing:-.02em;margin:0}
+  .ds-hero p{color:var(--ab-on-brand-soft);margin:10px 0 0;max-width:62em;font-size:16px}
+  .ds-hero nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+  .ds-hero nav a{color:var(--ab-brand-800);background:var(--ab-brand-lime);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600;text-decoration:none}
+  .ds-main{max-width:1180px;margin:0 auto;padding:28px 32px 60px}
+  .ds-sec{margin:0 0 40px}
+  .ds-sec>h2{font:700 24px/1.15 var(--ab-font-display);margin:0 0 6px}
+  .ds-sec>p.hint{margin:0 0 16px;max-width:60em;font-size:14px}
+  .sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .sw{border:1px solid var(--ab-neutral-line);border-radius:12px;overflow:hidden;background:var(--ab-neutral-surface)}
+  .sw i{display:block;height:58px}
+  .sw div{padding:7px 9px;font-size:12.5px;line-height:1.35}
+  .sw b{display:block;font:600 12.5px var(--ab-font-mono);color:var(--ab-neutral-ink);overflow-wrap:anywhere}
+  .sw span{color:var(--ab-neutral-mute);font-family:var(--ab-font-mono)}
+  .grp-h{font:700 13px/1 var(--ab-font-display);color:var(--ab-neutral-mute);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px}
+  .ramp{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--ab-neutral-line)}
+  .ramp i{flex:1;height:44px;position:relative}
+  .ramp i small{position:absolute;bottom:3px;left:0;right:0;text-align:center;font:600 11px var(--ab-font-mono);color:var(--ab-neutral-surface)}
+  .ramp.light i small{color:var(--ab-neutral-ink)}
+  .beamtbl{width:100%;border-collapse:separate;border-spacing:4px 0;font-size:13px;text-align:center}
+  .beamtbl td{padding:6px 2px}
+  .beamtbl tr.c td{height:40px;border-radius:8px}
+  .type-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:baseline;padding:10px 0;border-top:1px solid var(--ab-neutral-line)}
+  .type-row code{font-size:12px}
+  .demo-dark{background:var(--ab-brand-800);border-radius:14px;padding:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .demo-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .rad{display:flex;gap:14px;flex-wrap:wrap}
+  .rad div{width:84px;height:62px;background:var(--ab-neutral-tint);border:1px solid var(--ab-neutral-line-strong);display:flex;align-items:flex-end;justify-content:center;padding:5px;font:600 11px var(--ab-font-mono);color:var(--ab-neutral-mute)}
+  .shd{display:flex;gap:18px;flex-wrap:wrap}
+  .shd div{width:130px;height:74px;background:var(--ab-neutral-surface);border-radius:12px;display:flex;align-items:center;justify-content:center;font:600 12px var(--ab-font-mono);color:var(--ab-neutral-mute);border:1px solid var(--ab-neutral-line)}
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+  .rules .card h3{margin:0 0 6px}
+  .do{color:var(--ab-task-status-done);font-weight:700}.dont{color:var(--ab-feedback-danger);font-weight:700}
+  .figwide img{width:100%;border:1px solid var(--ab-neutral-line);border-radius:12px}
+  @media (max-width:760px){.ds-hero{padding:20px 16px}.ds-main{padding:20px 16px 40px}.type-row{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<header class="ds-hero">
+  <div class="row1">
+    <svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><g fill="var(--ab-brand-lime)"><ellipse cx="16" cy="13" rx="3.4" ry="10.5"/><ellipse cx="16" cy="13" rx="3" ry="9.5" opacity=".55" transform="rotate(-38 16 24)"/><ellipse cx="16" cy="13" rx="3" ry="9.5" opacity=".55" transform="rotate(38 16 24)"/><rect x="7" y="25" width="18" height="3.2" rx="1.6"/></g></svg>
+    <h1>Hệ thống thiết kế AisleBeam5G</h1>
+  </div>
+  <p>Một bộ màu, chữ và quy ước dữ liệu dùng chung cho web tracker, dashboard giám sát AGV, app 3D, thuyết minh PDF, hình matplotlib và video. Nguồn duy nhất: <code style="background:var(--ab-brand-900);color:var(--ab-brand-lime)">design/tokens.json</code>. Mọi ô màu dưới đây đọc trực tiếp từ file đó.</p>
+  <nav><a href="#brand">Thương hiệu</a><a href="#status">Trạng thái</a><a href="#member">Thành viên</a><a href="#viz">Dữ liệu &amp; beam</a><a href="#scene">Cảnh 3D</a><a href="#type">Chữ</a><a href="#shape">Bo góc, bóng</a><a href="#comp">Thành phần</a><a href="#rules">Quy tắc</a><a href="DESIGN.md">DESIGN.md</a><a href="../">← Về tracker</a></nav>
+</header>
+
+<main class="ds-main">
+  <section class="ds-sec" id="brand">
+    <h2>Thương hiệu và trung tính</h2>
+    <p class="hint">Xanh rêu là màu khung (thanh bên, hero, tiêu đề tài liệu in). Lime và coral chỉ dùng trên nền xanh. Trung tính ngả xanh rêu nhẹ.</p>
+    <div class="grp-h">brand</div><div class="sw-grid" data-group="brand"></div>
+    <div class="grp-h">on-brand (chữ và chi tiết trên nền xanh)</div><div class="sw-grid dark" data-group="on-brand"></div>
+    <div class="grp-h">neutral</div><div class="sw-grid" data-group="neutral"></div>
+  </section>
+
+  <section class="ds-sec" id="status">
+    <h2>Trạng thái task và phản hồi</h2>
+    <p class="hint">Luôn đi kèm chữ ("Đang làm", "Bị chặn") hoặc biểu tượng, không để màu tự nói.</p>
+    <div class="demo-row" id="statusDemo"></div>
+    <div class="sw-grid" data-group="task-status"></div>
+    <div class="grp-h">feedback</div><div class="sw-grid" data-group="feedback"></div>
+  </section>
+
+  <section class="ds-sec" id="member">
+    <h2>Thành viên</h2>
+    <p class="hint">Cố ý tránh các họ màu của trạng thái task. Chữ trắng trên nền đạt ≥ 4.6:1; bộ ba tách được với người mù màu (ΔE ≥ 12.3 mọi cặp).</p>
+    <div class="demo-row" id="memberDemo"></div>
+  </section>
+
+  <section class="ds-sec" id="viz">
+    <h2>Dữ liệu, phương án và beam</h2>
+    <p class="hint">Chuỗi phân loại dùng đúng thứ tự slot 1 → 8. Scatter và bản đồ: tối đa 3 chuỗi. Slot 2–5 dưới 3:1 trên nền trắng nên luôn có nhãn.</p>
+    <div class="grp-h">viz-categorical-1..8</div><div class="ramp" id="cat"></div>
+    <div class="grp-h">viz-scheme (cố định trong mọi hình)</div><div class="sw-grid" id="scheme"></div>
+    <div class="grp-h">viz-beam-0..7 (theo beam_idx, góc tăng dần)</div>
+    <table class="beamtbl" id="beams"></table>
+    <div class="grp-h">viz-sequential-1..13 (bản đồ SINR, RSRP, thông lượng, giản đồ 3D) · colormap ab_seq</div><div class="ramp light" id="seq"></div>
+    <div class="grp-h">viz-status (dashboard, cảnh báo, spec đạt/không)</div><div class="sw-grid" id="vstatus"></div>
+    <div class="grp-h">Ví dụ hình matplotlib với ab_style (dữ liệu giả lập)</div>
+    <figure class="figwide fig"><img src="examples/demo_fig.png" alt="Ba hình mẫu: bản đồ SINR thang xanh dương với đường mức 10 dB, CDF ba phương án, 8 beam tô theo beam_idx"><figcaption>design/examples/demo_fig.py</figcaption></figure>
+  </section>
+
+  <section class="ds-sec" id="scene">
+    <h2>Vật thể trong cảnh (app 3D, mặt bằng, slide)</h2>
+    <p class="hint">Nút AisleBeam mang màu thương hiệu; small cell (giải pháp cũ) đỏ; AGV cam, đậm khi đang được phục vụ.</p>
+    <div class="sw-grid" data-group="scene"></div>
+  </section>
+
+  <section class="ds-sec" id="type">
+    <h2>Chữ</h2>
+    <div class="type-row"><code>hero · display 700</code><div style="font:700 var(--ab-size-hero)/1.05 var(--ab-font-display);letter-spacing:-.025em">Còn 21 ngày tới vòng 1</div></div>
+    <div class="type-row"><code>5xl 40 · display</code><div style="font:700 40px/1 var(--ab-font-display)">90.8%</div></div>
+    <div class="type-row"><code>3xl 24 · display</code><div style="font:700 24px/1.1 var(--ab-font-display)">Tổng quan tiến độ</div></div>
+    <div class="type-row"><code>lg 17 · display</code><div style="font:700 17px/1.25 var(--ab-font-display)">Tiêu đề card</div></div>
+    <div class="type-row"><code>base 15 · body</code><div>Mảng 2×8 với ma trận Butler 8×8 tạo 8 beam cố định, SP8T chọn beam theo lịch slot của gNB.</div></div>
+    <div class="type-row"><code>sm 13 · body mute</code><div class="hint">Cập nhật 10/12 bởi Côsin · HFSS elem_v2, 3.8 GHz</div></div>
+    <div class="type-row"><code>mono 12.5</code><div class="id">T-015 · beam_idx=6 · wh1/agv/17/fused</div></div>
+  </section>
+
+  <section class="ds-sec" id="shape">
+    <h2>Bo góc và bóng</h2>
+    <div class="rad" id="radii"></div>
+    <div class="grp-h">shadow</div>
+    <div class="shd" id="shadows"></div>
+  </section>
+
+  <section class="ds-sec" id="comp">
+    <h2>Thành phần giao diện</h2>
+    <p class="hint">Dùng chính stylesheet của tracker, nên đây là hình dạng thật.</p>
+    <div class="demo-row"><button>Mặc định</button><button class="primary">Primary</button><button class="danger">Xoá</button><button class="sm">Nhỏ</button><button disabled>Tắt</button></div>
+    <div class="demo-dark"><button class="lime">+ Task</button><button class="ghost">+ Cập nhật</button>
+      <div class="kpi"><b>12</b><span>Task đang làm</span></div><div class="kpi warn"><b>2</b><span>Trễ hạn</span></div></div>
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><div class="card-h"><h2>Card</h2><span class="hint">mô tả phụ</span></div>
+        <div class="demo-row"><span class="pill high">Cao</span><span class="pill medium">Vừa</span><span class="pill low">Thấp</span><span class="pill overdue">Trễ 2 ngày</span><span class="pill soon">Còn 3 ngày</span><span class="pill ok">Đạt</span><span class="pill bad">Chưa đạt</span></div>
+        <div class="bar-p"><i style="width:62%"></i></div></div>
+      <div class="task" id="taskDemo"></div>
+      <div class="card"><table class="spec"><tr><th>Chỉ tiêu</th><th>Mục tiêu</th><th>Kết quả</th></tr><tr class="grp"><td colspan="3">Mảng 2×8</td></tr><tr><td>S11</td><td>≤ −10 dB</td><td><span class="pill ok">✓ −14.2</span></td></tr><tr><td>SLL ±41°</td><td>≤ −13 dB</td><td><span class="pill bad">✗ −10.4</span></td></tr></table><p class="hint" style="margin:6px 0 0">Số trong ví dụ chỉ để minh họa.</p></div>
+    </div>
+  </section>
+
+  <section class="ds-sec" id="rules">
+    <h2>Quy tắc</h2>
+    <div class="rules">
+      <div class="card"><h3>Màu theo vai trò</h3><p><span class="do">Nên</span> lấy màu từ token đúng nhóm. <span class="dont">Không</span> dùng màu trạng thái làm "chuỗi thứ 4" hay màu thành viên.</p></div>
+      <div class="card"><h3>Không để màu tự nói</h3><p><span class="do">Nên</span> kèm chữ, ✓/✗, chữ cái đầu hoặc chỉ số beam. <span class="dont">Không</span> chỉ tô đỏ/xanh lá để báo đạt/không.</p></div>
+      <div class="card"><h3>Cùng thực thể, cùng màu</h3><p><span class="do">Nên</span> dùng <code>ab.SCHEME</code>, <code>ab.BEAM[i]</code>. <span class="dont">Không</span> để matplotlib tự chọn màu theo thứ tự vẽ khi so sánh phương án.</p></div>
+      <div class="card"><h3>Bản đồ cường độ</h3><p><span class="do">Nên</span> dùng <code>ab_seq</code> + đường mức 10 dB. <span class="dont">Không</span> dùng <code>jet</code>, <code>RdYlGn</code>, cầu vồng.</p></div>
+      <div class="card"><h3>Một trục y</h3><p><span class="do">Nên</span> tách hai đại lượng khác thang thành hai hình. <span class="dont">Không</span> vẽ dual-axis.</p></div>
+      <div class="card"><h3>Ghi rõ giả lập</h3><p><span class="do">Nên</span> ghi "giả lập" ngay trên hình khi số không đến từ HFSS/đo thật.</p></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(async () => {
+  const T = await (await fetch("tokens.json")).json();
+  const C = T.color, $ = (q) => document.querySelector(q);
+  const sw = (name, val) => `<div class="sw"><i style="background:${val}"></i><div><b>--ab-${name}</b><span>${val}</span></div></div>`;
+  document.querySelectorAll("[data-group]").forEach((el) => {
+    const g = el.dataset.group;
+    el.innerHTML = Object.entries(C[g]).filter(([, v]) => typeof v === "string").map(([k, v]) => sw(`${g}-${k}`, v)).join("");
+  });
+  $("#cat").innerHTML = C.viz.categorical.map((v, i) => `<i style="background:${v}" title="${v}"><small>${i + 1}</small></i>`).join("");
+  $("#seq").innerHTML = C.viz.sequential.map((v, i) => `<i style="background:${v}" title="${v}"><small style="color:${i > 6 ? "var(--ab-neutral-surface)" : "var(--ab-neutral-ink)"}">${i + 1}</small></i>`).join("");
+  const lbl = { aislebeam: "AisleBeam ×3", smallcell3: "Small cell ×3", smallcell4: "Small cell ×4" };
+  $("#scheme").innerHTML = Object.entries(C.viz.scheme).map(([k, v]) => sw(`viz-scheme-${k} · ${lbl[k]}`, v)).join("");
+  $("#vstatus").innerHTML = Object.entries(C.viz.status).map(([k, v]) => sw(`viz-status-${k}`, v)).join("");
+  const ang = ["−67.1°", "−41.1°", "−23.2°", "−7.6°", "+7.6°", "+23.2°", "+41.1°", "+67.1°"];
+  $("#beams").innerHTML = `<tr class="c">${C.viz.beam.map((v) => `<td style="background:${v}"></td>`).join("")}</tr><tr>${C.viz.beam.map((v, i) => `<td><b>${i}</b><br><span class="hint">${ang[i]}</span><br><span class="id">${v}</span></td>`).join("")}</tr>`;
+  const st = [["todo", "Cần làm"], ["doing", "Đang làm"], ["review", "Chờ duyệt"], ["blocked", "Bị chặn"], ["done", "Xong"]];
+  $("#statusDemo").innerHTML = st.map(([k, l]) => `<span class="status st-${k}" style="display:inline-flex;gap:6px;align-items:center"><i class="sdot"></i>${l}</span>`).join("");
+  const mem = [["ben", "Ben", "board RF + tổng quan"], ["tv2", "Côsin", "anten HFSS"], ["tv3", "Phúc Khang", "app 3D"]];
+  $("#memberDemo").innerHTML = mem.map(([id, n, r]) => `<div class="card" style="display:flex;gap:10px;align-items:center;padding:10px 14px"><span class="avatar" style="--c:${C.member[id]};width:34px;height:34px;font-size:15px">${n[0]}</span><div><b>${n}</b> <span class="id">${id}</span><div class="hint">${r} · --ab-member-${id} ${C.member[id]}</div></div></div>`).join("");
+  $("#taskDemo").innerHTML = `<div class="t">Mô phỏng mảng 2×8 với taper B</div><div class="meta"><span class="id">T-004</span><span class="status st-doing">Đang làm</span><span class="sp"></span><span class="avatar" style="--c:${C.member.tv2}">C</span></div><div class="bar-p"><i style="width:40%;--c:${C.member.tv2}"></i></div>`;
+  $("#radii").innerHTML = Object.entries(T.radius).map(([k, v]) => `<div style="border-radius:${v}">${k} ${v}</div>`).join("");
+  $("#shadows").innerHTML = ["sm", "md", "lg", "xl", "tip"].map((k) => `<div style="box-shadow:${T.shadow[k]}">${k}</div>`).join("");
+})();
+</script>
+</body>
+</html>
