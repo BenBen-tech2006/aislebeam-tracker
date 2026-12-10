@@ -23,7 +23,9 @@ Web tự cập nhật sau ~1 phút.
 | `tv2` | Côsin | anten: mô phỏng HFSS phần tử + mảng 2×8 (patch v7, taper B) cho đạt spec, đưa kết quả lên tab Anten |
 | `tv3` | Phúc Khang | app mô phỏng nhà kho 3D: kho + kệ, 3 nút AisleBeam với 8 beam, 30 AGV, SINR/throughput (T-015) |
 
-Khi người dùng nói "tôi", xác định họ là ai theo thứ tự: họ tự xưng tên → `git config user.name` → hỏi lại. Luôn ghi `owner`/`member` bằng **id**, không ghi tên.
+Khi người dùng nói "tôi", xác định họ là ai theo thứ tự: họ tự xưng tên → `git config user.name` → hỏi lại. Tên git đã biết: `BenBen-tech2006` → ben, `Do-Cosin Nguyen` → tv2, `PucKang` / `Phúc Khang` → tv3.
+
+**Check-in định kỳ:** khi người dùng gõ `/checkin` hoặc nói "check-in tiến độ", làm theo `.agent/workflows/checkin.md`. Luôn ghi `owner`/`member` bằng **id**, không ghi tên.
 
 ## Lệnh "cập nhật tiến độ" (prompt ngắn)
 
