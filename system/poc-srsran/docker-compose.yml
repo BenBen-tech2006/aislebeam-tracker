@@ -7,17 +7,20 @@ x-ue: &ue
   image: aislebeam/srsue:26.10
   cap_add: [NET_ADMIN, SYS_NICE]
   devices: ["/dev/net/tun"]
+  mem_limit: 1200m
   depends_on: [broker]
   restart: unless-stopped
 
 services:
   mongo:
     image: mongo:6.0
+    mem_limit: 700m
     command: ["--quiet", "--logpath", "/dev/null"]
     networks: {ran: {ipv4_address: 10.53.1.5}}
 
   5gc:
     image: aislebeam/open5gs:v2.7.7
+    mem_limit: 1200m
     build: {context: docker, dockerfile: open5gs/Dockerfile}
     privileged: true
     environment:
@@ -34,7 +37,8 @@ services:
 
   gnb:
     image: aislebeam/gnb:25.10-abtap
-    build: {context: ., dockerfile: docker/gnb.Dockerfile}
+    build: {context: ., dockerfile: docker/gnb.Dockerfile, args: {NUM_JOBS: "${BUILD_JOBS:-4}"}}
+    mem_limit: 3500m
     cap_add: [SYS_NICE, CAP_SYS_PTRACE]
     environment:
       AISLEBEAM_SCHED_UDP: 10.53.1.10:5500
@@ -59,7 +63,7 @@ services:
   ctrl:
     image: aislebeam/poc-tools:latest
     command: >
-      python3 -u ctrl/ncr_ctrl.py --broker-host 10.53.1.20 --n-ue ${N_UE:-4} --mode ${BEAM_MODE:-sync}
+      python3 -u ctrl/ncr_ctrl.py --broker-host 10.53.1.20 --n-ue ${N_UE:-2} --mode ${BEAM_MODE:-sync}
       --mqtt 10.53.1.50:1883 --gnb-ws ws://10.53.1.3:8001 --log-jsonl /logs/ncr.jsonl ${CTRL_EXTRA:-}
     volumes: ["./logs:/logs"]
     depends_on: [broker, mqtt]
@@ -73,7 +77,7 @@ services:
 
   ue0:
     <<: *ue
-    build: {context: ., dockerfile: docker/srsue.Dockerfile}
+    build: {context: ., dockerfile: docker/srsue.Dockerfile, args: {NUM_JOBS: "${BUILD_JOBS:-4}"}}
     environment: {UE_ID: 0}
     networks: {ran: {ipv4_address: 10.53.1.31}}
   ue1:
