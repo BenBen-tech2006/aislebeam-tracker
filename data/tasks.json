@@ -121,7 +121,7 @@
     "id": "T-008",
     "title": "Làm video 2–3 phút",
     "description": "Kịch bản → hình mô phỏng/animation beam quét theo AGV → lồng tiếng → dựng. Không phát sóng thật khi quay.",
-    "owner": "tv2",
+    "owner": "ben",
     "status": "todo",
     "priority": "high",
     "due": "2026-12-29",
@@ -133,7 +133,7 @@
     "depends_on": [
       "T-007"
     ],
-    "updated": "2026-12-08"
+    "updated": "2026-12-10"
   },
   {
     "id": "T-009",

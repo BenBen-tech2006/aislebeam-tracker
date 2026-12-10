@@ -5,21 +5,21 @@
     {
       "id": "ben",
       "name": "Ben",
-      "role": "Trưởng nhóm · anten & hệ thống",
+      "role": "Trưởng nhóm · tổng quan hệ thống & network 5G",
       "github": "BenBen-tech2006",
       "color": "#2563eb"
     },
     {
       "id": "tv2",
       "name": "Côsin",
-      "role": "Anten · HFSS",
+      "role": "Anten · thiết kế & mô phỏng HFSS",
       "github": "",
       "color": "#16a34a"
     },
     {
       "id": "tv3",
       "name": "Phúc Khang",
-      "role": "Mạch sau anten · MCU",
+      "role": "Hệ thống IoT · mạch sau anten, MCU, firmware",
       "github": "",
       "color": "#d97706"
     }

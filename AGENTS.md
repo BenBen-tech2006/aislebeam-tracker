@@ -19,9 +19,9 @@ Web tự cập nhật sau ~1 phút.
 
 | id | Tên | Phụ trách chính |
 |----|-----|-----------------|
-| `ben` | Ben | trưởng nhóm, hệ thống, thuyết minh |
-| `tv2` | Côsin | HFSS phần tử/mảng, video |
-| `tv3` | Phúc Khang | mạch sau anten (phase shifter, MCU), ngân sách |
+| `ben` | Ben | trưởng nhóm: tổng quan hệ thống, network 5G (small cell/repeater, phủ sóng), thuyết minh, video |
+| `tv2` | Côsin | anten: thiết kế, mô phỏng HFSS phần tử/mảng, đưa kết quả lên tab Anten |
+| `tv3` | Phúc Khang | hệ thống IoT: mạch sau anten (phase shifter, chia công suất), MCU, firmware điều khiển búp, ngân sách linh kiện |
 
 Khi người dùng nói "tôi", xác định họ là ai theo thứ tự: họ tự xưng tên → `git config user.name` → hỏi lại. Luôn ghi `owner`/`member` bằng **id**, không ghi tên.
 
