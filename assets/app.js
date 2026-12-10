@@ -71,7 +71,7 @@
     return run;
   }
   async function commitJsonNow(file, mutate, message) {
-    if (!token()) throw new Error("Chưa kết nối GitHub (bấm ⚙︎).");
+    if (!token()) throw new Error("Chưa kết nối GitHub (bấm nút Chỉ xem ở thanh bên).");
     for (let attempt = 0; attempt < 3; attempt++) {
       const cur = await gh(`/contents/${file}?ref=main&t=${Date.now()}`);
       const data = mutate(JSON.parse(b64dec(cur.content)));
@@ -110,69 +110,156 @@
   }
 
   // ---------- helpers ----------
+  const pad = (n) => String(n).padStart(2, "0");
+  const ymd = (x) => `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+  const addDays = (d, n) => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + n); return ymd(x); };
+  const WD = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  const wd = (d) => WD[new Date(d + "T00:00:00").getDay()];
+  const rel = (d) => { const n = dayDiff(todayStr(), d); return n === 0 ? "hôm nay" : n === 1 ? "hôm qua" : n > 1 && n < 7 ? `${n} ngày trước` : fmtFull(d); };
+  const shortMs = (s) => String(s || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+tại\s+.*$/i, "").trim();
+  const lc1 = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
   const member = (id) => (S.team.members.find((m) => m.id === id) || { id, name: id || "Chưa giao", color: "#94a3b8" });
   const avatar = (id) => { const m = member(id); return `<span class="avatar" style="--c:${esc(m.color)}" title="${esc(m.name)}">${esc((m.name || "?").trim().charAt(0).toUpperCase())}</span>`; };
   const visibleTasks = () => S.tasks.filter((t) => !S.filter || t.owner === S.filter);
+  const visibleMembers = () => S.team.members.filter((m) => !S.filter || m.id === S.filter);
   const sortTasks = (a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.id.localeCompare(b.id);
   const nextId = () => "T-" + String(Math.max(0, ...S.tasks.map((t) => parseInt(t.id.slice(2)) || 0)) + 1).padStart(3, "0");
+  const isLate = (t) => t.status !== "done" && t.due && t.due < todayStr();
+  const prog = (t) => (t.status === "done" ? 100 : Math.max(0, Math.min(100, +t.progress || 0)));
+  const ckCount = (t) => (t.checklist && t.checklist.length ? `<span class="ck" title="Các bước đã xong">☑ ${t.checklist.filter((c) => c.done).length}/${t.checklist.length}</span>` : "");
+  // Progress ring (SVG, viewBox 36). label = centre text.
+  function ring(p, color, label, opt = {}) {
+    const r = 15.5, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p));
+    const arc = v > 0 ? `<circle cx="18" cy="18" r="${r}" fill="none" stroke="${color}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${((c * v) / 100).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 18 18)"/>` : "";
+    const txt = label ? `<text x="18" y="18.5" text-anchor="middle" dominant-baseline="central" font-size="${opt.fs || 10}" font-weight="700" fill="${opt.ink || "currentColor"}" font-family="Inter Tight, Inter, sans-serif">${esc(label)}</text>` : "";
+    return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="${opt.track || "#e8efec"}" stroke-width="3.6"/>${arc}${txt}</svg>`;
+  }
 
   function taskCard(t, opts = {}) {
-    const m = member(t.owner);
-    return `<div class="task" style="--c:${esc(m.color)}" data-task="${esc(t.id)}" ${opts.drag ? 'draggable="true"' : ""}>
-      <div class="meta"><span class="id">${esc(t.id)}</span><span class="pill ${esc(t.priority)}">${PRIO_LABEL[t.priority] || ""}</span>${dueBadge(t)}</div>
+    const m = member(t.owner), p = prog(t);
+    return `<div class="task" data-task="${esc(t.id)}" ${opts.drag ? 'draggable="true"' : ""}>
       <div class="t">${esc(t.title)}</div>
-      <div class="meta">${avatar(t.owner)} ${esc(m.name)}${t.progress ? ` · ${t.progress}%` : ""}${t.checklist && t.checklist.length ? ` · ☑ ${t.checklist.filter((c) => c.done).length}/${t.checklist.length}` : ""}</div>
-      ${t.progress ? `<div class="bar" style="margin-top:6px"><i style="width:${+t.progress}%"></i></div>` : ""}
+      <div class="meta"><span class="id">${esc(t.id)}</span>${t.priority === "high" ? '<span class="prio" title="Ưu tiên cao">▲</span>' : ""}${opts.status ? `<span class="status st-${esc(t.status)}">${STATUS_LABEL[t.status] || ""}</span>` : ""}${dueBadge(t)}<span class="sp"></span>${ckCount(t)}${avatar(t.owner)}</div>
+      ${t.status !== "done" && p > 0 ? `<div class="bar-p" style="--c:${esc(m.color)}" title="${p}%"><i style="width:${p}%"></i></div>` : ""}
+    </div>`;
+  }
+  const rowTask = (t) => `<div class="row-t" data-task="${esc(t.id)}">${dueBadge(t) || '<span class="pill">—</span>'}<span class="id">${esc(t.id)}</span><span class="tt">${esc(t.title)}</span>${avatar(t.owner)}</div>`;
+
+  // ---------- overview ----------
+  function metro(ms, today, nm, dl) {
+    const startD = [...S.log.map((l) => l.date), today].sort()[0];
+    const nodes = [{ date: startD, title: "Bắt đầu", start: true }, ...ms];
+    const n = nodes.length;
+    let f = n - 1;
+    for (let k = 0; k < n - 1; k++) {
+      if (today < nodes[k + 1].date) { const span = Math.max(1, dayDiff(nodes[k + 1].date, nodes[k].date)); f = k + Math.max(0, dayDiff(today, nodes[k].date)) / span; break; }
+    }
+    return `<div class="metro" style="--n:${n}">
+      <div class="run" style="width:${((f / n) * 100).toFixed(2)}%"></div>
+      <div class="today-tok" style="left:${(((f + 0.5) / n) * 100).toFixed(2)}%">Hôm nay</div>
+      ${nodes.map((m) => {
+        const cls = m.start ? "past" : m === nm ? "next" : m.date < today ? "past" : "";
+        return `<div class="stn ${cls}"><div class="dot"></div><b>${esc(m.start ? m.title : shortMs(m.title))}</b><small>${fmtFull(m.date)}</small>${m === nm ? `<span class="left">${dl === 0 ? "hôm nay" : "còn " + dl + " ngày"}</span>` : ""}</div>`;
+      }).join("")}
     </div>`;
   }
 
-  // ---------- views ----------
-  function renderOverview() {
-    const ts = visibleTasks(), today = todayStr();
-    const cnt = (s) => ts.filter((t) => t.status === s).length;
-    const overdue = ts.filter((t) => t.status !== "done" && t.due && t.due < today);
-    const pct = ts.length ? Math.round(ts.reduce((a, t) => a + (t.status === "done" ? 100 : +t.progress || 0), 0) / ts.length) : 0;
-    const ms = S.team.milestones.map((m) => {
-      const n = dayDiff(m.date, today);
-      return `<div class="mile ${n < 0 ? "past" : ""}"><span>${esc(m.title)}</span><span class="d">${fmtFull(m.date)} · ${n < 0 ? "đã qua" : n === 0 ? "HÔM NAY" : "còn " + n + " ngày"}</span></div>`;
+  function roadmap(ts, today, nm) {
+    const open = ts.filter((t) => t.status !== "done");
+    const start = addDays(today, -4);
+    let end = nm ? addDays(nm.date, 2) : addDays([...open.map((t) => t.due).filter(Boolean), today].sort().pop(), 2);
+    if (dayDiff(end, today) < 10) end = addDays(today, 10);
+    const span = dayDiff(end, start), X = (d) => (dayDiff(d, start) / span) * 100;
+    const at = (x) => `calc(var(--lw) + (100% - var(--lw) - var(--rw)) * ${(x / 100).toFixed(4)})`;
+    const nmX = nm && nm.date <= end ? X(nm.date) : null, todayX = X(today);
+    let ticks = "";
+    for (let i = 0; i <= span; i++) {
+      const d = addDays(start, i), x = (i / span) * 100;
+      ticks += `<i style="left:${x.toFixed(2)}%"></i>`;
+      if (wd(d) === "T2" && Math.abs(x - todayX) > 7 && (nmX === null || Math.abs(x - nmX) > 7)) ticks += `<span style="left:${x.toFixed(2)}%">T2 ${fmt(d)}</span>`;
+    }
+    const minGap = 7.5;
+    const lanes = visibleMembers().map((m) => {
+      const mine = ts.filter((t) => t.owner === m.id && t.due);
+      const later = mine.filter((t) => t.status !== "done" && t.due > end).sort(sortTasks);
+      const stops = mine.filter((t) => t.due <= end && (t.due >= start || t.status !== "done"))
+        .map((t) => ({ t, x: Math.max(0, X(t.due)), late: isLate(t) })).sort((a, b) => a.x - b.x || a.t.id.localeCompare(b.t.id));
+      const last = [];
+      stops.forEach((s) => { let lv = last.findIndex((x) => s.x - x >= minGap); if (lv < 0) { lv = last.length; last.push(0); } last[lv] = s.x; s.lv = lv; });
+      const h = Math.max(1, last.length) * 40 + 10;
+      return `<div class="lane" style="height:${h}px"><div class="lane-h">${avatar(m.id)}<span>${esc(m.name)}</span></div>
+        <div class="track">${stops.map((s) => `<div class="stop st-${esc(s.t.status)}${s.late ? " late" : ""}" style="left:${s.x.toFixed(2)}%;top:${6 + s.lv * 40}px;--p:${prog(s.t)}%" data-task="${esc(s.t.id)}"><span class="mk"></span><span class="lb">${esc(s.t.id)}</span></div>`).join("")}</div>
+        <div class="lane-r">${later.map((t) => `<span class="lchip" data-task="${esc(t.id)}"><b>${esc(t.id)}</b> ${fmt(t.due)}</span>`).join("")}</div></div>`;
     }).join("");
-    const week = ts.filter((t) => t.status !== "done" && t.due && dayDiff(t.due, today) <= 7).sort(sortTasks);
+    const lgd = STATUSES.map(([s, l]) => `<span class="st-${s}"><i class="mk" style="--p:${s === "doing" ? "45%" : s === "done" ? "100%" : "0%"}"></i>${l}</span>`).join("");
+    return `<div class="card road">
+      <div class="card-h"><h2>Lộ trình${nm ? " tới " + esc(lc1(shortMs(nm.title))) : ""}</h2><div class="lgd">${lgd}<span>phần tô = % đã làm</span></div></div>
+      <div class="road-scroll"><div class="road-in" style="--lw:128px;--rw:104px">
+        <div class="road-axis">${ticks}</div><div class="road-rh">Sau ${fmt(end)}</div>
+        ${lanes}
+        <div class="vline" style="left:${at(todayX)}"></div><div class="vlab" style="left:${at(todayX)}">Hôm nay</div>
+        ${nmX !== null ? `<div class="vline ms" style="left:${at(nmX)}"></div><div class="vlab ms" style="left:${at(nmX)}">${esc(shortMs(nm.title))}</div>` : ""}
+      </div></div>
+    </div>`;
+  }
+
+  function memberCard(m) {
+    const mine = S.tasks.filter((t) => t.owner === m.id), done = mine.filter((t) => t.status === "done").length;
+    const now = mine.filter((t) => ["doing", "blocked", "review"].includes(t.status)).sort(sortTasks);
+    const next = mine.filter((t) => t.status === "todo").sort(sortTasks);
+    const show = [...now, ...next].slice(0, 3);
+    const last = S.log.filter((l) => l.member === m.id).sort((a, b) => b.date.localeCompare(a.date))[0];
+    return `<div class="card mem">
+      <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${done}/${mine.length}`, { ink: "#10201c", fs: 9.5 })}
+        <div><div class="nm">${esc(m.name)}</div><div class="rl">${esc(m.role || "")}</div></div></div>
+      <div class="mem-now">${show.map((t) => `<div class="row-t" data-task="${esc(t.id)}"><span class="status st-${esc(t.status)}"><span class="sdot"></span></span><span class="tt"><span class="id">${esc(t.id)}</span> ${esc(t.title)}</span>${dueBadge(t)}</div>`).join("") || '<div class="empty">Không còn task mở.</div>'}</div>
+      <div class="mem-last">${last ? `Cập nhật <b>${rel(last.date)}</b>` : "Chưa có cập nhật"} · ${done} trên ${mine.length} task đã xong</div>
+    </div>`;
+  }
+
+  function renderOverview() {
+    const today = todayStr(), ts = visibleTasks();
+    const open = ts.filter((t) => t.status !== "done"), done = ts.length - open.length;
+    const doing = ts.filter((t) => t.status === "doing").length, blocked = ts.filter((t) => t.status === "blocked").length;
+    const late = open.filter(isLate);
+    const pct = ts.length ? Math.round(ts.reduce((a, t) => a + prog(t), 0) / ts.length) : 0;
+    const ms = S.team.milestones.slice().sort((a, b) => a.date.localeCompare(b.date));
+    const nm = ms.find((m) => m.date >= today), dl = nm ? dayDiff(nm.date, today) : 0;
+    const need = nm ? open.filter((t) => t.due && t.due <= nm.date).length : open.length;
+    const who = S.filter ? ` của ${member(S.filter).name}` : "";
+    const title = !nm ? "Đã qua mọi mốc cuộc thi" : dl === 0 ? `Hôm nay: <em>${esc(lc1(shortMs(nm.title)))}</em>` : `Còn <em>${dl} ngày</em> tới ${esc(lc1(shortMs(nm.title)))}`;
+    const sub = nm ? `${need} task${who} cần xong trước ${fmtFull(nm.date)}${late.length ? `, ${late.length} task đang trễ hạn` : ""}.` : "";
+    const soon = open.filter((t) => t.due && dayDiff(t.due, today) <= 7).sort(sortTasks);
     $("#view-overview").innerHTML = `
-      <div class="grid g4">
-        <div class="card stat"><div class="n">${pct}%</div><div class="l">Tiến độ chung</div><div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div></div>
-        <div class="card stat"><div class="n">${cnt("doing")}</div><div class="l">Đang làm</div></div>
-        <div class="card stat"><div class="n">${cnt("blocked") + cnt("review")}</div><div class="l">Bị chặn / chờ duyệt</div></div>
-        <div class="card stat"><div class="n" style="color:${overdue.length ? "var(--red)" : "inherit"}">${overdue.length}</div><div class="l">Trễ hạn</div></div>
-      </div>
-      <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h2>Mốc cuộc thi</h2>${ms}</div>
-        <div class="card"><h2>Hạn trong 7 ngày tới</h2>${week.map((t) => taskCard(t)).join("") || '<div class="empty">Không có task nào sắp đến hạn.</div>'}</div>
-      </div>
-      <div class="grid g2" style="margin-top:14px">
-        <div class="card"><h2>Ai đang làm gì</h2>${peopleSummary()}</div>
-        <div class="card feed"><h2>Hoạt động gần đây</h2>${feedHtml(8)}</div>
+      <section class="hero">
+        <div class="hero-top">
+          <div><h2>${title}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
+          <div class="kpis">
+            <div class="kpi ring">${ring(pct, "#e6f5c8", "", { track: "rgba(255,255,255,.18)" })}<div><b>${pct}%</b><span>Tiến độ chung</span></div></div>
+            <div class="kpi"><b>${done}/${ts.length}</b><span>Task xong</span></div>
+            <div class="kpi"><b>${doing}</b><span>Đang làm</span></div>
+            <div class="kpi ${late.length ? "warn" : ""}"><b>${late.length}</b><span>Trễ hạn</span></div>
+            ${blocked ? `<div class="kpi warn"><b>${blocked}</b><span>Bị chặn</span></div>` : ""}
+          </div>
+        </div>
+        ${ms.length ? metro(ms, today, nm, dl) : ""}
+      </section>
+      ${roadmap(ts, today, nm)}
+      <div class="grid g3" style="margin-top:16px">${visibleMembers().map(memberCard).join("")}</div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><div class="card-h"><h2>Hạn trong 7 ngày tới</h2><span class="hint">${soon.length} task</span></div><div class="rows">${soon.map(rowTask).join("") || '<div class="empty">Không có task nào sắp đến hạn.</div>'}</div></div>
+        <div class="card"><div class="card-h"><h2>Hoạt động gần đây</h2><a href="#log" data-goto="log" class="hint">Xem tất cả</a></div><div class="feed ov-feed">${feedItems(5).join("") || '<div class="empty">Chưa có hoạt động.</div>'}</div></div>
       </div>`;
   }
 
-  function peopleSummary() {
-    return S.team.members.filter((m) => !S.filter || m.id === S.filter).map((m) => {
-      const doing = S.tasks.filter((t) => t.owner === m.id && (t.status === "doing" || t.status === "blocked"));
-      const last = S.log.filter((l) => l.member === m.id).sort((a, b) => b.date.localeCompare(a.date))[0];
-      return `<div class="feed"><div class="item">${avatar(m.id)}<div style="flex:1">
-        <b>${esc(m.name)}</b> <span class="when">${last ? "· cập nhật " + fmtFull(last.date) : "· chưa có cập nhật"}</span>
-        ${doing.map((t) => `<div class="mini" data-task="${esc(t.id)}"><span class="id">${esc(t.id)}</span> ${esc(t.title)} <span class="status st-${t.status}">${STATUS_LABEL[t.status]}</span></div>`).join("") || '<div class="empty">Không có task đang làm.</div>'}
-      </div></div></div>`;
-    }).join("");
-  }
-
+  // ---------- board ----------
   function renderBoard() {
     const ts = visibleTasks().sort(sortTasks);
     $("#view-board").innerHTML = `<div class="board">${STATUSES.map(([s, label]) => {
       const list = ts.filter((t) => t.status === s);
-      return `<div class="col" data-status="${s}"><h3><span class="status st-${s}">${label}</span><span>${list.length}</span></h3>${list.map((t) => taskCard(t, { drag: true })).join("")}</div>`;
+      return `<div class="col st-${s}" data-status="${s}"><h3><span class="sdot"></span>${label}<span class="n">${list.length}</span></h3>${list.map((t) => taskCard(t, { drag: true })).join("") || `<div class="ph">${token() ? "Kéo thẻ vào đây" : "Trống"}</div>`}</div>`;
     }).join("")}</div>
-    <p class="hint">Kéo thả thẻ giữa các cột để đổi trạng thái (cần kết nối GitHub ở ⚙︎).</p>`;
-    // drag & drop
+    ${token() ? "" : '<p class="hint">Muốn kéo thả để đổi trạng thái thì kết nối GitHub ở góc dưới thanh bên.</p>'}`;
     $("#view-board").querySelectorAll(".task").forEach((el) => el.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", el.dataset.task)));
     $("#view-board").querySelectorAll(".col").forEach((col) => {
       col.addEventListener("dragover", (e) => { e.preventDefault(); col.classList.add("drop"); });
@@ -186,51 +273,96 @@
     });
   }
 
+  // ---------- people ----------
   function renderPeople() {
-    $("#view-people").innerHTML = `<div class="grid g3">${S.team.members.filter((m) => !S.filter || m.id === S.filter).map((m) => {
+    $("#view-people").innerHTML = `<div class="grid g3">${visibleMembers().map((m) => {
       const mine = S.tasks.filter((t) => t.owner === m.id).sort(sortTasks);
-      const open = mine.filter((t) => t.status !== "done");
+      const open = mine.filter((t) => t.status !== "done"), done = mine.length - open.length;
       const logs = S.log.filter((l) => l.member === m.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
-      const done = mine.length - open.length;
-      return `<div class="card person"><h3>${avatar(m.id)} ${esc(m.name)}</h3>
-        <div class="role">${esc(m.role || "")}${m.github ? ` · <a href="https://github.com/${esc(m.github)}" target="_blank">@${esc(m.github)}</a>` : ""}</div>
-        <div class="hint">${done}/${mine.length} task xong</div><div class="bar" style="margin:4px 0 12px"><i style="width:${mine.length ? (done / mine.length) * 100 : 0}%;background:${esc(m.color)}"></i></div>
-        ${open.map((t) => taskCard(t)).join("") || '<div class="empty">Không còn task mở.</div>'}
-        <h2 style="margin-top:14px">Cập nhật gần nhất</h2>
-        ${logs.map((l) => `<div class="mini"><span class="when">${fmtFull(l.date)}${l.task ? " · " + esc(l.task) : ""}</span><br>${esc(l.text)}</div>`).join("") || '<div class="empty">Chưa có.</div>'}
+      const n = (s) => mine.filter((t) => t.status === s).length;
+      return `<div class="card person">
+        <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${mine.length ? Math.round((done / mine.length) * 100) : 0}%`, { ink: "#10201c", fs: 9 })}
+          <div><div class="nm">${esc(m.name)}</div><div class="rl">${esc(m.role || "")}</div>${m.github ? `<a class="hint" href="https://github.com/${esc(m.github)}" target="_blank" rel="noopener">@${esc(m.github)}</a>` : ""}</div></div>
+        <div class="pstats"><div><b>${done}</b><span>Xong</span></div><div><b>${n("doing") + n("review") + n("blocked")}</b><span>Đang làm</span></div><div><b>${n("todo")}</b><span>Cần làm</span></div></div>
+        <div class="sub-h">Việc đang mở</div>
+        <div>${open.map((t) => taskCard(t, { status: true })).join("") || '<div class="empty">Không còn task mở.</div>'}</div>
+        <div class="sub-h">Cập nhật gần nhất</div>
+        <div class="feed">${logs.map((l) => `<div class="item"><div><div class="when">${rel(l.date)}${l.task ? ` · <span class="id">${esc(l.task)}</span>` : ""}</div><div class="txt">${linkify(l.text)}</div></div></div>`).join("") || '<div class="empty">Chưa có.</div>'}</div>
       </div>`;
     }).join("")}</div>`;
   }
 
+  // ---------- calendar ----------
   function renderTimeline() {
-    const today = todayStr();
-    const days = {};
-    visibleTasks().filter((t) => t.due).forEach((t) => (days[t.due] = days[t.due] || { t: [], m: [] }).t.push(t));
-    S.team.milestones.forEach((m) => (days[m.date] = days[m.date] || { t: [], m: [] }).m.push(m));
-    if (!days[today]) days[today] = { t: [], m: [] };
-    $("#view-timeline").innerHTML = `<div class="card"><div class="tl">${Object.keys(days).sort().map((d) => `
-      <div class="day ${d === today ? "today" : ""}">${fmtFull(d)}${d === today ? "<br><small>hôm nay</small>" : ""}</div>
-      <div class="items">${days[d].m.map((m) => `<div class="ms">🏁 ${esc(m.title)}</div>`).join("")}${days[d].t.sort(sortTasks).map((t) => taskCard(t)).join("") || (days[d].m.length ? "" : '<div class="empty">—</div>')}</div>`).join("")}
-    </div></div>`;
+    const today = todayStr(), days = {};
+    const add = (d, k, v) => ((days[d] = days[d] || { t: [], m: [] })[k].push(v));
+    visibleTasks().filter((t) => t.due).forEach((t) => add(t.due, "t", t));
+    S.team.milestones.forEach((m) => add(m.date, "m", m));
+    const chip = (t) => `<div class="cchip${t.status === "done" ? " done" : ""}${isLate(t) ? " late" : ""}" data-task="${esc(t.id)}"><span class="sdot" style="--s:${esc(member(t.owner).color)}"></span><span class="tt"><b>${esc(t.id)}</b> ${esc(t.title)}</span></div>`;
+    const msChip = (m) => `<div class="mschip">⚑ ${esc(shortMs(m.title))}</div>`;
+    const keys = Object.keys(days).sort();
+    const firstMonth = today.slice(0, 7), lastMonth = (keys[keys.length - 1] || today).slice(0, 7);
+    let months = "", y = +firstMonth.slice(0, 4), mo = +firstMonth.slice(5, 7);
+    while (`${y}-${pad(mo)}` <= lastMonth) {
+      const key = `${y}-${pad(mo)}`, inMonth = keys.filter((k) => k.startsWith(key));
+      if (inMonth.length || key === firstMonth) {
+        const lead = (new Date(y, mo - 1, 1).getDay() + 6) % 7, dim = new Date(y, mo, 0).getDate();
+        // Build week rows; only weeks with items, today's week and the next one are drawn, gaps fold into one thin row.
+        const slots = [...Array(lead).fill(null), ...Array.from({ length: dim }, (_, i) => `${key}-${pad(i + 1)}`)];
+        while (slots.length % 7) slots.push(null);
+        const soon = addDays(today, 13);
+        let cells = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w) => `<div class="wd">${w}</div>`).join(""), folded = false;
+        for (let r = 0; r < slots.length; r += 7) {
+          const wk = slots.slice(r, r + 7), real = wk.filter(Boolean);
+          const keep = real.some((d) => days[d]) || real.some((d) => d >= today && d <= soon) && real[real.length - 1] >= today;
+          if (!keep) { if (!folded) cells += `<div class="gap" title="Các tuần không có hạn">⋯</div>`; folded = true; continue; }
+          folded = false;
+          wk.forEach((d, i) => {
+            if (!d) { cells += `<div class="d out"></div>`; return; }
+            const it = days[d] || { t: [], m: [] }, ts = it.t.sort(sortTasks);
+            cells += `<div class="d${d < today ? " past" : ""}${d === today ? " today" : ""}${i >= 5 ? " wk" : ""}"><span class="n">${+d.slice(8)}${d === today ? " · hôm nay" : ""}</span>${it.m.map(msChip).join("")}${ts.slice(0, 3).map(chip).join("")}${ts.length > 3 ? `<span class="hint">+${ts.length - 3} task</span>` : ""}</div>`;
+          });
+        }
+        const cnt = inMonth.reduce((a, k) => a + days[k].t.length, 0), mss = inMonth.flatMap((k) => days[k].m.map((m) => shortMs(m.title)));
+        months += `<div class="month"><h2>Tháng ${mo}/${y}<span class="hint">${[cnt ? `${cnt} hạn task` : "", mss.length ? `mốc: ${mss.join(", ")}` : ""].filter(Boolean).map(esc).join("; ")}</span></h2><div class="cal">${cells}</div></div>`;
+      }
+      if (++mo > 12) { mo = 1; y++; }
+    }
+    const agenda = keys.filter((d) => d >= addDays(today, -3)).map((d) => `<div class="ag-day${d === today ? " today" : ""}"><div class="dd">${+d.slice(8)}<small>${wd(d)}, th ${+d.slice(5, 7)}</small></div><div class="its">${days[d].m.map(msChip).join("")}${days[d].t.sort(sortTasks).map(chip).join("")}</div></div>`).join("");
+    $("#view-timeline").innerHTML = `<div class="cal-wrap">${months}</div><div class="agenda card">${agenda || '<div class="empty">Chưa có hạn nào.</div>'}</div>`;
   }
 
-  function feedHtml(limit) {
-    const items = [
-      ...S.log.filter((l) => !S.filter || l.member === S.filter).map((l) => ({ when: l.date, html: `${avatar(l.member)}<div><b>${esc(member(l.member).name)}</b>${l.task ? ` <span class="id">${esc(l.task)}</span>` : ""}<div>${esc(l.text)}</div><div class="when">${fmtFull(l.date)}</div></div>` })),
-      ...(S.filter ? [] : S.commits.map((c) => ({ when: (c.commit.author.date || "").slice(0, 10), html: `<span class="avatar" style="--c:#475569">⎇</span><div><span class="commit">${esc(c.commit.message.split("\n")[0])}</span><div class="when">${esc(c.commit.author.name)} · ${new Date(c.commit.author.date).toLocaleString("vi-VN")} · <a href="${esc(c.html_url)}" target="_blank">${esc(c.sha.slice(0, 7))}</a></div></div>` }))),
-    ].sort((a, b) => b.when.localeCompare(a.when));
-    return items.slice(0, limit || 999).map((i) => `<div class="item">${i.html}</div>`).join("") || '<div class="empty">Chưa có hoạt động.</div>';
+  // ---------- log ----------
+  function feedList(kind) {
+    const logs = kind === "commit" ? [] : S.log.filter((l) => !S.filter || l.member === S.filter).map((l) => ({ day: l.date, t: l.date + "T99", html: `${avatar(l.member)}<div><b>${esc(member(l.member).name)}</b>${l.task ? ` <span class="id">${esc(l.task)}</span>` : ""}<div class="txt">${linkify(l.text)}</div><div class="when">${rel(l.date)}</div></div>` }));
+    const commits = kind === "log" || S.filter ? [] : S.commits.map((c) => {
+      const dt = new Date(c.commit.author.date);
+      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `<span class="avatar" style="--c:#5a6a66" title="commit">⎇</span><div><div class="commit">${esc(c.commit.message.split("\n")[0])}</div><div class="when">${esc(c.commit.author.name)}, ${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))} · <a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.sha.slice(0, 7))}</a></div></div>` };
+    });
+    return [...logs, ...commits].sort((a, b) => b.t.localeCompare(a.t));
   }
-  function renderLog() { $("#view-log").innerHTML = `<div class="card feed"><h2>Nhật ký nhóm + commit</h2>${feedHtml()}</div>`; }
+  const feedItems = (limit) => feedList("all").slice(0, limit).map((i) => `<div class="item">${i.html}</div>`);
+  function renderLog() {
+    const k = S.logKind || "all", list = feedList(k);
+    let out = "", day = "";
+    list.forEach((i) => { if (i.day !== day) { day = i.day; out += `<div class="daygrp">${wd(day)} ${fmtFull(day)}<span>${rel(day) !== fmtFull(day) ? rel(day) : ""}</span></div>`; } out += `<div class="item">${i.html}</div>`; });
+    $("#view-log").innerHTML = `<div class="card">
+      <div class="card-h"><h2>Nhật ký nhóm và commit</h2><div class="seg" role="group">${[["all", "Tất cả"], ["log", "Cập nhật"], ["commit", "Commit"]].map(([v, l]) => `<button data-kind="${v}" class="${v === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+      <div class="feed">${out || '<div class="empty">Chưa có hoạt động.</div>'}</div></div>`;
+  }
 
+  function renderChrome() {
+    const [name, ...rest] = String(S.team.project || "").split(/\s+[–-]\s+/);
+    $("#projectName").textContent = name;
+    $("#projectSub").textContent = rest.join(" – ");
+    const today = todayStr(), nm = S.team.milestones.slice().sort((a, b) => a.date.localeCompare(b.date)).find((m) => m.date >= today);
+    $("#nextMilestone").innerHTML = nm ? `<b>${dayDiff(nm.date, today)}</b><span>ngày tới ${esc(lc1(shortMs(nm.title)))}</span><small>${fmtFull(nm.date)}</small>` : "";
+    $("#filterChips").innerHTML = `<button class="fchip ${S.filter ? "" : "on"}" data-filter="">Cả nhóm</button>` + S.team.members.map((m) => `<button class="fchip ${S.filter === m.id ? "on" : ""}" data-filter="${esc(m.id)}">${avatar(m.id)}${esc(m.name)}</button>`).join("");
+    $("#btnSettings").innerHTML = token() ? `<i class="on"></i><span>Đã kết nối GitHub<small>${me() ? esc(member(me()).name) : "chưa chọn tên"}</small></span>` : `<i></i><span>Chỉ xem<small>Bấm để kết nối GitHub</small></span>`;
+    $("#repoLink").innerHTML = repo() ? `<a href="https://github.com/${esc(repo())}" target="_blank" rel="noopener">${esc(repo())}</a>` : "";
+  }
   function renderAll() {
-    $("#projectName").textContent = S.team.project;
-    const nm = S.team.milestones.find((m) => m.date >= todayStr());
-    $("#nextMilestone").textContent = nm ? `Mốc tới: ${nm.title} · còn ${dayDiff(nm.date, todayStr())} ngày` : "";
-    const sel = $("#filterMember");
-    sel.innerHTML = `<option value="">Cả nhóm</option>` + S.team.members.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
-    sel.value = S.filter;
-    $("#repoLink").innerHTML = repo() ? ` · <a href="https://github.com/${esc(repo())}" target="_blank">${esc(repo())}</a>` : "";
+    renderChrome();
     renderOverview(); renderBoard(); renderPeople(); renderTimeline(); renderLog();
   }
 
@@ -252,7 +384,7 @@
       <form class="form" id="taskForm">
         <label class="full">Tiêu đề<input name="title" required value="${esc(t.title)}"></label>
         <label class="full">Mô tả / tiêu chí xong<textarea name="description" rows="4">${esc(t.description)}</textarea></label>
-        ${cl.length ? `<div class="full checklist"><div class="hint"><b>Các bước (${cl.filter((c) => c.done).length}/${cl.length})</b>${token() ? " · tick là lưu ngay" : " · kết nối GitHub ở ⚙︎ để tick"}</div>${cl.map((c, i) => `<label class="ck"><input type="checkbox" data-ci="${i}" ${c.done ? "checked" : ""} ${token() ? "" : "disabled"}><span>${i + 1}. ${linkify(c.text)}</span></label>`).join("")}</div>` : ""}
+        ${cl.length ? `<div class="full checklist"><div class="hint"><b>Các bước (${cl.filter((c) => c.done).length}/${cl.length})</b>${token() ? " · tick là lưu ngay" : " · kết nối GitHub (nút Chỉ xem ở thanh bên) để tick"}</div>${cl.map((c, i) => `<label class="ck"><input type="checkbox" data-ci="${i}" ${c.done ? "checked" : ""} ${token() ? "" : "disabled"}><span>${i + 1}. ${linkify(c.text)}</span></label>`).join("")}</div>` : ""}
         <label>Người phụ trách<select name="owner">${memberOptions(t.owner)}</select></label>
         <label>Trạng thái<select name="status">${STATUSES.map(([s, l]) => `<option value="${s}" ${s === t.status ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>Ưu tiên<select name="priority">${Object.entries(PRIO_LABEL).map(([k, l]) => `<option value="${k}" ${k === t.priority ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -262,7 +394,7 @@
         <label class="full">Tags (cách nhau dấu phẩy)<input name="tags" value="${esc((t.tags || []).join(", "))}"></label>
       </form>
       ${logs.length ? `<h2 style="margin-top:14px">Cập nhật của task</h2><div class="feed">${logs.map((l) => `<div class="item">${avatar(l.member)}<div>${esc(l.text)}<div class="when">${fmtFull(l.date)}</div></div></div>`).join("")}</div>` : ""}
-      ${token() ? "" : `<p class="hint">Chế độ chỉ xem. Bấm ⚙︎ để kết nối GitHub nếu muốn lưu trực tiếp, hoặc nhờ AI agent sửa <code>data/tasks.json</code>.</p>`}
+      ${token() ? "" : `<p class="hint">Chế độ chỉ xem. Bấm nút "Chỉ xem" ở thanh bên để kết nối GitHub nếu muốn lưu trực tiếp, hoặc nhờ AI agent sửa <code>data/tasks.json</code>.</p>`}
       <div class="row">${!isNew && token() ? `<button class="danger" id="btnDel">Xoá</button><span style="flex:1"></span>` : ""}<button data-close>Đóng</button>${token() ? `<button class="primary" id="btnSave">Lưu</button>` : ""}</div>`);
     const save = $("#btnSave");
     if (save) save.onclick = () => {
@@ -361,16 +493,46 @@
   }
 
   // ---------- events ----------
+  function go(view) {
+    const b = document.querySelector(`.tabs button[data-view="${view}"]`);
+    if (!b) return;
+    document.querySelectorAll(".tabs button").forEach((x) => { x.classList.toggle("active", x === b); x.toggleAttribute("aria-current", x === b); });
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+    $("#viewTitle").textContent = b.textContent.trim();
+    document.title = `${b.textContent.trim()} · AisleBeam5G`;
+    S.view = view;
+  }
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
-    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
-    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + b.dataset.view));
-    S.view = b.dataset.view; location.hash = b.dataset.view;
+    go(b.dataset.view); location.hash = b.dataset.view;
+    if (matchMedia("(max-width:760px)").matches) b.scrollIntoView({ inline: "center", block: "nearest" });
+    window.scrollTo({ top: 0 });
   }));
   document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-goto]");
+    if (g) { e.preventDefault(); const b = document.querySelector(`.tabs button[data-view="${g.dataset.goto}"]`); if (b) b.click(); return; }
+    const f = e.target.closest("[data-filter]");
+    if (f) { S.filter = f.dataset.filter; renderAll(); return; }
+    const k = e.target.closest("#view-log [data-kind]");
+    if (k) { S.logKind = k.dataset.kind; renderLog(); return; }
     const el = e.target.closest("[data-task]");
-    if (el && !modal.contains(el)) taskForm(S.tasks.find((t) => t.id === el.dataset.task));
+    if (el && !modal.contains(el)) { hideTip(); taskForm(S.tasks.find((t) => t.id === el.dataset.task)); }
   });
-  $("#filterMember").addEventListener("change", (e) => { S.filter = e.target.value; renderAll(); });
+  // Tooltip for roadmap stops and calendar chips
+  const tip = $("#tip");
+  const hideTip = () => tip.classList.add("hidden");
+  document.addEventListener("mouseover", (e) => {
+    const el = e.target.closest(".stop[data-task],.lchip[data-task],.cchip[data-task]");
+    if (!el) return hideTip();
+    const t = S.tasks.find((x) => x.id === el.dataset.task);
+    if (!t) return hideTip();
+    tip.innerHTML = `<b>${esc(t.id)} · ${esc(t.title)}</b>${esc(member(t.owner).name)}, <span class="status st-${esc(t.status)}">${STATUS_LABEL[t.status] || ""}</span>${t.due ? `, hạn ${fmtFull(t.due)}` : ""}${t.status !== "done" && +t.progress ? `, ${+t.progress}%` : ""}${isLate(t) ? ` <span class="pill overdue">trễ ${dayDiff(todayStr(), t.due)} ngày</span>` : ""}`;
+    tip.classList.remove("hidden");
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = r.left + r.width / 2 - w / 2, y = r.bottom + 8;
+    if (y + h > innerHeight - 8) y = r.top - h - 8;
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; tip.style.top = y + "px";
+  });
+  window.addEventListener("scroll", hideTip, { passive: true });
   $("#btnNewTask").onclick = () => (token() ? taskForm(null) : settingsForm("Cần kết nối GitHub để tạo task từ web."));
   $("#btnNewLog").onclick = logForm;
   $("#btnSettings").onclick = () => settingsForm();

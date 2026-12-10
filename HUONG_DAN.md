@@ -87,7 +87,7 @@ Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào 
 
 ## E. Sửa trực tiếp trên web (không cần Antigravity)
 
-Bấm ⚙︎ trên web → tạo fine-grained token tại https://github.com/settings/personal-access-tokens/new
+Bấm nút **Chỉ xem** ở góc dưới thanh bên trái (trên điện thoại ở góc trên bên phải) → tạo fine-grained token tại https://github.com/settings/personal-access-tokens/new
 (Resource owner: **BenBen-tech2006**, chỉ chọn repo `aislebeam-tracker`, Permissions → Contents: *Read and write*) → dán vào, chọn tên mình.
 Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhật ký. Mỗi thao tác là 1 commit.
 

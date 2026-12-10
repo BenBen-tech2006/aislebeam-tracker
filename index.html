@@ -4,51 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AisleBeam5G · Bảng tiến độ</title>
+<meta name="claude:search" content="Bảng theo dõi tiến độ của nhóm AisleBeam5G cho cuộc thi REV WIC 2026. Có tổng quan dạng lộ trình tới các mốc cuộc thi, Kanban kéo thả, lịch tháng, nhật ký, trang anten 3D và trợ lý hỏi đáp. Giao diện thanh bên xanh đậm, nền trắng, giống bảng điều hành dự án.">
+<meta name="theme-color" content="#00463c">
+<link rel="preload" href="assets/vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <span class="logo">📡</span>
-    <div>
-      <h1 id="projectName">AisleBeam5G</h1>
-      <div class="sub" id="nextMilestone"></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="#e6f5c8"><ellipse cx="16" cy="13" rx="3.4" ry="10.5"/><ellipse cx="16" cy="13" rx="3" ry="9.5" opacity=".55" transform="rotate(-38 16 24)"/><ellipse cx="16" cy="13" rx="3" ry="9.5" opacity=".55" transform="rotate(38 16 24)"/><rect x="7" y="25" width="18" height="3.2" rx="1.6"/></g></svg>
+      <div class="brand-t"><b id="projectName">AisleBeam5G</b><span id="projectSub">REV WIC 2026</span></div>
     </div>
-  </div>
-  <nav class="tabs">
-    <button data-view="overview" class="active">Tổng quan</button>
-    <button data-view="board">Kanban</button>
-    <button data-view="people">Thành viên</button>
-    <button data-view="antenna">Anten</button>
-    <button data-view="timeline">Lịch</button>
-    <button data-view="log">Nhật ký</button>
-    <button data-view="assistant">🤖 Trợ lý</button>
-  </nav>
-  <div class="actions">
-    <select id="filterMember" title="Lọc theo người"><option value="">Cả nhóm</option></select>
-    <button id="btnNewTask" class="primary">+ Task</button>
-    <button id="btnNewLog">+ Cập nhật</button>
-    <button id="btnSettings" title="Kết nối GitHub để sửa trực tiếp">⚙︎</button>
-  </div>
-</header>
+    <div class="count" id="nextMilestone"></div>
+    <nav class="tabs" aria-label="Các trang">
+      <button data-view="overview" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg><span>Tổng quan</span></button>
+      <button data-view="board"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg><span>Kanban</span></button>
+      <button data-view="people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="8.5" r="2.6"/><path d="M16.5 14.4c2.7-.2 4.4 1.4 5 4.6"/></svg><span>Thành viên</span></button>
+      <button data-view="antenna"><svg viewBox="0 0 24 24"><path d="M12 11v10M9 21h6"/><circle cx="12" cy="9" r="2"/><path d="M8 13a6 6 0 0 1 0-8M16 5a6 6 0 0 1 0 8M5.2 15.8a10 10 0 0 1 0-13.6M18.8 2.2a10 10 0 0 1 0 13.6"/></svg><span>Anten</span></button>
+      <button data-view="timeline"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Lịch</span></button>
+      <button data-view="log"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h8"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Nhật ký</span></button>
+      <button data-view="assistant"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01"/></svg><span>Trợ lý</span></button>
+    </nav>
+    <div class="side-foot">
+      <button id="btnSettings" class="conn" title="Kết nối GitHub để sửa trực tiếp"></button>
+      <span id="repoLink"></span>
+    </div>
+  </aside>
 
-<main>
-  <section id="view-overview" class="view active"></section>
-  <section id="view-board" class="view"></section>
-  <section id="view-people" class="view"></section>
-  <section id="view-antenna" class="view"></section>
-  <section id="view-timeline" class="view"></section>
-  <section id="view-log" class="view"></section>
-  <section id="view-assistant" class="view"></section>
-</main>
+  <div class="main">
+    <header class="bar">
+      <h1 id="viewTitle">Tổng quan</h1>
+      <div class="who" id="filterChips" role="group" aria-label="Lọc theo người"></div>
+      <div class="bar-acts">
+        <button id="btnNewLog" class="ghost">+ Cập nhật</button>
+        <button id="btnNewTask" class="lime">+ Task</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="view-overview" class="view active"></section>
+      <section id="view-board" class="view"></section>
+      <section id="view-people" class="view"></section>
+      <section id="view-antenna" class="view"></section>
+      <section id="view-timeline" class="view"></section>
+      <section id="view-log" class="view"></section>
+      <section id="view-assistant" class="view"></section>
+    </main>
+
+    <footer class="foot">
+      Dữ liệu ở <code>data/*.json</code> trong repo. Sửa trên web (cần token) hoặc nhờ AI agent đọc <code>AGENTS.md</code>.
+    </footer>
+  </div>
+</div>
 
 <div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
 <div id="toast" class="toast hidden"></div>
+<div id="tip" class="tipbox hidden" role="tooltip"></div>
 
-<footer class="foot">
-  Dữ liệu: <code>data/*.json</code> trong repo · sửa bằng web (cần token) hoặc nhờ AI agent đọc <code>AGENTS.md</code>.
-  <span id="repoLink"></span>
-</footer>
 <script src="assets/app.js"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
 <script type="module" src="assets/antenna.js"></script>

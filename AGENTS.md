@@ -100,7 +100,7 @@ Mỗi lần cập nhật: sửa `stage` + `updated`, thêm 1 dòng vào `log` c�
 
 Chatbot riêng của nhóm, chạy bằng Gemini gói miễn phí qua trạm Google Apps Script của nhóm (`proxy/gemini-proxy.gs`, URL ở `data/team.json` → `assistant.proxy`). Khoá Gemini chỉ nằm trong trạm, không bao giờ ghi vào repo; không ai cần nhập khoá. Nó đã đọc task, nhật ký, `antenna.json`, report v7, `ref/README.md`, `AGENTS.md`, `HUONG_DAN.md`, `data/qa.json`.
 - Khi người dùng gõ `/hoi <câu hỏi>` hoặc nhờ "hỏi trợ lý", làm theo `.agent/workflows/hoi.md`.
-- Trợ lý có thể đề xuất cập nhật task/nhật ký; chỉ commit khi bấm **Áp dụng** trên web (cần token GitHub ở ⚙︎).
+- Trợ lý có thể đề xuất cập nhật task/nhật ký; chỉ commit khi bấm **Áp dụng** trên web (cần token GitHub: nút "Chỉ xem / Kết nối GitHub" ở góc dưới thanh bên).
 - Hỏi–đáp đã lưu: `data/qa.json` (mảng, mới nhất ở đầu): `{ "date": "2026-12-10", "member": "tv2", "from": "web|agent", "q": "…", "a": "…", "model": "claude-opus-5-5" }`. Agent được thêm mục vào đây khi người dùng muốn lưu một câu trả lời; không sửa câu trả lời cũ.
 
 ## Prompt mẫu cho người dùng

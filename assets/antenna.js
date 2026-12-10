@@ -200,13 +200,11 @@ async function render() {
     return `${head}<tr><td><span class="id">${esc(s.id)}</span> ${esc(s.name)}</td><td>${esc(s.target)}</td><td>${r ? `<b>${(+r.value).toFixed(2)} ${esc(s.check.unit || "")}</b><div class="hint">${esc(r.src)}</div>` : "—"}</td><td class="hint">${t ? esc(t.txt) : esc(s.theory || "")}</td><td>${st}</td></tr>`;
   }).join("");
   root.innerHTML = `
-  <div class="grid g4">
-    <div class="card stat"><div class="n" style="font-size:16px">${esc(A.stage)}</div><div class="l">Giai đoạn · cập nhật ${fmtD(A.updated)}</div></div>
-    <div class="card stat"><div class="n">${nOk}/${A.specs.length}</div><div class="l">Spec đạt (theo kết quả HFSS/đo)</div></div>
-    <div class="card stat"><div class="n">${nBad}</div><div class="l">Spec chưa đạt</div></div>
-    <div class="card stat"><div class="n">${nNone}</div><div class="l">Spec chưa có dữ liệu</div></div>
+  <div class="card specbar">
+    <div><div class="stg">${esc(A.stage)}</div><div class="hint">Cập nhật ${fmtD(A.updated)} · ${nOk} spec đạt, ${nBad} chưa đạt, ${nNone} chưa có dữ liệu HFSS/đo</div></div>
+    <div class="cells" aria-label="Mức đạt từng spec">${A.specs.map((s, i) => { const r = results[i]; return `<i class="${!r ? "" : r.ok ? "ok" : "bad"}" title="${esc(s.id)} ${esc(s.name)}: ${!r ? "chưa có dữ liệu" : r.ok ? "đạt" : "chưa đạt"}"></i>`; }).join("")}</div>
   </div>
-  <div class="grid g2" style="margin-top:14px">
+  <div class="grid g2" style="margin-top:16px">
     <div class="card"><h2>Cấu trúc 3D ${A.model_stl ? "(file STL từ HFSS)" : "(dựng từ thông số, chưa phải file HFSS)"}</h2>
       <div id="ant3d" class="ant3d"></div>
       <div class="scan"><label>Beam (cổng SP8T) <b id="scanV"></b></label><input id="scanR" type="range" min="0" max="${butlerBetas().length - 1}" step="1" value="${beamIdx}"></div>
@@ -229,17 +227,17 @@ async function render() {
       ${tasks.length ? `<h2 style="margin-top:12px">Task liên quan</h2>${tasks.map((t) => `<div class="mini" data-task="${esc(t.id)}"><span class="id">${esc(t.id)}</span> ${esc(t.title)} · <span class="status st-${esc(t.status)}">${t.progress || 0}%</span></div>`).join("")}` : ""}
     </div>
   </div>
-  <div class="card" style="margin-top:14px"><h2>Spec và mức đạt</h2>
+  <div class="card" style="margin-top:16px"><h2>Spec và mức đạt</h2>
     <div style="overflow-x:auto"><table class="spec"><thead><tr><th>Tiêu chí</th><th>Mục tiêu</th><th>Kết quả HFSS / đo</th><th>Ước tính lý thuyết</th><th>Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="hint">"Đạt/Chưa đạt" chỉ tính từ kết quả HFSS hoặc đo thật. Cột lý thuyết để tham khảo, không dùng để chấm.</p>
   </div>
-  <div class="grid g2" style="margin-top:14px">
+  <div class="grid g2" style="margin-top:16px">
     <div class="card"><h2>8 beam Butler, mặt cắt ngang (lý thuyết)</h2><div id="cutChart" class="chart"></div></div>
     ${A.charts.length ? "" : `<div class="card"><h2>Kết quả HFSS</h2><div class="empty">Chưa có file kết quả. Xuất CSV từ HFSS (Results → chuột phải report → Export → .csv), bỏ vào <code>data/antenna/</code> rồi nhờ agent: "thêm kết quả HFSS này vào trang Anten" (xem AGENTS.md).</div></div>`}
     ${A.charts.map((c, i) => `<div class="card"><h2>${esc(c.title)}</h2><div id="hchart${i}" class="chart"></div>${c.note ? `<p class="hint">${esc(c.note)}</p>` : ""}</div>`).join("")}
   </div>
-  ${A.images.length ? `<div class="card" style="margin-top:14px"><h2>Hình từ HFSS</h2><div class="grid g3">${A.images.map((im) => `<figure class="fig"><a href="${esc(im.file)}" target="_blank"><img src="${esc(im.file)}" alt="${esc(im.caption)}" loading="lazy"></a><figcaption>${esc(im.caption)}</figcaption></figure>`).join("")}</div></div>` : ""}
-  <div class="card feed" style="margin-top:14px"><h2>Nhật ký thiết kế</h2>${(A.log || []).slice().sort((a, b) => b.date.localeCompare(a.date)).map((l) => `<div class="item"><div><span class="when">${fmtD(l.date)} · ${esc(l.member)}</span><div>${esc(l.text)}</div></div></div>`).join("")}</div>`;
+  ${A.images.length ? `<div class="card" style="margin-top:16px"><h2>Hình từ HFSS</h2><div class="grid g3">${A.images.map((im) => `<figure class="fig"><a href="${esc(im.file)}" target="_blank"><img src="${esc(im.file)}" alt="${esc(im.caption)}" loading="lazy"></a><figcaption>${esc(im.caption)}</figcaption></figure>`).join("")}</div></div>` : ""}
+  <div class="card feed" style="margin-top:16px"><h2>Nhật ký thiết kế</h2>${(A.log || []).slice().sort((a, b) => b.date.localeCompare(a.date)).map((l) => `<div class="item"><div><span class="when">${fmtD(l.date)} · ${esc(l.member)}</span><div>${esc(l.text)}</div></div></div>`).join("")}</div>`;
 
   // 3D
   const host = document.getElementById("ant3d");

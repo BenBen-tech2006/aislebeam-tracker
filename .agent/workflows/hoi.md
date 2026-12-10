@@ -15,7 +15,7 @@ Trợ lý ở tab **🤖 Trợ lý** của tracker đã đọc sẵn: task, nh�
    Nếu chạy được JavaScript trong trang: `await window.ABT_ASK("câu hỏi")` trả về `{ text, actions }` (hoặc `{ error }`).
 5. Đọc câu trả lời (phần `.body` của `.msg.bot` cuối) và tóm tắt cho người dùng trong chat Antigravity, giữ nguyên số liệu và nguồn mà trợ lý ghi.
 6. Nếu có khung **Đề xuất cập nhật bảng tiến độ**: cho người dùng xem từng đề xuất và hỏi có áp dụng không.
-   - Đồng ý và trình duyệt đã có token GitHub (⚙︎): bấm **Áp dụng** (hoặc **Áp dụng tất cả**). Sau đó `git pull --rebase origin main` trong repo trước khi sửa gì khác.
+   - Đồng ý và trình duyệt đã có token GitHub (nút "Đã kết nối GitHub" ở thanh bên): bấm **Áp dụng** (hoặc **Áp dụng tất cả**). Sau đó `git pull --rebase origin main` trong repo trước khi sửa gì khác.
    - Trình duyệt chưa có token: tự sửa `data/*.json` theo `AGENTS.md` (pull → sửa → `python scripts/validate.py` → commit → push).
 7. Hỏi tiếp trong cùng cuộc trò chuyện: gõ vào `#ask-input` rồi bấm **Gửi**, trợ lý nhớ các câu trước. Đổi chủ đề hẳn thì bấm **Cuộc trò chuyện mới** (nạp lại dữ liệu mới nhất).
 8. Câu trả lời có ích cho cả nhóm (cách làm, số liệu chốt): bấm **📌 Lưu vào hỏi–đáp** để ghi vào `data/qa.json`.

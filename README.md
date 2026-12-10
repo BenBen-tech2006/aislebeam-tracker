@@ -6,20 +6,21 @@ Mảng anten 2×8 beam steering 3.6–4.0 GHz cho kho tự động hoá có AGV.
 Mốc: nộp vòng 1 **31/12/2026** · bán kết 27/02/2027 · chung kết 27/03/2027.
 
 ## Web có gì
-- **Tổng quan:** % tiến độ, task trễ, đếm ngược mốc, ai đang làm gì, hoạt động gần đây (nhật ký + commit).
+Thanh bên trái để chuyển trang, thanh trên để lọc theo người và thêm task/cập nhật; nút **Chỉ xem / Đã kết nối GitHub** ở góc dưới thanh bên.
+- **Tổng quan:** đếm ngược tới mốc tiếp theo, đường các mốc cuộc thi, lộ trình task của từng người theo hạn (rê chuột xem chi tiết, bấm để mở), thẻ từng thành viên, hạn 7 ngày tới, hoạt động gần đây.
 - **Kanban:** 5 cột Cần làm / Đang làm / Chờ duyệt / Bị chặn / Xong, kéo thả để đổi trạng thái.
 - **Thành viên:** task mở và cập nhật gần nhất của từng người.
-- **Lịch:** task xếp theo hạn, xen các mốc cuộc thi.
-- **Nhật ký:** toàn bộ cập nhật hằng ngày + commit.
+- **Lịch:** lịch tháng (điện thoại: danh sách theo ngày), task theo hạn và các mốc cuộc thi.
+- **Nhật ký:** cập nhật hằng ngày + commit, nhóm theo ngày, lọc Tất cả / Cập nhật / Commit.
 - **Anten:** mô hình 3D, spec Đạt/Chưa đạt, đồ thị lý thuyết và HFSS.
-- **🤖 Trợ lý:** chatbot của dự án (Gemini miễn phí qua trạm Apps Script `proxy/`, không ai cần nhập khoá) đã đọc task, nhật ký, tab Anten, report v7; đề xuất cập nhật tiến độ, bấm Áp dụng mới lưu. Antigravity dùng qua `/hoi` (`.agent/workflows/hoi.md`).
+- **Trợ lý:** chatbot của dự án (Gemini miễn phí qua trạm Apps Script `proxy/`, không ai cần nhập khoá) đã đọc task, nhật ký, tab Anten, report v7; đề xuất cập nhật tiến độ, bấm Áp dụng mới lưu. Antigravity dùng qua `/hoi` (`.agent/workflows/hoi.md`).
 
 ## 2 cách cập nhật
 
 **1. Nhờ AI (Antigravity…)** – clone repo, mở trong Antigravity, prompt kiểu
 "Tôi là tv2, T-003 xong 50%, ghi log…". Agent đọc `AGENTS.md`, sửa `data/*.json`, chạy kiểm tra, commit và push.
 
-**2. Ngay trên web** – bấm ⚙︎, dán fine-grained token (chỉ repo này, quyền *Contents: Read and write*), chọn mình là ai. Sau đó tạo/sửa task, kéo thả Kanban, đăng cập nhật; mỗi thao tác là một commit.
+**2. Ngay trên web** – bấm nút **Chỉ xem** ở góc dưới thanh bên, dán fine-grained token (chỉ repo này, quyền *Contents: Read and write*), chọn mình là ai. Sau đó tạo/sửa task, kéo thả Kanban, đăng cập nhật; mỗi thao tác là một commit.
 
 ## Cấu trúc
 ```
