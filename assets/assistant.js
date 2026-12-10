@@ -117,6 +117,7 @@ Cách trả lời:
 - Khi hỏi về cách làm (HFSS, code, firmware), đưa các bước cụ thể dùng được ngay, gắn với thông số của dự án.
 - Khi người hỏi là AI agent (dòng đầu tin nhắn ghi "agent"), trả lời dạng thực thi được: file nào, trường nào, giá trị nào, lệnh nào; theo đúng quy trình trong AGENTS.md (pull trước khi sửa, validate, commit, push). Agent có quyền sửa repo trực tiếp nên không cần khối action trừ khi họ nhờ.
 - Không bao giờ hỏi, ghi lại hay nhắc tới token GitHub hoặc khoá API của ai.
+- Không dùng LaTeX hay ký hiệu $…$ (web không hiển thị được): viết số và đơn vị dạng chữ thường, ví dụ x = 11.35 m, ≤ −13 dB, λ/2.
 
 Đề xuất thay đổi bảng tiến độ:
 Khi người hỏi nhờ cập nhật tiến độ (đổi trạng thái/% task, tick checklist, ghi nhật ký, tạo task), viết câu trả lời ngắn rồi đặt ở CUỐI một hoặc nhiều khối đúng định dạng sau, mỗi khối một JSON:
@@ -286,13 +287,14 @@ async function proxy(payload, signal) {
 // Xếp hạng model: ưu tiên bản free (Flash, Hydrogen), bỏ model ảnh/âm thanh/embedding, đẩy bản chỉ-trả-phí xuống cuối.
 function rankGemini(list) {
   const ver = (id) => parseFloat((id.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1]);
-  const score = (m) => (m.paid ? -10 : 0) + (/hydrogen/i.test(m.id) ? 3 : 0) + (/flash/i.test(m.id) && !/lite/i.test(m.id) ? 2 : 0)
-    + (/lite/i.test(m.id) ? 1 : 0) + (/gemma/i.test(m.id) ? -2 : 0) + (/preview|exp/i.test(m.id) ? -0.5 : 0);
+  // Đo thực tế 10/12/2026: gemini-3.8-flash trả lời ~14 s với ngữ cảnh 23k token; gemini-4-hydrogen treo > 2 phút.
+  const score = (m) => (m.paid ? -10 : 0) + (/flash/i.test(m.id) && !/lite/i.test(m.id) ? 3 : 0) + (/lite/i.test(m.id) ? 1.5 : 0)
+    + (/hydrogen/i.test(m.id) ? 1 : 0) + (/gemma/i.test(m.id) ? -2 : 0) + (/preview|exp|latest/i.test(m.id) ? -0.5 : 0);
   return list.sort((a, b) => score(b) - score(a) || ver(b.id) - ver(a.id) || a.id.localeCompare(b.id));
 }
 async function listGeminiModels(k) {
   const j = k ? await (await gfetch("/models?pageSize=500", {}, k)).json() : await proxy({ op: "models" });
-  const skip = /embed|imagen|image|tts|audio|live|veo|aqa|learnlm|robotics|computer-use|transcri|lyria|genie/i;
+  const skip = /embed|imagen|image|tts|audio|live|veo|aqa|learnlm|robotics|computer-use|transcri|lyria|genie|banana|antigravity|deep-research|omni|customtools/i;
   const list = (j.models || [])
     .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent") && !skip.test(m.name))
     .map((m) => ({ id: m.name.replace(/^models\//, ""), label: m.displayName || m.name, paid: /carbon|argon|neon|[-.]pro\b|pro-preview/i.test(m.name) }));
@@ -606,9 +608,12 @@ function mount() {
   if (mode() === "none") showSettings("Nhóm chưa cài trạm trợ lý nên chưa hỏi được bằng khoá chung.");
 }
 
-window.ABT_ASK = (q) => send(q);
+let mounted;
+const ready = new Promise((r) => { mounted = r; });
+window.ABT_ASK = async (q) => { await ready; return send(q); };
 
 (async () => {
   try { await waitData(); } catch (_) { return; }
   mount();
+  mounted();
 })();
