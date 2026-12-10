@@ -1,0 +1,16 @@
+# Chạy:  cd system/sim-agv && docker compose up --build
+# Có sẵn broker của W5:  MQTT_HOST=<host> docker compose up --build sim   (bỏ dịch vụ broker)
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883", "9001:9001"]       # 9001 = MQTT over WebSocket cho dashboard
+    volumes: ["./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+  sim:
+    build: { context: ../.., dockerfile: system/sim-agv/Dockerfile }
+    environment:
+      MQTT_HOST: ${MQTT_HOST:-broker}
+      MQTT_PORT: ${MQTT_PORT:-1883}
+    # --emit-fused: tự phát fused + kpi khi chưa có ingest W5; có W5 thì bỏ cờ này
+    command: ["run", "--scenario", "scenarios/demo.json", "--emit-fused"]
+    depends_on: [broker]
+    restart: unless-stopped
