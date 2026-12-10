@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-10",
-  "stage": "v7: mảng 2×8 + Butler 8×8 + SP8T, đồng bộ gNB (NCR). Chưa có kết quả HFSS",
+  "stage": "v7 + phương án B: Butler 8×8 + π-pad taper 4 cột biên + SP8T. Chưa có kết quả HFSS",
   "related_tasks": [
     "T-003",
     "T-004",
@@ -8,7 +8,7 @@
     "T-013"
   ],
   "design": {
-    "note": "Theo report v7 (09/12/2026). Kích thước patch/khe khí là giá trị khởi đầu, sẽ thay bằng giá trị tối ưu từ HFSS.",
+    "note": "Theo report v7 + phương án B (Ben chọn 10/12): π-pad −1.9 dB trên 4 cổng ra Butler nối cột 1, 2, 7, 8 để hạ sidelobe. Kích thước patch/khe khí là giá trị khởi đầu, sẽ thay bằng giá trị tối ưu từ HFSS.",
     "f_low_ghz": 3.6,
     "f_high_ghz": 4.0,
     "f0_ghz": 3.8,
@@ -30,7 +30,17 @@
       "butler_n": 8,
       "switch": "SP8T",
       "scan_plane": "phương ngang (8 cột nối 8 cổng ra Butler)",
-      "mount": "tường đầu dãy kệ, cao 9.5 m, chúc xuống 25°"
+      "mount": "tường đầu dãy kệ, cao 9.5 m, chúc xuống 25°",
+      "taper": [
+        0.8,
+        0.8,
+        1,
+        1,
+        1,
+        1,
+        0.8,
+        0.8
+      ]
     },
     "element_pattern_q": 1.2
   },
@@ -83,11 +93,11 @@
     {
       "id": "M2",
       "group": "Mảng 2×8",
-      "name": "Gain beam trong (±7.6°)",
-      "target": "≥ 17.9 dBi",
+      "name": "Gain beam trong (±7.6°), có taper B",
+      "target": "≥ 16.9 dBi (v7 17.9 − 1.0 do taper)",
       "check": {
         "rule": "manual",
-        "limit": 17.9,
+        "limit": 16.9,
         "dir": "min",
         "unit": "dBi"
       },
@@ -96,11 +106,11 @@
     {
       "id": "M3",
       "group": "Mảng 2×8",
-      "name": "Gain beam ±41.1°",
-      "target": "≥ 14.2 dBi",
+      "name": "Gain beam ±41.1°, có taper B",
+      "target": "≥ 13.3 dBi (v7 14.2 − 0.9 do taper)",
       "check": {
         "rule": "manual",
-        "limit": 14.2,
+        "limit": 13.3,
         "dir": "min",
         "unit": "dBi"
       },
@@ -138,7 +148,7 @@
     {
       "id": "M6",
       "group": "Mảng 2×8",
-      "name": "Sidelobe",
+      "name": "Sidelobe 6 beam trong",
       "target": "≤ −13 dB",
       "check": {
         "rule": "manual",
@@ -246,6 +256,21 @@
       }
     },
     {
+      "id": "B8",
+      "group": "Butler + SP8T",
+      "name": "π-pad taper ở 4 cột biên (1, 2, 7, 8)",
+      "target": "−1.9 ± 0.3 dB, lệch pha ≤ 5°",
+      "check": {
+        "rule": "manual",
+        "limit": [
+          1.6,
+          2.2
+        ],
+        "dir": "range",
+        "unit": "dB"
+      }
+    },
+    {
       "id": "C1",
       "group": "Đồng bộ gNB",
       "name": "Sai lệch thời điểm đổi beam so với biên slot",
@@ -312,6 +337,11 @@
   "charts": [],
   "images": [],
   "log": [
+    {
+      "date": "2026-12-10",
+      "member": "ben",
+      "text": "Chọn phương án B: thêm π-pad −1.9 dB ở 4 cột biên (1, 2, 7, 8). Lý thuyết: SLL 6 beam trong −13.3 dB (v7 −10.4 dB), gain −1.0 dB, HPBW 14.1–17.4°. Hạ spec gain còn ≥ 16.9 dBi (±7.6°) và ≥ 13.3 dBi (±41.1°). Tổng suy hao mạch 4.5 → ~5.4 dB, cần chạy lại ray tracing (T-014)."
+    },
     {
       "date": "2026-12-10",
       "member": "ben",

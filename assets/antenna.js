@@ -69,7 +69,7 @@ function pattern(thetaDeg, phiDeg, beta, fGHz) {
   if (Math.cos(th) <= 0) return 0;
   const u = Math.sin(th) * Math.cos(ph), v = Math.sin(th) * Math.sin(ph);
   let re = 0, im = 0;
-  for (let n = 0; n < ar.nx; n++) { const a = k * ar.dx_mm * n * u + n * beta; re += Math.cos(a); im += Math.sin(a); }
+  for (let n = 0; n < ar.nx; n++) { const w = ar.taper ? ar.taper[n] : 1, a = k * ar.dx_mm * n * u + n * beta; re += w * Math.cos(a); im += w * Math.sin(a); }
   let ry = 0, iy = 0;
   for (let m = 0; m < ar.ny; m++) { ry += Math.cos(k * ar.dy_mm * m * v); iy += Math.sin(k * ar.dy_mm * m * v); }
   const af = Math.hypot(re, im) * Math.hypot(ry, iy) / (ar.nx * ar.ny);
@@ -86,17 +86,18 @@ function theory() {
   const beams = betas.map((b, idx) => { const c = cut(b, f0), pk = Math.max(...c.ys), i0 = c.ys.indexOf(pk); return { b, idx, c, pk, ang: beamAngle(b, f0), i0 }; }).sort((p, q) => p.ang - q.ang);
   const N = beams.length, inner = beams.slice(1, N - 1), elemG = 8, arr = 10 * Math.log10(ar.nx * ar.ny);
   const hpbw = inner.map((B) => { let l = B.i0, r = B.i0; while (l > 0 && B.c.ys[l] > B.pk - 3) l--; while (r < B.c.ys.length - 1 && B.c.ys[r] > B.pk - 3) r++; return (r - l) * 0.25; });
-  const xo = []; for (let i = 1; i < N - 2; i++) { const m = (beams[i].ang + beams[i + 1].ang) / 2; xo.push(at(beams[i].c, m) - beams[i].pk); }
+  // crossover: level where adjacent patterns intersect, relative to the higher of the two peaks
+  const xo = []; for (let i = 1; i < N - 2; i++) { const a = beams[i], b = beams[i + 1]; let j0 = a.i0, best = Infinity; for (let j = a.i0; j <= b.i0; j++) { const d = Math.abs(a.c.ys[j] - b.c.ys[j]); if (d < best) { best = d; j0 = j; } } xo.push(a.c.ys[j0] - Math.max(a.pk, b.pk)); }
   const sl = inner.map((B) => { const ys = B.c.ys; let l = B.i0, r = B.i0; while (l > 0 && ys[l - 1] < ys[l]) l--; while (r < ys.length - 1 && ys[r + 1] < ys[r]) r++; return Math.max(...ys.slice(0, l), ...ys.slice(r + 1)) - B.pk; });
   const g = (ang) => { const B = beams.reduce((p, q) => (Math.abs(q.ang - ang) < Math.abs(p.ang - ang) ? q : p)); return elemG + arr + B.pk; };
   const dl = ar.dx_mm / (299.792458 / d.f_high_ghz);
   return {
     beams,
-    gain_in: { txt: `≈ ${g(7.6).toFixed(1)} dBi (phần tử 8 dBi + 10·log₁₀16, chưa trừ tổn hao)` },
+    gain_in: { txt: `≈ ${g(7.6).toFixed(1)} dBi (phần tử 8 dBi + 10·log₁₀16${ar.taper ? ", đã tính taper" : ""}, chưa trừ tổn hao feed)` },
     gain_41: { txt: `≈ ${g(41.1).toFixed(1)} dBi (cùng giả định)` },
     hpbw: { txt: `${Math.min(...hpbw).toFixed(1)}–${Math.max(...hpbw).toFixed(1)}° (AF × cos^${d.element_pattern_q}θ)` },
-    xover: { txt: `${Math.min(...xo).toFixed(1)} dB (xấu nhất giữa các beam trong)` },
-    sll: { txt: `${sl[Math.floor(sl.length / 2)].toFixed(1)} dB ở beam ±${beams[N / 2].ang.toFixed(1)}°, xấu nhất ${Math.max(...sl).toFixed(1)} dB (biên độ đều, có búp phần tử)` },
+    xover: { txt: `${Math.min(...xo).toFixed(1)} dB (điểm cắt, so với đỉnh cao hơn; xấu nhất giữa các beam trong)` },
+    sll: { txt: `${sl[Math.floor(sl.length / 2)].toFixed(1)} dB ở beam ±${beams[N / 2].ang.toFixed(1)}°, xấu nhất ${Math.max(...sl).toFixed(1)} dB (${ar.taper ? "taper B" : "biên độ đều"}, có búp phần tử)` },
     grating: { txt: `d = ${dl.toFixed(3)} λ tại ${d.f_high_ghz} GHz` },
   };
 }
@@ -219,6 +220,7 @@ async function render() {
         <tr><td>Probe</td><td>lệch tâm ${e.probe_offset_mm} mm trên đường chéo ±45°, Ø ${e.probe_diameter_mm} mm</td></tr>
         <tr><td>Mảng</td><td>${ar.ny} × ${ar.nx}, dx = ${ar.dx_mm} mm (${(ar.dx_mm / (299.792458 / d.f0_ghz)).toFixed(2)} λ₀), dy = ${ar.dy_mm} mm</td></tr>
         <tr><td>Mặt đất</td><td>${ar.ground_x_mm} × ${ar.ground_y_mm} mm</td></tr>
+        ${ar.taper ? `<tr><td>Taper biên độ</td><td>${ar.taper.map((w) => w.toFixed(2)).join(" · ")} (π-pad ${(20 * Math.log10(Math.min(...ar.taper))).toFixed(1)} dB ở cột ${ar.taper.map((w, i) => (w < 1 ? i + 1 : null)).filter(Boolean).join(", ")}), suy hao taper ${(-10 * Math.log10(ar.taper.reduce((a, w) => a + w * w, 0) / ar.taper.length)).toFixed(2)} dB</td></tr>` : ""}
         <tr><td>Tạo beam</td><td>Butler ${ar.butler_n}×${ar.butler_n} + ${esc(ar.switch)}, ${th.beams.length} beam cố định theo ${esc(ar.scan_plane)}: ${th.beams.map((B) => `${B.ang > 0 ? "+" : ""}${B.ang.toFixed(1)}°`).join(", ")}</td></tr>
         <tr><td>Điều khiển</td><td>gNB chọn beam theo từng slot qua NCR (Rel-18), MCU đổi cổng SP8T bằng 3 bit</td></tr>
         <tr><td>Lắp đặt</td><td>${esc(ar.mount || "")}</td></tr>

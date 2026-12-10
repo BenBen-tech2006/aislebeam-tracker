@@ -49,7 +49,7 @@
   {
     "id": "T-004",
     "title": "Mô phỏng HFSS mảng 2×8 với 8 beam Butler",
-    "description": "Dùng phần tử từ T-003, d = 37.5 mm. Kiểm active S11 ≤ −10 dB ở cả 8 beam; gain 17.9 dBi (±7.6°) – 14.2 dBi (±41.1°); HPBW azimuth 13–16°; điểm giao beam ≈ −4 dB; SLL ≤ −13 dB. Xuất CSV đưa lên tab Anten.",
+    "description": "Dùng phần tử từ T-003, d = 37.5 mm, taper B [0.8 0.8 1 1 1 1 0.8 0.8]. Kiểm active S11 ≤ −10 dB ở cả 8 beam; gain ≥ 16.9 dBi (±7.6°), ≥ 13.3 dBi (±41.1°); SLL 6 beam trong ≤ −13 dB; điểm giao beam ≈ −4 dB. Xuất CSV đưa lên tab Anten.",
     "owner": "tv2",
     "status": "todo",
     "priority": "high",
@@ -68,7 +68,7 @@
   {
     "id": "T-005",
     "title": "Mạch sau anten: Butler 8×8 + SP8T + MCU đồng bộ gNB",
-    "description": "Butler 8×8 trên PCB 1 lớp (12 hybrid 90°, crossover, dịch pha cố định): suy hao ≤ 2 dB, lệch biên ≤ 1 dB, sai pha ≤ 8°. Switch SP8T 3–4 GHz: suy hao ≤ 1.2 dB, cách ly ≥ 25 dB, chuyển < 1 µs. 8 bộ chia 1:2 + cáp cùng chiều dài (lệch pha ≤ 5°). Firmware STM32 (C): nhận lịch beam qua Ethernet, đổi beam bằng ngắt theo biên slot, sai lệch < 2 µs. Phase shifter 6-bit (v6) đã bỏ.",
+    "description": "Butler 8×8 trên PCB 1 lớp (12 hybrid 90°, crossover, dịch pha cố định): suy hao ≤ 2 dB, lệch biên ≤ 1 dB, sai pha ≤ 8°. π-pad −1.9 dB (điện trở 0402) trên 4 cổng ra Butler nối cột 1, 2, 7, 8 để taper (phương án B). Switch SP8T 3–4 GHz: suy hao ≤ 1.2 dB, cách ly ≥ 25 dB, chuyển < 1 µs. 8 bộ chia 1:2 + cáp cùng chiều dài (lệch pha ≤ 5°). Firmware STM32 (C): nhận lịch beam qua Ethernet, đổi beam bằng ngắt theo biên slot, sai lệch < 2 µs. Phase shifter 6-bit (v6) đã bỏ.",
     "owner": "tv3",
     "status": "todo",
     "priority": "high",
@@ -317,5 +317,21 @@
         "done": false
       }
     ]
+  },
+  {
+    "id": "T-014",
+    "title": "Chạy lại ray tracing với pattern taper B",
+    "description": "Phương án B làm gain giảm ~1 dB và suy hao mạch 4.5 → ~5.4 dB. Chạy lại kho 60×40×10 m, 3 nút, 30 AGV để cập nhật 91% / 7.6 dB / 11.8 Mbps trong thuyết minh và tab Anten (spec S1–S3). Code: rev-wic/sim/.",
+    "owner": "ben",
+    "status": "todo",
+    "priority": "high",
+    "due": "2026-12-14",
+    "progress": 0,
+    "tags": [
+      "ray tracing",
+      "Python"
+    ],
+    "depends_on": [],
+    "updated": "2026-12-10"
   }
 ]
