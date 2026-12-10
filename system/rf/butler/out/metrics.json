@@ -1,0 +1,284 @@
+{
+ "assumptions": {
+  "h": 0.0016,
+  "ep_r": 4.4,
+  "tand": 0.02,
+  "t": 3.5e-05,
+  "rho": 1.72e-08,
+  "rough": 1e-06,
+  "f0": 3800000000.0,
+  "band": [
+   3700000000.0,
+   3900000000.0
+  ],
+  "gapB_deg": 450.0,
+  "note": "h=1.6 mm là GIẢ ĐỊNH, cần đo tấm FR4 của lab"
+ },
+ "dims": {
+  "W50_mm": 3.0379722274805494,
+  "W35_mm": 5.21958666513338,
+  "W25_mm": 8.413993419274746,
+  "lq50_mm": 10.698976074911627,
+  "lq35_mm": 10.400007018756765,
+  "lq25_mm": 10.141334878645711,
+  "lambda_g50_mm": 42.79590429964651,
+  "loss50_dB_per_cm": 0.1277731804020239
+ },
+ "xover_thru_phase_deg": 90.00000000000003,
+ "shifts_deg": {
+  "A_Ee0": 45.0,
+  "A_Eo1": 45.0,
+  "A_Ee1": 0.0,
+  "A_Eo0": 0.0,
+  "A_Oe0": 45.0,
+  "A_Oo1": 45.0,
+  "A_Oe1": 0.0,
+  "A_Oo0": 0.0,
+  "B_E0": 67.5,
+  "B_O0": 0.0,
+  "B_E1": 45.0,
+  "B_O1": 22.5,
+  "B_E2": 22.5,
+  "B_O2": 45.0,
+  "B_E3": 0.0,
+  "B_O3": 67.5
+ },
+ "path_deg_approx": 1642.5,
+ "path_lambda_g": 4.5625,
+ "ideal": {
+  "label": "không tổn hao",
+  "beams": [
+   {
+    "port": "B1",
+    "slope_deg": -22.5,
+    "slope_ideal": -22.5,
+    "theta_deg": 7.56,
+    "il_f0_dB": 0.0,
+    "il_band_max_dB": 0.07,
+    "amp_imb_max_dB": 0.26,
+    "phase_err_max_deg": 2.41,
+    "s11_band_max_dB": -22.3,
+    "iso_band_worst_dB": -23.0
+   },
+   {
+    "port": "B2",
+    "slope_deg": 157.5,
+    "slope_ideal": 157.5,
+    "theta_deg": -67.08,
+    "il_f0_dB": 0.0,
+    "il_band_max_dB": 0.11,
+    "amp_imb_max_dB": 0.38,
+    "phase_err_max_deg": 2.46,
+    "s11_band_max_dB": -26.9,
+    "iso_band_worst_dB": -19.3
+   },
+   {
+    "port": "B3",
+    "slope_deg": -112.5,
+    "slope_ideal": -112.5,
+    "theta_deg": 41.14,
+    "il_f0_dB": 0.0,
+    "il_band_max_dB": 0.12,
+    "amp_imb_max_dB": 0.43,
+    "phase_err_max_deg": 3.51,
+    "s11_band_max_dB": -22.2,
+    "iso_band_worst_dB": -19.3
+   },
+   {
+    "port": "B4",
+    "slope_deg": 67.5,
+    "slope_ideal": 67.5,
+    "theta_deg": -23.25,
+    "il_f0_dB": 0.0,
+    "il_band_max_dB": 0.12,
+    "amp_imb_max_dB": 0.22,
+    "phase_err_max_deg": 3.65,
+    "s11_band_max_dB": -19.8,
+    "iso_band_worst_dB": -20.1
+   },
+   {
+    "port": "B5",
+    "slope_deg": -67.5,
+    "slope_ideal": -67.5,
+    "theta_deg": 23.25,
+    "il_f0_dB": 0.0,
+    "il_band_max_dB": 0.12,
+    "amp_imb_max_dB": 0.22,
+    "phase_err_max_deg": 3.65,
+    "s11_band_max_dB": -19.8,
+    "iso_band_worst_dB": -20.1
+   },
+   {
+    "port": "B6",
+    "slope_deg": 112.5,
+    "slope_ideal": 112.5,
+    "theta_deg": -41.14,
+    "il_f0_dB": 0.0,
+    "il_band_max_dB": 0.12,
+    "amp_imb_max_dB": 0.43,
+    "phase_err_max_deg": 3.51,
+    "s11_band_max_dB": -22.2,
+    "iso_band_worst_dB": -19.3
+   },
+   {
+    "port": "B7",
+    "slope_deg": -157.5,
+    "slope_ideal": -157.5,
+    "theta_deg": 67.08,
+    "il_f0_dB": 0.0,
+    "il_band_max_dB": 0.11,
+    "amp_imb_max_dB": 0.38,
+    "phase_err_max_deg": 2.46,
+    "s11_band_max_dB": -26.9,
+    "iso_band_worst_dB": -19.3
+   },
+   {
+    "port": "B8",
+    "slope_deg": 22.5,
+    "slope_ideal": 22.5,
+    "theta_deg": -7.56,
+    "il_f0_dB": 0.0,
+    "il_band_max_dB": 0.07,
+    "amp_imb_max_dB": 0.26,
+    "phase_err_max_deg": 2.41,
+    "s11_band_max_dB": -22.3,
+    "iso_band_worst_dB": -23.0
+   }
+  ]
+ },
+ "fr4": {
+  "label": "FR4 tanδ 0.02",
+  "beams": [
+   {
+    "port": "B1",
+    "slope_deg": -22.47,
+    "slope_ideal": -22.5,
+    "theta_deg": 7.55,
+    "il_f0_dB": 2.71,
+    "il_band_max_dB": 2.81,
+    "amp_imb_max_dB": 0.49,
+    "phase_err_max_deg": 3.43,
+    "s11_band_max_dB": -21.6,
+    "iso_band_worst_dB": -21.4
+   },
+   {
+    "port": "B2",
+    "slope_deg": 157.52,
+    "slope_ideal": 157.5,
+    "theta_deg": -67.09,
+    "il_f0_dB": 2.71,
+    "il_band_max_dB": 2.81,
+    "amp_imb_max_dB": 0.78,
+    "phase_err_max_deg": 1.97,
+    "s11_band_max_dB": -26.2,
+    "iso_band_worst_dB": -21.4
+   },
+   {
+    "port": "B3",
+    "slope_deg": -112.56,
+    "slope_ideal": -112.5,
+    "theta_deg": 41.17,
+    "il_f0_dB": 2.71,
+    "il_band_max_dB": 2.8,
+    "amp_imb_max_dB": 0.8,
+    "phase_err_max_deg": 4.06,
+    "s11_band_max_dB": -21.2,
+    "iso_band_worst_dB": -20.2
+   },
+   {
+    "port": "B4",
+    "slope_deg": 67.41,
+    "slope_ideal": 67.5,
+    "theta_deg": -23.22,
+    "il_f0_dB": 2.7,
+    "il_band_max_dB": 2.81,
+    "amp_imb_max_dB": 0.47,
+    "phase_err_max_deg": 3.98,
+    "s11_band_max_dB": -23.1,
+    "iso_band_worst_dB": -20.2
+   },
+   {
+    "port": "B5",
+    "slope_deg": -67.41,
+    "slope_ideal": -67.5,
+    "theta_deg": 23.22,
+    "il_f0_dB": 2.7,
+    "il_band_max_dB": 2.81,
+    "amp_imb_max_dB": 0.47,
+    "phase_err_max_deg": 3.98,
+    "s11_band_max_dB": -23.1,
+    "iso_band_worst_dB": -20.2
+   },
+   {
+    "port": "B6",
+    "slope_deg": 112.56,
+    "slope_ideal": 112.5,
+    "theta_deg": -41.17,
+    "il_f0_dB": 2.71,
+    "il_band_max_dB": 2.8,
+    "amp_imb_max_dB": 0.8,
+    "phase_err_max_deg": 4.06,
+    "s11_band_max_dB": -21.2,
+    "iso_band_worst_dB": -20.2
+   },
+   {
+    "port": "B7",
+    "slope_deg": -157.52,
+    "slope_ideal": -157.5,
+    "theta_deg": 67.09,
+    "il_f0_dB": 2.71,
+    "il_band_max_dB": 2.81,
+    "amp_imb_max_dB": 0.78,
+    "phase_err_max_deg": 1.97,
+    "s11_band_max_dB": -26.2,
+    "iso_band_worst_dB": -21.4
+   },
+   {
+    "port": "B8",
+    "slope_deg": 22.47,
+    "slope_ideal": 22.5,
+    "theta_deg": -7.55,
+    "il_f0_dB": 2.71,
+    "il_band_max_dB": 2.81,
+    "amp_imb_max_dB": 0.49,
+    "phase_err_max_deg": 3.43,
+    "s11_band_max_dB": -21.6,
+    "iso_band_worst_dB": -21.4
+   }
+  ]
+ },
+ "af_peaks": [
+  [
+   1,
+   7.25
+  ],
+  [
+   2,
+   -58.5
+  ],
+  [
+   3,
+   39.25
+  ],
+  [
+   4,
+   -22.5
+  ],
+  [
+   5,
+   22.5
+  ],
+  [
+   6,
+   -39.25
+  ],
+  [
+   7,
+   58.5
+  ],
+  [
+   8,
+   -7.25
+  ]
+ ]
+}

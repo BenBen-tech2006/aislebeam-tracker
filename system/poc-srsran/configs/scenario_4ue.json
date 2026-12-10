@@ -1,0 +1,9 @@
+{
+  "_doc": "Kịch bản 4 AGV quanh nút giữa (x=29.35 m). Toạ độ m theo bản đồ v7 (kho 60x40, lối đi giữa các kệ). SINR tra từ data/beam_maps_v7.npz. Có thể thay bằng vị trí sống từ W4 (MQTT) sau.",
+  "ues": [
+    {"ue": 0, "agv_id": "AGV-01", "imsi": "001010123456780", "note": "lối khó x=20.25 (beam 2, SINR ~7 dB, beam khác ~-6 dB)", "path": [[20.25, 19.0]], "speed": 0},
+    {"ue": 1, "agv_id": "AGV-02", "imsi": "001010123456781", "note": "lối giữa trước nút (beam 0, SINR >30 dB)", "path": [[29.25, 19.0]], "speed": 0},
+    {"ue": 2, "agv_id": "AGV-03", "imsi": "001010123456782", "note": "chạy dọc lối x=33.75", "path": [[33.75, 6.0], [33.75, 32.0]], "speed": 1.0},
+    {"ue": 3, "agv_id": "AGV-04", "imsi": "001010123456783", "note": "chạy dọc lối khó x=38.25", "path": [[38.25, 6.0], [38.25, 32.0]], "speed": 1.0}
+  ]
+}

@@ -21,7 +21,7 @@ Web tự cập nhật sau ~1 phút.
 |----|-----|-----------------|
 | `ben` | Ben | trưởng nhóm: board RF (Butler 8×8, π-pad, SP8T, MCU STM32, firmware đổi beam), PoC srsRAN, tổng quan, ray tracing, thuyết minh, video |
 | `tv2` | Côsin | anten: mô phỏng HFSS phần tử + mảng 2×8 (patch v7, taper B) cho đạt spec, đưa kết quả lên tab Anten |
-| `tv3` | Phúc Khang | app mô phỏng 3D nhà kho kiểu Revit thu gọn (T-015): kệ, anten, 30 AGV, bản đồ SINR/throughput theo cách đặt anten; yêu cầu ở `docs/app-mo-phong-3D.md` |
+| `tv3` | Phúc Khang | app mô phỏng 3D kiểu Revit thu gọn (T-015): nhà kho (chính), phân xưởng, cảng; kệ, anten, 30 AGV, bản đồ SINR/throughput theo cách đặt anten; yêu cầu ở `docs/app-mo-phong-3D.md` |
 
 Khi người dùng nói "tôi", xác định họ là ai theo thứ tự: họ tự xưng tên → `git config user.name` → hỏi lại. Tên git đã biết: `BenBen-tech2006` → ben, `Do-Cosin Nguyen` → tv2, `PucKang` / `Phúc Khang` → tv3.
 
@@ -111,6 +111,14 @@ Chatbot riêng của nhóm, chạy bằng Gemini gói miễn phí qua trạm Goo
 - "Tóm tắt hôm nay ai đang làm gì và task nào trễ hạn." (chỉ đọc, không commit)
 - "/hoi Spec HPBW beam ±41° là bao nhiêu, đang đạt chưa?" (hỏi Trợ lý trên web rồi tóm tắt lại)
 - "Tôi là tv2. Tôi vừa bỏ file elem_v2_sparam.csv vào data/antenna. Thêm đồ thị S11/S22/S21, gắn vào spec S1, S2, ghi gain 7.6 dBi cho S3, cập nhật log anten và T-003 lên 60%. Commit và push."
+
+## Hệ thống thiết kế (màu, chữ, hình)
+
+Mọi màu, font, bo góc của web, hình matplotlib, tài liệu in và app 3D lấy từ `design/tokens.json` (tài liệu: `design/DESIGN.md`, xem trực quan: `/design/`).
+- Không viết mã màu hex mới trong `assets/*.css|js`; dùng `var(--ab-…)` hoặc `tok("…")`. CI chạy `python scripts/check_design.py`.
+- Màu mới: thêm vào `design/tokens.json`, chạy `python design/build_tokens.py`, không sửa tay `tokens.css` / `aislebeam.mplstyle`.
+- Hình Python: `import ab_style as ab; ab.apply()`; màu phương án dùng `ab.SCHEME`, màu beam dùng `ab.BEAM[beam_idx]`, bản đồ SINR dùng `cmap="ab_seq"` + `ab.threshold(...)`.
+- Thêm thành viên: thêm `color.member.<id>` vào tokens.json và cùng mã đó vào `data/team.json`.
 
 ## Không được làm
 

@@ -4,8 +4,10 @@ import { OrbitControls } from "./vendor/three/OrbitControls.js";
 import { STLLoader } from "./vendor/three/STLLoader.js";
 
 const SRC = "data/antenna/antenna.json";
-const C1 = "#257de0", C2 = "#f47230", C3 = "#00b894"; // categorical slots 1–3
-const SERIES = [C1, C2, C3];
+// Màu lấy từ design token (design/tokens.css). Thứ tự slot cố định, không xoay vòng.
+const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
+const SERIES = [1, 2, 3].map((i) => tok("viz-categorical-" + i));
+const [C1, C2, C3] = SERIES;
 const root = document.getElementById("view-antenna");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtD = (d) => (d ? d.split("-").reverse().join("/") : "");
@@ -114,14 +116,14 @@ function lineChart(el, { series: allSeries, xLabel, yLabel, band, limit, yMin, y
   const ticks = (a, b, n) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))); const s = [1, 2, 5, 10].map((k) => k * st).find((k) => (b - a) / k <= n); const out = []; for (let v = Math.ceil(a / s) * s; v <= b + 1e-9; v += s) out.push(+v.toFixed(6)); return out; };
   const xt = ticks(x0, x1, 6), yt = ticks(y0, y1, 5);
   let svg = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(yLabel)} theo ${esc(xLabel)}">`;
-  if (band) svg += `<rect x="${X(band[0])}" y="${m.t}" width="${X(band[1]) - X(band[0])}" height="${H - m.t - m.b}" fill="#eef2f7"/>`;
-  yt.forEach((v) => (svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e7eb"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v}</text>`));
+  if (band) svg += `<rect x="${X(band[0])}" y="${m.t}" width="${X(band[1]) - X(band[0])}" height="${H - m.t - m.b}" fill="${tok("viz-band")}"/>`;
+  yt.forEach((v) => (svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${tok("viz-grid")}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v}</text>`));
   xt.forEach((v) => (svg += `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle" class="ax">${v}</text>`));
   svg += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle" class="ax">${esc(xLabel)}</text><text x="12" y="${m.t + 4}" class="ax" transform="rotate(-90 12 ${m.t + 4})" text-anchor="end">${esc(yLabel)}</text>`;
-  if (limit) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(limit.y)}" y2="${Y(limit.y)}" stroke="#666" stroke-dasharray="5 4"/><text x="${W - m.r - 4}" y="${Y(limit.y) - 5}" text-anchor="end" class="ax">${esc(limit.label)}</text>`;
-  muted.forEach((s) => { svg += `<path d="${s.x.map((x, j) => `${j ? "L" : "M"}${X(x).toFixed(1)},${Y(Math.max(y0, Math.min(y1, s.y[j]))).toFixed(1)}`).join("")}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`; });
+  if (limit) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(limit.y)}" y2="${Y(limit.y)}" stroke="${tok("viz-limit")}" stroke-dasharray="5 4"/><text x="${W - m.r - 4}" y="${Y(limit.y) - 5}" text-anchor="end" class="ax">${esc(limit.label)}</text>`;
+  muted.forEach((s) => { svg += `<path d="${s.x.map((x, j) => `${j ? "L" : "M"}${X(x).toFixed(1)},${Y(Math.max(y0, Math.min(y1, s.y[j]))).toFixed(1)}`).join("")}" fill="none" stroke="${tok("viz-muted-series")}" stroke-width="1"/>`; });
   series.forEach((s, i) => { svg += `<path d="${s.x.map((x, j) => `${j ? "L" : "M"}${X(x).toFixed(1)},${Y(Math.max(y0, Math.min(y1, s.y[j]))).toFixed(1)}`).join("")}" fill="none" stroke="${s.color || SERIES[i]}" stroke-width="2" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="6 4"' : ""}/>`; });
-  svg += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="#94a3b8" visibility="hidden"/>${series.map((s, i) => `<circle class="dot" r="4" fill="${s.color || SERIES[i]}" stroke="#fff" stroke-width="2" visibility="hidden"/>`).join("")}<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" class="hit"/></svg>`;
+  svg += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="${tok("viz-crosshair")}" visibility="hidden"/>${series.map((s, i) => `<circle class="dot" r="4" fill="${s.color || SERIES[i]}" stroke="${tok("neutral-surface")}" stroke-width="2" visibility="hidden"/>`).join("")}<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" class="hit"/></svg>`;
   const legend = series.length > 1 ? `<div class="lgd">${series.map((s, i) => `<span><i style="background:${s.color || SERIES[i]}"></i>${esc(s.name)}</span>`).join("")}</div>` : "";
   el.innerHTML = `${legend}<div class="plot">${svg}<div class="tip hidden"></div></div>`;
   const sv = el.querySelector("svg"), tip = el.querySelector(".tip"), xh = sv.querySelector(".xh"), dots = sv.querySelectorAll(".dot");
@@ -135,14 +137,20 @@ function lineChart(el, { series: allSeries, xLabel, yLabel, band, limit, yMin, y
   sv.querySelector(".hit").addEventListener("mouseleave", () => { tip.classList.add("hidden"); xh.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); });
 }
 
+// Thang tuần tự một màu (token viz-sequential-1..13, nhạt → đậm) cho giản đồ bức xạ và bản đồ nhiệt.
+const SEQ = Array.from({ length: 13 }, (_, i) => tok("viz-sequential-" + (i + 1)));
+function seqColor(t, out) {
+  const x = Math.max(0, Math.min(1, t)) * (SEQ.length - 1), i = Math.min(SEQ.length - 2, Math.floor(x));
+  return out.set(SEQ[i]).lerp(new THREE.Color(SEQ[i + 1]), x - i);
+}
 // ---------------- 3D ----------------
 function init3D(host) {
   const W = host.clientWidth || 600, H = 380;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color("#f8fafc");
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(tok("scene-background"));
   const cam = new THREE.PerspectiveCamera(40, W / H, 1, 5000); cam.up.set(0, 0, 1); cam.position.set(260, -420, 300);
   const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.setSize(W, H); host.appendChild(ren.domElement);
   const ctl = new OrbitControls(cam, ren.domElement); ctl.target.set(0, 0, 20); ctl.update();
-  scene.add(new THREE.HemisphereLight("#ffffff", "#94a3b8", 1.6)); const dl = new THREE.DirectionalLight("#ffffff", 1.4); dl.position.set(200, -300, 500); scene.add(dl);
+  scene.add(new THREE.HemisphereLight(tok("scene-sky"), tok("scene-ground-light"), 1.6)); const dl = new THREE.DirectionalLight(tok("scene-sky"), 1.4); dl.position.set(200, -300, 500); scene.add(dl);
   const grp = new THREE.Group(), beam = new THREE.Group(); scene.add(grp, beam);
   const axes = new THREE.AxesHelper(60); axes.position.set(-200, -90, 0); scene.add(axes);
   (function loop() { requestAnimationFrame(loop); ctl.update(); ren.render(scene, cam); })();
@@ -152,8 +160,8 @@ function init3D(host) {
 function buildModel() {
   const { grp } = three; grp.clear();
   const d = A.design, e = d.element, ar = d.array;
-  const copper = new THREE.MeshStandardMaterial({ color: "#c8794a", metalness: 0.6, roughness: 0.35 });
-  const gnd = new THREE.MeshStandardMaterial({ color: "#9ca3af", metalness: 0.5, roughness: 0.5 });
+  const copper = new THREE.MeshStandardMaterial({ color: tok("scene-copper"), metalness: 0.6, roughness: 0.35 });
+  const gnd = new THREE.MeshStandardMaterial({ color: tok("scene-ground"), metalness: 0.5, roughness: 0.5 });
   if (A.model_stl) {
     new STLLoader().load(`${A.model_stl}?t=${Date.now()}`, (geo) => {
       geo.computeBoundingBox(); const bb = geo.boundingBox, c = new THREE.Vector3(); bb.getCenter(c); geo.translate(-c.x, -c.y, -bb.min.z);
@@ -162,7 +170,7 @@ function buildModel() {
     return;
   }
   const g = new THREE.Mesh(new THREE.BoxGeometry(ar.ground_x_mm, ar.ground_y_mm, 1.5), gnd); g.position.z = -0.75; grp.add(g);
-  const probe = new THREE.MeshStandardMaterial({ color: "#475569" });
+  const probe = new THREE.MeshStandardMaterial({ color: tok("scene-probe") });
   const pin = new THREE.CylinderGeometry(e.probe_diameter_mm / 2, e.probe_diameter_mm / 2, e.air_gap_mm, 12); pin.rotateX(Math.PI / 2);
   for (let n = 0; n < ar.nx; n++) for (let m = 0; m < ar.ny; m++) {
     const x = (n - (ar.nx - 1) / 2) * ar.dx_mm, y = (m - (ar.ny - 1) / 2) * ar.dy_mm;
@@ -179,7 +187,7 @@ function buildBeam() {
     const db = Math.max(-30, 20 * Math.log10(e + 1e-9)), r = ((db + 30) / 30) * R;
     const t = (th * Math.PI) / 180, p = (ph * Math.PI) / 180;
     pos.push(r * Math.sin(t) * Math.cos(p), r * Math.sin(t) * Math.sin(p), 12 + r * Math.cos(t));
-    c.setHSL(0.6, 0.75, 0.85 - 0.45 * ((db + 30) / 30)); col.push(c.r, c.g, c.b);
+    seqColor((db + 30) / 30, c); col.push(c.r, c.g, c.b);
   }
   for (let i = 0; i < nt; i++) for (let j = 0; j < np; j++) { const a = i * (np + 1) + j, b = a + np + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();

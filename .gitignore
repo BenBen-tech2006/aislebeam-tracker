@@ -3,3 +3,4 @@
 *.aedtresults/
 *.hfssresults/
 *.pkl
+__pycache__/

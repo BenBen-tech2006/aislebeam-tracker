@@ -1,0 +1,73 @@
+# Butler 8×8 microstrip trên FR4 (W1)
+
+Bản thiết kế mạch 0.1 (10/12/2026). Mạch ở mức sơ đồ TL; chưa có layout, chưa mô phỏng full-wave.
+
+## Giả định (cần kiểm lại)
+| Thông số | Giá trị | Ghi chú |
+|---|---|---|
+| Chất nền | FR4 của lab, 1 lớp, mặt dưới là ground | Ben chốt 10/12 |
+| εr / tanδ | 4.4 / 0.02 | giá trị danh định, **chưa đo** |
+| Bề dày h | **1.6 mm (giả định)** | chưa biết tấm lab dày bao nhiêu |
+| Đồng | 35 µm, nhám RMS 1 µm | |
+| f0, băng nghiệm thu | 3.8 GHz, 3.7–3.9 GHz | |
+| Cổng ra | đầu nối SMA (vertical hoặc edge), nối cột anten bằng 8 cáp đồng pha | nhờ cáp nên thứ tự cổng ra trên board tự do, bỏ được 6 crossover ở tầng ra |
+
+## Kích thước (h = 1.6 mm, tại 3.8 GHz)
+| Đường | W (mm) | λg/4 (mm) |
+|---|---|---|
+| 50 Ω | 3.04 | 10.70 |
+| 35.36 Ω (nhánh nối tiếp hybrid và crossover) | 5.22 | 10.40 |
+| 25 Ω (nhánh giữa crossover) | 8.41 | 10.14 |
+
+λg (50 Ω) = 42.8 mm; suy hao đường 50 Ω ≈ 0.128 dB/cm, tức khoảng 0.55 dB mỗi λg. Đoạn trễ: 22.5° = 2.67 mm, 45° = 5.35 mm, 67.5° = 8.02 mm (50 Ω).
+
+## Topology
+12 hybrid branch-line, **2 crossover** (3 nhánh, tương đương 2 hybrid ghép liền), 10 đoạn trễ.
+
+```
+B1..B8 ─ 4 hybrid tầng 1 ─ khe A (1 crossover + trễ 45° cho mỗi khối 4×4) ─ 4 hybrid tầng 2
+        ─ khe B (trễ 0/22.5/45/67.5°) ─ 4 hybrid tầng 3 ─ A1..A8 (SMA → cáp → cột 1..8)
+```
+Hai khối 4×4 (nhóm E và O) đứng riêng, mỗi khối chỉ cần 1 crossover. Tầng 3 nối E_m với O_m bằng các cung lồng nhau (đặt khối O đối xứng gương với E), nên không cần crossover. Hybrid tầng 3 thứ m cho ra cột m+1 (cổng thẳng) và cột m+5 (cổng chéo).
+
+| Cổng beam | Dốc pha | Góc beam |
+|---|---|---|
+| B1 / B8 | −22.5° / +22.5° | +7.6° / −7.6° |
+| B5 / B4 | −67.5° / +67.5° | +23.2° / −23.2° |
+| B3 / B6 | −112.5° / +112.5° | +41.1° / −41.1° |
+| B7 / B2 | −157.5° / +157.5° | +67.1° / −67.1° |
+
+## Kết quả mô hình TL (scikit-rf, microstrip Hammerstad–Jensen + tán sắc Kirschning)
+Tính trong băng 3.7–3.9 GHz. Chưa gồm ký sinh của T-junction, bend và ghép giữa các đường.
+
+| Chỉ tiêu | Yêu cầu | FR4 (h 1.6, εr 4.4) |
+|---|---|---|
+| Suy hao (−10log Σ\|S_out\|²) | ≤ 3.5 dB | 2.71 dB tại f0, 2.81 dB lớn nhất trong băng |
+| Lệch biên độ giữa 8 cổng ra | ≤ 1 dB | 0.80 dB |
+| Sai pha so với dốc lý tưởng | ≤ 8° | 4.1° |
+| S11 cổng beam | ≤ −10 dB | ≤ −21 dB |
+| Cách ly giữa các cổng beam | | ≤ −20 dB |
+
+Độ nhạy (`python butler_fr4.py --sens`):
+| Trường hợp | Suy hao | Lệch biên độ | Sai pha |
+|---|---|---|---|
+| εr thật 4.2 (kích thước theo 4.4) | 3.00 dB | **1.73 dB** | 7.4° |
+| εr thật 4.6 | 3.04 dB | 0.79 dB | 6.3° |
+| tanδ 0.025 | 3.45 dB | 0.92 dB | 4.4° |
+| khe B dài 630° thay vì 450° | 3.09 dB | 0.80 dB | 4.0° |
+| h 0.8 mm (thiết kế lại) | 3.02 dB | 0.80 dB | 4.0° |
+
+Kết luận: đạt spec trên mô hình. Rủi ro lớn nhất là εr của tấm thật: lệch 0.2 so với thiết kế đã làm vỡ chỉ tiêu lệch biên độ. Nên đo εr, tanδ và h của tấm lab trước khi chốt layout.
+
+## File
+- `butler_fr4.py`: tổng hợp kích thước, netlist, mô phỏng; `--sens` chạy độ nhạy.
+- `butler_netlist.json`: 106 đoạn microstrip (W, L, node), làm nguồn chung cho script AEDT.
+- `aedt_build_butler.py`: PyAEDT dựng 3 design trong HFSS Circuit (Hybrid_test, Crossover_test, Butler8x8), chạy LNA 3.5–4.1 GHz, xuất Touchstone. Nên chạy `--probe` trước để kiểm tên linh kiện `MS_TRL` và tham số của bản AEDT trên máy.
+- `analyze_touchstone.py`: chấm nghiệm thu và vẽ AF từ file .s16p bất kỳ (AEDT hoặc VNA).
+- `out/`: s16p, metrics.json, sensitivity.json, band.png, af_8beam.png của mô hình Python.
+
+## Bước tiếp
+1. Chạy HFSS Circuit (script trên), so với `out/metrics.json`.
+2. Đo εr/h của tấm FR4 lab (ring resonator hoặc 2 đường dài khác nhau trên VNA) rồi sửa `SUB` và chạy lại.
+3. Layout trong HFSS 3D Layout: chốt độ dài khe B theo đường thật (đang ước 450°), thêm T-junction/bend, chạy full-wave từng khối rồi toàn mạch.
+4. Ghép π-pad −1.9 dB (cột 1, 2, 7, 8) và SP8T vào chuỗi để tính ngân sách tổng.

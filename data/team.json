@@ -7,21 +7,21 @@
       "name": "Ben",
       "role": "Trưởng nhóm · board RF (Butler, SP8T, π-pad, MCU) & tổng quan",
       "github": "BenBen-tech2006",
-      "color": "#2563eb"
+      "color": "#c2410c"
     },
     {
       "id": "tv2",
       "name": "Côsin",
       "role": "Anten · mô phỏng HFSS đạt spec",
       "github": "",
-      "color": "#16a34a"
+      "color": "#008573"
     },
     {
       "id": "tv3",
       "name": "Phúc Khang",
       "role": "App mô phỏng nhà kho 3D (anten, 30 AGV, môi trường)",
       "github": "tk5309078-lgtm",
-      "color": "#d97706"
+      "color": "#a21caf"
     }
   ],
   "milestones": [
