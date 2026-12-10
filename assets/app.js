@@ -373,8 +373,62 @@
   $("#btnNewTask").onclick = () => (token() ? taskForm(null) : settingsForm("Cần kết nối GitHub để tạo task từ web."));
   $("#btnNewLog").onclick = logForm;
   $("#btnSettings").onclick = () => settingsForm();
-  if (location.hash) { const b = document.querySelector(`.tabs button[data-view="${location.hash.slice(1)}"]`); if (b) b.click(); }
+  if (location.hash) { const b = document.querySelector(`.tabs button[data-view="${location.hash.slice(1).split("?")[0]}"]`); if (b) b.click(); }
 
+  // ---------- API cho tab Trợ lý (assets/assistant.js) ----------
+  // Mỗi hàm đọc bản mới nhất trên GitHub rồi sửa (commitJson), lỗi thì throw để trợ lý báo lại.
+  const TASK_FIELDS = ["title", "description", "owner", "status", "priority", "due", "progress", "tags", "depends_on"];
+  function patchTask(t, a) {
+    const set = a.set || {};
+    for (const k of TASK_FIELDS) if (k in set) t[k] = set[k];
+    if (Array.isArray(a.checklist_done) && Array.isArray(t.checklist)) {
+      a.checklist_done.forEach((i) => { if (t.checklist[i]) t.checklist[i].done = true; });
+      if (!("progress" in set) && t.checklist.length) t.progress = Math.round((100 * t.checklist.filter((c) => c.done).length) / t.checklist.length);
+      if (t.status === "todo" && t.checklist.some((c) => c.done)) t.status = "doing";
+    }
+    if (Array.isArray(a.checklist_add)) t.checklist = [...(t.checklist || []), ...a.checklist_add.map((x) => ({ text: String(x), done: false }))];
+    if (t.status === "done") t.progress = 100;
+    t.updated = todayStr();
+    return t;
+  }
+  const who = () => (me() ? ", " + member(me()).name : "");
+  window.ABT = {
+    state: () => S, me, token, member, toast, todayStr, renderAll, settingsForm,
+    statuses: STATUS_LABEL, prios: PRIO_LABEL,
+    async updateTask(a) {
+      S.tasks = await commitJson(FILES.tasks, (arr) => {
+        const t = arr.find((x) => x.id === a.id);
+        if (!t) throw new Error(`Không thấy ${a.id}`);
+        patchTask(t, a);
+        return arr;
+      }, `${a.id}: ${a.summary || "cập nhật"} (trợ lý${who()})`);
+      renderAll();
+    },
+    async addLog(a) {
+      const entry = { date: todayStr(), member: a.member, task: a.task || "", text: String(a.text).trim() };
+      S.log = await commitJson(FILES.log, (arr) => [entry, ...arr], `log: ${member(a.member).name}${entry.task ? " · " + entry.task : ""} (trợ lý)`);
+      renderAll();
+    },
+    async createTask(a) {
+      let id = "";
+      S.tasks = await commitJson(FILES.tasks, (arr) => {
+        id = "T-" + String(Math.max(0, ...arr.map((t) => parseInt(t.id.slice(2)) || 0)) + 1).padStart(3, "0");
+        const x = a.task || {};
+        arr.push({
+          id, title: x.title, description: x.description || "", owner: x.owner, status: x.status || "todo",
+          priority: x.priority || "medium", due: x.due || "", progress: x.progress || 0, tags: x.tags || [],
+          depends_on: x.depends_on || [], updated: todayStr(),
+          ...(Array.isArray(x.checklist) && x.checklist.length ? { checklist: x.checklist.map((c) => ({ text: String(c.text ?? c), done: !!c.done })) } : {}),
+        });
+        return arr;
+      }, `tạo task: ${(a.task || {}).title} (trợ lý${who()})`);
+      renderAll();
+      return id;
+    },
+    async saveQA(entry) {
+      return commitJson("data/qa.json", (arr) => [entry, ...(Array.isArray(arr) ? arr : [])].slice(0, 200), `hỏi–đáp: ${entry.q.slice(0, 50)} (trợ lý${who()})`);
+    },
+  };
   window.ABT_TASKS = () => S.tasks;
   load().catch((e) => { $("#view-overview").innerHTML = `<div class="card">Không tải được dữ liệu: ${esc(e.message)}</div>`; });
 })();

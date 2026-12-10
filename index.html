@@ -22,6 +22,7 @@
     <button data-view="antenna">Anten</button>
     <button data-view="timeline">Lịch</button>
     <button data-view="log">Nhật ký</button>
+    <button data-view="assistant">🤖 Trợ lý</button>
   </nav>
   <div class="actions">
     <select id="filterMember" title="Lọc theo người"><option value="">Cả nhóm</option></select>
@@ -38,6 +39,7 @@
   <section id="view-antenna" class="view"></section>
   <section id="view-timeline" class="view"></section>
   <section id="view-log" class="view"></section>
+  <section id="view-assistant" class="view"></section>
 </main>
 
 <div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
@@ -50,5 +52,6 @@
 <script src="assets/app.js"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
 <script type="module" src="assets/antenna.js"></script>
+<script type="module" src="assets/assistant.js"></script>
 </body>
 </html>

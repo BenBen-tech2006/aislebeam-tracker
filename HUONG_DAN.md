@@ -90,3 +90,15 @@ Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào 
 Bấm ⚙︎ trên web → tạo fine-grained token tại https://github.com/settings/personal-access-tokens/new
 (Resource owner: **BenBen-tech2006**, chỉ chọn repo `aislebeam-tracker`, Permissions → Contents: *Read and write*) → dán vào, chọn tên mình.
 Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhật ký. Mỗi thao tác là 1 commit.
+
+## F. Hỏi Trợ lý dự án (tab 🤖 Trợ lý)
+
+Trợ lý đã đọc toàn bộ task, nhật ký, tab Anten, report v7 và hướng dẫn trong repo, nên hỏi số liệu hay cách làm của dự án đều được; nhờ cập nhật tiến độ thì nó đề xuất, bấm **Áp dụng** mới lưu.
+
+1. Lấy **khoá API Claude** (dạng `sk-ant-…`) từ Ben hoặc tự tạo ở https://platform.claude.com/settings/keys. Mỗi người một khoá riêng, không gửi khoá qua chat nhóm, không dán vào file.
+2. Mở web → tab **🤖 Trợ lý** → **⚙︎ Khoá API** → dán khoá, chọn tên mình → **Lưu**. Khoá chỉ lưu trong trình duyệt đó.
+3. **Cho Antigravity dùng:** trong Antigravity gõ `/hoi <câu hỏi>`. Lần đầu agent mở web bằng trình duyệt riêng của nó; khi thấy khung Khoá API thì bạn tự dán khoá vào cửa sổ đó (một lần). Muốn agent tự bấm **Áp dụng** thì ở cửa sổ đó cũng bấm ⚙︎ (góc trên) và dán token GitHub như mục E.
+4. Câu trả lời hay thì bấm **📌 Lưu vào hỏi–đáp** để cả nhóm cùng xem ở cột bên phải.
+
+Model mặc định Claude Opus 5.5 (tốt nhất). Câu hỏi đơn giản có thể chọn Haiku 5.5 trong ⚙︎ Khoá API cho rẻ. Dưới mỗi câu trả lời có ghi số token và chi phí ước tính.
+

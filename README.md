@@ -11,6 +11,8 @@ Mốc: nộp vòng 1 **31/12/2026** · bán kết 27/02/2027 · chung kết 27/0
 - **Thành viên:** task mở và cập nhật gần nhất của từng người.
 - **Lịch:** task xếp theo hạn, xen các mốc cuộc thi.
 - **Nhật ký:** toàn bộ cập nhật hằng ngày + commit.
+- **Anten:** mô hình 3D, spec Đạt/Chưa đạt, đồ thị lý thuyết và HFSS.
+- **🤖 Trợ lý:** chatbot của dự án (Claude, khoá API riêng mỗi người) đã đọc task, nhật ký, tab Anten, report v7; đề xuất cập nhật tiến độ, bấm Áp dụng mới lưu. Antigravity dùng qua `/hoi` (`.agent/workflows/hoi.md`).
 
 ## 2 cách cập nhật
 
@@ -24,6 +26,7 @@ Mốc: nộp vòng 1 **31/12/2026** · bán kết 27/02/2027 · chung kết 27/0
 data/team.json     thành viên + mốc cuộc thi
 data/tasks.json    danh sách task
 data/log.json      nhật ký hằng ngày (mới nhất ở đầu)
+data/qa.json       hỏi–đáp đã lưu từ tab Trợ lý
 scripts/validate.py  kiểm tra dữ liệu (chạy trước khi push; CI cũng chạy)
 AGENTS.md          luật cho AI agent
 ```

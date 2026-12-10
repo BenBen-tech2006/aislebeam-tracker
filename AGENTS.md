@@ -96,12 +96,20 @@ Tab **Anten** hiển thị mô hình 3D, bảng spec và đồ thị. Cập nh�
 Mỗi lần cập nhật: sửa `stage` + `updated`, thêm 1 dòng vào `log` của antenna.json (`{date, member, text}`) và cập nhật % task T-003/T-004 trong `tasks.json`.
 **Không bịa số liệu**: chỉ ghi giá trị lấy từ file HFSS/đo thật. Không sửa `specs[].target`/`limit` nếu người dùng không yêu cầu rõ (spec do nhóm chốt).
 
+## Trợ lý dự án trên web (tab 🤖 Trợ lý)
+
+Chatbot riêng của nhóm, gọi Claude bằng khoá API của từng người (khoá chỉ nằm trong trình duyệt, không bao giờ ghi vào repo). Nó đã đọc task, nhật ký, `antenna.json`, report v7, `ref/README.md`, `AGENTS.md`, `HUONG_DAN.md`, `data/qa.json`.
+- Khi người dùng gõ `/hoi <câu hỏi>` hoặc nhờ "hỏi trợ lý", làm theo `.agent/workflows/hoi.md`.
+- Trợ lý có thể đề xuất cập nhật task/nhật ký; chỉ commit khi bấm **Áp dụng** trên web (cần token GitHub ở ⚙︎).
+- Hỏi–đáp đã lưu: `data/qa.json` (mảng, mới nhất ở đầu): `{ "date": "2026-12-10", "member": "tv2", "from": "web|agent", "q": "…", "a": "…", "model": "claude-opus-5-5" }`. Agent được thêm mục vào đây khi người dùng muốn lưu một câu trả lời; không sửa câu trả lời cũ.
+
 ## Prompt mẫu cho người dùng
 
 - "Tôi là tv2. Đánh dấu T-003 đang làm 50%, ghi log: đã ra S11 dưới -10 dB từ 3.55 đến 4.05 GHz, mai làm cách ly port."
 - "Tạo task mới cho ben: đặt mua IC switch SP8T, hạn 15/12, ưu tiên cao, phụ thuộc T-005."
 - "Tôi là Phúc Khang (tv3). T-015: xong bước 1–3, app đã dựng kho và 3 nút. Tick checklist, ghi log, commit và push."
 - "Tóm tắt hôm nay ai đang làm gì và task nào trễ hạn." (chỉ đọc, không commit)
+- "/hoi Spec HPBW beam ±41° là bao nhiêu, đang đạt chưa?" (hỏi Trợ lý trên web rồi tóm tắt lại)
 - "Tôi là tv2. Tôi vừa bỏ file elem_v2_sparam.csv vào data/antenna. Thêm đồ thị S11/S22/S21, gắn vào spec S1, S2, ghi gain 7.6 dBi cho S3, cập nhật log anten và T-003 lên 60%. Commit và push."
 
 ## Không được làm

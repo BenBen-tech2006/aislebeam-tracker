@@ -82,6 +82,18 @@ if ant_p.exists():
     except Exception as e:
         errs.append(f"antenna.json: JSON lỗi – {e}")
 
+qa_p = ROOT / "data" / "qa.json"
+if qa_p.exists():
+    try:
+        qa = json.loads(qa_p.read_text(encoding="utf-8"))
+        if not isinstance(qa, list): errs.append("qa.json: phải là mảng")
+        else:
+            for i, x in enumerate(qa):
+                if not DATE.match(str(x.get("date", ""))): errs.append(f"qa.json[{i}]: date phải YYYY-MM-DD")
+                if not str(x.get("q", "")).strip() or not str(x.get("a", "")).strip(): errs.append(f"qa.json[{i}]: thiếu q hoặc a")
+    except Exception as e:
+        errs.append(f"qa.json: JSON lỗi – {e}")
+
 if errs:
     print("\n".join(errs)); sys.exit(1)
 print(f"OK – {len(tasks)} task, {len(log)} dòng log, {len(members)} thành viên")
