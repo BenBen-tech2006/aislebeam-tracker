@@ -41,5 +41,8 @@
       "date": "2027-03-27",
       "title": "Chung kết tại Cục Tần số, Hà Nội"
     }
-  ]
+  ],
+  "assistant": {
+    "proxy": ""
+  }
 }

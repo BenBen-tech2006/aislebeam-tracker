@@ -1,40 +1,30 @@
-/* Tab "Trợ lý": chatbot riêng của dự án AisleBeam5G.
- * Gọi thẳng từ trình duyệt bằng khoá API của từng người (lưu localStorage, không commit):
- *   - Gemini (Google AI Studio): gói miễn phí, có giới hạn lượt/phút/ngày; danh sách model lấy động từ API.
- *   - Claude (Anthropic): trả phí theo token, chất lượng cao nhất.
+/* Tab "Trợ lý": chatbot riêng của dự án AisleBeam5G, chạy bằng Gemini (gói miễn phí của Google AI Studio).
+ * Mặc định gọi qua "trạm" Google Apps Script của nhóm (URL ở data/team.json → assistant.proxy); khoá Gemini nằm trong
+ * Script Properties của trạm, KHÔNG nằm trong repo, nên thành viên không phải nhập gì. Mã trạm: proxy/gemini-proxy.gs.
+ * Tuỳ chọn: ai muốn dùng khoá riêng thì nhập ở ⚙︎ (lưu localStorage, gọi thẳng Gemini, có stream).
  * Ngữ cảnh = data/*.json + antenna.json + AGENTS.md + HUONG_DAN.md + ref/README.md + report v7 (đóng băng mỗi cuộc trò chuyện).
  * Bot có thể đề xuất thay đổi (khối ```action```); chỉ commit khi người dùng bấm "Áp dụng" (dùng token GitHub ở ⚙︎).
  * Cho AI agent (Antigravity): mở ?ask=<câu hỏi>&from=agent#assistant, bấm #ask-send, đợi .msg.bot[data-state="done"];
  * hoặc gọi window.ABT_ASK("câu hỏi") → Promise<{text, actions}>. */
 
-const LS_KEY = "abt_ai_key", LS_MODEL = "abt_ai_model", LS_CONV = "abt_ai_conv";
-const LS_PROV = "abt_ai_provider", LS_GKEY = "abt_ai_gkey", LS_GMODEL = "abt_ai_gmodel", LS_GMODELS = "abt_ai_gmodels";
+const LS_CONV = "abt_ai_conv", LS_GKEY = "abt_ai_gkey", LS_GMODEL = "abt_ai_gmodel", LS_GMODELS = "abt_ai_gmodels";
 const GEM = "https://generativelanguage.googleapis.com/v1beta";
-const MODELS = {
-  "claude-opus-5-5": { label: "Claude Opus 5.5 – tốt nhất (mặc định)", short: "Opus 5.5", p: { in: 4, out: 20, cr: 0.2, cw: 5 } },
-  "claude-sonnet-5-5": { label: "Claude Sonnet 5.5 – nhanh, rẻ ~½", short: "Sonnet 5.5", p: { in: 2, out: 10, cr: 0.1, cw: 2.5 } },
-  "claude-haiku-5-5": { label: "Claude Haiku 5.5 – rất rẻ, câu hỏi đơn giản", short: "Haiku 5.5", p: { in: 0.1, out: 0.5, cr: 0.01, cw: 0.125 } },
-};
-const DEFAULT_MODEL = "claude-opus-5-5";
 const TASK_FIELDS = ["title", "description", "owner", "status", "priority", "due", "progress", "tags", "depends_on"];
 const CONV_TTL_H = 12;
 
 const $ = (q, el = document) => el.querySelector(q);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const key = () => localStorage.getItem(LS_KEY) || "";
-const model = () => (MODELS[localStorage.getItem(LS_MODEL)] ? localStorage.getItem(LS_MODEL) : DEFAULT_MODEL);
-const provider = () => localStorage.getItem(LS_PROV) || (localStorage.getItem(LS_KEY) ? "claude" : "gemini");
 const gkey = () => localStorage.getItem(LS_GKEY) || "";
 const gmodel = () => localStorage.getItem(LS_GMODEL) || "";
-const curKey = () => (provider() === "gemini" ? gkey() : key());
-const curModel = () => (provider() === "gemini" ? gmodel() : model());
-const modelShort = (m) => (MODELS[m] ? MODELS[m].short : String(m || "chưa chọn model").replace(/^models\//, ""));
+const proxyUrl = () => (((window.ABT && window.ABT.state().team) || {}).assistant || {}).proxy || "";
+const mode = () => (gkey() ? "key" : proxyUrl() ? "team" : "none");
+const modelShort = (m) => String(m || "chưa chọn model").replace(/^models\//, "");
 const gmodels = () => { try { return JSON.parse(localStorage.getItem(LS_GMODELS) || "[]"); } catch (_) { return []; } };
 const params = new URLSearchParams(location.search);
 const FROM_AGENT = /^(agent|antigravity)$/i.test(params.get("from") || "");
 
 let conv = null;        // { started, system:[blocks], info, turns:[], notes:[] }
-let busy = false, stream = null, SDK = null, qaList = [], lastError = null;
+let busy = false, stream = null, qaList = [], lastError = null;
 
 // ---------- markdown (đủ dùng: tiêu đề, đậm/nghiêng, code, danh sách, bảng, link) ----------
 function inline(t) {
@@ -269,24 +259,29 @@ async function applyAction(turn, idx) {
   } finally { saveConv(); renderLog(); }
 }
 
-// ---------- gọi Claude ----------
-async function client() {
-  if (!SDK) SDK = (await import("./vendor/anthropic/sdk.mjs")).default;
-  return new SDK({ apiKey: key(), dangerouslyAllowBrowser: true, maxRetries: 2 });
+// ---------- gọi Gemini: qua trạm của nhóm hoặc khoá riêng ----------
+function gErr(er, status, viaProxy) {
+  er = er || {};
+  const e = new Error(er.message || `HTTP ${status}`);
+  e.status = er.code || status; e.gstatus = er.status || ""; e.proxy = !!viaProxy;
+  e.reason = ((er.details || []).find((d) => d.reason) || {}).reason || "";
+  return e;
 }
-// ---------- Gemini (gói miễn phí) ----------
 async function gfetch(path, opts = {}, k = gkey()) {
   const r = await fetch(GEM + path, { ...opts, headers: { "x-goog-api-key": k, "Content-Type": "application/json" } });
-  if (!r.ok) {
-    let j = {};
-    try { j = await r.json(); } catch (_) { /* không phải JSON */ }
-    const er = j.error || {};
-    const e = new Error(er.message || `HTTP ${r.status}`);
-    e.status = r.status; e.gstatus = er.status || "";
-    e.reason = ((er.details || []).find((d) => d.reason) || {}).reason || "";
-    throw e;
-  }
+  if (!r.ok) { let j = {}; try { j = await r.json(); } catch (_) { /* không phải JSON */ } throw gErr(j.error, r.status); }
   return r;
+}
+// Trạm Apps Script: body dạng text/plain (không preflight CORS), trả {status, data} hoặc {error}.
+async function proxy(payload, signal) {
+  let r;
+  try { r = await fetch(proxyUrl(), { method: "POST", body: JSON.stringify({ app: "aislebeam-tracker", ...payload }), redirect: "follow", signal }); }
+  catch (e) { if (/abort/i.test(e.name)) throw e; throw gErr({ message: "Không kết nối được trạm trợ lý của nhóm." }, 0, true); }
+  let j;
+  try { j = await r.json(); } catch (_) { throw gErr({ message: "Trạm trợ lý trả về dữ liệu lạ (có thể chưa triển khai quyền 'Anyone')." }, r.status, true); }
+  if (j.error) throw gErr(j.error, j.error.code || 500, true);
+  if (j.status !== 200) throw gErr((j.data || {}).error, j.status, true);
+  return j.data;
 }
 // Xếp hạng model: ưu tiên bản free (Flash, Hydrogen), bỏ model ảnh/âm thanh/embedding, đẩy bản chỉ-trả-phí xuống cuối.
 function rankGemini(list) {
@@ -296,31 +291,38 @@ function rankGemini(list) {
   return list.sort((a, b) => score(b) - score(a) || ver(b.id) - ver(a.id) || a.id.localeCompare(b.id));
 }
 async function listGeminiModels(k) {
-  const j = await (await gfetch("/models?pageSize=500", {}, k)).json();
+  const j = k ? await (await gfetch("/models?pageSize=500", {}, k)).json() : await proxy({ op: "models" });
   const skip = /embed|imagen|image|tts|audio|live|veo|aqa|learnlm|robotics|computer-use|transcri|lyria|genie/i;
   const list = (j.models || [])
     .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent") && !skip.test(m.name))
     .map((m) => ({ id: m.name.replace(/^models\//, ""), label: m.displayName || m.name, paid: /carbon|argon|neon|[-.]pro\b|pro-preview/i.test(m.name) }));
   return rankGemini(list);
 }
+async function ensureModel(force) {
+  if (gmodel() && !force) return gmodel();
+  const l = await listGeminiModels(mode() === "key" ? gkey() : "");
+  localStorage.setItem(LS_GMODELS, JSON.stringify(l));
+  if (!l.length) throw gErr({ message: "Không thấy model Gemini nào dùng được." }, 404);
+  if (!gmodel() || !l.some((m) => m.id === gmodel())) localStorage.setItem(LS_GMODEL, l[0].id);
+  renderModelPill();
+  return gmodel();
+}
+function readChunk(j, acc) {
+  if (j.error) throw gErr(j.error, j.error.code || 500);
+  const c = (j.candidates || [])[0];
+  if (c) {
+    for (const p of (c.content && c.content.parts) || []) if (p.text && !p.thought) acc.text += p.text;
+    if (c.finishReason) acc.finish = c.finishReason;
+  }
+  if (j.promptFeedback && j.promptFeedback.blockReason) acc.finish = "BLOCKED";
+  if (j.usageMetadata) acc.usage = j.usageMetadata;
+  return acc;
+}
 async function streamGemini(body, onText, signal) {
   const r = await gfetch(`/models/${encodeURIComponent(gmodel())}:streamGenerateContent?alt=sse`, { method: "POST", body: JSON.stringify(body), signal });
-  const reader = r.body.getReader(), dec = new TextDecoder();
-  let buf = "", text = "", usage = null, finish = "", version = "";
-  const line = (l) => {
-    l = l.trim();
-    if (!l.startsWith("data:")) return;
-    const j = JSON.parse(l.slice(5));
-    if (j.error) { const e = new Error(j.error.message || "Lỗi Gemini"); e.status = j.error.code; e.gstatus = j.error.status; throw e; }
-    const c = (j.candidates || [])[0];
-    if (c) {
-      for (const p of (c.content && c.content.parts) || []) if (p.text && !p.thought) { text += p.text; onText(text); }
-      if (c.finishReason) finish = c.finishReason;
-    }
-    if (j.promptFeedback && j.promptFeedback.blockReason) finish = "BLOCKED";
-    if (j.usageMetadata) usage = j.usageMetadata;
-    if (j.modelVersion) version = j.modelVersion;
-  };
+  const reader = r.body.getReader(), dec = new TextDecoder(), acc = { text: "", finish: "", usage: null };
+  let buf = "";
+  const line = (l) => { l = l.trim(); if (l.startsWith("data:")) { readChunk(JSON.parse(l.slice(5)), acc); onText(acc.text); } };
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
@@ -329,61 +331,25 @@ async function streamGemini(body, onText, signal) {
     while ((i = buf.indexOf("\n")) >= 0) { line(buf.slice(0, i)); buf = buf.slice(i + 1); }
   }
   if (buf) line(buf);
-  return { text, usage, finish, version };
+  return acc;
 }
 function errText(e) {
   const s = e && e.status, m = String((e && e.message) || e);
-  if (e && (e.gstatus || e.reason)) {
-    if (e.reason === "API_KEY_INVALID" || /API key not valid/i.test(m)) return "Khoá Gemini không đúng. Mở ⚙︎ Khoá API để sửa.";
-    if (s === 429 && /limit:\s*0\b|limit 0/i.test(m)) return "Model này không có hạn mức miễn phí. Mở ⚙︎ Khoá API, chọn model khác (bản Flash).";
-    if (s === 429) return "Hết lượt miễn phí của Gemini (theo phút hoặc theo ngày). Đợi 1 phút rồi gửi lại; nếu hết lượt ngày thì khoảng 15h giờ VN mới reset, hoặc chọn model khác.";
-    if (s === 403) return "Tài khoản Google này chưa dùng được Gemini API miễn phí (có thể cần xác minh trong AI Studio).";
-    if (s === 404) return "Không có model này. Mở ⚙︎ Khoá API và chọn model khác.";
-    if (s === 503 || s === 500) return "Máy chủ Gemini đang quá tải. Thử lại sau ít phút hoặc chọn model khác.";
-  }
-  if (s === 401) return "Khoá API không đúng hoặc đã bị thu hồi. Mở ⚙︎ Khoá API để sửa.";
-  if (s === 403) return "Khoá API không có quyền gọi model này.";
-  if (s === 429) return "Vượt giới hạn tốc độ của tài khoản API. Đợi khoảng 1 phút rồi gửi lại.";
-  if (s === 529 || /overloaded/i.test(m)) return "Máy chủ Claude đang quá tải. Thử lại sau ít phút hoặc chọn model khác.";
-  if (s === 400 && /credit|billing|balance/i.test(m)) return "Tài khoản API hết credit. Nạp thêm ở Console → Billing.";
-  if (/Connection error|Failed to fetch|NetworkError/i.test(m)) return "Không kết nối được api.anthropic.com (mạng hoặc tường lửa).";
+  if (e && e.proxy && !e.gstatus) return m; // thông báo tiếng Việt do trạm tự viết
+  if (e && e.reason === "API_KEY_INVALID" || /API key not valid/i.test(m)) return e && e.proxy ? "Khoá Gemini trong trạm của nhóm không đúng. Báo Ben kiểm tra." : "Khoá Gemini riêng không đúng. Mở ⚙︎ để sửa hoặc gỡ khoá riêng.";
+  if (s === 429 && /limit:\s*0\b|limit 0/i.test(m)) return "Model này không có hạn mức miễn phí. Mở ⚙︎ chọn model khác (bản Flash).";
+  if (s === 429) return "Hết lượt miễn phí của Gemini (theo phút hoặc theo ngày). Đợi 1 phút rồi gửi lại; hết lượt ngày thì khoảng 15h giờ VN mới reset, hoặc mở ⚙︎ chọn model khác.";
+  if (s === 403) return "Tài khoản Google giữ khoá chưa dùng được Gemini API miễn phí (có thể cần xác minh trong AI Studio).";
+  if (s === 404) return "Không có model này. Mở ⚙︎ và chọn model khác.";
+  if (s === 503 || s === 500) return "Máy chủ Gemini đang quá tải. Thử lại sau ít phút hoặc chọn model khác.";
+  if (/Failed to fetch|NetworkError/i.test(m)) return "Không kết nối được máy chủ Gemini (mạng hoặc tường lửa).";
   return m.slice(0, 300);
 }
 function apiMessages() {
-  // Gửi lại lịch sử dạng text (bỏ thinking): luôn hợp lệ kể cả khi đổi model giữa chừng.
   return conv.turns.map((t) => ({ role: t.role, content: t.role === "user" ? t.sent : (t.raw || "(trống)") }));
-}
-function cost(u, m) {
-  const p = (MODELS[m] || MODELS[DEFAULT_MODEL]).p;
-  return ((u.input_tokens || 0) * p.in + (u.cache_read_input_tokens || 0) * p.cr + (u.cache_creation_input_tokens || 0) * p.cw + (u.output_tokens || 0) * p.out) / 1e6;
 }
 const kTok = (n) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n || 0));
 
-async function askClaude(bot, paint) {
-  const m = bot.model;
-  const body = {
-    model: m, max_tokens: 16000,
-    system: conv.system,
-    messages: apiMessages().slice(0, -1),
-    cache_control: { type: "ephemeral" },
-    thinking: { type: "adaptive" },
-    output_config: { effort: "medium" },
-  };
-  if (!m.startsWith("claude-haiku")) { body.betas = ["server-side-fallback-2026-07-01"]; body.fallbacks = "default"; }
-  const c = await client();
-  stream = c.beta.messages.stream(body);
-  stream.on("streamEvent", (ev, snap) => {
-    if (ev.type === "content_block_start") setStatus(ev.content_block.type === "thinking" ? "Đang suy nghĩ…" : "Đang trả lời…");
-    bot.raw = snap.content.filter((b) => b.type === "text").map((b) => b.text).join("\n\n");
-    paint();
-  });
-  const msg = await stream.finalMessage();
-  return {
-    raw: msg.content.filter((b) => b.type === "text").map((b) => b.text).join("\n\n"),
-    model: msg.model || m, usage: msg.usage, truncated: msg.stop_reason === "max_tokens",
-    refused: msg.stop_reason === "refusal" ? "Model từ chối trả lời câu này (bộ lọc an toàn). Thử diễn đạt lại." : "",
-  };
-}
 async function askGemini(bot, paint) {
   const ctl = new AbortController();
   stream = { abort: () => ctl.abort() };
@@ -393,36 +359,35 @@ async function askGemini(bot, paint) {
     contents: apiMessages().slice(0, -1).map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
     generationConfig: { maxOutputTokens: 16000 },
   };
-  const r = await streamGemini(body, (t) => { setStatus("Đang trả lời…"); bot.raw = t; paint(); }, ctl.signal);
+  const r = bot.via === "key"
+    ? await streamGemini(body, (t) => { setStatus("Đang trả lời…"); bot.raw = t; paint(); }, ctl.signal)
+    : readChunk(await proxy({ op: "generate", model: bot.model, body }, ctl.signal), { text: "", finish: "", usage: null });
   const u = r.usage || {};
   return {
-    raw: r.text, model: bot.model,
-    usage: { prov: "gemini", input: u.promptTokenCount || 0, cached: u.cachedContentTokenCount || 0, output: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0) },
+    raw: r.text,
+    usage: { input: u.promptTokenCount || 0, output: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0) },
     truncated: r.finish === "MAX_TOKENS",
-    refused: !r.text && /SAFETY|BLOCKED|RECITATION|PROHIBITED/.test(r.finish) ? "Gemini chặn câu trả lời (bộ lọc an toàn). Thử diễn đạt lại." : (!r.text ? "Gemini không trả về nội dung. Thử lại hoặc chọn model khác." : ""),
+    refused: r.text ? "" : /SAFETY|BLOCKED|RECITATION|PROHIBITED/.test(r.finish) ? "Gemini chặn câu trả lời (bộ lọc an toàn). Thử diễn đạt lại." : "Gemini không trả về nội dung. Thử lại hoặc chọn model khác.",
   };
 }
 
 async function send(text) {
   text = String(text || "").trim();
   if (!text || busy) return null;
-  if (!curKey()) { showSettings("Nhập khoá API để bắt đầu (Gemini miễn phí hoặc Claude)."); return { error: "Chưa có khoá API" }; }
-  if (provider() === "gemini" && !gmodel()) {
-    try { const l = await listGeminiModels(gkey()); localStorage.setItem(LS_GMODELS, JSON.stringify(l)); if (l[0]) localStorage.setItem(LS_GMODEL, l[0].id); renderModelPill(); }
-    catch (e) { showSettings(errText(e)); return { error: errText(e) }; }
-  }
+  if (mode() === "none") { showSettings("Nhóm chưa cài trạm trợ lý (assistant.proxy trong data/team.json). Tạm thời có thể dùng khoá Gemini riêng."); return { error: "Chưa có trạm trợ lý hoặc khoá" }; }
   lastError = null;
   $("#ask-cfg").hidden = true;
   busy = true; setStatus("Đang chuẩn bị ngữ cảnh…");
   try {
+    await ensureModel();
     if (!conv) { conv = { started: Date.now(), turns: [], notes: [], ...(await buildContext()) }; renderInfo(); }
-  } catch (e) { busy = false; setStatus("Lỗi: " + e.message); return null; }
+  } catch (e) { busy = false; lastError = errText(e); renderLog(); setStatus("Lỗi"); return { error: lastError }; }
   const A = window.ABT, meId = A.me();
   const asker = meId ? `${A.member(meId).name} (${meId})` : "chưa chọn tên";
   const head = FROM_AGENT ? `[Người hỏi: AI agent Antigravity của ${asker} · agent · ${A.todayStr()}]` : `[Người hỏi: ${asker} · ${A.todayStr()}]`;
   const notes = conv.notes.length ? `[Hệ thống: ${conv.notes.join("; ")}]\n` : "";
   const user = { role: "user", text, sent: `${notes}${head}\n${text}` };
-  const bot = { role: "assistant", text: "", raw: "", prov: provider(), model: curModel(), state: "streaming", actions: [] };
+  const bot = { role: "assistant", text: "", raw: "", via: mode(), model: gmodel(), state: "streaming", actions: [] };
   conv.turns.push(user, bot);
   conv.notes = [];
   $("#ask-input").value = "";
@@ -431,8 +396,8 @@ async function send(text) {
   let raf = 0;
   const paint = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; updateBot(bot); }); };
   try {
-    const r = bot.prov === "gemini" ? await askGemini(bot, paint) : await askClaude(bot, paint);
-    bot.raw = r.raw; bot.model = r.model || bot.model; bot.usage = r.usage;
+    const r = await askGemini(bot, paint);
+    bot.raw = r.raw; bot.usage = r.usage;
     if (r.refused) { bot.raw = ""; bot.state = "error"; bot.err = r.refused; }
     else {
       if (r.truncated) bot.raw += "\n\n*(Câu trả lời bị cắt vì quá dài. Hỏi tiếp \"viết tiếp\".)*";
@@ -470,8 +435,7 @@ function renderInfo() { const el = $("#ask-info"); if (el) el.textContent = conv
 function botFoot(t) {
   if (t.state !== "done") return "";
   const u = t.usage;
-  const use = u && u.prov === "gemini" ? `${esc(modelShort(t.model))} · vào ${kTok(u.input)} · ra ${kTok(u.output)} · miễn phí (giới hạn lượt)`
-    : u ? `${esc(modelShort(t.model))} · vào ${kTok((u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0))}${u.cache_read_input_tokens ? ` (cache ${kTok(u.cache_read_input_tokens)})` : ""} · ra ${kTok(u.output_tokens)} · ≈ $${cost(u, t.model).toFixed(3)}` : "";
+  const use = u ? `${esc(modelShort(t.model))} · vào ${kTok(u.input)} · ra ${kTok(u.output)} · ${t.via === "key" ? "khoá riêng" : "khoá chung"} · miễn phí` : "";
   return `<div class="foot2"><span class="hint">${use}</span><span style="flex:1"></span>
     <button class="sm" data-copy>📋 Chép</button><button class="sm" data-saveqa ${t.saved ? "disabled" : ""}>${t.saved ? "✓ Đã lưu" : "📌 Lưu vào hỏi–đáp"}</button></div>`;
 }
@@ -524,72 +488,49 @@ const SUGGEST = [
 ];
 function renderModelPill() {
   const el = $("#ask-model");
-  if (el) { el.textContent = `${provider() === "gemini" ? "Gemini · " : ""}${modelShort(curModel())}`; el.title = provider() === "gemini" ? "Gemini – gói miễn phí" : "Claude – trả phí"; }
+  if (!el) return;
+  const m = mode();
+  el.textContent = m === "none" ? "chưa cài trạm" : `Gemini · ${modelShort(gmodel() || "tự chọn")}`;
+  el.title = m === "key" ? "Đang dùng khoá Gemini riêng của bạn" : m === "team" ? "Đang dùng khoá chung của nhóm (miễn phí)" : "Chưa có trạm trợ lý";
 }
-function showSettings(note, prov) {
+function showSettings(note) {
   const box = $("#ask-cfg");
-  const P = prov || provider();
   box.hidden = false;
   const members = window.ABT.state().team.members.map((m) => `<option value="${esc(m.id)}" ${m.id === window.ABT.me() ? "selected" : ""}>${esc(m.name)}</option>`).join("");
   const gl = gmodels();
   const gOpts = gl.length
     ? gl.map((m, i) => `<option value="${esc(m.id)}" ${m.id === gmodel() ? "selected" : ""}>${esc(m.label)} (${esc(m.id)})${i === 0 ? " – gợi ý" : ""}${m.paid ? " – trả phí" : ""}</option>`).join("")
-    : `<option value="">(lưu khoá để tải danh sách model)</option>`;
-  const hasKey = P === "gemini" ? gkey() : key();
-  box.innerHTML = `<h3>Khoá API</h3>
+    : `<option value="">(tự chọn khi gửi câu đầu tiên)</option>`;
+  const m = mode();
+  const status = m === "team" ? "khoá chung của nhóm qua trạm trợ lý (miễn phí, không cần nhập gì)" : m === "key" ? "khoá Gemini riêng của bạn" : "chưa có (nhóm chưa cài trạm trợ lý)";
+  box.innerHTML = `<h3>Cài đặt trợ lý</h3>
     ${note ? `<p class="hint"><b>${esc(note)}</b></p>` : ""}
+    <p class="hint">Đang dùng: <b>${esc(status)}</b>. Gemini gói miễn phí có giới hạn số lượt mỗi phút và mỗi ngày; Google có thể dùng nội dung hỏi–đáp để cải thiện sản phẩm, nên đừng dán thông tin nhạy cảm (dữ liệu trong repo vốn đã public).</p>
     <form class="form" id="cfgForm" onsubmit="return false">
-      <label class="full">Dùng AI nào<select name="prov" id="cfgProv">
-        <option value="gemini" ${P === "gemini" ? "selected" : ""}>Gemini (Google AI Studio) – miễn phí, giới hạn số lượt</option>
-        <option value="claude" ${P === "claude" ? "selected" : ""}>Claude (Anthropic) – trả phí theo token, trả lời kỹ nhất</option>
-      </select></label>
-      ${P === "gemini" ? `
-      <p class="hint full" style="margin:0">Tạo khoá miễn phí ở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio → Get API key</a> (đăng nhập Gmail, không cần thẻ).
-        Gói miễn phí giới hạn số lượt mỗi phút và mỗi ngày; Google có thể dùng nội dung hỏi–đáp để cải thiện sản phẩm, nên đừng dán thông tin nhạy cảm (dữ liệu trong repo vốn đã public).</p>
-      <label class="full">Khoá Gemini<input name="key" type="password" autocomplete="off" value="${esc(gkey())}" placeholder="AIza..."></label>
-      <label>Model<select name="model">${gOpts}</select></label>` : `
-      <p class="hint full" style="margin:0">Tạo khoá ở <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Claude Console → API keys</a> (cần nạp credit; nên đặt giới hạn chi tiêu tháng).</p>
-      <label class="full">Khoá Claude<input name="key" type="password" autocomplete="off" value="${esc(key())}" placeholder="sk-ant-..."></label>
-      <label>Model<select name="model">${Object.entries(MODELS).map(([id, m]) => `<option value="${id}" ${id === model() ? "selected" : ""}>${esc(m.label)}</option>`).join("")}</select></label>`}
+      <label>Model<select name="model">${gOpts}</select></label>
       <label>Tôi là<select name="me"><option value="">—</option>${members}</select></label>
+      <details class="full" ${m === "key" || m === "none" ? "open" : ""}><summary class="hint">Khoá Gemini riêng (không bắt buộc, dùng khi khoá chung hết lượt)</summary>
+        <p class="hint" style="margin:6px 0">Tạo miễn phí ở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio → Get API key</a>. Khoá chỉ lưu trong trình duyệt này, chỉ gửi tới Google; không dán vào repo, chat hay file. Để trống = dùng khoá chung.</p>
+        <input name="key" type="password" autocomplete="off" value="${esc(gkey())}" placeholder="AIza... (để trống để dùng khoá chung)">
+      </details>
     </form>
-    <p class="hint">Mỗi người dùng khoá riêng. Khoá chỉ lưu trong trình duyệt này (localStorage) và chỉ gửi tới máy chủ của hãng AI; không dán vào repo, chat hay file.</p>
-    <div class="row">${hasKey ? `<button class="danger sm" id="cfgDel">Gỡ khoá</button><span style="flex:1"></span>` : ""}<button class="sm" id="cfgClose">Đóng</button><button class="sm primary" id="cfgSave">Lưu</button></div>`;
-  $("#cfgProv").onchange = (e) => showSettings(note, e.target.value);
+    <div class="row"><button class="sm" id="cfgReload">Tải lại danh sách model</button><span style="flex:1"></span><button class="sm" id="cfgClose">Đóng</button><button class="sm primary" id="cfgSave">Lưu</button></div>`;
   $("#cfgClose").onclick = () => { box.hidden = true; };
+  $("#cfgReload").onclick = async () => {
+    try { await ensureModel(true); showSettings(note); window.ABT.toast(`Đã tải ${gmodels().length} model`); }
+    catch (e) { window.ABT.toast(errText(e), 7000); }
+  };
   $("#cfgSave").onclick = async () => {
     const f = Object.fromEntries(new FormData($("#cfgForm")));
-    const k = f.key.trim();
-    localStorage.setItem(LS_PROV, f.prov);
+    const k = (f.key || "").trim(), keyChanged = k !== gkey();
     localStorage.setItem("abt_me", f.me);
-    if (f.prov === "gemini") {
-      const changedKey = k !== gkey();
-      localStorage.setItem(LS_GKEY, k);
-      if (f.model) localStorage.setItem(LS_GMODEL, f.model);
-      if (!k) return renderModelPill();
-      try {
-        const l = await listGeminiModels(k);
-        localStorage.setItem(LS_GMODELS, JSON.stringify(l));
-        if (!l.length) throw new Error("Khoá này không thấy model nào dùng được.");
-        if (!gmodel() || changedKey && !l.some((m) => m.id === gmodel())) localStorage.setItem(LS_GMODEL, l[0].id);
-        renderModelPill();
-        window.ABT.toast(`Khoá Gemini dùng được · model ${gmodel()}`);
-        if (!f.model) showSettings("", "gemini"); else box.hidden = true;
-      } catch (e) { renderModelPill(); window.ABT.toast("Khoá chưa dùng được: " + errText(e), 7000); }
-    } else {
-      localStorage.setItem(LS_KEY, k);
-      localStorage.setItem(LS_MODEL, f.model);
-      renderModelPill();
-      if (!k) return;
-      try { await (await client()).models.retrieve(model()); window.ABT.toast("Khoá Claude dùng được"); box.hidden = true; }
-      catch (e) { window.ABT.toast("Khoá chưa dùng được: " + errText(e), 7000); }
-    }
-  };
-  const del = $("#cfgDel");
-  if (del) del.onclick = () => {
-    if (P === "gemini") { localStorage.removeItem(LS_GKEY); localStorage.removeItem(LS_GMODELS); localStorage.removeItem(LS_GMODEL); }
-    else localStorage.removeItem(LS_KEY);
-    box.hidden = true; renderModelPill(); window.ABT.toast("Đã gỡ khoá khỏi trình duyệt này");
+    if (k) localStorage.setItem(LS_GKEY, k); else localStorage.removeItem(LS_GKEY);
+    if (keyChanged) { localStorage.removeItem(LS_GMODELS); localStorage.removeItem(LS_GMODEL); }
+    else if (f.model) localStorage.setItem(LS_GMODEL, f.model);
+    renderModelPill();
+    if (!keyChanged || mode() === "none") { box.hidden = true; return; }
+    try { await ensureModel(true); window.ABT.toast(`${k ? "Khoá riêng" : "Khoá chung"} dùng được · model ${gmodel()}`); box.hidden = true; }
+    catch (e) { window.ABT.toast("Chưa dùng được: " + errText(e), 7000); }
   };
 }
 function newConv() {
@@ -609,7 +550,7 @@ function mount() {
         <span style="flex:1"></span>
         <span class="pill" id="ask-model"></span>
         <button class="sm" id="ask-new" title="Bắt đầu lại, nạp ngữ cảnh mới nhất">Cuộc trò chuyện mới</button>
-        <button class="sm" id="ask-cfg-btn">⚙︎ Khoá API</button>
+        <button class="sm" id="ask-cfg-btn">⚙︎ Cài đặt</button>
       </div>
       <div id="ask-cfg" class="asst-cfg" hidden></div>
       <div id="ask-log" class="asst-log" aria-live="polite"></div>
@@ -624,7 +565,7 @@ function mount() {
       <div class="card"><h3>Hỏi–đáp đã lưu</h3><div id="ask-qa"></div></div>
       <div class="card"><h3>Cho Antigravity</h3><p class="hint">Gõ <code>/hoi &lt;câu hỏi&gt;</code> trong Antigravity (workflow <code>.agent/workflows/hoi.md</code>). Agent mở:<br>
         <code class="wrap">${esc(pageUrl)}?ask=&lt;câu hỏi&gt;&amp;from=agent#assistant</code><br>
-        bấm <b>Gửi</b> (<code>#ask-send</code>), đợi <code>.msg.bot[data-state="done"]</code> rồi đọc câu trả lời. Trình duyệt của Antigravity cần nhập khoá API một lần.</p></div>
+        bấm <b>Gửi</b> (<code>#ask-send</code>), đợi <code>.msg.bot[data-state="done"]</code> rồi đọc câu trả lời. Không cần nhập khoá.</p></div>
     </aside>
   </div>`;
   $("#ask-send").onclick = () => send($("#ask-input").value);
@@ -662,7 +603,7 @@ function mount() {
   const ask = params.get("ask");
   if (ask) $("#ask-input").value = ask;
   renderModelPill();
-  if (!curKey()) showSettings(ask ? "Trình duyệt này chưa có khoá API. Nhập khoá rồi bấm Gửi." : "");
+  if (mode() === "none") showSettings("Nhóm chưa cài trạm trợ lý nên chưa hỏi được bằng khoá chung.");
 }
 
 window.ABT_ASK = (q) => send(q);

@@ -93,12 +93,10 @@ Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhậ
 
 ## F. Hỏi Trợ lý dự án (tab 🤖 Trợ lý)
 
-Trợ lý đã đọc toàn bộ task, nhật ký, tab Anten, report v7 và hướng dẫn trong repo, nên hỏi số liệu hay cách làm của dự án đều được; nhờ cập nhật tiến độ thì nó đề xuất, bấm **Áp dụng** mới lưu.
+Trợ lý đã đọc toàn bộ task, nhật ký, tab Anten, report v7 và hướng dẫn trong repo, nên hỏi số liệu hay cách làm của dự án đều được. Nhờ cập nhật tiến độ thì nó đề xuất, bấm **Áp dụng** mới lưu (cần token GitHub ở ⚙︎ góc trên, như mục E).
 
-1. Lấy khoá API **miễn phí** của Gemini: vào https://aistudio.google.com/apikey bằng Gmail của mình → **Create API key** (không cần thẻ). Mỗi người một khoá riêng, không gửi khoá qua chat nhóm, không dán vào file.
-2. Mở web → tab **🤖 Trợ lý** → **⚙︎ Khoá API** → chọn **Gemini**, dán khoá → **Lưu** (web tự tải danh sách model và chọn bản gợi ý) → chọn tên mình → **Lưu**. Khoá chỉ lưu trong trình duyệt đó.
-3. **Cho Antigravity dùng:** trong Antigravity gõ `/hoi <câu hỏi>`. Lần đầu agent mở web bằng trình duyệt riêng của nó; khi thấy khung Khoá API thì bạn tự dán khoá vào cửa sổ đó (một lần). Muốn agent tự bấm **Áp dụng** thì ở cửa sổ đó cũng bấm ⚙︎ (góc trên) và dán token GitHub như mục E.
-4. Câu trả lời hay thì bấm **📌 Lưu vào hỏi–đáp** để cả nhóm cùng xem ở cột bên phải.
-
-Gói miễn phí của Gemini giới hạn số lượt mỗi phút và mỗi ngày (reset khoảng 15h giờ VN). Báo "hết lượt" thì đợi 1 phút hoặc đổi sang model khác trong ⚙︎. Muốn câu trả lời kỹ hơn, trong ⚙︎ chọn **Claude** (trả phí theo token, khoá `sk-ant-…` từ https://platform.claude.com/settings/keys). Dưới mỗi câu trả lời có ghi model và số token.
-
+- **Không cần khoá, không tốn tiền:** trợ lý chạy bằng Gemini gói miễn phí qua khoá chung của nhóm (Ben giữ). Mở tab, hỏi là được.
+- **Antigravity:** gõ `/hoi <câu hỏi>`, agent tự mở web, hỏi, đọc câu trả lời rồi làm tiếp.
+- Câu trả lời hay thì bấm **📌 Lưu vào hỏi–đáp** để cả nhóm cùng xem ở cột bên phải.
+- Báo **hết lượt**: gói miễn phí giới hạn số lượt mỗi phút/ngày (trạm của nhóm tối đa 500 câu/ngày). Đợi 1 phút, hoặc mai hỏi tiếp. Cần gấp thì tự tạo khoá Gemini miễn phí ở https://aistudio.google.com/apikey và dán vào **⚙︎ Cài đặt → Khoá Gemini riêng** trong tab Trợ lý.
+- Đừng dán thông tin nhạy cảm vào chat: Google có thể dùng nội dung của gói miễn phí để cải thiện sản phẩm.
