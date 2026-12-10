@@ -21,6 +21,8 @@ docker compose logs -f ingest             # mỗi 10 s in số bản tin, số m
 docker compose down                       # dừng (thêm -v để xoá cả dữ liệu DB)
 ```
 
+Nguồn dữ liệu thật hơn là giả lập W4 (`system/sim-agv/`, PR 4): `python -m aislesim run --broker localhost:1883 --scenario scenarios/demo.json` (đừng bật `--emit-fused`, để fused/kpi/alarm do W5 phát). W4 phát song song `wh1` và `wh1-bare`; ingest xử lý cả hai gốc.
+
 | Cổng | Dịch vụ |
 |---|---|
 | 1883 | MQTT (W4, exporter gNB, MCU) |
@@ -101,4 +103,4 @@ python tools/e2e_check.py --duration 3600 --scenario loop --report e2e-1h.md   #
 
 - Broker chưa bật xác thực (mạng lab). Trước khi nối ra ngoài: thêm `password_file` + ACL trong `mosquitto/mosquitto.conf`.
 - Dashboard mở từ GitHub Pages (https) không gọi được `ws://` hay `http://` của máy lab vì trình duyệt chặn nội dung lẫn; khi demo thì mở dashboard từ file/local server, hoặc đặt reverse proxy TLS trước cổng 9001/8080.
-- Chưa có scenario `wh1-bare` riêng trong publisher giả; ingest đã xử lý mọi `{site}` nên khi W4 phát song song `wh1-bare/...` thì KPI, cảnh báo và fused của cell trần ra dưới gốc đó.
+- Publisher giả chỉ phát `wh1`. Với W4 (phát cả `wh1-bare`), đã chạy thử 215 s kịch bản demo: 25 020 fused, 862 kpi, 685 alarm, 0 bản tin sai schema; SYNC_MISS N2 (120–140 s) và AGV_LOST AGV-23 (LWT lúc 180 s) bắn đúng.

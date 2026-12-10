@@ -425,7 +425,8 @@ class AlarmEngine:
     def _msg(self, site, rule, s: _AState, state, kind, tid, val, now, pos, sim):
         text = rule["msg"].replace("{id}", tid).replace("{value}", _fmt(val)).replace("{threshold}", _fmt(rule["threshold"]))
         if state == "CLEARED":
-            text = ("Hết: " + text)[:160]
+            sign = "≥" if rule["op"] in ("<", "<=") else "≤"
+            text = f"Đã hết {rule['type']}: {tid} = {_fmt(val)} (tắt khi {sign} {_fmt(rule['clear'])})"
         m = {
             "v": 1,
             "t": iso(now),

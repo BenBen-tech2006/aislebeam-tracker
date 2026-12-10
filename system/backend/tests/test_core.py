@@ -192,6 +192,7 @@ def test_alarm_ids_stable_between_raise_and_clear(fleet):
     b = eng.evaluate("wh1", "agv", "AGV-01", {"batt_pct": 50.0}, T0 + 1)
     assert a[0][1]["id"] == b[0][1]["id"] and b[0][1]["state"] == "CLEARED"
     assert "AGV-01 pin 10 %" in a[0][1]["msg"]
+    assert b[0][1]["msg"] == "Đã hết LOW_BATT: AGV-01 = 50 (tắt khi ≥ 25)"
 
 
 def test_ingest_rejects_contract_violations(fleet):
