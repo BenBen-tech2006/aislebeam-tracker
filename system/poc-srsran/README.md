@@ -21,18 +21,20 @@ srsUE x N <--ZMQ--> chanbroker <--ZMQ--> gNB (srsRAN 25.10, đã vá)
 | `docker-compose.yml`, `docker/` | Open5GS 2.7.7 (+Mongo), gNB, srsUE, broker, ctrl, Mosquitto |
 | `configs/scenario_4ue.json` | 4 AGV mẫu (2 đứng yên lối dễ/khó, 2 chạy dọc lối) |
 
-## Chạy (PC Linux >= 8 nhân, Docker; kernel phải có SCTP: `sudo modprobe sctp`)
+## Chạy (Linux hoặc Windows + WSL2, Docker, kernel có SCTP)
+
+Máy Windows 16 GB: làm theo [WINDOWS-WSL2.md](WINDOWS-WSL2.md) (cấu hình RAM, bật SCTP, script kiểm tra `scripts/check-env.sh`). Trên Linux: `sudo modprobe sctp`, rồi:
 
 ```bash
 cd system/poc-srsran
-docker compose up -d --build                 # 2 UE; --profile 4ue cho 4 UE. Lần đầu build ~30-60 phút
+docker compose up -d --build                 # 2 UE; N_UE=4 docker compose --profile 4ue up -d cho 4 UE. Lần đầu build 40-90 phút
 docker compose logs -f ctrl                  # JSON 1 Hz: sched_pkts_per_s, beam_match, dl_mbps...
-docker compose exec ue0 ping -I tun_srsue 10.45.0.1 -c 5     # cần UE đã có IP (xem log ue0)
+docker compose exec ue0 ping -c 5 10.45.0.1                 # cần UE đã có IP (xem log ue0)
 BEAM_MODE=nosync docker compose up -d ctrl   # so sánh: beam đổi chậm thay vì theo slot
 docker compose exec ctrl bash -c 'echo -n "ABCM sync" > /dev/udp/127.0.0.1/5500'   # đổi chế độ lúc chạy
 ```
 
-Throughput: chạy `iperf3 -c 10.45.0.1 -B <IP UE> -R` trong container UE (server iperf3 đã chạy sẵn ở 5gc).
+Throughput: `docker compose exec ue0 iperf3 -c 10.45.0.1 -R` (server iperf3 đã chạy sẵn ở 5gc, địa chỉ 10.45.0.1).
 
 ## Đã kiểm chứng (container cloud 4 nhân, không có SCTP)
 
@@ -40,7 +42,7 @@ Throughput: chạy `iperf3 -c 10.45.0.1 -B <IP UE> -R` trong container UE (serve
 - Tap scheduler: ~920 gói/s về ncr_ctrl (thời gian thực 0.92x ở 4 nhân, 15 kHz = 1000 slot/s), trễ p99 < 0.6 ms.
 - Bản đồ beam: SINR 5% trong lối đi 7.6 dB (khớp v7, vì bị giới hạn bởi nhiễu nên suy hao 6 dB FR4 không đổi con số này; trung vị 29.5 dB).
 
-## Chưa kiểm chứng (cần PC của Ben)
+## Chưa kiểm chứng (cần máy có SCTP, tức máy của Ben sau khi làm theo WINDOWS-WSL2.md)
 
 - Open5GS + ping/iperf: kernel container cloud không có SCTP nên NGAP không chạy được. Compose đã viết, chưa chạy được ở đây (image Open5GS build xong, 5GC khởi động đến lúc bind SCTP).
 - Throughput theo beam đồng bộ bật/tắt (tiêu chí nghiệm thu W3): cần đường dữ liệu. Chưa có số liệu.
