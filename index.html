@@ -9,6 +9,8 @@
 <link rel="preload" href="assets/vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="design/tokens.css">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/winter.css">
+<script src="assets/winter.js"></script>
 </head>
 <body>
 <div class="app">
@@ -38,6 +40,7 @@
       <h1 id="viewTitle">Tổng quan</h1>
       <div class="who" id="filterChips" role="group" aria-label="Lọc theo người"></div>
       <div class="bar-acts">
+        <button id="btnTheme" class="ghost ico" aria-pressed="false" title="Bật giao diện mùa đông" aria-label="Giao diện mùa đông"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3 10.5l3.7-.6L5.5 6.5M18.5 17.5l-1.2-3.4 3.7-.6M3 13.5l3.7.6-1.2 3.4M18.5 6.5l-1.2 3.4 3.7.6"/></svg></button>
         <button id="btnNewLog" class="ghost">+ Cập nhật</button>
         <button id="btnNewTask" class="lime">+ Task</button>
       </div>

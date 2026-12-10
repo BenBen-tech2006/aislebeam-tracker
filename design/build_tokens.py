@@ -14,7 +14,7 @@ def css_vars():
     out = []
     def walk(prefix, node):
         for k, v in node.items():
-            if k.startswith("$") or k == "version":
+            if k.startswith("$") or k in ("version", "themes"):
                 continue
             name = f"{prefix}-{k}" if prefix else k
             if isinstance(v, dict):
@@ -38,6 +38,15 @@ def build_css():
         name = name.replace("color-", "", 1) if name.startswith("color-") else name
         lines.append(f"  --ab-{name}:{val};")
     lines.append("}")
+    # Theme tùy chọn: chỉ đè màu, kích hoạt bằng <html data-theme="tên">
+    for theme, node in T.get("themes", {}).items():
+        if theme.startswith("$"):
+            continue
+        lines.append(f':root[data-theme="{theme}"]{{')
+        for group, vals in node.items():
+            for k, v in vals.items():
+                lines.append(f"  --ab-{group}-{k}:{v};")
+        lines.append("}")
     return "\n".join(lines) + "\n"
 
 

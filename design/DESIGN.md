@@ -131,6 +131,10 @@ Bố cục: thanh bên 232 px màu `brand-800`, nội dung nền trắng tối �
 
 Dashboard giám sát W6 dùng cùng token và khung (thanh bên xanh, card trắng), thêm màu `viz-status-*` cho AGV và `viz-beam-*` cho beam đang phục vụ, để bản demo và tracker trông là một hệ thống.
 
+### Theme mùa đông (tùy chọn)
+
+Lớp theme đè lên token gốc, bật bằng `<html data-theme="winter">`. Xanh rêu `brand-800/900/700` giữ nguyên, chỉ đổi `brand-lime` thành xanh băng và các nền `neutral-tint*` ngả lạnh; màu riêng ở `color.winter.*`, phần đè ở `themes.winter` trong `tokens.json` (build sinh khối `:root[data-theme="winter"]`). CSS ở `assets/winter.css`, tuyết rơi và nút bông tuyết ở `assets/winter.js`. Mặc định bật từ tháng 12 tới hết tháng 2, người xem bật/tắt bằng nút ❄ (nhớ trong trình duyệt). Hệ điều hành chọn giảm chuyển động thì chỉ còn trang trí tĩnh. Thêm theme mới (Tết chẳng hạn): thêm `themes.<tên>` + một file CSS cùng kiểu.
+
 ## 6. Tài liệu in (thuyết minh, report)
 
 ```html
@@ -163,4 +167,5 @@ Còn lại (chưa làm trong bản này): padding trong `style.css` vẫn là s�
 
 ## 9. Thay đổi
 
+- v1.1 (10/12/2026): thêm cơ chế theme tùy chọn và theme mùa đông.
 - v1.0 (10/12/2026): bản đầu, gom token từ web tracker, report v7, report end-to-end và `ref/sim`.

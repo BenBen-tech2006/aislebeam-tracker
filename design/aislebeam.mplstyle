@@ -1,4 +1,4 @@
-# AisleBeam5G matplotlib style v1.0.0. FILE SINH TỰ ĐỘNG từ design/tokens.json.
+# AisleBeam5G matplotlib style v1.1.0. FILE SINH TỰ ĐỘNG từ design/tokens.json.
 # Dùng: import ab_style; ab_style.apply()  (đăng ký thêm colormap ab_seq, ab_div)
 # Mã màu viết không có dấu # vì # là comment trong mplstyle.
 font.family         : DejaVu Sans
