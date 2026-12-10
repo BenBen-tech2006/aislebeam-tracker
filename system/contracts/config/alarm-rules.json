@@ -1,0 +1,74 @@
+{
+  "v": 1,
+  "rules": [
+    {
+      "type": "LOW_SINR",
+      "target": "agv",
+      "metric": "sinr",
+      "op": "<",
+      "threshold": 3,
+      "clear": 4,
+      "hold_s": 2,
+      "severity": "warn",
+      "msg": "{id} SINR {value} dB < {threshold} dB quá 2 s"
+    },
+    {
+      "type": "KPI_DL",
+      "target": "agv",
+      "metric": "dl_p5_mbps",
+      "op": "<",
+      "threshold": 5,
+      "clear": 5.5,
+      "hold_s": 0,
+      "win_s": 10,
+      "severity": "crit",
+      "msg": "{id} DL 5% trong 10 s = {value} Mbps, dưới {threshold} Mbps"
+    },
+    {
+      "type": "HIGH_RTT",
+      "target": "agv",
+      "metric": "rtt_p99_ms",
+      "op": ">",
+      "threshold": 50,
+      "clear": 40,
+      "hold_s": 0,
+      "win_s": 1,
+      "severity": "warn",
+      "msg": "{id} RTT p99 {value} ms > {threshold} ms"
+    },
+    {
+      "type": "AGV_LOST",
+      "target": "agv",
+      "metric": "heartbeat_age_s",
+      "op": ">=",
+      "threshold": 3,
+      "clear": 1,
+      "hold_s": 0,
+      "severity": "crit",
+      "msg": "{id} mất kết nối {value} s"
+    },
+    {
+      "type": "SYNC_MISS",
+      "target": "node",
+      "metric": "sched_miss_1s",
+      "op": ">",
+      "threshold": 0,
+      "clear": 0,
+      "hold_s": 0,
+      "win_s": 1,
+      "severity": "warn",
+      "msg": "{id} lỡ lịch beam {value} slot trong 1 s"
+    },
+    {
+      "type": "LOW_BATT",
+      "target": "agv",
+      "metric": "batt_pct",
+      "op": "<",
+      "threshold": 20,
+      "clear": 25,
+      "hold_s": 0,
+      "severity": "info",
+      "msg": "{id} pin {value} %, cần về sạc"
+    }
+  ]
+}

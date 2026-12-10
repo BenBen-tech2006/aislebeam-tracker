@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "t": "2026-12-10T08:15:02.000Z",
+  "agv": "AGV-05",
+  "state": "MOVING",
+  "pos": {
+    "x": 33.9,
+    "y": 10.2,
+    "hd": 90,
+    "v": 1.6
+  },
+  "batt": {
+    "pct": 64,
+    "eta_min": 186
+  },
+  "task": "T-3381",
+  "imsi": "001010000000005",
+  "rnti": 17930,
+  "node": null,
+  "beam_idx": null,
+  "beam_deg": null,
+  "rsrp": -96.0,
+  "rsrq": -10.5,
+  "sinr": 2.1,
+  "cqi": 4,
+  "mcs": 5,
+  "bler": 0.11,
+  "dl_mbps": 3.9,
+  "ul_mbps": 4.3,
+  "rtt_ms": {
+    "p50": 9.8,
+    "p99": 21.0
+  },
+  "alarms": [
+    "LOW_SINR",
+    "KPI_DL"
+  ],
+  "age_ms": {
+    "agent": 120,
+    "ran": 300,
+    "node": null
+  },
+  "sim": true
+}

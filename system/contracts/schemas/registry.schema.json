@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/registry.schema.json",
+  "title": "Danh mục kho (file cấu hình, không phải topic)",
+  "description": "Khoá ghép tĩnh imsi → agv_id (đăng ký 1 lần khi lắp SIM), vị trí và hướng các nút, bảng beam, bảng (node, ssb) → beam. Ingest, giả lập, dashboard và app 3D dùng chung file này.",
+  "type": "object",
+  "required": ["v", "site", "map", "beams", "nodes", "agvs"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "site": { "$ref": "common.schema.json#/$defs/site" },
+    "name": { "type": "string" },
+    "map": {
+      "type": "object", "required": ["w", "d", "h"],
+      "properties": {
+        "w": { "type": "number", "exclusiveMinimum": 0, "description": "Dài theo x (m)." },
+        "d": { "type": "number", "exclusiveMinimum": 0, "description": "Sâu theo y (m)." },
+        "h": { "type": "number", "exclusiveMinimum": 0, "description": "Cao trần (m)." },
+        "racks": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "[x0, y0, x1, y1] (m)." }
+        }
+      },
+      "additionalProperties": false
+    },
+    "beams": {
+      "type": "array", "minItems": 8, "maxItems": 8,
+      "items": {
+        "type": "object", "required": ["idx", "deg"],
+        "properties": { "idx": { "$ref": "common.schema.json#/$defs/beam_idx" }, "deg": { "$ref": "common.schema.json#/$defs/beam_deg" } },
+        "additionalProperties": false
+      }
+    },
+    "cells": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/cell_id" } },
+    "nodes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "x", "y", "z", "az_deg", "tilt_deg"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/node_id" },
+          "cell": { "$ref": "common.schema.json#/$defs/cell_id" },
+          "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" },
+          "az_deg": { "type": "number", "description": "Hướng pháp tuyến mảng trên mặt sàn (độ, 0 = +x, ngược chiều kim đồng hồ)." },
+          "tilt_deg": { "type": "number", "description": "Góc chúc xuống (độ)." },
+          "ip": { "type": "string", "format": "ipv4", "description": "IP của MCU để gNB gửi lịch beam (UDP)." },
+          "ssb_to_beam": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/beam_idx" }, "minItems": 8, "maxItems": 64, "description": "Phần tử thứ k là beam_idx của SSB k." }
+        },
+        "additionalProperties": false
+      }
+    },
+    "agvs": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["agv", "imsi"],
+        "properties": {
+          "agv": { "$ref": "common.schema.json#/$defs/agv_id" },
+          "imsi": { "$ref": "common.schema.json#/$defs/imsi" },
+          "model": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

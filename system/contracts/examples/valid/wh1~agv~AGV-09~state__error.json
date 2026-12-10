@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "t": "2026-12-10T08:13:11.500Z",
+  "agv": "AGV-09",
+  "state": "ERROR",
+  "err_code": "E104",
+  "err_msg": "Cảm biến chướng ngại vật phía trước"
+}

@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "t": "2026-12-10T08:15:01.000Z",
+  "cell": "G1",
+  "win_s": 1.0,
+  "ues": [
+    {
+      "rnti": 17921,
+      "node": "N2",
+      "beam_idx": 5,
+      "slot_share": 0.06,
+      "cqi": 12,
+      "mcs_dl": 20,
+      "mcs_ul": 16,
+      "bler_dl": 0.03,
+      "bler_ul": 0.01,
+      "dl_mbps": 11.6,
+      "ul_mbps": 4.3,
+      "pusch_snr": 18.5
+    },
+    {
+      "rnti": 17930,
+      "node": "N3",
+      "beam_idx": 2,
+      "slot_share": 0.11,
+      "cqi": 5,
+      "mcs_dl": 7,
+      "bler_dl": 0.09,
+      "dl_mbps": 6.2,
+      "ul_mbps": 1.1
+    }
+  ]
+}

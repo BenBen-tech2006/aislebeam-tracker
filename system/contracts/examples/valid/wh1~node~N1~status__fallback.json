@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "t": "2026-12-10T08:12:03.000Z",
+  "node": "N1",
+  "mode": "FALLBACK_RR",
+  "sync": "HOLDOVER",
+  "beam_cur": 2,
+  "beam_share": [
+    0.125,
+    0.125,
+    0.125,
+    0.125,
+    0.125,
+    0.125,
+    0.125,
+    0.125
+  ],
+  "sched_rx_1s": 0,
+  "sched_miss_1s": 2000,
+  "sched_miss_total": 2003
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/ran-ue.schema.json",
+  "title": "{site}/ran/{cell}/ue",
+  "description": "Exporter metrics gNB → broker, 1 Hz, QoS 0. Một bản tin chứa mọi UE đang kết nối của cell trong cửa sổ 1 s vừa qua. UE chỉ được biết bằng RNTI; ghép sang IMSI qua topic ue_map.",
+  "type": "object",
+  "required": ["v", "t", "cell", "win_s", "ues"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "t": { "$ref": "common.schema.json#/$defs/t" },
+    "sim": { "$ref": "common.schema.json#/$defs/sim" },
+    "cell": { "$ref": "common.schema.json#/$defs/cell_id" },
+    "win_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "description": "Độ dài cửa sổ gộp (s)." },
+    "ues": {
+      "type": "array", "maxItems": 256,
+      "items": {
+        "type": "object",
+        "required": ["rnti", "dl_mbps", "ul_mbps"],
+        "properties": {
+          "rnti": { "$ref": "common.schema.json#/$defs/rnti" },
+          "node": { "oneOf": [{ "$ref": "common.schema.json#/$defs/node_id" }, { "type": "null" }], "description": "Nút AisleBeam mà scheduler gán UE trong cửa sổ (nút chiếm nhiều slot nhất). null = cell trần." },
+          "beam_idx": { "oneOf": [{ "$ref": "common.schema.json#/$defs/beam_idx" }, { "type": "null" }] },
+          "slot_share": { "$ref": "common.schema.json#/$defs/ratio", "description": "Tỉ lệ slot DL có lịch cho UE trong cửa sổ." },
+          "cqi": { "$ref": "common.schema.json#/$defs/cqi" },
+          "mcs_dl": { "$ref": "common.schema.json#/$defs/mcs" },
+          "mcs_ul": { "$ref": "common.schema.json#/$defs/mcs" },
+          "bler_dl": { "$ref": "common.schema.json#/$defs/ratio" },
+          "bler_ul": { "$ref": "common.schema.json#/$defs/ratio" },
+          "dl_mbps": { "$ref": "common.schema.json#/$defs/mbps" },
+          "ul_mbps": { "$ref": "common.schema.json#/$defs/mbps" },
+          "pusch_snr": { "$ref": "common.schema.json#/$defs/db", "description": "SNR UL đo tại gNB (dB)." }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
