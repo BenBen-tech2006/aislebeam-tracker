@@ -106,6 +106,7 @@
     [S.team, S.tasks, S.log] = await Promise.all([loadJson(FILES.team), loadJson(FILES.tasks), loadJson(FILES.log)]);
     try { S.commits = repo() ? await gh(`/commits?per_page=15`) : []; } catch (_) { S.commits = []; }
     renderAll();
+    window.ABT_LOADED = true; window.dispatchEvent(new Event("abt:loaded"));
   }
 
   // ---------- helpers ----------

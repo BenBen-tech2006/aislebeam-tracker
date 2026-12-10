@@ -104,7 +104,7 @@ function htmlToText(html) {
   return out.join("").replace(/[ \t]+\n/g, "\n").replace(/\n[ \t]+/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 async function waitData() {
-  for (let i = 0; i < 100 && !(window.ABT && window.ABT.state().team); i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; i < 100 && !window.ABT_LOADED; i++) await new Promise((r) => setTimeout(r, 100));
   if (!(window.ABT && window.ABT.state().team)) throw new Error("Chưa tải được dữ liệu tiến độ.");
 }
 
