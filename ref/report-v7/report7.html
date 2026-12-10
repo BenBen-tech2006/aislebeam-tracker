@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">
+<style>
+@page{size:A4;margin:16mm 17mm}
+body{font-family:"Liberation Serif",serif;font-size:11.5pt;line-height:1.4;color:#111}
+h1{font-family:"Liberation Sans",sans-serif;font-size:17pt;color:#1f4e79;margin:0 0 1.5mm}
+.sub{font-family:"Liberation Sans",sans-serif;font-size:9.5pt;color:#555;margin-bottom:4mm;border-bottom:1.5px solid #1f4e79;padding-bottom:2mm}
+h2{font-family:"Liberation Sans",sans-serif;font-size:13pt;color:#1f4e79;margin:5mm 0 2mm;break-after:avoid}
+p{margin:0 0 2mm;text-align:justify}
+table{border-collapse:collapse;width:100%;margin:1.5mm 0 3mm;font-size:10.5pt}
+th,td{border:1px solid #c3d1df;padding:1.4mm 2.5mm;text-align:left;vertical-align:middle}
+th{background:#1f4e79;color:#fff;font-family:"Liberation Sans",sans-serif;font-size:10pt}
+td.v{font-family:"Liberation Sans",sans-serif;font-weight:bold;color:#1f4e79;white-space:nowrap}
+tr:nth-child(even) td{background:#f5f8fb}
+figure{margin:2mm 0 3mm;break-inside:avoid;text-align:center} img{max-width:100%}
+figcaption{font-size:9.5pt;color:#555;margin-top:1mm}
+.keep{break-inside:avoid}
+.pb{break-before:page}
+h3{font-family:"Liberation Sans",sans-serif;font-size:11pt;color:#1f4e79;margin:4mm 0 1.5mm;break-after:avoid}
+.gl{font-size:9pt}.gl td{padding:0.8mm 1.8mm}
+</style></head><body>
+<h1>AisleBeam 5G: Anten lái búp đồng bộ với gNB cho đội 10–30 AGV trong kho tự động hóa</h1>
+<div class="sub">Đề xuất dự thi REV WIC 2026 · Chủ đề “Đổi mới sáng tạo trong ứng dụng công nghệ 5G” · Nhóm lab HAMRT · 09/12/2026 (bản 7)</div>
+
+<h2>1. Bài toán và môi trường giả định</h2>
+<p>Kho kệ cao vận hành 10–30 AGV (xe tự hành chở hàng) cùng lúc, mỗi xe cần kết nối ổn định cho video giám sát và lệnh điều khiển. Small cell gắn trần chỉ “nhìn” rõ lối đi ngay bên dưới; các lối khác bị kệ thép chắn. Lắp thêm cell thì các cell nhiễu nhau ở vùng biên, còn nhiều AGV trong một cell thì phải chia nhau dung lượng. Bài toán đặt ra: <b>nâng tốc độ ở các vị trí xấu nhất cho 10–30 AGV mà không phải tăng số radio 5G.</b></p>
+<figure><img src="fig_3d.png" style="width:50%"><figcaption>Hình 1. Kho giả định. Tia từ small cell gắn trần bị kệ chắn; ba nút AisleBeam trên tường đầu dãy kệ chiếu beam hẹp tới AGV đang được phục vụ.</figcaption></figure>
+<table class="keep">
+<tr><th style="width:30%">Giả định</th><th>Giá trị</th></tr>
+<tr><td>Kích thước kho</td><td>60 × 40 × 10 m, sàn bê tông</td></tr>
+<tr><td>Kệ hàng</td><td>12 dãy kệ pallet, mỗi dãy 1.2 × 28 m, cao 8 m; 11 lối đi rộng 3.3 m</td></tr>
+<tr><td>Suy hao</td><td>Xuyên một dãy kệ 12 dB (kiểm tra thêm 8 và 18 dB); phản xạ mặt kệ 6 dB, sàn 8 dB</td></tr>
+<tr><td>Tần số, băng thông</td><td>3.8 GHz, 100 MHz (khối 5G của VNPT 3.7–3.8 GHz hoặc MobiFone 3.8–3.9 GHz)</td></tr>
+<tr><td>Công suất phát</td><td>20 dBm ở cổng radio, như nhau cho mọi phương án</td></tr>
+<tr><td>AGV</td><td>10, 20, 30 xe ở vị trí ngẫu nhiên trong lối đi; anten 0 dBi cao 0.5 m</td></tr>
+<tr><td><b>Yêu cầu định lượng</b></td><td><b>Mỗi AGV ≥ 5 Mbps ở 5% trường hợp xấu nhất</b> (video 1080p ≈ 4 Mbps + điều khiển)</td></tr>
+</table>
+
+<h2>2. Giải pháp</h2>
+<p>Lắp <b>3 nút AisleBeam</b> cao 9.5 m trên tường đầu dãy kệ, mỗi nút thẳng trục một lối đi và phục vụ khoảng 4 lối. Mỗi nút gồm <b>1 radio 5G</b> và một mảng anten 2×8 có <b>8 beam cố định</b> (ma trận Butler + switch). Điểm mấu chốt: beam do chính gNB chọn theo từng slot, theo cơ chế NCR (Network-Controlled Repeater, 3GPP Rel-18), nên beam luôn trùng với AGV đang được lập lịch.</p>
+<figure><img src="fig_top.png" style="width:52%"><figcaption>Hình 2. Mặt bằng. Tia ngắn ở mỗi nút là 8 hướng beam cố định; vùng xanh là beam đang bật trong slot này. Cam đậm: AGV đang được gNB lập lịch; cam nhạt: AGV chờ slot sau.</figcaption></figure>
+
+<h3>2.1. Beam đồng bộ với gNB như thế nào</h3>
+<figure><img src="fig_sync.png" style="width:100%"><figcaption>Hình 3. Lịch beam theo slot. Màu ô = beam đang bật.</figcaption></figure>
+<p><b>① Gắn beam cho từng AGV.</b> Ở băng trên 3 GHz, 5G NR cho phép tối đa 8 SSB, đúng bằng 8 beam của ma trận Butler. Nút phát lần lượt 8 SSB qua 8 beam; mỗi AGV báo SSB mạnh nhất, nên gNB biết AGV nào thuộc beam nào. Việc này lặp lại mỗi 20 ms, trong lúc đó AGV chạy 2 m/s chỉ đi được 4 cm.</p>
+<p><b>② Lập lịch kèm beam.</b> Mỗi slot (0.5 ms) scheduler chọn một AGV và báo trước chỉ số beam cho nút. Rel-18 chuẩn hóa đúng thông tin này cho NCR (side control information: cặp chỉ số beam và tài nguyên thời gian). Toàn bộ PDCCH và PDSCH của AGV trong slot đó đi qua cùng một beam.</p>
+<p><b>③ Đổi beam đúng biên slot.</b> MCU chuyển switch SP8T trong &lt; 1 µs, ngắn hơn cyclic prefix 2.3 µs nên không làm hỏng symbol nào.</p>
+<p>Bản v6 trước đây đổi beam theo vị trí AGV gửi qua MQTT. Cách đó chỉ đúng khi mỗi nút phục vụ một xe; với nhiều AGV, scheduler đổi xe mỗi 0.5 ms nên lệnh MQTT không theo kịp và lợi ích mất hẳn (mục 3.2). Vị trí từ fleet manager giờ chỉ là tùy chọn, dùng để đoán trước beam khi xe sắp đổi lối.</p>
+
+<h3>2.2. Giải pháp giải bài toán như thế nào</h3>
+<table class="keep">
+<tr><th style="width:25%">Nguyên nhân mất sóng</th><th style="width:42%">AisleBeam xử lý bằng cách</th><th>Kết quả (mô phỏng mục 3)</th></tr>
+<tr><td>Tín hiệu phải xuyên nhiều dãy kệ</td><td>Gain 14–18 dBi, đặt thẳng trục lối đi</td><td>SINR 5% từ 0.2 lên 7.6 dB (cùng 3 radio)</td></tr>
+<tr><td>Cell phát tràn mọi hướng, nhiễu ở biên</td><td>Beam hẹp 13–16° chỉ bật về AGV đang được lập lịch</td><td>Ở lối giữa hai nút, SINR từ 0 lên 6.2 dB (Hình 4)</td></tr>
+<tr><td>Nhiều AGV chia nhau một cell</td><td>Beam đổi theo từng slot cùng scheduler, mỗi slot phục vụ đúng một xe với gain cao</td><td>30 AGV: từ 4.2 lên 11.8 Mbps/AGV với cùng 3 radio</td></tr>
+<tr><td>AGV đổi lối liên tục</td><td>Báo cáo SSB mỗi 20 ms, có thể thêm vị trí từ fleet manager</td><td>Beam cập nhật nhanh hơn nhiều so với tốc độ xe</td></tr>
+</table>
+
+<h2>3. Mô phỏng và so sánh với giải pháp cũ</h2>
+<p>Nhóm viết công cụ ray tracing riêng cho môi trường ở mục 1: tia trực tiếp, phản xạ mặt kệ (tới bậc 6 trong cùng một lối), phản xạ sàn, suy hao xuyên kệ, cộng công suất các tia. AisleBeam đã trừ 4.5 dB suy hao mạch (mục 4.1). Mô hình nhiễu: cell trần phát đầy tải; với AisleBeam, mỗi nút khác chiếu beam vào một AGV ngẫu nhiên trong vùng của nó, lấy trung bình nhiều lần (Monte Carlo).</p>
+<h3>3.1. Vùng phủ</h3>
+<figure><img src="fig_routing.png" style="width:74%"><figcaption>Hình 4. Tám tia mạnh nhất tới một AGV ở lối giữa hai nút. Công suất thu như nhau (−65 dBm), nhưng cell trần bên kia phát tràn sang nên SINR chỉ 0 dB; với AisleBeam, nút bên kia chỉ chiếu vào xe của nó nên SINR đạt 6.2 dB.</figcaption></figure>
+<figure><img src="fig_maps.png" style="width:100%"><figcaption>Hình 5. Bản đồ SINR ở độ cao AGV, xuyên kệ 12 dB.</figcaption></figure>
+<table class="keep">
+<tr><th style="width:38%">Phương án (xuyên kệ 12 dB)</th><th>Phủ SINR &gt; 10 dB</th><th>SINR 5%</th><th>SINR trung vị</th><th>Throughput 5%</th></tr>
+<tr><td>3 small cell gắn trần (cũ)</td><td>85%</td><td>0.2 dB</td><td>24.0 dB</td><td>47 Mbps</td></tr>
+<tr><td><b>3 AisleBeam trên tường</b></td><td><b>91%</b></td><td><b>7.6 dB</b></td><td><b>30.2 dB</b></td><td><b>125 Mbps</b></td></tr>
+<tr><td>Đối chứng: 4 small cell gắn trần</td><td>100%</td><td>13.2 dB</td><td>19.9 dB</td><td>200 Mbps</td></tr>
+</table>
+<table class="keep">
+<tr><th style="width:38%">Độ nhạy: phủ SINR &gt; 10 dB</th><th>Xuyên kệ 8 dB</th><th>12 dB</th><th>18 dB</th></tr>
+<tr><td>3 small cell gắn trần</td><td>85%</td><td>85%</td><td>69%</td></tr>
+<tr><td>3 AisleBeam trên tường</td><td>90%</td><td>91%</td><td>87%</td></tr>
+<tr><td>4 small cell gắn trần</td><td>65%</td><td>100%</td><td>93%</td></tr>
+</table>
+<p><b>Nhận xét.</b> Cùng 3 radio, AisleBeam nâng SINR 5% thêm 7.4 dB và throughput ở vị trí xấu gấp 2.7 lần. Vùng còn yếu là hai lối nằm giữa hai nút (SINR 6–9 dB). Bốn cell trần tốt nhất khi kệ suy hao 12 dB, nhưng tụt còn 65% khi kệ “trong” hơn (8 dB) vì nhiễu giữa các cell tăng; AisleBeam giữ 87–91% ở cả ba mức nên ít phụ thuộc vào loại hàng trên kệ. Uplink không phải nút thắt: SNR 5% là 33.7 dB (AisleBeam) và 32.0 dB (cell trần).</p>
+
+<h3>3.2. Nhiều AGV: 10–30 xe cùng lúc</h3>
+<p>Thả ngẫu nhiên 10, 20, 30 AGV, lặp 300 lần. Mỗi AGV nối với nút mạnh nhất; các AGV trong một cell chia đều thời gian. So sánh thêm bản AisleBeam đổi beam qua MQTT (cách của v6), bản này phải mở beam rộng khi các xe nằm ở nhiều hướng.</p>
+<figure><img src="fig_agv.png" style="width:80%"><figcaption>Hình 6. Throughput mỗi AGV ở 5% trường hợp xấu nhất, nhóm theo số radio 5G.</figcaption></figure>
+<table class="keep">
+<tr><th style="width:38%">Với 30 AGV</th><th>Throughput 5% mỗi AGV</th><th>Tỷ lệ AGV ≥ 5 Mbps</th><th>Đạt yêu cầu</th></tr>
+<tr><td>2 cell trần / 2 AisleBeam MQTT / 2 AisleBeam đồng bộ</td><td>4.6 / 4.0 / <b>7.7</b> Mbps</td><td>94 / 92 / <b>99.7</b>%</td><td>Chỉ bản đồng bộ</td></tr>
+<tr><td>3 cell trần / <b>3 AisleBeam đồng bộ</b></td><td>4.2 / <b>11.8</b> Mbps</td><td>92 / <b>99.9</b>%</td><td>Chỉ AisleBeam</td></tr>
+<tr><td>4 cell trần</td><td>18.6 Mbps</td><td>100%</td><td>Đạt</td></tr>
+</table>
+<p><b>Kết luận trung thực.</b> Bản MQTT không dùng được khi có nhiều AGV, nên v7 bỏ hẳn. Bản đồng bộ gNB tốt hơn cell trần <b>khi cùng số radio</b>: gấp 1.7 lần với 2 radio và 2.8 lần với 3 radio. Bốn cell trần vẫn cho throughput cao nhất, nên giá trị của AisleBeam là <b>đạt yêu cầu với ít radio hơn</b> (3 thay vì 4) và ổn định hơn khi suy hao kệ thay đổi. Nhận định “2 nút AisleBeam tương đương 4 small cell” ở bản trước không còn đúng và đã được bỏ.</p>
+<h2>4. Specs anten và mục đích</h2>
+<table>
+<thead><tr><th style="width:20%">Thông số</th><th style="width:29%">Giá trị</th><th>Giải quyết vấn đề gì</th></tr></thead>
+<tr><td>Dải tần</td><td class="v">3.6–4.0 GHz</td><td>Phủ khối 5G của VNPT (3.7–3.8 GHz) và MobiFone (3.8–3.9 GHz), dư 100 MHz mỗi biên cho sai số chế tạo. Viettel dùng 2.5–2.6 GHz nên cần bản riêng (kích thước lớn hơn khoảng 1.5 lần)</td></tr>
+<tr><td>S11</td><td class="v">≤ −10 dB</td><td>Phối hợp trở kháng toàn dải</td></tr>
+<tr><td>Active S11</td><td class="v">≤ −10 dB ở cả 8 beam</td><td>Mảng vẫn phối hợp khi beam lệch xa pháp tuyến</td></tr>
+<tr><td>Cấu hình mảng</td><td class="v">2 × 8, d = 37.5 mm</td><td>8 cột nối 8 cổng ra Butler; khoảng cách 0.5λ (ở 4 GHz) tránh grating lobe</td></tr>
+<tr><td>Số beam</td><td class="v">8 beam cố định<br>±7.6°, ±23.2°, ±41.1°, ±67.1°</td><td>Khớp với tối đa 8 SSB của 5G NR ở băng 3–6 GHz; 6 beam trong phủ các lối đi, 2 beam ngoài phủ lối ngang trước kệ</td></tr>
+<tr><td>Gain</td><td class="v">17.9 dBi (±7.6°) – 14.2 dBi (±41.1°)</td><td>Đủ xuyên 1–2 dãy kệ tới lối bên cạnh</td></tr>
+<tr><td>HPBW azimuth</td><td class="v">13°–16° (6 beam trong)</td><td>Beam đủ hẹp để chỉ chiếu vào lối có AGV đang phục vụ</td></tr>
+<tr><td>Điểm giao 2 beam kề</td><td class="v">≈ −4 dB</td><td>Không có “khe” mất sóng giữa hai beam</td></tr>
+<tr><td>HPBW elevation</td><td class="v">≈ 40°</td><td>Phủ cả đầu gần và đầu xa của lối đi, không cần lái beam dọc</td></tr>
+<tr><td>Sidelobe</td><td class="v">≤ −13 dB</td><td>Hạn chế lọt sóng sang khu vực khác</td></tr>
+<tr><td>Thời gian đổi beam</td><td class="v">&lt; 1 µs</td><td>Ngắn hơn cyclic prefix (2.3 µs) nên đổi beam giữa hai slot không làm hỏng dữ liệu</td></tr>
+<tr><td>Phân cực</td><td class="v">Dual-pol ±45°, cách ly ≥ 20 dB</td><td>PoC chạy 1 phân cực; bản đầy đủ thêm 1 bộ Butler + SP8T cho phân cực thứ hai để có MIMO 2×2</td></tr>
+<tr><td>Kích thước, lắp đặt</td><td class="v">≈ 320 × 110 mm</td><td>Gắn tường đầu dãy kệ ở độ cao 9.5 m, chúc xuống 25°</td></tr>
+</table>
+<figure><img src="fig_beams.png" style="width:78%"><figcaption>Hình 7. Tám beam của ma trận Butler 8×8 trên mảng 8 cột (mặt cắt ngang, 3.8 GHz, đã tính búp phần tử).</figcaption></figure>
+<figure><img src="fig_array.png" style="width:74%"><figcaption>Hình 8. Bố trí mảng 2×8 và mặt cắt phần tử: patch treo trên khe không khí để đạt băng thông 10.5% với PCB 1 lớp.</figcaption></figure>
+
+<h3>4.1. Ngân sách suy hao</h3>
+<table class="keep">
+<tr><th style="width:32%">Khâu</th><th>AisleBeam (Butler + SP8T)</th><th>Phương án v6 (phase shifter)</th><th>Small cell trần</th></tr>
+<tr><td>Công suất cổng radio</td><td>20 dBm</td><td>20 dBm</td><td>20 dBm</td></tr>
+<tr><td>Cáp và đầu nối</td><td>−1.0 dB</td><td>−1.0 dB</td><td>—</td></tr>
+<tr><td>Switch SP8T</td><td>−1.0 dB</td><td>—</td><td>—</td></tr>
+<tr><td>Mạch tạo beam</td><td>−2.0 dB (Butler 8×8)</td><td>−6.5 dB (chia 1:8 + phase shifter 6-bit)</td><td>—</td></tr>
+<tr><td>Chia dọc 1:2, đường feed</td><td>−0.5 dB</td><td>(đã tính ở trên)</td><td>—</td></tr>
+<tr><td><b>Tổng suy hao mạch</b></td><td><b>−4.5 dB</b></td><td><b>−7.5 dB</b></td><td>0</td></tr>
+<tr><td>Gain anten</td><td>17.9 / 14.2 dBi (beam ±7.6° / ±41.1°)</td><td>18 dBi</td><td>5 dBi</td></tr>
+<tr><td><b>EIRP</b></td><td><b>33.4 / 29.7 dBm</b></td><td>30.5 dBm</td><td>25 dBm</td></tr>
+<tr><td>NF hiệu dụng khi thu (uplink)</td><td>5 + 4.5 = 9.5 dB</td><td>12.5 dB</td><td>5 dB</td></tr>
+</table>
+<p>Butler được chọn thay phase shifter vì suy hao thấp hơn 3 dB, rẻ hơn, chỉ cần 3 bit điều khiển, và 8 beam cố định khớp đúng 8 SSB. Bù lại, beam không quét liên tục được, nhưng mô phỏng ở mục 3 đã dùng đúng 8 beam này.</p>
+
+<h2>5. Mạch sau anten và đồng bộ với gNB</h2>
+<figure><img src="fig_backend.png"><figcaption>Hình 9. Sơ đồ khối. Đường đen: RF; đường xanh: điều khiển; nét đứt: tùy chọn hoặc bản đầy đủ.</figcaption></figure>
+<table>
+<tr><th style="width:18%">Khối</th><th style="width:46%">Cần làm</th><th>Tiêu chí đạt</th></tr>
+<tr><td>Ma trận Butler 8×8</td><td>12 hybrid 90°, crossover phẳng và dịch pha cố định trên microstrip; mô phỏng HFSS; chế tạo PCB 1 lớp</td><td>Suy hao ≤ 2 dB, lệch biên độ ≤ 1 dB, sai pha ≤ 8°</td></tr>
+<tr><td>Switch SP8T</td><td>Chọn IC SP8T dải 3–4 GHz, làm board, điều khiển 3 bit</td><td>Suy hao ≤ 1.2 dB, cách ly ≥ 25 dB, chuyển &lt; 1 µs</td></tr>
+<tr><td>Chia dọc, cáp</td><td>8 bộ chia 1:2 cho 2 hàng; 8 cáp cùng chiều dài, đo và hiệu chỉnh pha</td><td>Lệch pha sau hiệu chỉnh ≤ 5°</td></tr>
+<tr><td>MCU</td><td>Firmware C: nhận lịch beam qua Ethernet, đổi beam bằng ngắt theo xung biên slot</td><td>Đổi đúng slot, sai lệch thời gian &lt; 2 µs</td></tr>
+<tr><td>gNB cho PoC</td><td>srsRAN (mã nguồn mở) chạy trên USRP; ánh xạ 8 SSB với 8 beam; sửa scheduler để xuất lịch beam theo slot</td><td>Mỗi UE gắn đúng beam; beam đổi theo UE được lập lịch</td></tr>
+<tr><td>Kiểm thử không phát sóng</td><td>Phần đồng bộ: nối cáp, mỗi UE nối vào một cổng SP8T qua bộ suy hao (mỗi cổng giả lập một hướng). Phần anten: đo S11, cách ly bằng VNA</td><td>Throughput từng UE khi gNB đổi beam, so với khi bỏ đồng bộ</td></tr>
+<tr><td>Dự phòng</td><td>Chưa sửa kịp scheduler: nút quay vòng beam theo lịch cố định khóa theo xung PPS, gNB chỉ lập lịch UE vào slot của beam tương ứng. Mạch lỗi: giữ beam gần pháp tuyến</td><td>Demo vẫn chạy được khi một khối chưa hoàn thiện</td></tr>
+</table>
+
+<h2>6. Chi phí và khi nào AisleBeam đáng dùng</h2>
+<table class="keep">
+<tr><th style="width:55%">Front-end AisleBeam, mỗi nút, mỗi phân cực (giá linh kiện mẫu thử)</th><th>Ước tính</th></tr>
+<tr><td>Mảng anten 2×8 (PCB 1 lớp, tấm ground nhôm)</td><td>0.5–1.0 triệu</td></tr>
+<tr><td>Butler 8×8 + 8 bộ chia 1:2 (PCB cao tần)</td><td>0.5–1.5 triệu</td></tr>
+<tr><td>Switch SP8T + board</td><td>0.3–0.6 triệu</td></tr>
+<tr><td>MCU STM32</td><td>0.3–0.5 triệu</td></tr>
+<tr><td>Cáp, đầu nối SMA, cơ khí</td><td>0.8–1.2 triệu</td></tr>
+<tr><td><b>Tổng</b></td><td><b>≈ 2.5–5 triệu</b></td></tr>
+</table>
+<table class="keep">
+<tr><th style="width:34%">Với kho 30 AGV</th><th>3 cell trần</th><th>3 AisleBeam</th><th>4 cell trần</th></tr>
+<tr><td>Số radio 5G</td><td>3</td><td>3</td><td>4</td></tr>
+<tr><td>Front-end thêm (2 phân cực)</td><td>0</td><td>3 × (5–10 triệu)</td><td>0</td></tr>
+<tr><td>Throughput 5% mỗi AGV</td><td>4.2 Mbps (không đạt)</td><td>11.8 Mbps (đạt)</td><td>18.6 Mbps (đạt)</td></tr>
+<tr><td>Phủ SINR &gt; 10 dB, xuyên kệ 8 / 12 / 18 dB</td><td>85 / 85 / 69%</td><td>90 / 91 / 87%</td><td>65 / 100 / 93%</td></tr>
+<tr><td>Vị trí lắp</td><td>Trần</td><td>Tường đầu dãy kệ</td><td>Trần</td></tr>
+</table>
+<p>AisleBeam rẻ hơn phương án 4 cell trần khi giá một radio 5G (kể cả lắp đặt và vận hành) cao hơn 15–30 triệu, tức bằng ba bộ front-end hai phân cực. Phương án này cũng hợp với kho đã có sẵn 2–3 cell muốn nâng hiệu năng mà không thêm radio. Hai điểm cần kiểm chứng tiếp: giá radio thực tế (cần báo giá từ nhà mạng) và việc small cell thương mại có hỗ trợ điều khiển beam theo NCR hay không. PoC chỉ cần một nút một phân cực, nằm trong ngân sách 3–10 triệu của nhóm; riêng USRP cho gNB cần mượn của lab hoặc khoa.</p>
+<div class="appendix"><h2 class="pb">Phụ lục. Giải thích thông số và từ viết tắt</h2>
+<h3>A. Thông số đường truyền và đánh giá</h3>
+<table class="gl"><thead><tr><th style="width:21%">Thuật ngữ</th><th style="width:40%">Nghĩa</th><th>Trong tài liệu này</th></tr></thead>
+<tr><td>dB (decibel)</td><td>Đơn vị so sánh hai mức công suất theo thang log: 10·log10(P1/P2)</td><td>+3 dB ≈ gấp đôi công suất, +10 dB = gấp 10 lần</td></tr>
+<tr><td>dBm</td><td>Công suất tính theo dB so với 1 mW</td><td>20 dBm = 100 mW</td></tr>
+<tr><td>Pr</td><td>Công suất thu: công suất tín hiệu đến anten của AGV</td><td>Hình 4: −65 dBm ở cả hai phương án</td></tr>
+<tr><td>Suy hao xuyên kệ</td><td>Phần công suất mất khi sóng đi xuyên một dãy kệ chứa hàng</td><td>Giả định 12 dB (còn khoảng 6% công suất)</td></tr>
+<tr><td>Suy hao phản xạ</td><td>Phần công suất mất khi sóng dội lại từ một bề mặt</td><td>Mặt kệ 6 dB, sàn bê tông 8 dB</td></tr>
+<tr><td>Suy hao mạch (feed loss)</td><td>Công suất mất trên cáp, switch, mạch tạo beam trước khi tới phần tử bức xạ</td><td>4.5 dB với Butler, 7.5 dB với phase shifter (mục 4.1)</td></tr>
+<tr><td>Ngân sách suy hao (link budget)</td><td>Bảng cộng trừ công suất, gain và suy hao từ máy phát tới máy thu</td><td>Mục 4.1</td></tr>
+<tr><td>Nhiễu nền (noise floor)</td><td>Nhiễu nhiệt luôn có trong máy thu = −174 dBm/Hz + 10·log10(băng thông) + NF</td><td>−85 dBm với 100 MHz, NF 9 dB</td></tr>
+<tr><td>NF (Noise Figure)</td><td>Hệ số nhiễu: mức máy thu làm tăng thêm nhiễu</td><td>Suy hao mạch trước bộ thu cộng thẳng vào NF</td></tr>
+<tr><td>Nhiễu đồng kênh (interference)</td><td>Tín hiệu từ nút khác dùng cùng tần số lọt vào máy thu</td><td>Cell trần phát mọi hướng nên nhiễu nhau ở lối giữa hai cell</td></tr>
+<tr><td>SNR</td><td>Signal-to-Noise Ratio: tỷ số tín hiệu trên nhiễu nền</td><td>Dùng cho uplink</td></tr>
+<tr><td>SINR</td><td>Signal-to-Interference-plus-Noise Ratio: SINR = S / (I + N). Thông số quyết định tốc độ và độ ổn định kết nối</td><td>Ví dụ S = −65 dBm, I = −75 dBm, N = −85 dBm ⇒ I + N ≈ −74.6 dBm ⇒ SINR ≈ 9.6 dB. Trên 10 dB: tốt; dưới 0 dB: gần như mất kết nối</td></tr>
+<tr><td>Phủ SINR &gt; 10 dB</td><td>Tỷ lệ diện tích lối đi có SINR lớn hơn 10 dB</td><td>85% (3 cell trần), 91% (3 AisleBeam)</td></tr>
+<tr><td>SINR 5%, throughput 5%</td><td>Giá trị mà 95% vị trí (hoặc 95% AGV) tốt hơn; đại diện cho các điểm xấu nhất</td><td>Dùng để kiểm tra yêu cầu 5 Mbps</td></tr>
+<tr><td>Trung vị</td><td>Giá trị mà một nửa số vị trí cao hơn</td><td>Chất lượng ở vị trí “bình thường”</td></tr>
+<tr><td>Throughput, Mbps</td><td>Tốc độ dữ liệu thực tế, tính bằng megabit mỗi giây</td><td>= min(0.6·log2(1+SINR), 5.5) × 100 MHz × 0.75; chia đều cho số AGV trong cell</td></tr>
+<tr><td>EIRP</td><td>Công suất bức xạ đẳng hướng tương đương = công suất phát − suy hao mạch + gain anten</td><td>AisleBeam: 20 − 4.5 + 17.9 = 33.4 dBm</td></tr>
+<tr><td>Đầy tải (full load)</td><td>Giả định nút luôn phát hết công suất</td><td>Trường hợp xấu nhất về nhiễu cho cell trần</td></tr>
+<tr><td>TDD</td><td>Time Division Duplex: uplink và downlink dùng chung tần số, chia nhau theo thời gian</td><td>Giả định 75% thời gian cho downlink</td></tr>
+<tr><td>Ray tracing</td><td>Mô phỏng lan truyền sóng bằng tia hình học: trực tiếp, phản xạ, xuyên vật cản</td><td>Mục 3</td></tr>
+<tr><td>Monte Carlo</td><td>Lặp mô phỏng nhiều lần với đầu vào ngẫu nhiên rồi lấy thống kê</td><td>300 lần thả ngẫu nhiên 10–30 AGV</td></tr>
+</table>
+<h3>B. Thông số anten và mạch tạo beam</h3>
+<table class="gl"><thead><tr><th style="width:21%">Thuật ngữ</th><th style="width:40%">Nghĩa</th><th>Trong tài liệu này</th></tr></thead>
+<tr><td>S11</td><td>Hệ số phản xạ tại cổng anten: tỷ lệ công suất bị dội ngược về máy phát</td><td>≤ −10 dB: dưới 10% công suất bị dội lại</td></tr>
+<tr><td>Active S11</td><td>S11 của một phần tử khi cả mảng đang phát ở một beam</td><td>Phải đạt ở cả 8 beam</td></tr>
+<tr><td>Gain (dBi)</td><td>Độ khuếch đại theo hướng so với anten đẳng hướng lý tưởng</td><td>14–18 dBi so với 5 dBi của anten trần</td></tr>
+<tr><td>Beam, beam steering</td><td>Búp sóng; lái hướng búp sóng bằng điện tử, không xoay anten</td><td>Ở đây chọn 1 trong 8 beam cố định</td></tr>
+<tr><td>HPBW</td><td>Half-Power Beamwidth: độ rộng búp sóng tại mức giảm 3 dB</td><td>13–16° theo phương ngang</td></tr>
+<tr><td>Điểm giao beam</td><td>Mức gain tại góc nằm giữa hai beam kề nhau, so với đỉnh beam</td><td>≈ −4 dB</td></tr>
+<tr><td>Sidelobe, grating lobe</td><td>Búp phụ ngoài búp chính; búp chính “giả” khi phần tử đặt quá xa nhau</td><td>Sidelobe ≤ −13 dB; khoảng cách 0.5λ tránh grating lobe</td></tr>
+<tr><td>λ (lambda)</td><td>Bước sóng = c / f</td><td>≈ 79 mm tại 3.8 GHz</td></tr>
+<tr><td>Dual-pol ±45°, cách ly cổng</td><td>Hai phân cực nghiêng ±45°, mỗi phân cực một cổng; mức tín hiệu lọt giữa hai cổng</td><td>Cách ly ≥ 20 dB</td></tr>
+<tr><td>MIMO 2×2</td><td>Truyền hai luồng dữ liệu song song qua hai phân cực</td><td>Bản đầy đủ, cần 2 bộ Butler + SP8T</td></tr>
+<tr><td>Downtilt</td><td>Góc chúc xuống của anten</td><td>25° khi lắp cao 9.5 m</td></tr>
+<tr><td>Patch, probe</td><td>Miếng kim loại phẳng bức xạ; chân cấp nguồn xuyên qua mặt ground</td><td></td></tr>
+<tr><td>Ma trận Butler</td><td>Mạch thụ động gồm hybrid, crossover và dịch pha cố định; mỗi cổng vào tạo ra một beam cố định</td><td>Loại 8×8: 8 cổng vào, 8 cổng ra, 8 beam</td></tr>
+<tr><td>Hybrid 90°, crossover</td><td>Mạch chia đôi công suất lệch pha 90°; mạch cho hai đường tín hiệu cắt nhau mà không lẫn vào nhau</td><td>Làm được trên PCB 1 lớp</td></tr>
+<tr><td>Switch SP8T</td><td>Công tắc RF 1 cổng chung, 8 cổng ra (Single Pole 8 Throw)</td><td>Chọn beam bằng 3 bit</td></tr>
+<tr><td>Phase shifter 6-bit</td><td>Linh kiện dịch pha điều khiển số, 64 mức</td><td>Phương án v6, đã thay bằng Butler</td></tr>
+</table>
+<h3>C. Hệ thống 5G và từ viết tắt</h3>
+<table class="gl"><thead><tr><th style="width:21%">Thuật ngữ</th><th style="width:40%">Nghĩa</th><th>Trong tài liệu này</th></tr></thead>
+<tr><td>5G NR, gNB</td><td>Công nghệ di động thế hệ 5; trạm gốc 5G</td><td></td></tr>
+<tr><td>Small cell</td><td>Trạm 5G công suất nhỏ, thường gắn trần trong nhà</td><td>Giải pháp cũ dùng để so sánh</td></tr>
+<tr><td>Radio</td><td>Khối thu phát RF của một cell, quyết định dung lượng</td><td>So sánh các phương án theo số radio</td></tr>
+<tr><td>Scheduler</td><td>Bộ lập lịch của gNB: chọn UE nào được truyền ở slot nào</td><td>Thêm việc chọn beam cho UE đó</td></tr>
+<tr><td>Slot, cyclic prefix (CP)</td><td>Đơn vị thời gian lập lịch; khoảng đệm đầu mỗi symbol</td><td>Slot 0.5 ms, CP 2.3 µs (khoảng cách sóng mang 30 kHz)</td></tr>
+<tr><td>SSB</td><td>Synchronization Signal Block: tín hiệu đồng bộ phát theo từng beam để UE dò và báo beam tốt nhất</td><td>Tối đa 8 SSB ở băng 3–6 GHz, ứng với 8 beam</td></tr>
+<tr><td>PDCCH, PDSCH</td><td>Kênh điều khiển và kênh dữ liệu downlink</td><td>Cùng đi qua beam của AGV được lập lịch</td></tr>
+<tr><td>NCR</td><td>Network-Controlled Repeater (3GPP Rel-18): bộ lặp được gNB điều khiển beam và thời điểm bật</td><td>Cơ chế điều khiển beam theo slot của AisleBeam</td></tr>
+<tr><td>SCI</td><td>Side control information: thông tin gNB gửi cho NCR, gồm chỉ số beam và tài nguyên thời gian</td><td>Lệnh beam ở Hình 3</td></tr>
+<tr><td>UE</td><td>User Equipment: thiết bị đầu cuối (modem 5G trên AGV)</td><td></td></tr>
+<tr><td>AGV</td><td>Automated Guided Vehicle: xe tự hành chở hàng</td><td></td></tr>
+<tr><td>Fleet manager / WMS</td><td>Phần mềm điều phối đội AGV / quản lý kho</td><td>Tùy chọn: cung cấp vị trí để đoán trước beam</td></tr>
+<tr><td>MQTT, Ethernet</td><td>Giao thức nhắn tin IoT; mạng có dây</td><td>MQTT là cách điều khiển của v6, đã bỏ</td></tr>
+<tr><td>MCU, GPIO, SPI</td><td>Vi điều khiển (STM32); chân vào/ra số; chuẩn giao tiếp nối tiếp</td><td>MCU đổi beam qua 3 chân GPIO</td></tr>
+<tr><td>PPS</td><td>Pulse Per Second: xung chuẩn thời gian mỗi giây</td><td>Khóa thời điểm đổi beam với gNB</td></tr>
+<tr><td>SDR, USRP, srsRAN</td><td>Radio định nghĩa bằng phần mềm; thiết bị SDR của Ettus; phần mềm gNB mã nguồn mở</td><td>Dựng gNB cho PoC</td></tr>
+<tr><td>PoC</td><td>Proof of Concept: mẫu thử chứng minh ý tưởng</td><td></td></tr>
+<tr><td>RF, PCB, IC, SMA</td><td>Cao tần; bo mạch in; vi mạch; đầu nối cao tần</td><td></td></tr>
+<tr><td>HFSS, VNA</td><td>Phần mềm mô phỏng điện từ của Ansys; máy phân tích mạng vector</td><td>Thiết kế và đo anten, Butler</td></tr>
+<tr><td>VNPT, MobiFone, Viettel</td><td>Ba nhà mạng có giấy phép 5G</td><td>VNPT 3.7–3.8 GHz, MobiFone 3.8–3.9 GHz, Viettel 2.5–2.6 GHz</td></tr>
+<tr><td>REV WIC</td><td>Hội Vô tuyến – Điện tử Việt Nam; cuộc thi Wireless Innovation Challenge</td><td></td></tr>
+</table></div></body></html>

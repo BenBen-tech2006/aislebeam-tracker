@@ -321,7 +321,7 @@
   {
     "id": "T-014",
     "title": "Chạy lại ray tracing với pattern taper B",
-    "description": "Phương án B làm gain giảm ~1 dB và suy hao mạch 4.5 → ~5.4 dB. Chạy lại kho 60×40×10 m, 3 nút, 30 AGV để cập nhật 91% / 7.6 dB / 11.8 Mbps trong thuyết minh và tab Anten (spec S1–S3). Code: rev-wic/sim/.",
+    "description": "Phương án B làm gain giảm ~1 dB và suy hao mạch 4.5 → ~5.4 dB. Chạy lại kho 60×40×10 m, 3 nút, 30 AGV để cập nhật 91% / 7.6 dB / 11.8 Mbps trong thuyết minh và tab Anten (spec S1–S3). Code: ref/sim/ (sim7.py, sim6.py).",
     "owner": "ben",
     "status": "todo",
     "priority": "high",
@@ -337,7 +337,7 @@
   {
     "id": "T-015",
     "title": "Xây app mô phỏng nhà kho 3D: anten + 30 AGV + môi trường",
-    "description": "App 3D minh hoạ AisleBeam cho thuyết minh, video vòng 1 và demo bán kết. Thông số kho, kệ, vị trí nút, beam lấy theo report v7 (rev-wic/build-v7/report7.html) và phương án B. Gợi ý: web three.js để nhúng luôn vào tracker và quay video dễ; dùng lại mô hình kênh/kết quả ray tracing trong rev-wic/sim/ thay vì tự bịa số.",
+    "description": "App 3D minh hoạ AisleBeam cho thuyết minh, video vòng 1 và demo bán kết. Thông số kho, kệ, vị trí nút, beam lấy theo report v7 (ref/report-v7/report7.html) và phương án B. Gợi ý: web three.js để nhúng luôn vào tracker và quay video dễ; dùng lại mô hình kênh/kết quả ray tracing trong ref/sim/ (xem ref/README.md) thay vì tự bịa số.",
     "owner": "tv3",
     "status": "todo",
     "priority": "high",
@@ -376,7 +376,7 @@
         "done": false
       },
       {
-        "text": "Hiển thị SINR/throughput từng AGV và tổng hợp (% đạt ≥ 5 Mbps), lấy mô hình kênh từ rev-wic/sim/",
+        "text": "Hiển thị SINR/throughput từng AGV và tổng hợp (% đạt ≥ 5 Mbps), lấy mô hình kênh từ ref/sim/",
         "done": false
       },
       {

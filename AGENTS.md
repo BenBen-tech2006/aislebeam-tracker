@@ -107,5 +107,6 @@ Mỗi lần cập nhật: sửa `stage` + `updated`, thêm 1 dòng vào `log` c�
 ## Không được làm
 
 - Không sửa `index.html`, `assets/`, `scripts/` trừ khi người dùng yêu cầu rõ là sửa giao diện.
+- `ref/` là tài liệu tham chiếu (report v7 + code ray tracing): đọc thoải mái, chỉ sửa khi người dùng yêu cầu rõ. Không commit file `*.pkl`.
 - Không commit file mô phỏng nặng (.aedt, .aedtresults, .hfssresults…) vào repo này; chỉ CSV, STL, ảnh.
 - Không đưa token/mật khẩu vào bất kỳ file nào.

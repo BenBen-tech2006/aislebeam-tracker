@@ -28,6 +28,9 @@ scripts/validate.py  kiểm tra dữ liệu (chạy trước khi push; CI cũng 
 AGENTS.md          luật cho AI agent
 ```
 
+## Tài liệu tham chiếu
+Report v7 + code ray tracing: [ref/](ref/README.md).
+
 ## Thành viên mới
 Xem **[HUONG_DAN.md](HUONG_DAN.md)**: cài đặt Antigravity + prompt mẫu.
 
