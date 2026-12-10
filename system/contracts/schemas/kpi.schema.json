@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/kpi.schema.json",
+  "title": "{site}/kpi",
+  "description": "Ingest → web, 1 Hz, QoS 0, retain. Số liệu cho hàng ô KPI của dashboard, tính trên cửa sổ trượt win_s.",
+  "type": "object",
+  "required": ["v", "t", "win_s", "agv_total", "agv_online", "agv_pass", "dl_p5_mbps", "sinr_p5_db", "rtt_p99_ms", "alarms_active"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "t": { "$ref": "common.schema.json#/$defs/t" },
+    "sim": { "$ref": "common.schema.json#/$defs/sim" },
+    "win_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 },
+    "agv_total": { "type": "integer", "minimum": 0 },
+    "agv_online": { "type": "integer", "minimum": 0 },
+    "agv_pass": { "type": "integer", "minimum": 0, "description": "Số xe có DL 5% ≥ ngưỡng KPI_DL trong cửa sổ." },
+    "dl_p5_mbps": { "oneOf": [{ "$ref": "common.schema.json#/$defs/mbps" }, { "type": "null" }], "description": "Phân vị 5% DL của cả đội (gộp mẫu 1 s mọi xe online)." },
+    "sinr_p5_db": { "oneOf": [{ "$ref": "common.schema.json#/$defs/db" }, { "type": "null" }] },
+    "rtt_p99_ms": { "type": ["number", "null"], "minimum": 0 },
+    "alarms_active": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

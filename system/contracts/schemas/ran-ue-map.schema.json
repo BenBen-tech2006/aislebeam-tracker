@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/ran-ue-map.schema.json",
+  "title": "{site}/ran/{cell}/ue_map",
+  "description": "Khoá ghép rnti → imsi. Exporter (đọc log gắn kết gNB/AMF) xuất toàn bộ bảng mỗi khi có UE gắn, nhả hay đổi RNTI. QoS 1, retain, để ingest khởi động lại vẫn có bảng ngay. Bản đầy đủ thay thế bản cũ, không phải bản vá.",
+  "type": "object",
+  "required": ["v", "t", "cell", "map"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "t": { "$ref": "common.schema.json#/$defs/t" },
+    "sim": { "$ref": "common.schema.json#/$defs/sim" },
+    "cell": { "$ref": "common.schema.json#/$defs/cell_id" },
+    "map": {
+      "type": "array", "maxItems": 256,
+      "items": {
+        "type": "object",
+        "required": ["rnti", "imsi"],
+        "properties": {
+          "rnti": { "$ref": "common.schema.json#/$defs/rnti" },
+          "imsi": { "$ref": "common.schema.json#/$defs/imsi" },
+          "since": { "$ref": "common.schema.json#/$defs/t", "description": "Lúc UE nhận RNTI này." }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

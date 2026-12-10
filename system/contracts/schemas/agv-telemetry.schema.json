@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/agv-telemetry.schema.json",
+  "title": "{site}/agv/{agv_id}/telemetry",
+  "description": "Agent trên AGV → broker. QoS 0, không retain. pos gửi 10 Hz; batt, radio, rtt gửi 1 Hz (gộp vào bản tin pos cùng thời điểm, các bản tin còn lại bỏ trống).",
+  "type": "object",
+  "required": ["v", "t", "agv", "seq", "pos"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "t": { "$ref": "common.schema.json#/$defs/t" },
+    "sim": { "$ref": "common.schema.json#/$defs/sim" },
+    "agv": { "$ref": "common.schema.json#/$defs/agv_id" },
+    "seq": { "type": "integer", "minimum": 0, "maximum": 4294967295, "description": "Đếm tăng 1 mỗi bản tin, quay về 0 khi agent khởi động lại. Ingest dùng để đếm mất bản tin." },
+    "imsi": { "$ref": "common.schema.json#/$defs/imsi" },
+    "task": { "type": ["string", "null"], "maxLength": 32 },
+    "pos": { "$ref": "common.schema.json#/$defs/pos" },
+    "batt": { "$ref": "common.schema.json#/$defs/batt" },
+    "radio": {
+      "type": "object",
+      "description": "Đo phía modem (AT+QENG hoặc tương đương). null = modem không báo.",
+      "properties": {
+        "rsrp": { "oneOf": [{ "$ref": "common.schema.json#/$defs/dbm" }, { "type": "null" }] },
+        "rsrq": { "oneOf": [{ "$ref": "common.schema.json#/$defs/db" }, { "type": "null" }] },
+        "sinr": { "oneOf": [{ "$ref": "common.schema.json#/$defs/db" }, { "type": "null" }] },
+        "pci": { "type": ["integer", "null"], "minimum": 0, "maximum": 1007 },
+        "ssb_idx": { "type": ["integer", "null"], "minimum": 0, "maximum": 63, "description": "Chỉ số SSB tốt nhất. Ingest đổi (node, ssb_idx) → beam_idx theo registry." }
+      },
+      "additionalProperties": false
+    },
+    "rtt_ms": { "$ref": "common.schema.json#/$defs/rtt" }
+  },
+  "additionalProperties": false
+}

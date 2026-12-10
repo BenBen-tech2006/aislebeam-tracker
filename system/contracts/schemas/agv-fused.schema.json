@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/agv-fused.schema.json",
+  "title": "{site}/agv/{agv_id}/fused",
+  "description": "Ingest → web/app 3D, 2 Hz, QoS 0. Bản ghi hợp nhất của 1 AGV sau khi ghép agent + gNB + nút. Mọi trường đo đều có mặt; chưa có số liệu thì để null (web hiện '–'). age_ms cho biết độ cũ của từng nguồn.",
+  "type": "object",
+  "required": ["v", "t", "agv", "state", "pos", "batt", "task", "imsi", "rnti", "node", "beam_idx", "beam_deg", "rsrp", "sinr", "cqi", "mcs", "bler", "dl_mbps", "ul_mbps", "rtt_ms", "alarms", "age_ms"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "t": { "$ref": "common.schema.json#/$defs/t" },
+    "sim": { "$ref": "common.schema.json#/$defs/sim" },
+    "agv": { "$ref": "common.schema.json#/$defs/agv_id" },
+    "state": { "$ref": "common.schema.json#/$defs/agv_state" },
+    "pos": { "$ref": "common.schema.json#/$defs/pos" },
+    "batt": { "oneOf": [{ "$ref": "common.schema.json#/$defs/batt" }, { "type": "null" }] },
+    "task": { "type": ["string", "null"], "maxLength": 32 },
+    "imsi": { "oneOf": [{ "$ref": "common.schema.json#/$defs/imsi" }, { "type": "null" }] },
+    "rnti": { "oneOf": [{ "$ref": "common.schema.json#/$defs/rnti" }, { "type": "null" }] },
+    "node": { "oneOf": [{ "$ref": "common.schema.json#/$defs/node_id" }, { "type": "null" }] },
+    "beam_idx": { "oneOf": [{ "$ref": "common.schema.json#/$defs/beam_idx" }, { "type": "null" }] },
+    "beam_deg": { "oneOf": [{ "$ref": "common.schema.json#/$defs/beam_deg" }, { "type": "null" }] },
+    "rsrp": { "oneOf": [{ "$ref": "common.schema.json#/$defs/dbm" }, { "type": "null" }] },
+    "rsrq": { "oneOf": [{ "$ref": "common.schema.json#/$defs/db" }, { "type": "null" }] },
+    "sinr": { "oneOf": [{ "$ref": "common.schema.json#/$defs/db" }, { "type": "null" }] },
+    "cqi": { "oneOf": [{ "$ref": "common.schema.json#/$defs/cqi" }, { "type": "null" }] },
+    "mcs": { "oneOf": [{ "$ref": "common.schema.json#/$defs/mcs" }, { "type": "null" }], "description": "MCS DL." },
+    "bler": { "oneOf": [{ "$ref": "common.schema.json#/$defs/ratio" }, { "type": "null" }], "description": "BLER DL 0..1." },
+    "dl_mbps": { "oneOf": [{ "$ref": "common.schema.json#/$defs/mbps" }, { "type": "null" }] },
+    "ul_mbps": { "oneOf": [{ "$ref": "common.schema.json#/$defs/mbps" }, { "type": "null" }] },
+    "rtt_ms": { "oneOf": [{ "$ref": "common.schema.json#/$defs/rtt" }, { "type": "null" }] },
+    "alarms": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/alarm_type" }, "uniqueItems": true, "description": "Các cảnh báo đang bật của xe này." },
+    "age_ms": {
+      "type": "object",
+      "required": ["agent", "ran"],
+      "properties": {
+        "agent": { "type": ["integer", "null"], "minimum": 0 },
+        "ran": { "type": ["integer", "null"], "minimum": 0 },
+        "node": { "type": ["integer", "null"], "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

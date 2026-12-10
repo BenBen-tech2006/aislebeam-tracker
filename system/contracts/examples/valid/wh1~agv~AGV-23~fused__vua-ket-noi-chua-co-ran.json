@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "t": "2026-12-10T08:15:02.000Z",
+  "sim": true,
+  "agv": "AGV-23",
+  "state": "IDLE",
+  "pos": {
+    "x": 5.0,
+    "y": 36.5
+  },
+  "batt": null,
+  "task": null,
+  "imsi": "001010000000023",
+  "rnti": null,
+  "node": null,
+  "beam_idx": null,
+  "beam_deg": null,
+  "rsrp": null,
+  "sinr": null,
+  "cqi": null,
+  "mcs": null,
+  "bler": null,
+  "dl_mbps": null,
+  "ul_mbps": null,
+  "rtt_ms": null,
+  "alarms": [
+    "LOW_BATT"
+  ],
+  "age_ms": {
+    "agent": 80,
+    "ran": null
+  }
+}

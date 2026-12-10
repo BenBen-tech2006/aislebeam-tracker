@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "t": "2026-12-10T08:15:02.000Z",
+  "node": "N2",
+  "fw": "0.1.0",
+  "uptime_s": 8123,
+  "mode": "SCHEDULE",
+  "sync": "LOCKED",
+  "last_sfn": 512,
+  "beam_cur": 5,
+  "beam_share": [
+    0.02,
+    0.08,
+    0.15,
+    0.2,
+    0.22,
+    0.18,
+    0.1,
+    0.05
+  ],
+  "switches_1s": 640,
+  "sched_rx_1s": 2000,
+  "sched_late_1s": 0,
+  "sched_miss_1s": 0,
+  "sched_miss_total": 3,
+  "temp_c": 41.5
+}

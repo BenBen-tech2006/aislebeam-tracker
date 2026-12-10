@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/common.schema.json",
+  "title": "AisleBeam contract v1: kiểu dùng chung",
+  "$defs": {
+    "v": { "const": 1, "description": "Phiên bản hợp đồng. Đổi trường bắt buộc hoặc nghĩa của trường thì tăng lên 2." },
+    "t": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "description": "Thời điểm đo, UTC, ISO 8601 có Z, tới ms. Ví dụ 2026-12-10T08:15:02.120Z"
+    },
+    "sim": { "type": "boolean", "description": "true nếu bản tin do giả lập (W4/ZMQ) sinh ra. Bỏ trống = dữ liệu thật." },
+    "site": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,15}$", "description": "Gốc topic, ví dụ wh1 hoặc wh1-bare (kịch bản cell trần)." },
+    "agv_id": { "type": "string", "pattern": "^AGV-\\d{2,3}$", "examples": ["AGV-07", "AGV-17"] },
+    "node_id": { "type": "string", "pattern": "^N\\d{1,2}$", "description": "Nút AisleBeam gắn tường.", "examples": ["N1", "N2"] },
+    "cell_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,16}$", "description": "Cell/gNB phát ra metrics RAN.", "examples": ["G1"] },
+    "imsi": { "type": "string", "pattern": "^\\d{15}$", "description": "15 chữ số; PoC dùng PLMN thử 001/01: 00101xxxxxxxxxx." },
+    "rnti": { "type": "integer", "minimum": 1, "maximum": 65519, "description": "C-RNTI 16 bit (0x0001..0xFFEF). Đổi mỗi lần UE kết nối lại." },
+    "beam_idx": {
+      "type": "integer", "minimum": 0, "maximum": 7,
+      "description": "Chỉ số beam logic, xếp theo góc tăng dần: 0=-67.1°, 1=-41.1°, 2=-23.2°, 3=-7.6°, 4=+7.6°, 5=+23.2°, 6=+41.1°, 7=+67.1°. Bảng beam→mã 3 bit SP8T nằm trong firmware (W2), không nằm ở đây."
+    },
+    "beam_deg": { "type": "number", "minimum": -90, "maximum": 90, "description": "Góc beam (độ) so với pháp tuyến mảng, dương theo chiều kim đồng hồ nhìn từ trên xuống. Chỉ để hiển thị; khoá thật là beam_idx." },
+    "agv_state": {
+      "enum": ["IDLE", "MOVING", "LOADING", "UNLOADING", "CHARGING", "ERROR", "OFFLINE"],
+      "description": "Bảng mã trạng thái AGV. OFFLINE chỉ do LWT hoặc ingest sinh ra, AGV không tự gửi."
+    },
+    "pos": {
+      "type": "object",
+      "description": "Toạ độ trong hệ kho (m): gốc ở góc tường có các nút, x dọc tường, y vào trong kho. hd là hướng xe (độ, 0 = +x, ngược chiều kim đồng hồ), v là tốc độ (m/s).",
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "number", "minimum": -5, "maximum": 500 },
+        "y": { "type": "number", "minimum": -5, "maximum": 500 },
+        "hd": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+        "v": { "type": "number", "minimum": 0, "maximum": 10 }
+      },
+      "additionalProperties": false
+    },
+    "batt": {
+      "type": "object",
+      "required": ["pct"],
+      "properties": {
+        "pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "volt": { "type": "number", "minimum": 0, "maximum": 100 },
+        "eta_min": { "type": ["number", "null"], "minimum": 0, "description": "Thời gian chạy còn lại ước tính (phút)." }
+      },
+      "additionalProperties": false
+    },
+    "rtt": {
+      "type": "object",
+      "description": "Thống kê ping agent → MEC trong cửa sổ gần nhất (mặc định 1 s, 5 Hz ping).",
+      "required": ["p50", "p99"],
+      "properties": {
+        "p50": { "type": "number", "minimum": 0 },
+        "p99": { "type": "number", "minimum": 0 },
+        "loss": { "type": "number", "minimum": 0, "maximum": 1, "description": "Tỉ lệ mất gói 0..1." },
+        "n": { "type": "integer", "minimum": 0, "description": "Số mẫu ping trong cửa sổ." }
+      },
+      "additionalProperties": false
+    },
+    "dbm": { "type": "number", "minimum": -160, "maximum": 0 },
+    "db": { "type": "number", "minimum": -30, "maximum": 60 },
+    "cqi": { "type": "integer", "minimum": 0, "maximum": 15 },
+    "mcs": { "type": "integer", "minimum": 0, "maximum": 31 },
+    "ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+    "mbps": { "type": "number", "minimum": 0, "maximum": 10000 },
+    "alarm_type": {
+      "enum": ["LOW_SINR", "KPI_DL", "HIGH_RTT", "AGV_LOST", "SYNC_MISS", "LOW_BATT"],
+      "description": "Sáu loại cảnh báo; ngưỡng ở alarm-rules.json."
+    }
+  }
+}
