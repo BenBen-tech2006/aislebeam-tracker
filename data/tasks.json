@@ -342,7 +342,7 @@
     "status": "doing",
     "priority": "high",
     "due": "2026-12-24",
-    "progress": 9,
+    "progress": 91,
     "tags": [
       "app",
       "3D",
@@ -353,7 +353,7 @@
     "checklist": [
       {
         "text": "Dựng khung web TypeScript + three.js (Vite), phần tính chạy trong Web Worker, deploy GitHub Pages, ghi link vào log",
-        "done": false
+        "done": true
       },
       {
         "text": "Mô hình Nhà kho 60×40×10 m theo v7: 12 dãy kệ 1.2×28×8 m (x từ 4 m, bước 4.5 m, y = 5–33 m), sàn/tường bê tông",
@@ -361,35 +361,35 @@
       },
       {
         "text": "Công cụ cơ bản kiểu Revit: đặt, kéo, xoay, copy, xoá, nhân mảng; snap lưới 0.5 m; undo/redo; view mặt bằng + 3D",
-        "done": false
+        "done": true
       },
       {
         "text": "Bảng thuộc tính: kích thước, toạ độ, vật liệu (suy hao xuyên/phản xạ); anten: vị trí, azimuth, downtilt, P_T, kiểu pattern",
-        "done": false
+        "done": true
       },
       {
         "text": "Đặt 3 AisleBeam (x = 11.35 / 29.35 / 47.35 m, cao 9.5 m, chúc 25°, 8 beam ±7.6/±23.2/±41.1/±67.1°, taper B) + small cell trần để so sánh; vẽ búp 3D",
-        "done": false
+        "done": true
       },
       {
         "text": "Bộ tính: tia trực tiếp + phản xạ sàn/kệ, xuyên kệ 12 dB, phản xạ kệ 6 dB / sàn 8 dB, thông số như ref/sim/ana.py",
-        "done": false
+        "done": true
       },
       {
         "text": "Bản đồ nhiệt RSRP/SINR/throughput ở cao 0.5 m, lưới 0.5 m, có thang màu; click một điểm → giá trị + các tia tới điểm đó",
-        "done": false
+        "done": true
       },
       {
         "text": "Bảng KPI: % lối đi SINR>10 dB, SINR 5%, throughput 5%/AGV; khớp Python T-014 (lệch ≤ 3 điểm %, ≤ 1.5 dB)",
-        "done": false
+        "done": true
       },
       {
         "text": "30 AGV chạy theo lối đi ~2 m/s, mỗi slot mỗi nút bật beam cho 1 AGV (SSB mạnh nhất); có chạy chậm; nút chuyển AisleBeam ↔ cell trần",
-        "done": false
+        "done": true
       },
       {
         "text": "Lưu/mở dự án .json, xuất ảnh PNG",
-        "done": false
+        "done": true
       },
       {
         "text": "Quay đoạn 30–60 s cho video vòng 1, gửi Ben trước 24/12",

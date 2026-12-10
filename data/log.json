@@ -3,6 +3,12 @@
     "date": "2026-12-10",
     "member": "tv3",
     "task": "T-015",
+    "text": "Hoàn thành 10/11 bước T-015 (TS+Vite+Three.js+Web Worker, công cụ Revit, 8 beam Butler 3D + taper B, ray tracing khớp Python v7: 90.8% phủ SINR>10 dB, SINR 5% 7.2 dB, 30 AGV 11.9 Mbps vs 3 cell trần 85.4% / 0.2 dB / 4.2 Mbps, beam steering theo slot, JSON/PNG/CSV; kèm sẵn mô hình Phân xưởng 96×48×12 m, Cảng 300×200 m, nạp CSV HFSS và so sánh A/B + bản đồ hiệu B−A) tại https://tk5309078-lgtm.github.io/aislebeam-3d-sim/ · Chưa có vướng mắc · Tiếp theo: quay đoạn video 30–60 s gửi Ben trước 24/12."
+  },
+  {
+    "date": "2026-12-10",
+    "member": "tv3",
+    "task": "T-015",
     "text": "Đã dựng bản đầu app 3D Three.js, xong mô hình nhà kho 60×40×10 m (12 dãy kệ, 11 lối đi) và đặt 3 nút AisleBeam + 3 cell trần, deploy GitHub Pages tại https://tk5309078-lgtm.github.io/aislebeam-3d-sim/ · Chưa có vướng mắc (vừa cập nhật spec mới docs/app-mo-phong-3D.md) · Tiếp theo: nâng lên TypeScript + Vite + Web Worker và làm công cụ chỉnh sửa/8 beam 3D."
   },
   {
