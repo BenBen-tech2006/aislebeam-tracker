@@ -62,6 +62,7 @@ Quy tắc:
 - Đổi sang `blocked` thì ghi lý do vào `log.json`.
 - Không xoá task đã `done`; để nguyên làm lịch sử.
 - Task có `checklist`: khi người dùng báo xong bước nào thì đặt `done: true` cho bước đó và `progress` = % số bước xong. Chỉ chuyển `status` sang `done` khi người dùng xác nhận.
+- **Tick trên web**: các thành viên có thể tick hoàn thành task (và từng bước checklist) ngay trên web, không cần token. Tick được lưu ở trạm Apps Script (không nằm trong `data/*.json`) và web phủ lên trên dữ liệu: task có tick xong hiển thị `done`. Đừng cố tìm tick trong repo. Muốn mở lại task đã tick trên web thì nhờ người dùng bỏ tick trên web (sửa `status` trong JSON không bỏ được tick).
 
 ## Schema nhật ký (`data/log.json` – mảng, **mới nhất ở đầu**)
 
