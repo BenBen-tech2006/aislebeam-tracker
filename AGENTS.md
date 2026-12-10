@@ -98,7 +98,7 @@ Mỗi lần cập nhật: sửa `stage` + `updated`, thêm 1 dòng vào `log` c�
 
 ## Trợ lý dự án trên web (tab 🤖 Trợ lý)
 
-Chatbot riêng của nhóm, gọi Claude bằng khoá API của từng người (khoá chỉ nằm trong trình duyệt, không bao giờ ghi vào repo). Nó đã đọc task, nhật ký, `antenna.json`, report v7, `ref/README.md`, `AGENTS.md`, `HUONG_DAN.md`, `data/qa.json`.
+Chatbot riêng của nhóm, gọi Gemini (gói miễn phí) hoặc Claude (trả phí) bằng khoá API của từng người (khoá chỉ nằm trong trình duyệt, không bao giờ ghi vào repo). Nó đã đọc task, nhật ký, `antenna.json`, report v7, `ref/README.md`, `AGENTS.md`, `HUONG_DAN.md`, `data/qa.json`.
 - Khi người dùng gõ `/hoi <câu hỏi>` hoặc nhờ "hỏi trợ lý", làm theo `.agent/workflows/hoi.md`.
 - Trợ lý có thể đề xuất cập nhật task/nhật ký; chỉ commit khi bấm **Áp dụng** trên web (cần token GitHub ở ⚙︎).
 - Hỏi–đáp đã lưu: `data/qa.json` (mảng, mới nhất ở đầu): `{ "date": "2026-12-10", "member": "tv2", "from": "web|agent", "q": "…", "a": "…", "model": "claude-opus-5-5" }`. Agent được thêm mục vào đây khi người dùng muốn lưu một câu trả lời; không sửa câu trả lời cũ.

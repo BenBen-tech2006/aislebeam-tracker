@@ -12,7 +12,7 @@ Mốc: nộp vòng 1 **31/12/2026** · bán kết 27/02/2027 · chung kết 27/0
 - **Lịch:** task xếp theo hạn, xen các mốc cuộc thi.
 - **Nhật ký:** toàn bộ cập nhật hằng ngày + commit.
 - **Anten:** mô hình 3D, spec Đạt/Chưa đạt, đồ thị lý thuyết và HFSS.
-- **🤖 Trợ lý:** chatbot của dự án (Claude, khoá API riêng mỗi người) đã đọc task, nhật ký, tab Anten, report v7; đề xuất cập nhật tiến độ, bấm Áp dụng mới lưu. Antigravity dùng qua `/hoi` (`.agent/workflows/hoi.md`).
+- **🤖 Trợ lý:** chatbot của dự án (Gemini miễn phí hoặc Claude, khoá API riêng mỗi người) đã đọc task, nhật ký, tab Anten, report v7; đề xuất cập nhật tiến độ, bấm Áp dụng mới lưu. Antigravity dùng qua `/hoi` (`.agent/workflows/hoi.md`).
 
 ## 2 cách cập nhật
 

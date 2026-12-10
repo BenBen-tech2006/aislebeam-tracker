@@ -10,7 +10,7 @@ Trợ lý ở tab **🤖 Trợ lý** của tracker đã đọc sẵn: task, nh�
 2. Mở bằng trình duyệt của Antigravity (câu hỏi đã URL-encode):
    `https://benben-tech2006.github.io/aislebeam-tracker/?ask=<câu hỏi>&from=agent#assistant`
    Câu hỏi được điền sẵn vào ô `#ask-input`.
-3. Nếu hiện khung **Khoá API Claude** và ô khoá trống: DỪNG, nhờ người dùng tự dán khoá vào ô đó trên cửa sổ trình duyệt rồi bấm **Lưu** (chỉ cần một lần). Agent không tự nhập, không hỏi, không đọc lại khoá.
+3. Nếu hiện khung **Khoá API** và ô khoá trống: DỪNG, nhờ người dùng tự dán khoá vào ô đó trên cửa sổ trình duyệt rồi bấm **Lưu** (chỉ cần một lần). Agent không tự nhập, không hỏi, không đọc lại khoá.
 4. Bấm nút **Gửi** (`#ask-send`). Đợi tới khi phần tử `.msg.bot` cuối cùng có `data-state="done"` (thường 10–60 s). Nếu là `data-state="error"`, đọc dòng lỗi và báo người dùng. Ô `#ask-status` cho biết đang suy nghĩ/đang trả lời.
    Nếu chạy được JavaScript trong trang: `await window.ABT_ASK("câu hỏi")` trả về `{ text, actions }` (hoặc `{ error }`).
 5. Đọc câu trả lời (phần `.body` của `.msg.bot` cuối) và tóm tắt cho người dùng trong chat Antigravity, giữ nguyên số liệu và nguồn mà trợ lý ghi.
