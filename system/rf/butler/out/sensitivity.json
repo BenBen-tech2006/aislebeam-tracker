@@ -1,0 +1,102 @@
+[
+ [
+  "εr thật 4.2 (kích thước theo 4.4)",
+  {
+   "il_max": 3.0,
+   "amp_imb": 1.73,
+   "phase_err": 7.39,
+   "s11": -15.9,
+   "iso": -17.5
+  }
+ ],
+ [
+  "εr thật 4.4 (kích thước theo 4.4)",
+  {
+   "il_max": 2.81,
+   "amp_imb": 0.8,
+   "phase_err": 4.06,
+   "s11": -21.2,
+   "iso": -20.2
+  }
+ ],
+ [
+  "εr thật 4.6 (kích thước theo 4.4)",
+  {
+   "il_max": 3.04,
+   "amp_imb": 0.79,
+   "phase_err": 6.27,
+   "s11": -17.9,
+   "iso": -18.4
+  }
+ ],
+ [
+  "tanδ 0.015",
+  {
+   "il_max": 2.19,
+   "amp_imb": 0.67,
+   "phase_err": 3.95,
+   "s11": -21.5,
+   "iso": -20.2
+  }
+ ],
+ [
+  "tanδ 0.025",
+  {
+   "il_max": 3.45,
+   "amp_imb": 0.92,
+   "phase_err": 4.38,
+   "s11": -20.8,
+   "iso": -20.1
+  }
+ ],
+ [
+  "khe B 270°",
+  {
+   "il_max": 2.54,
+   "amp_imb": 0.8,
+   "phase_err": 4.12,
+   "s11": -21.1,
+   "iso": -19.7
+  }
+ ],
+ [
+  "khe B 630°",
+  {
+   "il_max": 3.09,
+   "amp_imb": 0.8,
+   "phase_err": 4.01,
+   "s11": -21.3,
+   "iso": -20.6
+  }
+ ],
+ [
+  "h 0.8 mm (thiết kế lại, W50 1.49 mm)",
+  {
+   "il_max": 3.02,
+   "amp_imb": 0.8,
+   "phase_err": 3.97,
+   "s11": -21.4,
+   "iso": -20.3
+  }
+ ],
+ [
+  "h 1.0 mm (thiết kế lại, W50 1.87 mm)",
+  {
+   "il_max": 2.93,
+   "amp_imb": 0.79,
+   "phase_err": 3.98,
+   "s11": -21.3,
+   "iso": -20.3
+  }
+ ],
+ [
+  "h 1.2 mm (thiết kế lại, W50 2.26 mm)",
+  {
+   "il_max": 2.88,
+   "amp_imb": 0.8,
+   "phase_err": 4.01,
+   "s11": -21.3,
+   "iso": -20.2
+  }
+ ]
+]
