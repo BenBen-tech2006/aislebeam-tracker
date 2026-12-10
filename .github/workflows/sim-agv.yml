@@ -1,0 +1,18 @@
+name: sim-agv
+on:
+  push:
+    paths: ["system/sim-agv/**", "system/contracts/**", "ref/sim/rt.py", ".github/workflows/sim-agv.yml"]
+  pull_request:
+    paths: ["system/sim-agv/**", "system/contracts/**", "ref/sim/rt.py", ".github/workflows/sim-agv.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r system/sim-agv/requirements.txt pytest
+      - working-directory: system/sim-agv
+        run: python -m pytest -q tests
+      - working-directory: system/sim-agv
+        run: python -m aislesim run --fast --duration 30 --emit-fused --check --scenario scenarios/demo.json
