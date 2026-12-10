@@ -1,0 +1,2 @@
+# Các file này chạy trong container Linux: giữ LF kể cả khi clone trên Windows (core.autocrlf=true)
+* text=auto eol=lf

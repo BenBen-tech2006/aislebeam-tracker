@@ -1,0 +1,96 @@
+# AisleBeam backend MEC (W5)
+#   docker compose up -d --build                 # broker + DB + ingest + API
+#   docker compose --profile fake up -d          # thêm publisher giả 30 AGV (khi chưa có W4)
+name: aislebeam-mec
+
+x-env: &env
+  TZ: UTC
+  PG_DSN: postgresql://mec:${PG_PASSWORD:-mec}@db:5432/mec
+
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "${MQTT_PORT:-1883}:1883"   # MQTT (W4 giả lập, exporter gNB, MCU nút)
+      - "${WS_PORT:-9001}:9001"     # MQTT-over-WebSocket (dashboard W6, app 3D W7)
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - broker-data:/mosquitto/data
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/broker/uptime", "-C", "1", "-W", "3"]
+      interval: 5s
+      retries: 10
+
+  db:
+    image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mec
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-mec}
+      POSTGRES_DB: mec
+      TZ: UTC
+      # timescaledb-tune mặc định lấy RAM của cả máy (16 GB → shared_buffers 4 GB). Giới hạn cho laptop.
+      # Chỉ có tác dụng khi tạo DB lần đầu (volume mới).
+      TS_TUNE_MEMORY: ${DB_MEMORY:-1GB}
+      TS_TUNE_NUM_CPUS: "2"
+    shm_size: 256mb
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/10-aislebeam.sql:ro
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mec -d mec"]
+      interval: 5s
+      retries: 20
+
+  ingest:
+    build: { context: .., dockerfile: backend/ingest/Dockerfile }
+    image: aislebeam-mec:latest
+    restart: unless-stopped
+    environment:
+      <<: *env
+      MQTT_HOST: broker
+      VALIDATE: "1"
+      FUSE_HZ: "2"
+    volumes:
+      - ../contracts/config:/app/contracts/config:ro   # sửa registry / alarm-rules không cần build lại
+    depends_on:
+      broker: { condition: service_healthy }
+      db: { condition: service_healthy }
+
+  api:
+    image: aislebeam-mec:latest
+    restart: unless-stopped
+    command: ["uvicorn", "mec.api:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment: *env
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      ingest: { condition: service_started }
+      db: { condition: service_healthy }
+
+  fakepub:
+    image: aislebeam-mec:latest
+    profiles: ["fake"]
+    restart: unless-stopped
+    command: ["python", "/app/tools/fakepub.py", "--host", "broker", "--scenario", "${FAKE_SCENARIO:-loop}"]
+    depends_on:
+      broker: { condition: service_healthy }
+
+  # Kiểm thử nghiệm thu chạy ngay trong Docker, không cần cài Python trên máy:
+  #   docker compose --profile test run --rm e2e --duration 3600 --scenario loop --report /reports/e2e-1h.md
+  e2e:
+    image: aislebeam-mec:latest
+    profiles: ["test"]
+    entrypoint: ["python", "/app/tools/e2e_check.py", "--host", "broker", "--pg", "postgresql://mec:${PG_PASSWORD:-mec}@db:5432/mec"]
+    command: ["--duration", "60", "--report", "/reports/e2e.md"]
+    volumes:
+      - ./reports:/reports
+    depends_on:
+      ingest: { condition: service_started }
+
+volumes:
+  broker-data:
+  db-data:
