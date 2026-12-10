@@ -1,0 +1,6 @@
+# Sao chép thành %UserProfile%\.wslconfig (Windows), rồi chạy "wsl --shutdown" trong PowerShell.
+# Máy 16 GB RAM: chia 12 GB cho WSL2, chừa 4 GB cho Windows. Đóng trình duyệt/IDE nặng khi chạy.
+[wsl2]
+memory=12GB
+swap=8GB
+# processors=<số nhân logic>   # bỏ trống = dùng hết; muốn chừa cho Windows thì đặt (tổng - 1)

@@ -44,7 +44,8 @@ apn_protocol = ipv4
 [gw]
 netns = ${UE_NETNS}
 ip_devname = tun_srsue
-ip_netmask = 255.255.255.0
+# UE_SUBNET của Open5GS là 10.45.0.0/16 (IP UE 10.45.1.x, gateway 10.45.0.1)
+ip_netmask = 255.255.0.0
 
 [gui]
 enable = false
