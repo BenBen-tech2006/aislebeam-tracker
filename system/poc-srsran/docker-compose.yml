@@ -1,0 +1,117 @@
+# AisleBeam PoC tầng 2 (W3): Open5GS + gNB srsRAN (vá) + broker kênh ZMQ + ncr_ctrl + 2–4 srsUE.
+# Không RF, không phát sóng: toàn bộ tín hiệu IQ đi qua ZMQ trong máy.
+#   docker compose up -d --build            # 2 UE
+#   docker compose --profile 4ue up -d      # 4 UE
+# Xem README.md để chạy iperf và so sánh beam đồng bộ / không đồng bộ.
+x-ue: &ue
+  image: aislebeam/srsue:26.10
+  cap_add: [NET_ADMIN, SYS_NICE]
+  devices: ["/dev/net/tun"]
+  depends_on: [broker]
+  restart: unless-stopped
+
+services:
+  mongo:
+    image: mongo:6.0
+    command: ["--quiet", "--logpath", "/dev/null"]
+    networks: {ran: {ipv4_address: 10.53.1.5}}
+
+  5gc:
+    image: aislebeam/open5gs:v2.7.7
+    build: {context: docker, dockerfile: open5gs/Dockerfile}
+    privileged: true
+    environment:
+      MONGODB_HOST: 10.53.1.5
+      OPEN5GS_IP: 10.53.1.2
+      N_SUBSCRIBERS: 4
+    depends_on: [mongo]
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.5 7777"]
+      interval: 3s
+      timeout: 1s
+      retries: 60
+    networks: {ran: {ipv4_address: 10.53.1.2}}
+
+  gnb:
+    image: aislebeam/gnb:25.10-abtap
+    build: {context: ., dockerfile: docker/gnb.Dockerfile}
+    cap_add: [SYS_NICE, CAP_SYS_PTRACE]
+    environment:
+      AISLEBEAM_SCHED_UDP: 10.53.1.10:5500
+    configs: [gnb_compose.yml]
+    command: ["gnb", "-c", "/etc/srsran/gnb_zmq.yml", "-c", "/gnb_compose.yml"]
+    depends_on:
+      5gc: {condition: service_healthy}
+    networks: {ran: {ipv4_address: 10.53.1.3}}
+
+  broker:
+    image: aislebeam/poc-tools:latest
+    build: {context: ., dockerfile: docker/tools.Dockerfile}
+    command: >
+      chanbroker --gnb-tx tcp://10.53.1.3:2000 --gnb-rx-bind tcp://*:2001
+      --ue tx=tcp://10.53.1.31:2101,rx=tcp://*:2100
+      --ue tx=tcp://10.53.1.32:2201,rx=tcp://*:2200
+      --ue tx=tcp://10.53.1.33:2301,rx=tcp://*:2300
+      --ue tx=tcp://10.53.1.34:2401,rx=tcp://*:2400
+      --srate 11.52e6 --ctrl-port 5600 --snr-ref 30 ${BROKER_EXTRA:-}
+    networks: {ran: {ipv4_address: 10.53.1.20}}
+
+  ctrl:
+    image: aislebeam/poc-tools:latest
+    command: >
+      python3 -u ctrl/ncr_ctrl.py --broker-host 10.53.1.20 --n-ue ${N_UE:-4} --mode ${BEAM_MODE:-sync}
+      --mqtt 10.53.1.50:1883 --gnb-ws ws://10.53.1.3:8001 --log-jsonl /logs/ncr.jsonl ${CTRL_EXTRA:-}
+    volumes: ["./logs:/logs"]
+    depends_on: [broker, mqtt]
+    networks: {ran: {ipv4_address: 10.53.1.10}}
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    configs: [{source: mosquitto.conf, target: /mosquitto/config/mosquitto.conf}]
+    ports: ["1883:1883", "9001:9001"]
+    networks: {ran: {ipv4_address: 10.53.1.50}}
+
+  ue0:
+    <<: *ue
+    build: {context: ., dockerfile: docker/srsue.Dockerfile}
+    environment: {UE_ID: 0}
+    networks: {ran: {ipv4_address: 10.53.1.31}}
+  ue1:
+    <<: *ue
+    environment: {UE_ID: 1}
+    networks: {ran: {ipv4_address: 10.53.1.32}}
+  ue2:
+    <<: *ue
+    profiles: [4ue]
+    environment: {UE_ID: 2}
+    networks: {ran: {ipv4_address: 10.53.1.33}}
+  ue3:
+    <<: *ue
+    profiles: [4ue]
+    environment: {UE_ID: 3}
+    networks: {ran: {ipv4_address: 10.53.1.34}}
+
+configs:
+  gnb_compose.yml:
+    content: |
+      cu_cp:
+        amf:
+          addr: 10.53.1.2
+          bind_addr: 10.53.1.3
+      cu_up:
+        ngu:
+          socket:
+            - bind_addr: 10.53.1.3
+      ru_sdr:
+        device_args: tx_port=tcp://*:2000,rx_port=tcp://10.53.1.20:2001,base_srate=11.52e6
+  mosquitto.conf:
+    content: |
+      listener 1883
+      listener 9001
+      protocol websockets
+      allow_anonymous true
+
+networks:
+  ran:
+    ipam:
+      config: [{subnet: 10.53.1.0/24}]
