@@ -336,8 +336,8 @@
   },
   {
     "id": "T-015",
-    "title": "Xây app mô phỏng nhà kho 3D: anten + 30 AGV + môi trường",
-    "description": "App 3D minh hoạ AisleBeam cho thuyết minh, video vòng 1 và demo bán kết. Thông số kho, kệ, vị trí nút, beam lấy theo report v7 (ref/report-v7/report7.html) và phương án B. Gợi ý: web three.js để nhúng luôn vào tracker và quay video dễ; dùng lại mô hình kênh/kết quả ray tracing trong ref/sim/ (xem ref/README.md) thay vì tự bịa số.",
+    "title": "App mô phỏng 3D – GĐ1: nhà kho + bản đồ thông lượng (cho video vòng 1)",
+    "description": "Phần mềm 3D kiểu Revit thu gọn chạy trên web: dựng mặt bằng, đặt anten, bấm Mô phỏng để xem bản đồ RSRP/SINR/thông lượng phủ trên sàn như HFSS hiển thị trường, so sánh các cách đặt anten. Có 3 mô hình (Nhà kho, Phân xưởng, Cảng), chia 2 giai đoạn: GĐ1 (task này) làm Nhà kho + công cụ cơ bản + mô phỏng, đủ để quay video vòng 1; GĐ2 (T-016) thêm Phân xưởng, Cảng và đủ công cụ. Yêu cầu chi tiết, kích thước 3 mô hình, mô hình kênh và tiêu chí nghiệm thu: docs/app-mo-phong-3D.md. Thông số kênh lấy từ ref/sim/ana.py, rt.py (3.8 GHz, 100 MHz, 20 dBm, NF 9 dB, xuyên kệ 12 dB), không tự đặt số khác. Xong khi: kết quả 3 AisleBeam khớp bản Python T-014 (phủ SINR>10 dB lệch ≤ 3 điểm %, SINR 5% lệch ≤ 1.5 dB) và Ben nhận đoạn quay 30–60 s.",
     "owner": "tv3",
     "status": "todo",
     "priority": "high",
@@ -352,39 +352,104 @@
     "updated": "2026-12-10",
     "checklist": [
       {
-        "text": "Chọn nền tảng (gợi ý: web three.js, chạy trên GitHub Pages như tracker) và dựng khung app",
+        "text": "Dựng khung web TypeScript + three.js (Vite), phần tính chạy trong Web Worker, deploy GitHub Pages, ghi link vào log",
         "done": false
       },
       {
-        "text": "Dựng kho 60×40×10 m: 12 dãy kệ 1.2×28 m cao 8 m, 11 lối đi rộng 3.3 m, sàn bê tông",
+        "text": "Mô hình Nhà kho 60×40×10 m theo v7: 12 dãy kệ 1.2×28×8 m (x từ 4 m, bước 4.5 m, y = 5–33 m), sàn/tường bê tông",
         "done": false
       },
       {
-        "text": "Đặt 3 nút AisleBeam trên tường đầu dãy kệ (x = 11.35 / 29.35 / 47.35 m, cao 9.5 m, chúc 25°) + 3 small cell trần để so sánh",
+        "text": "Công cụ cơ bản kiểu Revit: đặt, kéo, xoay, copy, xoá, nhân mảng; snap lưới 0.5 m; undo/redo; view mặt bằng + 3D",
         "done": false
       },
       {
-        "text": "Vẽ 8 beam Butler mỗi nút (±7.6°, ±23.2°, ±41.1°, ±67.1°, có taper B) dưới dạng búp 3D",
+        "text": "Bảng thuộc tính: kích thước, toạ độ, vật liệu (suy hao xuyên/phản xạ); anten: vị trí, azimuth, downtilt, P_T, kiểu pattern",
         "done": false
       },
       {
-        "text": "30 AGV chạy theo lối đi, tốc độ ~2 m/s, đổi lối ngẫu nhiên",
+        "text": "Đặt 3 AisleBeam (x = 11.35 / 29.35 / 47.35 m, cao 9.5 m, chúc 25°, 8 beam ±7.6/±23.2/±41.1/±67.1°, taper B) + small cell trần để so sánh; vẽ búp 3D",
         "done": false
       },
       {
-        "text": "Lập lịch theo slot: mỗi nút chọn 1 AGV, bật đúng beam của AGV đó (theo SSB mạnh nhất); có chế độ chạy chậm để xem",
+        "text": "Bộ tính: tia trực tiếp + phản xạ sàn/kệ, xuyên kệ 12 dB, phản xạ kệ 6 dB / sàn 8 dB, thông số như ref/sim/ana.py",
         "done": false
       },
       {
-        "text": "Hiển thị SINR/throughput từng AGV và tổng hợp (% đạt ≥ 5 Mbps), lấy mô hình kênh từ ref/sim/",
+        "text": "Bản đồ nhiệt RSRP/SINR/throughput ở cao 0.5 m, lưới 0.5 m, có thang màu; click một điểm → giá trị + các tia tới điểm đó",
         "done": false
       },
       {
-        "text": "Nút chuyển AisleBeam ↔ 3 cell trần để so sánh trực quan",
+        "text": "Bảng KPI: % lối đi SINR>10 dB, SINR 5%, throughput 5%/AGV; khớp Python T-014 (lệch ≤ 3 điểm %, ≤ 1.5 dB)",
         "done": false
       },
       {
-        "text": "Quay đoạn 30–60 s cho video vòng 1 (gửi Ben trước 24/12)",
+        "text": "30 AGV chạy theo lối đi ~2 m/s, mỗi slot mỗi nút bật beam cho 1 AGV (SSB mạnh nhất); có chạy chậm; nút chuyển AisleBeam ↔ cell trần",
+        "done": false
+      },
+      {
+        "text": "Lưu/mở dự án .json, xuất ảnh PNG",
+        "done": false
+      },
+      {
+        "text": "Quay đoạn 30–60 s cho video vòng 1, gửi Ben trước 24/12",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "T-016",
+    "title": "App mô phỏng 3D – GĐ2: phân xưởng, cảng + đủ công cụ kiểu Revit (cho bán kết)",
+    "description": "Mở rộng app của T-015 cho bán kết (Demo/PoC V2 = 25 điểm): thêm mô hình Phân xưởng 96×48×12 m và Cảng hàng hoá 300×200 m, đủ công cụ dựng hình, nạp pattern HFSS của Côsin, so sánh A/B. Yêu cầu chi tiết và nghiệm thu: docs/app-mo-phong-3D.md (mục 2–5). Xong khi: mỗi mô hình có ≥ 2 phương án đặt anten kèm bảng KPI và ảnh cho slide, đạt tốc độ ở mục 4, có README 1 trang + video demo 2 phút.",
+    "owner": "tv3",
+    "status": "todo",
+    "priority": "high",
+    "due": "2027-02-10",
+    "progress": 0,
+    "tags": [
+      "app",
+      "3D",
+      "mô phỏng"
+    ],
+    "depends_on": [
+      "T-015"
+    ],
+    "updated": "2026-12-10",
+    "checklist": [
+      {
+        "text": "Mô hình Phân xưởng 96×48×12 m: 2 nhịp 24 m, cột thép bước 6 m, 4 dây chuyền (CNC, robot hàn, băng tải), cầu trục cao 9 m, 6 dãy kệ vật tư, 20 AMR",
+        "done": false
+      },
+      {
+        "text": "Mô hình Cảng 300×200 m ngoài trời: 6 block container 20/40 ft xếp 4–5 tầng (≤ 13 m), lối xe 25 m, 4–6 cột đèn 30 m, 2 cẩu RTG 25 m, 20 xe đầu kéo; lưới 2 m, UE cao 1.8 m",
+        "done": false
+      },
+      {
+        "text": "Mỗi mô hình ≥ 2 phương án đặt anten + bảng KPI (xưởng: AisleBeam trên cột vs cell trần; cảng: AisleBeam trên cột đèn vs 1 macro)",
+        "done": false
+      },
+      {
+        "text": "Đủ công cụ: mặt bằng, 3D, 2 mặt đứng; mặt cắt theo độ cao; lớp ẩn/hiện; đo khoảng cách; chọn nhiều; phím tắt; thư viện đối tượng",
+        "done": false
+      },
+      {
+        "text": "Thư viện vật liệu (bê tông, thép, hàng hoá, kính) chỉnh được suy hao xuyên/phản xạ; thép và container ≥ 30 dB",
+        "done": false
+      },
+      {
+        "text": "Nạp pattern CSV từ HFSS (θ, φ, gain dBi) khi T-004 xong; so với pattern lý thuyết",
+        "done": false
+      },
+      {
+        "text": "So sánh A/B cạnh nhau + bản đồ hiệu (B − A); xuất CSV bản đồ nhiệt",
+        "done": false
+      },
+      {
+        "text": "Tốc độ: kho/xưởng lưới 0.5 m ≤ 10 s, cảng lưới 2 m ≤ 30 s, xoay/zoom ≥ 30 fps trên laptop lab",
+        "done": false
+      },
+      {
+        "text": "README hướng dẫn 1 trang + video demo 2 phút + 1 ảnh mỗi kịch bản cho slide bán kết",
         "done": false
       }
     ]
