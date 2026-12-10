@@ -1,0 +1,5 @@
+paho-mqtt==2.1.0
+psycopg[binary,pool]==3.2.10
+fastapi==0.115.12
+uvicorn==0.34.3
+jsonschema>=4.18
