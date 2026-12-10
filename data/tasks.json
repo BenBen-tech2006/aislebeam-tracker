@@ -67,9 +67,9 @@
   },
   {
     "id": "T-005",
-    "title": "Mạch sau anten: Butler 8×8 + SP8T + MCU đồng bộ gNB",
+    "title": "Board RF: Butler 8×8 + π-pad + SP8T + MCU đồng bộ gNB",
     "description": "Butler 8×8 trên PCB 1 lớp (12 hybrid 90°, crossover, dịch pha cố định): suy hao ≤ 2 dB, lệch biên ≤ 1 dB, sai pha ≤ 8°. π-pad −1.9 dB (điện trở 0402) trên 4 cổng ra Butler nối cột 1, 2, 7, 8 để taper (phương án B). Switch SP8T 3–4 GHz: suy hao ≤ 1.2 dB, cách ly ≥ 25 dB, chuyển < 1 µs. 8 bộ chia 1:2 + cáp cùng chiều dài (lệch pha ≤ 5°). Firmware STM32 (C): nhận lịch beam qua Ethernet, đổi beam bằng ngắt theo biên slot, sai lệch < 2 µs. Phase shifter 6-bit (v6) đã bỏ.",
-    "owner": "tv3",
+    "owner": "ben",
     "status": "todo",
     "priority": "high",
     "due": "2026-12-18",
@@ -87,7 +87,7 @@
     "id": "T-006",
     "title": "Dự toán ngân sách linh kiện và gia công (3–10 triệu)",
     "description": "Front-end mỗi nút, mỗi phân cực ước tính 2.5–5 triệu (mảng, Butler + chia, SP8T, STM32, cáp/SMA). PoC chỉ cần 1 nút 1 phân cực, trong ngân sách 3–10 triệu. Lab chỉ gia công PCB 1 lớp.",
-    "owner": "tv3",
+    "owner": "ben",
     "status": "todo",
     "priority": "medium",
     "due": "2026-12-20",
@@ -333,5 +333,60 @@
     ],
     "depends_on": [],
     "updated": "2026-12-10"
+  },
+  {
+    "id": "T-015",
+    "title": "Xây app mô phỏng nhà kho 3D: anten + 30 AGV + môi trường",
+    "description": "App 3D minh hoạ AisleBeam cho thuyết minh, video vòng 1 và demo bán kết. Thông số kho, kệ, vị trí nút, beam lấy theo report v7 (rev-wic/build-v7/report7.html) và phương án B. Gợi ý: web three.js để nhúng luôn vào tracker và quay video dễ; dùng lại mô hình kênh/kết quả ray tracing trong rev-wic/sim/ thay vì tự bịa số.",
+    "owner": "tv3",
+    "status": "todo",
+    "priority": "high",
+    "due": "2026-12-24",
+    "progress": 0,
+    "tags": [
+      "app",
+      "3D",
+      "mô phỏng"
+    ],
+    "depends_on": [],
+    "updated": "2026-12-10",
+    "checklist": [
+      {
+        "text": "Chọn nền tảng (gợi ý: web three.js, chạy trên GitHub Pages như tracker) và dựng khung app",
+        "done": false
+      },
+      {
+        "text": "Dựng kho 60×40×10 m: 12 dãy kệ 1.2×28 m cao 8 m, 11 lối đi rộng 3.3 m, sàn bê tông",
+        "done": false
+      },
+      {
+        "text": "Đặt 3 nút AisleBeam trên tường đầu dãy kệ (x = 11.35 / 29.35 / 47.35 m, cao 9.5 m, chúc 25°) + 3 small cell trần để so sánh",
+        "done": false
+      },
+      {
+        "text": "Vẽ 8 beam Butler mỗi nút (±7.6°, ±23.2°, ±41.1°, ±67.1°, có taper B) dưới dạng búp 3D",
+        "done": false
+      },
+      {
+        "text": "30 AGV chạy theo lối đi, tốc độ ~2 m/s, đổi lối ngẫu nhiên",
+        "done": false
+      },
+      {
+        "text": "Lập lịch theo slot: mỗi nút chọn 1 AGV, bật đúng beam của AGV đó (theo SSB mạnh nhất); có chế độ chạy chậm để xem",
+        "done": false
+      },
+      {
+        "text": "Hiển thị SINR/throughput từng AGV và tổng hợp (% đạt ≥ 5 Mbps), lấy mô hình kênh từ rev-wic/sim/",
+        "done": false
+      },
+      {
+        "text": "Nút chuyển AisleBeam ↔ 3 cell trần để so sánh trực quan",
+        "done": false
+      },
+      {
+        "text": "Quay đoạn 30–60 s cho video vòng 1 (gửi Ben trước 24/12)",
+        "done": false
+      }
+    ]
   }
 ]

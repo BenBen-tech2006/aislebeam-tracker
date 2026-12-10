@@ -19,9 +19,9 @@ Web tự cập nhật sau ~1 phút.
 
 | id | Tên | Phụ trách chính |
 |----|-----|-----------------|
-| `ben` | Ben | trưởng nhóm: tổng quan hệ thống, network 5G (small cell/repeater, phủ sóng), thuyết minh, video |
-| `tv2` | Côsin | anten: thiết kế, mô phỏng HFSS phần tử/mảng, đưa kết quả lên tab Anten |
-| `tv3` | Phúc Khang | hệ thống IoT: mạch sau anten (Butler 8×8, SP8T, chia 1:2), MCU STM32, firmware đổi beam theo slot, ngân sách linh kiện |
+| `ben` | Ben | trưởng nhóm: board RF (Butler 8×8, π-pad, SP8T, MCU STM32, firmware đổi beam), PoC srsRAN, tổng quan, ray tracing, thuyết minh, video |
+| `tv2` | Côsin | anten: mô phỏng HFSS phần tử + mảng 2×8 (patch v7, taper B) cho đạt spec, đưa kết quả lên tab Anten |
+| `tv3` | Phúc Khang | app mô phỏng nhà kho 3D: kho + kệ, 3 nút AisleBeam với 8 beam, 30 AGV, SINR/throughput (T-015) |
 
 Khi người dùng nói "tôi", xác định họ là ai theo thứ tự: họ tự xưng tên → `git config user.name` → hỏi lại. Luôn ghi `owner`/`member` bằng **id**, không ghi tên.
 
@@ -97,7 +97,8 @@ Mỗi lần cập nhật: sửa `stage` + `updated`, thêm 1 dòng vào `log` c�
 ## Prompt mẫu cho người dùng
 
 - "Tôi là tv2. Đánh dấu T-003 đang làm 50%, ghi log: đã ra S11 dưới -10 dB từ 3.55 đến 4.05 GHz, mai làm cách ly port."
-- "Tạo task mới cho tv3: đặt mua IC switch SP8T, hạn 15/12, ưu tiên cao, phụ thuộc T-005."
+- "Tạo task mới cho ben: đặt mua IC switch SP8T, hạn 15/12, ưu tiên cao, phụ thuộc T-005."
+- "Tôi là Phúc Khang (tv3). T-015: xong bước 1–3, app đã dựng kho và 3 nút. Tick checklist, ghi log, commit và push."
 - "Tóm tắt hôm nay ai đang làm gì và task nào trễ hạn." (chỉ đọc, không commit)
 - "Tôi là tv2. Tôi vừa bỏ file elem_v2_sparam.csv vào data/antenna. Thêm đồ thị S11/S22/S21, gắn vào spec S1, S2, ghi gain 7.6 dBi cho S3, cập nhật log anten và T-003 lên 60%. Commit và push."
 

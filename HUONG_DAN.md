@@ -57,12 +57,12 @@ Tôi là tv2. Đánh dấu T-003 xong (done). Ghi log: kết quả cuối S11 < 
 
 **4. Bị vướng, cần người khác giúp**
 ```
-Tôi là tv3. Chuyển T-005 sang blocked, ghi log: chưa tìm được IC SP8T suy hao ≤ 1.2 dB ở 3–4 GHz dưới 300k, cần Ben duyệt dùng 2 tầng SP4T. Commit và push.
+Tôi là tv3. Chuyển T-015 sang blocked, ghi log: chưa có mô hình kênh ray tracing dạng gọi được từ app, cần Ben gửi bảng SINR theo vị trí từ rev-wic/sim. Commit và push.
 ```
 
 **5. Tạo task mới**
 ```
-Tôi là tv3. Tạo task mới: "Đặt mua IC SP8T và STM32", giao cho tv3, hạn 15/12, ưu tiên cao, phụ thuộc T-005. Commit và push.
+Tôi là tv3. Tạo task mới: "Thêm chế độ quay video cho app mô phỏng", giao cho tv3, hạn 22/12, ưu tiên vừa, phụ thuộc T-015. Commit và push.
 ```
 
 **6. Đưa kết quả HFSS lên tab Anten** (xuất CSV: Results → chuột phải report → Export → .csv, bỏ vào `data/antenna/`)
