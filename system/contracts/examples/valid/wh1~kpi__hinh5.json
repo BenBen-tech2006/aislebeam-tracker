@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "t": "2026-12-10T08:15:02.000Z",
+  "win_s": 10,
+  "agv_total": 30,
+  "agv_online": 30,
+  "agv_pass": 29,
+  "dl_p5_mbps": 11.8,
+  "sinr_p5_db": 7.6,
+  "rtt_p99_ms": 21,
+  "alarms_active": 2
+}

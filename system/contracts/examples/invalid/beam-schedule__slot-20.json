@@ -1,0 +1,13 @@
+{
+  "ver": 1,
+  "node": 2,
+  "seq": 7,
+  "entries": [
+    {
+      "sfn": 1,
+      "slot": 20,
+      "beam": 1,
+      "rnti": 0
+    }
+  ]
+}

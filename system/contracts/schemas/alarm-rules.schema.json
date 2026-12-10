@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/alarm-rules.schema.json",
+  "title": "Bảng ngưỡng cảnh báo (file cấu hình, không phải topic)",
+  "description": "Ingest W5 đọc file này lúc khởi động. Cảnh báo bật khi điều kiện đúng liên tục hold_s giây (hold_s = 0: bật ngay). Tắt khi giá trị vượt qua clear (trễ để khỏi nhấp nháy) liên tục hold_s giây.",
+  "type": "object",
+  "required": ["v", "rules"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "rules": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type", "target", "metric", "op", "threshold", "clear", "hold_s", "severity", "msg"],
+        "properties": {
+          "type": { "$ref": "common.schema.json#/$defs/alarm_type" },
+          "target": { "enum": ["agv", "node"] },
+          "metric": { "type": "string", "description": "Tên chỉ số trong ingest: sinr, dl_p5_mbps, rtt_p99_ms, heartbeat_age_s, sched_miss_1s, batt_pct." },
+          "op": { "enum": ["<", "<=", ">", ">="] },
+          "threshold": { "type": "number" },
+          "clear": { "type": "number" },
+          "hold_s": { "type": "number", "minimum": 0 },
+          "win_s": { "type": "number", "exclusiveMinimum": 0, "description": "Cửa sổ tính metric (nếu là thống kê)." },
+          "severity": { "enum": ["info", "warn", "crit"] },
+          "msg": { "type": "string", "description": "Mẫu câu, thay {id}, {value}, {threshold}." }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

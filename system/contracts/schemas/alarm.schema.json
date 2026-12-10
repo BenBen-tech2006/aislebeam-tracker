@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/alarm.schema.json",
+  "title": "{site}/alarm",
+  "description": "Ingest → web, khi cảnh báo bật hoặc tắt. QoS 1, không retain (web lấy danh sách đang bật qua REST /alarms?active=1 hoặc trường alarms của fused). Bật và tắt cùng id.",
+  "type": "object",
+  "required": ["v", "t", "id", "type", "state", "severity", "target", "value", "threshold", "msg"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "t": { "$ref": "common.schema.json#/$defs/t" },
+    "sim": { "$ref": "common.schema.json#/$defs/sim" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:-]{4,64}$", "description": "Duy nhất cho một lần bật, ví dụ LOW_SINR:AGV-05:20261210T081458Z." },
+    "type": { "$ref": "common.schema.json#/$defs/alarm_type" },
+    "state": { "enum": ["RAISED", "CLEARED"] },
+    "severity": { "enum": ["info", "warn", "crit"] },
+    "target": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "enum": ["agv", "node"] },
+        "id": { "type": "string" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "agv" } } }, "then": { "properties": { "id": { "$ref": "common.schema.json#/$defs/agv_id" } } } },
+        { "if": { "properties": { "kind": { "const": "node" } } }, "then": { "properties": { "id": { "$ref": "common.schema.json#/$defs/node_id" } } } }
+      ],
+      "additionalProperties": false
+    },
+    "value": { "type": ["number", "null"], "description": "Giá trị đo làm bật/tắt cảnh báo (đơn vị theo luật). AGV_LOST: số giây mất heartbeat." },
+    "threshold": { "type": "number" },
+    "pos": { "$ref": "common.schema.json#/$defs/pos", "description": "Vị trí xe lúc bật, để web chấm lên bản đồ." },
+    "msg": { "type": "string", "maxLength": 160, "description": "Câu tiếng Việt hiển thị thẳng lên web." }
+  },
+  "additionalProperties": false
+}

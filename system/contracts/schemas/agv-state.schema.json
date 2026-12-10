@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/agv-state.schema.json",
+  "title": "{site}/agv/{agv_id}/state",
+  "description": "Agent → broker khi đổi trạng thái. QoS 1, retain. Agent đặt LWT trên chính topic này với payload {\"v\":1,\"agv\":\"AGV-xx\",\"state\":\"OFFLINE\",\"lwt\":true} (không có t vì LWT soạn lúc kết nối; ingest gán t = lúc nhận).",
+  "type": "object",
+  "required": ["v", "agv", "state"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "t": { "$ref": "common.schema.json#/$defs/t" },
+    "sim": { "$ref": "common.schema.json#/$defs/sim" },
+    "agv": { "$ref": "common.schema.json#/$defs/agv_id" },
+    "state": { "$ref": "common.schema.json#/$defs/agv_state" },
+    "task": { "type": ["string", "null"], "maxLength": 32 },
+    "err_code": { "type": "string", "pattern": "^E[0-9]{3}$", "description": "Bắt buộc khi state = ERROR. Bảng mã lỗi xe do fleet manager định nghĩa." },
+    "err_msg": { "type": "string", "maxLength": 120 },
+    "lwt": { "const": true, "description": "Chỉ có trong payload LWT." }
+  },
+  "allOf": [
+    { "if": { "properties": { "lwt": { "const": true } }, "required": ["lwt"] },
+      "then": { "properties": { "state": { "const": "OFFLINE" } } },
+      "else": { "required": ["t"], "not": { "properties": { "state": { "const": "OFFLINE" } } } } },
+    { "if": { "properties": { "state": { "const": "ERROR" } } }, "then": { "required": ["err_code"] } }
+  ],
+  "additionalProperties": false
+}

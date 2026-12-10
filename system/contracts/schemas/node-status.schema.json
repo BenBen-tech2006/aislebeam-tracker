@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/node-status.schema.json",
+  "title": "{site}/node/{node_id}/status",
+  "description": "MCU nút AisleBeam → broker, mỗi 1 s, QoS 0. Đồng thời là heartbeat của nút. Bộ đếm *_1s tính trong khoảng từ bản tin trước.",
+  "type": "object",
+  "required": ["v", "t", "node", "mode", "sync", "beam_cur", "beam_share", "sched_rx_1s", "sched_miss_1s", "sched_miss_total"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "t": { "$ref": "common.schema.json#/$defs/t" },
+    "sim": { "$ref": "common.schema.json#/$defs/sim" },
+    "node": { "$ref": "common.schema.json#/$defs/node_id" },
+    "fw": { "type": "string", "maxLength": 24 },
+    "uptime_s": { "type": "integer", "minimum": 0 },
+    "mode": { "enum": ["SCHEDULE", "FALLBACK_RR", "FIXED"], "description": "SCHEDULE: theo lịch gNB. FALLBACK_RR: mất lịch, quay vòng beam theo PPS. FIXED: khoá 1 beam để đo." },
+    "sync": { "enum": ["LOCKED", "HOLDOVER", "NONE"], "description": "Trạng thái xung biên slot/PPS." },
+    "last_sfn": { "type": "integer", "minimum": 0, "maximum": 1023 },
+    "beam_cur": { "$ref": "common.schema.json#/$defs/beam_idx" },
+    "beam_share": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/ratio" }, "minItems": 8, "maxItems": 8, "description": "Tỉ lệ slot mỗi beam (chỉ số 0..7) trong 1 s; tổng ≈ 1." },
+    "switches_1s": { "type": "integer", "minimum": 0, "maximum": 2000, "description": "Số lần lật SP8T trong 1 s." },
+    "sched_rx_1s": { "type": "integer", "minimum": 0, "description": "Số mục lịch nhận được." },
+    "sched_late_1s": { "type": "integer", "minimum": 0, "description": "Mục lịch tới sau khi slot của nó đã qua (bị bỏ)." },
+    "sched_miss_1s": { "type": "integer", "minimum": 0, "description": "Slot cần lịch nhưng bộ đệm trống → giữ beam cũ. > 0 thì bắn SYNC_MISS." },
+    "sched_miss_total": { "type": "integer", "minimum": 0 },
+    "temp_c": { "type": "number", "minimum": -40, "maximum": 125 }
+  },
+  "additionalProperties": false
+}

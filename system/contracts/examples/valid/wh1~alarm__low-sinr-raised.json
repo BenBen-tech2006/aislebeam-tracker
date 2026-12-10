@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "t": "2026-12-10T08:14:58.000Z",
+  "id": "LOW_SINR:AGV-05:20261210T081458Z",
+  "type": "LOW_SINR",
+  "state": "RAISED",
+  "severity": "warn",
+  "target": {
+    "kind": "agv",
+    "id": "AGV-05"
+  },
+  "value": 2.1,
+  "threshold": 3,
+  "pos": {
+    "x": 41.2,
+    "y": 20.5
+  },
+  "msg": "AGV-05 SINR 2.1 dB < 3 dB quá 2 s"
+}
