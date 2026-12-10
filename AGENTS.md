@@ -21,7 +21,7 @@ Web tự cập nhật sau ~1 phút.
 |----|-----|-----------------|
 | `ben` | Ben | trưởng nhóm: board RF (Butler 8×8, π-pad, SP8T, MCU STM32, firmware đổi beam), PoC srsRAN, tổng quan, ray tracing, thuyết minh, video |
 | `tv2` | Côsin | anten: mô phỏng HFSS phần tử + mảng 2×8 (patch v7, taper B) cho đạt spec, đưa kết quả lên tab Anten |
-| `tv3` | Phúc Khang | app mô phỏng 3D nhà kho kiểu Revit thu gọn (T-015): kệ, anten, 30 AGV, bản đồ SINR/throughput theo cách đặt anten; yêu cầu ở `docs/app-mo-phong-3D.md` |
+| `tv3` | Phúc Khang | app mô phỏng 3D kiểu Revit thu gọn (T-015): nhà kho (chính), phân xưởng, cảng; kệ, anten, 30 AGV, bản đồ SINR/throughput theo cách đặt anten; yêu cầu ở `docs/app-mo-phong-3D.md` |
 
 Khi người dùng nói "tôi", xác định họ là ai theo thứ tự: họ tự xưng tên → `git config user.name` → hỏi lại. Tên git đã biết: `BenBen-tech2006` → ben, `Do-Cosin Nguyen` → tv2, `PucKang` / `Phúc Khang` → tv3.
 

@@ -1,10 +1,10 @@
-# App mô phỏng 3D nhà kho AisleBeam: yêu cầu (T-015)
+# App mô phỏng 3D AisleBeam: yêu cầu (T-015)
 
-**Mục tiêu.** Một phần mềm 3D kiểu Revit thu gọn, chạy trên web, **chỉ làm mô hình nhà kho**. Người dùng dựng hoặc sửa kệ, đặt anten, bấm **Mô phỏng** để xem bản đồ RSRP/SINR/thông lượng phủ trên sàn giống cách HFSS hiển thị trường, rồi so sánh các cách đặt anten. Dùng cho video vòng 1 (T-008, hạn 29/12), sau đó tái dùng cho demo bán kết.
+**Mục tiêu.** Một phần mềm 3D kiểu Revit thu gọn, chạy trên web, có 3 mô hình: **nhà kho** (mô hình chính, dùng để nghiệm thu), **phân xưởng** và **cảng hàng hoá** (Ben chốt giữ ngày 10/12). Người dùng dựng hoặc sửa kệ, đặt anten, bấm **Mô phỏng** để xem bản đồ RSRP/SINR/thông lượng phủ trên sàn giống cách HFSS hiển thị trường, rồi so sánh các cách đặt anten. Dùng cho video vòng 1 (T-008, hạn 29/12), sau đó tái dùng cho demo bán kết.
 
 **Hạn:** 24/12/2026, để Ben kịp dựng video.
 
-**Ngoài phạm vi:** mô hình khác ngoài nhà kho, giải full-wave như HFSS (ở đây dùng dò tia + pattern anten), chuẩn BIM/IFC, nhiều người cùng sửa một lúc.
+**Ngoài phạm vi:** giải full-wave như HFSS (ở đây dùng dò tia + pattern anten), chuẩn BIM/IFC, nhiều người cùng sửa một lúc.
 
 ## 1. Nền tảng
 
@@ -12,7 +12,9 @@
 - Ai cũng mở được bằng link (thầy, giám khảo), dễ quay video, không phải cài gì.
 - Máy dùng để nghiệm thu: laptop của lab (GPU tích hợp), Chrome.
 
-## 2. Mô hình nhà kho (theo report v7)
+## 2. Các mô hình
+
+### 2.1 Nhà kho (theo report v7, mô hình chính)
 
 | Hạng mục | Giá trị |
 |---|---|
@@ -22,6 +24,15 @@
 | Anten mặc định | 3 AisleBeam trên tường đầu dãy kệ: x = 11.35 / 29.35 / 47.35 m, cao 9.5 m, chúc 25° |
 | Phương án so sánh | 3 và 4 small cell gắn trần |
 | Lưới tính | 0.5 m (khoảng 9.600 điểm) |
+
+### 2.2 Phân xưởng và cảng (mở rộng)
+
+| Mô hình | Kích thước | Nội dung | Anten | Lưới |
+|---|---|---|---|---|
+| Phân xưởng | 96 × 48 × 12 m, 2 nhịp khung thép 24 m | cột thép bước 6 m, 4 dây chuyền (CNC, robot hàn, băng tải), cầu trục cao 9 m, 6 dãy kệ vật tư, 20 AMR | AisleBeam trên cột cao 7.5 m, so với small cell trần | 0.5 m |
+| Cảng hàng hoá | bãi 300 × 200 m, ngoài trời | 6 block container 20/40 ft xếp 4–5 tầng (≤ 13 m), lối xe 25 m, cột đèn 30 m, cẩu RTG 25 m, 20 xe đầu kéo; UE cao 1.8 m | AisleBeam trên cột đèn, so với 1 trạm macro | 2 m |
+
+Thép và container coi như chắn (≥ 30 dB). Hai mô hình này không có số Python để đối chiếu, nên chỉ dùng để minh hoạ và so sánh tương đối giữa các cách đặt anten.
 
 ## 3. Công cụ kiểu Revit (bản thu gọn)
 
@@ -66,4 +77,6 @@ Thông số lấy đúng như `ref/sim/ana.py` và `ref/sim/rt.py`, không tự 
 4. 30 AGV chạy và lập lịch beam theo slot được; có nút chuyển AisleBeam ↔ small cell trần.
 5. Gửi Ben đoạn quay 30–60 s trước 24/12.
 
-**Làm thêm sau vòng 1 nếu còn thời gian (trước bán kết 27/02/2027):** mặt cắt theo độ cao, so sánh 2 phương án cạnh nhau, nạp pattern CSV từ HFSS khi Côsin xong T-004, xuất CSV bản đồ nhiệt.
+**Đã có thêm (theo log của Khang ngày 10/12):** phân xưởng, cảng, so sánh A/B kèm bản đồ hiệu B − A, nạp pattern CSV từ HFSS, xuất CSV. Khi Côsin xong T-004 thì nạp pattern HFSS thật để thay pattern lý thuyết.
+
+**Làm thêm sau vòng 1 nếu còn thời gian (trước bán kết 27/02/2027):** mặt cắt theo độ cao, KPI riêng cho phân xưởng và cảng.
