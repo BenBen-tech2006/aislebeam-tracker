@@ -11,8 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/*
 ARG SRSRAN_REF=release_25_10
 RUN git clone --depth 1 --branch ${SRSRAN_REF} https://github.com/srsran/srsRAN_Project.git /src
-COPY patches/srsran_project_25_10_sched_tap.patch /tmp/
-RUN cd /src && git apply /tmp/srsran_project_25_10_sched_tap.patch
+COPY patches/srsran_project_25_10_aislebeam.patch /tmp/
+RUN cd /src && git apply /tmp/srsran_project_25_10_aislebeam.patch
 # MARCH: x86-64-v3 (AVX2) chạy được trên hầu hết PC từ 2015; đặt "native" nếu build và chạy cùng máy.
 ARG MARCH=x86-64-v3
 ARG NUM_JOBS=""

@@ -93,6 +93,8 @@ struct ue_ctx {
   fifo        dl_out;    // processed DL samples waiting for UE
   fifo        ul_in;     // UL samples from UE, base = global index
   uint64_t    dl_bytes = 0, ul_bytes = 0;
+  double      ul_ref = 0;
+  bool        ul_started = false; // EMA công suất phát UL của UE trên các khối "có tín hiệu" (UE ZMQ phát yếu hơn gNB nhiều)
 };
 
 struct config {
@@ -110,7 +112,11 @@ struct config {
   std::string        calib_file;
   int                calib_slots = 20000;
   bool               no_beam = false; // pass-through: all beams equal default_snr
-  bool               idle_hold = false; // slot without schedule entry: hold last beam (default: SWEEP)
+  bool               idle_hold = false;
+  double             ul_margin_slots = -1.0;
+  double             lead_slots = 2.0;   // UL được phép dẫn trước DL bao nhiêu slot
+  bool               align_start = true;
+  bool               wait_ue = false;    // giữ gNB đứng yên tới khi UE đầu tiên vào (UE0 bắt đầu ở mẫu 0, giống nối trực tiếp) // slot without schedule entry: hold last beam (default: SWEEP)
 };
 
 static void usage()
@@ -160,6 +166,10 @@ static config parse(int argc, char** argv)
     else if (a == "--calib-slots") c.calib_slots = std::atoi(nx().c_str());
     else if (a == "--no-beam") c.no_beam = true;
     else if (a == "--idle-hold") c.idle_hold = true;
+    else if (a == "--lead") c.lead_slots = std::atof(nx().c_str());
+    else if (a == "--wait-ue") c.wait_ue = true;
+    else if (a == "--no-align") c.align_start = false;
+    else if (a == "--ul-margin") c.ul_margin_slots = std::atof(nx().c_str());
     else {
       usage();
       std::exit(a == "-h" || a == "--help" ? 0 : 1);
@@ -196,7 +206,7 @@ int main(int argc, char** argv)
   const size_t   MAXCHUNK    = sps * 2;          // max samples per ZMQ reply
   const size_t   LOW_WATER   = sps * 4;          // keep at least 4 slots ready for every UE
   const size_t   UE_MAX_Q    = sps * 2000;       // 2 s backlog -> UE considered dead
-  const double   UE_IDLE_S   = 1.0;
+  const double   UE_IDLE_S   = 3.0;
   const int      UE_N        = static_cast<int>(cfg.ues.size());
 
   std::printf("chanbroker: %d UE, srate %.3f Msps, %llu samples/slot, snr_ref %.1f dB\n", UE_N, cfg.srate / 1e6,
@@ -363,7 +373,30 @@ int main(int argc, char** argv)
         if (n > 0) {
           u.tx_outstanding = false;
           if (u.active) {
-            u.ul_in.push(rxbuf.data(), static_cast<size_t>(n) / sizeof(cf));
+            size_t ns = static_cast<size_t>(n) / sizeof(cf);
+            if (!u.ul_started) {
+              u.ul_started = true;
+              std::printf("UE first UL reply (%zu samples, ul_g=%llu, ue base=%llu)\n", ns, (unsigned long long)ul_g,
+                          (unsigned long long)u.ul_in.base);
+            }
+            u.ul_in.push(rxbuf.data(), ns);
+            // tham chiếu công suất UL: theo từng khối 1/4 slot, chỉ lấy khối có tín hiệu
+            for (size_t k0 = 0; k0 + sps / 4 <= ns; k0 += sps / 4) {
+              double p = 0;
+              for (size_t k = 0; k < sps / 4; ++k) p += std::norm(rxbuf[k0 + k]);
+              p /= double(sps / 4);
+              if (p <= 0) continue;
+              if (getenv("CB_DEBUG_UL") && p > 1e3) {
+                static int cnt = 0;
+                if (cnt++ < 60)
+                  std::printf("ULBURST g=%llu slot=%llu p=%.3e ul_g=%llu\n",
+                              (unsigned long long)(u.ul_in.base + u.ul_in.size() - ns + k0),
+                              (unsigned long long)((u.ul_in.base + u.ul_in.size() - ns + k0) / sps), p,
+                              (unsigned long long)ul_g);
+              }
+              if (p > u.ul_ref * 2) u.ul_ref = p;
+              else if (p > u.ul_ref * 0.5) u.ul_ref = 0.995 * u.ul_ref + 0.005 * p;
+            }
             u.ul_bytes += n;
           }
         }
@@ -375,9 +408,11 @@ int main(int argc, char** argv)
           u.last_req_t = tnow;
           if (!u.active) {
             u.active = true;
-            u.start  = dl_in.base;
-            u.dl_out.clear(dl_in.base);
-            u.ul_in.clear(dl_in.base);
+            // UE vào muộn bắt đầu nhận DL từ ranh giới khung (10 slot) kế tiếp, để mốc thời gian UE khớp khung của gNB
+            const uint64_t fr = 10 * sps;
+            u.start  = cfg.align_start ? ((dl_in.base + 20 * sps + fr - 1) / fr) * fr : dl_in.base;
+            u.dl_out.clear(u.start);
+            u.ul_in.clear(u.start);
             std::printf("UE%d active from global sample %llu (t=%.2fs)\n", i, (unsigned long long)u.start,
                         double(u.start) / cfg.srate);
           }
@@ -392,10 +427,15 @@ int main(int argc, char** argv)
     // --- UE liveness
     for (int i = 0; i < UE_N; ++i) {
       ue_ctx& u = ues[i];
-      if (u.active && (tnow - u.last_req_t > UE_IDLE_S || u.dl_out.size() > UE_MAX_Q)) {
+      // idle = UE không gửi yêu cầu mới dù không có yêu cầu nào đang chờ (UE đã thoát) hoặc tồn đọng quá lớn
+      // UE còn sống nếu: còn gửi yêu cầu DL, hoặc còn trả lời yêu cầu UL, hoặc broker đang tạm ngừng hỏi UL (UE bị chặn ở tx)
+      bool stale = !u.rx_pending && tnow - u.last_req_t > UE_IDLE_S && u.tx_outstanding && tnow - u.tx_sent_t > UE_IDLE_S;
+      if (u.active && (stale || u.dl_out.size() > UE_MAX_Q)) {
         std::printf("UE%d inactive (idle %.1fs, backlog %zu)\n", i, tnow - u.last_req_t, u.dl_out.size());
         u.active = false;
         u.rx_pending = false;
+        u.ul_started = false;
+        u.tx_outstanding = false; // REQ_RELAXED: được gửi yêu cầu mới khi UE kết nối lại
         u.dl_out.clear(0);
         u.ul_in.clear(0);
       }
@@ -413,6 +453,8 @@ int main(int argc, char** argv)
         uint32_t sl     = slot_of(g, cfg.dl_offset);
         size_t   to_end = static_cast<size_t>(sps - (static_cast<uint64_t>(static_cast<int64_t>(g) + cfg.dl_offset) % sps));
         size_t   m      = std::min(n - pos, to_end);
+        for (auto& uu : ues)
+          if (uu.active && g < uu.start) m = std::min<size_t>(m, uu.start - g);
         // power for calibration / auto reference
         double p = 0;
         for (size_t k = 0; k < m; ++k) p += std::norm(x[pos + k]);
@@ -445,7 +487,7 @@ int main(int argc, char** argv)
         size_t noff = rng_off() % (NT - m - 1);
         for (int i = 0; i < UE_N; ++i) {
           ue_ctx& u = ues[i];
-          if (!u.active) continue;
+          if (!u.active || g < u.start) continue;
           float s_db = snr_of(i, b);
           float a    = static_cast<float>(std::pow(10.0, (s_db - cfg.snr_ref) / 20.0));
           tmp.resize(m);
@@ -481,7 +523,7 @@ int main(int argc, char** argv)
         }
       for (auto& u : ues)
         if (u.active && u.dl_out.size() < LOW_WATER) need = true;
-      if (!any) need = (dl_in.base < ul_g + sps * 50); // without UEs, keep DL close to UL
+      if (!any) need = !cfg.wait_ue && (dl_in.base < ul_g + sps * 50); // without UEs, keep DL close to UL
       if (need && (!gnb_tx_out || tnow - gnb_tx_sent_t > 1.0)) {
         char d = 0;
         if (zmq_send(gnb_tx, &d, 1, ZMQ_DONTWAIT) >= 0) {
@@ -492,23 +534,43 @@ int main(int argc, char** argv)
     }
     // --- request UL from active UEs
     for (auto& u : ues) {
-      if (u.active && u.ul_in.size() < LOW_WATER * 2 && (!u.tx_outstanding || tnow - u.tx_sent_t > 1.0)) {
+      if (u.active && u.ul_in.size() < LOW_WATER * 2 && !u.tx_outstanding) {
         char d = 0;
         if (zmq_send(u.req_tx, &d, 1, ZMQ_DONTWAIT) >= 0) {
           u.tx_outstanding = true;
           u.tx_sent_t      = tnow;
+        } else {
+          static double last_err = 0;
+          if (tnow - last_err > 1.0) {
+            std::printf("UE tx request failed: %s\n", zmq_strerror(zmq_errno()));
+            last_err = tnow;
+          }
         }
       }
     }
 
     // --- mix UL for gNB
-    if (gnb_rx_pending || gnb_ul_out.size() < LOW_WATER) {
+    bool any_active = false;
+    for (auto& u : ues) any_active |= u.active;
+    if ((gnb_rx_pending || gnb_ul_out.size() < LOW_WATER) && (any_active || !cfg.wait_ue || ul_g > 0)) {
       // how many UL samples can be produced from ul_g
-      uint64_t limit = dl_in.base + sps * 50; // never run more than 50 slots ahead of DL
+      // bỏ mẫu UL của UE thuộc quá khứ (thời điểm gNB đã nhận rồi, vd. đoạn 0 đệm khi UE mới bắt đầu phát)
+      for (auto& u : ues)
+        if (u.active && u.ul_in.base < ul_g) u.ul_in.pop(std::min<uint64_t>(ul_g - u.ul_in.base, u.ul_in.size()));
+      // UL không bao giờ được đi trước DL đã nhận từ gNB: gNB phát DL sớm hơn UL ~1 ms, UE chỉ có thể trả mẫu UL
+      // cho thời điểm t sau khi nhận DL tới t. Nếu UL chạy trước (vì UE chưa vào) thì lúc UE vào sẽ deadlock.
+      uint64_t limit = dl_in.base + static_cast<uint64_t>(cfg.lead_slots * double(sps)); // gNB cần UL dẫn trước khi khởi động
       for (auto& u : ues) {
         if (!u.active) continue;
+        // srsUE chỉ trả lời yêu cầu UL sau khi bắt đầu phát (PRACH đầu tiên); trước đó UE đóng góp 0 và không được
+        // chặn gNB (gNB cần mẫu UL đi trước DL). Khi UE đã phát, luồng UL của nó đi trước luồng thu ~4 ms nên chờ
+        // đúng mẫu (lockstep như nối thẳng). Tuỳ chọn --ul-margin N: không chờ quá vị trí DL đã giao cho UE + N slot.
+        if (!u.ul_started && cfg.ul_margin_slots < 0) continue;
         uint64_t avail_end = u.ul_in.base + u.ul_in.size();
-        limit = std::min(limit, std::max(avail_end, u.start));
+        uint64_t lim_u     = std::max(avail_end, u.start);
+        if (cfg.ul_margin_slots >= 0)
+          lim_u = std::max(lim_u, u.dl_out.base + static_cast<uint64_t>(cfg.ul_margin_slots * double(sps)));
+        limit = std::min(limit, lim_u);
       }
       if (limit > ul_g) {
         size_t n = static_cast<size_t>(std::min<uint64_t>(limit - ul_g, MAXCHUNK));
@@ -525,7 +587,11 @@ int main(int argc, char** argv)
             ue_ctx& u = ues[i];
             if (!u.active) continue;
             float s_db = snr_of(i, b);
-            float a    = static_cast<float>(std::pow(10.0, (s_db - cfg.snr_ref) / 20.0));
+            // Chuẩn hoá: UE phát ở thang biên độ riêng (tx_gain 50 dB) -> đưa về cùng công suất tham chiếu với DL
+            // của gNB, rồi mới áp SNR của beam. Nhờ vậy SNR UL = snr_i(b) khi UE phát đầy tải.
+            double nrm = u.ul_ref > 1e-12 ? std::sqrt(std::max(ref_power, 1e-12) / u.ul_ref) : 0.0;
+            if (getenv("CB_UL_RAW")) nrm = 1.0;
+            float a    = static_cast<float>(std::pow(10.0, (s_db - cfg.snr_ref) / 20.0) * nrm);
             for (size_t k = 0; k < m; ++k) {
               uint64_t gk = g + k;
               if (gk < u.ul_in.base) continue;
@@ -534,6 +600,7 @@ int main(int argc, char** argv)
             }
           }
           float  nsig = static_cast<float>(std::sqrt(std::max(ref_power, 1e-12) / std::pow(10.0, cfg.snr_ref / 10.0)));
+          if (getenv("CB_UL_RAW")) nsig = 0;
           size_t no   = rng_off() % (NT - m - 1);
           for (size_t k = 0; k < m; ++k) tmp[pos + k] += nsig * noise[no + k];
           pos += m;
@@ -568,7 +635,13 @@ int main(int argc, char** argv)
         w += std::snprintf(js + w, sizeof(js) - w, "%s{\"i\":%d,\"active\":%s,\"dl_q\":%zu,\"ul_q\":%zu}",
                            i ? "," : "", i, ues[i].active ? "true" : "false", ues[i].dl_out.size(),
                            ues[i].ul_in.size());
-      w += std::snprintf(js + w, sizeof(js) - w, "],\"beam_share_dl\":[");
+      w += std::snprintf(js + w, sizeof(js) - w,
+                         "],\"dbg\":{\"dl_base\":%llu,\"ul_g\":%llu,\"gnb_tx_out\":%d,\"gnb_rx_pend\":%d,"
+                         "\"ul_out\":%zu,\"u0_ulref\":%.3e,\"u0_start\":%llu,\"u0_ulbase\":%llu,\"u0_rxp\":%d,\"u0_txo\":%d}",
+                         (unsigned long long)dl_in.base, (unsigned long long)ul_g, (int)gnb_tx_out, (int)gnb_rx_pending,
+                         gnb_ul_out.size(), ues[0].ul_ref, (unsigned long long)ues[0].start, (unsigned long long)ues[0].ul_in.base,
+                         (int)ues[0].rx_pending, (int)ues[0].tx_outstanding);
+      w += std::snprintf(js + w, sizeof(js) - w, ",\"beam_share_dl\":[");
       uint64_t tot = 0;
       for (int b = 0; b <= NB; ++b) tot += st_beam_hist[0][b];
       for (int b = 0; b <= NB; ++b)

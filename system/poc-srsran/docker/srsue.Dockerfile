@@ -13,7 +13,8 @@ RUN git clone --depth 1 --branch ${SRSRAN4G_REF} https://github.com/srsran/srsRA
 ARG NUM_JOBS=""
 RUN cmake -S /src -B /src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_UHD=OFF -DENABLE_BLADERF=OFF \
       -DENABLE_SOAPYSDR=OFF -DENABLE_ZEROMQ=ON -DENABLE_SRSENB=OFF -DENABLE_SRSEPC=OFF \
-    && ninja -C /src/build ${NUM_JOBS:+-j${NUM_JOBS}} srsue
+    && ninja -C /src/build ${NUM_JOBS:+-j${NUM_JOBS}} srsue srsran_rf srsran_rf_zmq \
+    && mkdir -p /out && cp -a /src/build/lib/src/phy/rf/libsrsran_rf*.so* /out/
 
 FROM ubuntu:${OS_VERSION}
 ENV DEBIAN_FRONTEND=noninteractive
@@ -22,6 +23,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
        python3 iproute2 iputils-ping iperf3 gettext-base \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /src/build/srsue/src/srsue /usr/local/bin/srsue
+# Driver RF nạp động (ZMQ là plugin libsrsran_rf_zmq.so)
+COPY --from=builder /out/ /usr/local/lib/
+RUN ldconfig
 COPY configs/ue_zmq.conf.in /etc/srsran/ue_zmq.conf.in
 COPY ctrl/ue_runner.py docker/ue_entrypoint.sh /usr/local/bin/
 ENTRYPOINT ["/usr/local/bin/ue_entrypoint.sh"]

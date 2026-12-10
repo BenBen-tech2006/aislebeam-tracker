@@ -1,3 +1,17 @@
+diff --git a/apps/services/worker_manager/worker_manager.cpp b/apps/services/worker_manager/worker_manager.cpp
+index 66e1d80..699164a 100644
+--- a/apps/services/worker_manager/worker_manager.cpp
++++ b/apps/services/worker_manager/worker_manager.cpp
+@@ -332,7 +332,8 @@ static unsigned get_default_nof_workers(const worker_manager_config& worker_cfg)
+   }
+   report_fatal_error_if_not(avail_cpus > 0, "Unable to derive the number of available CPUs");
+   // Allow some spare CPUs for, e.g. processing of packets by the kernel, RU timing, etc.
+-  const unsigned spare_cpus = std::min(avail_cpus, 3U);
++  // AisleBeam PoC: on <= 5 CPUs the original rule (3 spare) leaves 1 worker and the cell start dead-locks.
++  const unsigned spare_cpus = std::min(avail_cpus / 2, 3U);
+ 
+   unsigned nof_workers = 0;
+   if (worker_cfg.nof_main_pool_threads.has_value()) {
 diff --git a/lib/scheduler/scheduler_impl.cpp b/lib/scheduler/scheduler_impl.cpp
 index 3c2c2d7..00b9049 100644
 --- a/lib/scheduler/scheduler_impl.cpp

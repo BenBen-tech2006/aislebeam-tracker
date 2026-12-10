@@ -5,11 +5,7 @@ set -e
 : "${PLMN_MCC:=001}" "${PLMN_MNC:=01}" "${TAC:=7}" "${N_SUBSCRIBERS:=4}"
 export MONGODB_HOST OPEN5GS_IP UE_SUBNET UE_GW PLMN_MCC PLMN_MNC TAC
 envsubst < /open5gs/5gc.yml.in > /open5gs/5gc.yml
-for i in $(seq 2 22); do
-  ip link add name lo$i type dummy 2>/dev/null || true
-  ip addr add 127.0.0.$i/24 dev lo$i 2>/dev/null || true
-  ip link set lo$i up
-done
+# Các NF bind vào 127.0.0.x: Linux đã định tuyến cả 127.0.0.0/8 về lo nên không cần tạo interface giả.
 if ! ip link show ogstun >/dev/null 2>&1; then
   ip tuntap add name ogstun mode tun
   ip addr add ${UE_GW}/${UE_SUBNET#*/} dev ogstun
