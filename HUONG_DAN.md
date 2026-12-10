@@ -91,6 +91,10 @@ Bấm nút **Chỉ xem** ở góc dưới thanh bên trái (trên điện thoạ
 (Resource owner: **BenBen-tech2006**, chỉ chọn repo `aislebeam-tracker`, Permissions → Contents: *Read and write*) → dán vào, chọn tên mình.
 Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhật ký. Mỗi thao tác là 1 commit.
 
+### Tick hoàn thành (không cần token, không cần agent)
+
+Ở **Kanban** và **Danh sách** (nút chuyển ở đầu trang Kanban), bấm ô vuông bên trái mỗi task để tick hoàn thành; bấm lại để bỏ tick. Lần đầu web hỏi bạn là ai (và mã nhóm nếu Ben đã bật). Ai tick, lúc nào đều hiện ngay trên thẻ và trong **Nhật ký**; tiến độ tổng quan cập nhật theo, mọi người thấy khi tải lại (web tự lấy tick mới mỗi 60 giây). Từng bước checklist trong hộp task cũng tick được theo cách này.
+
 ## F. Hỏi Trợ lý dự án (tab 🤖 Trợ lý)
 
 Trợ lý đã đọc toàn bộ task, nhật ký, tab Anten, report v7 và hướng dẫn trong repo, nên hỏi số liệu hay cách làm của dự án đều được. Nhờ cập nhật tiến độ thì nó đề xuất, bấm **Áp dụng** mới lưu (cần token GitHub ở ⚙︎ góc trên, như mục E).
