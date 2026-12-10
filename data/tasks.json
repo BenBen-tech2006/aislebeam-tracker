@@ -339,10 +339,10 @@
     "title": "App mô phỏng 3D – GĐ1: nhà kho + bản đồ thông lượng (cho video vòng 1)",
     "description": "Phần mềm 3D kiểu Revit thu gọn chạy trên web: dựng mặt bằng, đặt anten, bấm Mô phỏng để xem bản đồ RSRP/SINR/thông lượng phủ trên sàn như HFSS hiển thị trường, so sánh các cách đặt anten. Có 3 mô hình (Nhà kho, Phân xưởng, Cảng), chia 2 giai đoạn: GĐ1 (task này) làm Nhà kho + công cụ cơ bản + mô phỏng, đủ để quay video vòng 1; GĐ2 (T-016) thêm Phân xưởng, Cảng và đủ công cụ. Yêu cầu chi tiết, kích thước 3 mô hình, mô hình kênh và tiêu chí nghiệm thu: docs/app-mo-phong-3D.md. Thông số kênh lấy từ ref/sim/ana.py, rt.py (3.8 GHz, 100 MHz, 20 dBm, NF 9 dB, xuyên kệ 12 dB), không tự đặt số khác. Xong khi: kết quả 3 AisleBeam khớp bản Python T-014 (phủ SINR>10 dB lệch ≤ 3 điểm %, SINR 5% lệch ≤ 1.5 dB) và Ben nhận đoạn quay 30–60 s.",
     "owner": "tv3",
-    "status": "todo",
+    "status": "doing",
     "priority": "high",
     "due": "2026-12-24",
-    "progress": 0,
+    "progress": 9,
     "tags": [
       "app",
       "3D",
@@ -357,7 +357,7 @@
       },
       {
         "text": "Mô hình Nhà kho 60×40×10 m theo v7: 12 dãy kệ 1.2×28×8 m (x từ 4 m, bước 4.5 m, y = 5–33 m), sàn/tường bê tông",
-        "done": false
+        "done": true
       },
       {
         "text": "Công cụ cơ bản kiểu Revit: đặt, kéo, xoay, copy, xoá, nhân mảng; snap lưới 0.5 m; undo/redo; view mặt bằng + 3D",

@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-10",
+    "member": "tv3",
+    "task": "T-015",
+    "text": "Đã dựng bản đầu app 3D Three.js, xong mô hình nhà kho 60×40×10 m (12 dãy kệ, 11 lối đi) và đặt 3 nút AisleBeam + 3 cell trần, deploy GitHub Pages tại https://tk5309078-lgtm.github.io/aislebeam-3d-sim/ · Chưa có vướng mắc (vừa cập nhật spec mới docs/app-mo-phong-3D.md) · Tiếp theo: nâng lên TypeScript + Vite + Web Worker và làm công cụ chỉnh sửa/8 beam 3D."
+  },
+  {
+    "date": "2026-12-10",
     "member": "ben",
     "task": "",
     "text": "Phân vai lại: Ben làm board RF (T-005, T-006) + tổng quan; Côsin mô phỏng anten đạt spec (T-003, T-004); Phúc Khang xây app mô phỏng nhà kho 3D (T-015)."
