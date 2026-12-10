@@ -9,7 +9,7 @@ const SERIES = [C1, C2, C3];
 const root = document.getElementById("view-antenna");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmtD = (d) => (d ? d.split("-").reverse().join("/") : "");
-let A = null, scanDeg = 0, three = null, csvCache = {};
+let A = null, beamIdx = 4, three = null, csvCache = {};
 
 // ---------------- data ----------------
 function parseCsv(text) {
@@ -39,7 +39,7 @@ async function evalSpec(s) {
   const c = s.check || {};
   if (s.measured && s.measured.value !== undefined && s.measured.value !== "") {
     const v = +s.measured.value;
-    const ok = c.dir === "max" ? v <= c.limit : v >= c.limit;
+    const ok = c.dir === "range" ? v >= c.limit[0] && v <= c.limit[1] : c.dir === "max" ? v <= c.limit : v >= c.limit;
     return { value: v, ok, src: s.measured.source || "nhập tay" };
   }
   if (c.rule === "max_in_band" || c.rule === "min_in_band") {
@@ -60,49 +60,52 @@ async function evalSpec(s) {
 }
 
 // ---------------- theory: array factor ----------------
-function pattern(thetaDeg, phiDeg, scan, fGHz) {
+// Butler N×N: progressive phase β_m = −(2m−1)π/N, m = −N/2+1 … N/2 → N fixed beams.
+const butlerBetas = () => { const N = A.design.array.butler_n || A.design.array.nx, out = []; for (let m = -N / 2 + 1; m <= N / 2; m++) out.push((-(2 * m - 1) * Math.PI) / N); return out; };
+const beamAngle = (beta, fGHz) => { const k = (2 * Math.PI) / (299.792458 / fGHz), x = -beta / (k * A.design.array.dx_mm); return Math.abs(x) <= 1 ? (Math.asin(x) * 180) / Math.PI : NaN; };
+function pattern(thetaDeg, phiDeg, beta, fGHz) {
   const d = A.design, ar = d.array, lam = 299.792458 / fGHz; // mm
   const k = (2 * Math.PI) / lam, th = (thetaDeg * Math.PI) / 180, ph = (phiDeg * Math.PI) / 180;
   if (Math.cos(th) <= 0) return 0;
   const u = Math.sin(th) * Math.cos(ph), v = Math.sin(th) * Math.sin(ph);
-  const step = (2 * Math.PI) / 2 ** ar.phase_bits, beta = -k * ar.dx_mm * Math.sin((scan * Math.PI) / 180);
   let re = 0, im = 0;
-  for (let n = 0; n < ar.nx; n++) {
-    const q = Math.round((n * beta) / step) * step; // 6-bit quantised phase
-    const a = k * ar.dx_mm * n * u + q; re += Math.cos(a); im += Math.sin(a);
-  }
+  for (let n = 0; n < ar.nx; n++) { const a = k * ar.dx_mm * n * u + n * beta; re += Math.cos(a); im += Math.sin(a); }
   let ry = 0, iy = 0;
   for (let m = 0; m < ar.ny; m++) { ry += Math.cos(k * ar.dy_mm * m * v); iy += Math.sin(k * ar.dy_mm * m * v); }
   const af = Math.hypot(re, im) * Math.hypot(ry, iy) / (ar.nx * ar.ny);
   return af * Math.cos(th) ** d.element_pattern_q;
 }
-function cut(scan, fGHz) { // x–z plane, normalised to broadside peak
+function cut(beta, fGHz) { // x–z plane, normalised to the ideal broadside maximum
   const xs = [], ys = [];
-  for (let t = -90; t <= 90; t += 0.5) { const e = pattern(Math.abs(t), t < 0 ? 180 : 0, scan, fGHz); xs.push(t); ys.push(Math.max(-40, 20 * Math.log10(e + 1e-9))); }
+  for (let t = -90; t <= 90; t += 0.25) { const e = pattern(Math.abs(t), t < 0 ? 180 : 0, beta, fGHz); xs.push(t); ys.push(Math.max(-40, 20 * Math.log10(e + 1e-9))); }
   return { xs, ys };
 }
+const at = (c, ang) => c.ys[Math.round((ang + 90) / 0.25)];
 function theory() {
-  const d = A.design, ar = d.array, f0 = d.f0_ghz;
-  const b0 = cut(0, f0), s = cut(ar.scan_max_deg, f0), sNeg = cut(-ar.scan_max_deg, f0);
-  const scanLoss = -Math.min(Math.max(...s.ys), Math.max(...sNeg.ys));
-  // SLL: highest peak outside main lobe (first nulls) at broadside
-  const ys = b0.ys, i0 = ys.indexOf(Math.max(...ys));
-  let l = i0, r = i0; while (l > 0 && ys[l - 1] < ys[l]) l--; while (r < ys.length - 1 && ys[r + 1] < ys[r]) r++;
-  const sll = Math.max(...ys.slice(0, l), ...ys.slice(r + 1)) - ys[i0];
-  const elemG = 8, arrG = elemG + 10 * Math.log10(ar.nx * ar.ny);
-  const dl = ar.dx_mm / (299.792458 / d.f_high_ghz), lim = 1 / (1 + Math.sin((ar.scan_max_deg * Math.PI) / 180));
+  const d = A.design, ar = d.array, f0 = d.f0_ghz, betas = butlerBetas();
+  const beams = betas.map((b, idx) => { const c = cut(b, f0), pk = Math.max(...c.ys), i0 = c.ys.indexOf(pk); return { b, idx, c, pk, ang: beamAngle(b, f0), i0 }; }).sort((p, q) => p.ang - q.ang);
+  const N = beams.length, inner = beams.slice(1, N - 1), elemG = 8, arr = 10 * Math.log10(ar.nx * ar.ny);
+  const hpbw = inner.map((B) => { let l = B.i0, r = B.i0; while (l > 0 && B.c.ys[l] > B.pk - 3) l--; while (r < B.c.ys.length - 1 && B.c.ys[r] > B.pk - 3) r++; return (r - l) * 0.25; });
+  const xo = []; for (let i = 1; i < N - 2; i++) { const m = (beams[i].ang + beams[i + 1].ang) / 2; xo.push(at(beams[i].c, m) - beams[i].pk); }
+  const sl = inner.map((B) => { const ys = B.c.ys; let l = B.i0, r = B.i0; while (l > 0 && ys[l - 1] < ys[l]) l--; while (r < ys.length - 1 && ys[r + 1] < ys[r]) r++; return Math.max(...ys.slice(0, l), ...ys.slice(r + 1)) - B.pk; });
+  const g = (ang) => { const B = beams.reduce((p, q) => (Math.abs(q.ang - ang) < Math.abs(p.ang - ang) ? q : p)); return elemG + arr + B.pk; };
+  const dl = ar.dx_mm / (299.792458 / d.f_high_ghz);
   return {
-    array_gain: { v: arrG, txt: `≈ ${arrG.toFixed(1)} dBi (8 dBi + 10·log₁₀16, chưa trừ tổn hao)` },
-    scan_loss: { v: scanLoss, txt: `≈ ${scanLoss.toFixed(1)} dB (AF × cos^${d.element_pattern_q}θ, pha 6-bit)` },
-    sll: { v: sll, txt: `≈ ${sll.toFixed(1)} dB (biên độ đều)` },
-    grating: { v: dl, txt: `d/λ = ${dl.toFixed(3)} tại ${d.f_high_ghz} GHz, giới hạn ${lim.toFixed(3)}`, ok: dl <= lim },
+    beams,
+    gain_in: { txt: `≈ ${g(7.6).toFixed(1)} dBi (phần tử 8 dBi + 10·log₁₀16, chưa trừ tổn hao)` },
+    gain_41: { txt: `≈ ${g(41.1).toFixed(1)} dBi (cùng giả định)` },
+    hpbw: { txt: `${Math.min(...hpbw).toFixed(1)}–${Math.max(...hpbw).toFixed(1)}° (AF × cos^${d.element_pattern_q}θ)` },
+    xover: { txt: `${Math.min(...xo).toFixed(1)} dB (xấu nhất giữa các beam trong)` },
+    sll: { txt: `${sl[Math.floor(sl.length / 2)].toFixed(1)} dB ở beam ±${beams[N / 2].ang.toFixed(1)}°, xấu nhất ${Math.max(...sl).toFixed(1)} dB (biên độ đều, có búp phần tử)` },
+    grating: { txt: `d = ${dl.toFixed(3)} λ tại ${d.f_high_ghz} GHz` },
   };
 }
 
 // ---------------- SVG line chart with hover ----------------
-function lineChart(el, { series, xLabel, yLabel, band, limit, yMin, yMax, xMin, xMax }) {
+function lineChart(el, { series: allSeries, xLabel, yLabel, band, limit, yMin, yMax, xMin, xMax }) {
   const W = el.clientWidth || 520, H = 260, m = { l: 46, r: 14, t: 12, b: 36 };
-  const allX = series.flatMap((s) => s.x), allY = series.flatMap((s) => s.y);
+  const muted = allSeries.filter((s) => s.muted), series = allSeries.filter((s) => !s.muted);
+  const allX = allSeries.flatMap((s) => s.x), allY = allSeries.flatMap((s) => s.y);
   const x0 = xMin ?? Math.min(...allX), x1 = xMax ?? Math.max(...allX);
   let y0 = yMin ?? Math.min(...allY, limit ? limit.y : Infinity), y1 = yMax ?? Math.max(...allY, limit ? limit.y : -Infinity);
   const pad = (y1 - y0) * 0.08 || 1; if (yMin === undefined) y0 -= pad; if (yMax === undefined) y1 += pad;
@@ -115,6 +118,7 @@ function lineChart(el, { series, xLabel, yLabel, band, limit, yMin, yMax, xMin, 
   xt.forEach((v) => (svg += `<text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle" class="ax">${v}</text>`));
   svg += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle" class="ax">${esc(xLabel)}</text><text x="12" y="${m.t + 4}" class="ax" transform="rotate(-90 12 ${m.t + 4})" text-anchor="end">${esc(yLabel)}</text>`;
   if (limit) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(limit.y)}" y2="${Y(limit.y)}" stroke="#666" stroke-dasharray="5 4"/><text x="${W - m.r - 4}" y="${Y(limit.y) - 5}" text-anchor="end" class="ax">${esc(limit.label)}</text>`;
+  muted.forEach((s) => { svg += `<path d="${s.x.map((x, j) => `${j ? "L" : "M"}${X(x).toFixed(1)},${Y(Math.max(y0, Math.min(y1, s.y[j]))).toFixed(1)}`).join("")}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`; });
   series.forEach((s, i) => { svg += `<path d="${s.x.map((x, j) => `${j ? "L" : "M"}${X(x).toFixed(1)},${Y(Math.max(y0, Math.min(y1, s.y[j]))).toFixed(1)}`).join("")}" fill="none" stroke="${s.color || SERIES[i]}" stroke-width="2" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="6 4"' : ""}/>`; });
   svg += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="#94a3b8" visibility="hidden"/>${series.map((s, i) => `<circle class="dot" r="4" fill="${s.color || SERIES[i]}" stroke="#fff" stroke-width="2" visibility="hidden"/>`).join("")}<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" class="hit"/></svg>`;
   const legend = series.length > 1 ? `<div class="lgd">${series.map((s, i) => `<span><i style="background:${s.color || SERIES[i]}"></i>${esc(s.name)}</span>`).join("")}</div>` : "";
@@ -170,7 +174,7 @@ function buildBeam() {
   const { beam } = three; beam.clear();
   const R = 170, nt = 60, np = 120, pos = [], col = [], idx = [], c = new THREE.Color();
   for (let i = 0; i <= nt; i++) for (let j = 0; j <= np; j++) {
-    const th = (i / nt) * 90, ph = (j / np) * 360, e = pattern(th, ph, scanDeg, A.design.f0_ghz);
+    const th = (i / nt) * 90, ph = (j / np) * 360, e = pattern(th, ph, butlerBetas()[beamIdx], A.design.f0_ghz);
     const db = Math.max(-30, 20 * Math.log10(e + 1e-9)), r = ((db + 30) / 30) * R;
     const t = (th * Math.PI) / 180, p = (ph * Math.PI) / 180;
     pos.push(r * Math.sin(t) * Math.cos(p), r * Math.sin(t) * Math.sin(p), 12 + r * Math.cos(t));
@@ -204,8 +208,8 @@ async function render() {
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h2>Cấu trúc 3D ${A.model_stl ? "(file STL từ HFSS)" : "(dựng từ thông số, chưa phải file HFSS)"}</h2>
       <div id="ant3d" class="ant3d"></div>
-      <div class="scan"><label>Góc quét <b id="scanV">${scanDeg}°</b></label><input id="scanR" type="range" min="-${ar.scan_max_deg}" max="${ar.scan_max_deg}" step="1" value="${scanDeg}"></div>
-      <p class="hint">Kéo để xoay, cuộn để zoom. Búp xanh là đồ thị bức xạ <b>lý thuyết</b> (array factor × cos^${d.element_pattern_q}θ, pha lượng tử ${ar.phase_bits}-bit) tại ${d.f0_ghz} GHz, thang dB từ −30 dB.</p>
+      <div class="scan"><label>Beam (cổng SP8T) <b id="scanV"></b></label><input id="scanR" type="range" min="0" max="${butlerBetas().length - 1}" step="1" value="${beamIdx}"></div>
+      <p class="hint">Kéo để xoay, cuộn để zoom. Búp xanh là đồ thị bức xạ <b>lý thuyết</b> (array factor × cos^${d.element_pattern_q}θ, 8 beam cố định của Butler ${ar.butler_n}×${ar.butler_n}) tại ${d.f0_ghz} GHz, thang dB từ −30 dB.</p>
     </div>
     <div class="card"><h2>Thông số thiết kế</h2>
       <table class="kv">
@@ -215,7 +219,9 @@ async function render() {
         <tr><td>Probe</td><td>lệch tâm ${e.probe_offset_mm} mm trên đường chéo ±45°, Ø ${e.probe_diameter_mm} mm</td></tr>
         <tr><td>Mảng</td><td>${ar.ny} × ${ar.nx}, dx = ${ar.dx_mm} mm (${(ar.dx_mm / (299.792458 / d.f0_ghz)).toFixed(2)} λ₀), dy = ${ar.dy_mm} mm</td></tr>
         <tr><td>Mặt đất</td><td>${ar.ground_x_mm} × ${ar.ground_y_mm} mm</td></tr>
-        <tr><td>Điều khiển búp</td><td>phase shifter ${ar.phase_bits}-bit, quét ±${ar.scan_max_deg}° theo ${esc(ar.scan_plane)}</td></tr>
+        <tr><td>Tạo beam</td><td>Butler ${ar.butler_n}×${ar.butler_n} + ${esc(ar.switch)}, ${th.beams.length} beam cố định theo ${esc(ar.scan_plane)}: ${th.beams.map((B) => `${B.ang > 0 ? "+" : ""}${B.ang.toFixed(1)}°`).join(", ")}</td></tr>
+        <tr><td>Điều khiển</td><td>gNB chọn beam theo từng slot qua NCR (Rel-18), MCU đổi cổng SP8T bằng 3 bit</td></tr>
+        <tr><td>Lắp đặt</td><td>${esc(ar.mount || "")}</td></tr>
       </table>
       <p class="hint">${esc(d.note || "")}</p>
       ${tasks.length ? `<h2 style="margin-top:12px">Task liên quan</h2>${tasks.map((t) => `<div class="mini" data-task="${esc(t.id)}"><span class="id">${esc(t.id)}</span> ${esc(t.title)} · <span class="status st-${esc(t.status)}">${t.progress || 0}%</span></div>`).join("")}` : ""}
@@ -226,7 +232,7 @@ async function render() {
     <p class="hint">"Đạt/Chưa đạt" chỉ tính từ kết quả HFSS hoặc đo thật. Cột lý thuyết để tham khảo, không dùng để chấm.</p>
   </div>
   <div class="grid g2" style="margin-top:14px">
-    <div class="card"><h2>Pattern mặt phẳng quét (lý thuyết)</h2><div id="cutChart" class="chart"></div></div>
+    <div class="card"><h2>8 beam Butler, mặt cắt ngang (lý thuyết)</h2><div id="cutChart" class="chart"></div></div>
     ${A.charts.length ? "" : `<div class="card"><h2>Kết quả HFSS</h2><div class="empty">Chưa có file kết quả. Xuất CSV từ HFSS (Results → chuột phải report → Export → .csv), bỏ vào <code>data/antenna/</code> rồi nhờ agent: "thêm kết quả HFSS này vào trang Anten" (xem AGENTS.md).</div></div>`}
     ${A.charts.map((c, i) => `<div class="card"><h2>${esc(c.title)}</h2><div id="hchart${i}" class="chart"></div>${c.note ? `<p class="hint">${esc(c.note)}</p>` : ""}</div>`).join("")}
   </div>
@@ -236,12 +242,16 @@ async function render() {
   // 3D
   const host = document.getElementById("ant3d");
   three = init3D(host); buildModel(); buildBeam();
+  const label = () => { const ang = beamAngle(butlerBetas()[beamIdx], d.f0_ghz); document.getElementById("scanV").textContent = `${beamIdx + 1}/${butlerBetas().length} · ${ang > 0 ? "+" : ""}${ang.toFixed(1)}°`; return ang; };
   const drawCut = () => {
-    const a = cut(scanDeg, d.f0_ghz), b = cut(0, d.f0_ghz);
-    lineChart(document.getElementById("cutChart"), { series: scanDeg ? [{ name: `Quét ${scanDeg}°`, x: a.xs, y: a.ys }, { name: "Broadside 0°", x: b.xs, y: b.ys, color: C2, dash: true }] : [{ name: "Broadside 0°", x: b.xs, y: b.ys }], xLabel: "θ (độ)", yLabel: "dB (chuẩn hoá)", yMin: -40, yMax: 2, limit: { y: -12, label: "SLL −12 dB" } });
+    const ang = label();
+    const series = th.beams.filter((B) => B.idx !== beamIdx).map((B) => ({ name: "", x: B.c.xs, y: B.c.ys, muted: true }));
+    const cur = th.beams.find((B) => B.idx === beamIdx);
+    series.push({ name: `Beam ${ang > 0 ? "+" : ""}${ang.toFixed(1)}°`, x: cur.c.xs, y: cur.c.ys });
+    lineChart(document.getElementById("cutChart"), { series, xLabel: "θ (độ)", yLabel: "dB (chuẩn hoá)", yMin: -40, yMax: 2, limit: { y: -13, label: "SLL −13 dB" } });
   };
   drawCut();
-  document.getElementById("scanR").addEventListener("input", (ev) => { scanDeg = +ev.target.value; document.getElementById("scanV").textContent = `${scanDeg}°`; buildBeam(); drawCut(); });
+  document.getElementById("scanR").addEventListener("input", (ev) => { beamIdx = +ev.target.value; buildBeam(); drawCut(); });
 
   // HFSS charts
   A.charts.forEach(async (c, i) => {

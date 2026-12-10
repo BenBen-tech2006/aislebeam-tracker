@@ -1,8 +1,8 @@
 [
   {
     "id": "T-001",
-    "title": "Xác nhận vị trí lắp anten: tường đầu dãy kệ, 2 nút",
-    "description": "Ray tracing cho thấy đặt ở góc kho kém (SINR 5% ≈ −10.8 dB). Phương án tường đầu dãy kệ, 2 nút: phủ SINR > 10 dB 97% (so với 73% của 2 small cell trần). Cần chốt để mọi phần khác bám theo.",
+    "title": "Chốt vị trí lắp: 3 nút trên tường đầu dãy kệ (cao 9.5 m, chúc 25°)",
+    "description": "Theo v7: 3 nút AisleBeam, mỗi nút thẳng trục 1 lối, phục vụ ~4 lối. Ray tracing: phủ SINR > 10 dB 91% (3 cell trần 85%), SINR 5% 7.6 dB (cell trần 0.2 dB). Cần chốt để mọi phần khác bám theo.",
     "owner": "ben",
     "status": "doing",
     "priority": "high",
@@ -13,7 +13,7 @@
       "ray tracing"
     ],
     "depends_on": [],
-    "updated": "2026-12-08"
+    "updated": "2026-12-10"
   },
   {
     "id": "T-002",
@@ -48,8 +48,8 @@
   },
   {
     "id": "T-004",
-    "title": "Mô phỏng HFSS mảng 2×8, quét beam ±45°",
-    "description": "Dùng phần tử từ T-003. Kiểm tra mutual coupling, active S11 khi quét, gain và sidelobe ở 0°, ±30°, ±45°. Lượng tử pha 6-bit.",
+    "title": "Mô phỏng HFSS mảng 2×8 với 8 beam Butler",
+    "description": "Dùng phần tử từ T-003, d = 37.5 mm. Kiểm active S11 ≤ −10 dB ở cả 8 beam; gain 17.9 dBi (±7.6°) – 14.2 dBi (±41.1°); HPBW azimuth 13–16°; điểm giao beam ≈ −4 dB; SLL ≤ −13 dB. Xuất CSV đưa lên tab Anten.",
     "owner": "tv2",
     "status": "todo",
     "priority": "high",
@@ -63,12 +63,12 @@
     "depends_on": [
       "T-003"
     ],
-    "updated": "2026-12-08"
+    "updated": "2026-12-10"
   },
   {
     "id": "T-005",
-    "title": "Mạch sau anten: chọn phase shifter 6-bit + MCU, vẽ sơ đồ khối",
-    "description": "Chọn IC phase shifter 6-bit cho 3.6–4.0 GHz, MCU điều khiển (SPI/GPIO), mạng chia công suất 1:16. So sánh với phương án dự phòng Butler 8×8. Ra sơ đồ khối + danh sách linh kiện.",
+    "title": "Mạch sau anten: Butler 8×8 + SP8T + MCU đồng bộ gNB",
+    "description": "Butler 8×8 trên PCB 1 lớp (12 hybrid 90°, crossover, dịch pha cố định): suy hao ≤ 2 dB, lệch biên ≤ 1 dB, sai pha ≤ 8°. Switch SP8T 3–4 GHz: suy hao ≤ 1.2 dB, cách ly ≥ 25 dB, chuyển < 1 µs. 8 bộ chia 1:2 + cáp cùng chiều dài (lệch pha ≤ 5°). Firmware STM32 (C): nhận lịch beam qua Ethernet, đổi beam bằng ngắt theo biên slot, sai lệch < 2 µs. Phase shifter 6-bit (v6) đã bỏ.",
     "owner": "tv3",
     "status": "todo",
     "priority": "high",
@@ -76,15 +76,17 @@
     "progress": 0,
     "tags": [
       "RF front-end",
-      "MCU"
+      "Butler",
+      "MCU",
+      "firmware"
     ],
     "depends_on": [],
-    "updated": "2026-12-08"
+    "updated": "2026-12-10"
   },
   {
     "id": "T-006",
     "title": "Dự toán ngân sách linh kiện và gia công (3–10 triệu)",
-    "description": "Từ BOM của T-005 và PCB anten. Lưu ý lab chỉ gia công PCB 1 lớp.",
+    "description": "Front-end mỗi nút, mỗi phân cực ước tính 2.5–5 triệu (mảng, Butler + chia, SP8T, STM32, cáp/SMA). PoC chỉ cần 1 nút 1 phân cực, trong ngân sách 3–10 triệu. Lab chỉ gia công PCB 1 lớp.",
     "owner": "tv3",
     "status": "todo",
     "priority": "medium",
@@ -96,7 +98,7 @@
     "depends_on": [
       "T-005"
     ],
-    "updated": "2026-12-08"
+    "updated": "2026-12-10"
   },
   {
     "id": "T-007",
@@ -155,8 +157,8 @@
   },
   {
     "id": "T-010",
-    "title": "Mô phỏng ray tracing kho 60×40×10 m, so sánh vị trí đặt",
-    "description": "Đã có code sim (rt.py, ana.py, figs2.py) và kết quả so sánh góc kho / tường đầu dãy / small cell trần.",
+    "title": "Ray tracing kho 60×40×10 m: 3 AisleBeam vs cell trần (v7)",
+    "description": "Đã có (report7): 3 AisleBeam phủ SINR>10 dB 91% vs 85% (3 cell trần); SINR 5% 7.6 vs 0.2 dB; 30 AGV throughput 5% 11.8 vs 4.2 Mbps/AGV. Đã trừ 4.5 dB suy hao mạch. Số 97% của v6 đã bỏ.",
     "owner": "ben",
     "status": "done",
     "priority": "medium",
@@ -167,7 +169,7 @@
       "Python"
     ],
     "depends_on": [],
-    "updated": "2026-12-08"
+    "updated": "2026-12-10"
   },
   {
     "id": "T-011",
@@ -271,6 +273,47 @@
       },
       {
         "text": "Tick hết các bước ở đây, đổi Trạng thái sang Xong rồi bấm Lưu để xác nhận với nhóm.",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "T-013",
+    "title": "PoC đồng bộ gNB: srsRAN + USRP nối cáp",
+    "description": "Mượn USRP của lab/khoa. srsRAN gNB: ánh xạ 8 SSB với 8 beam, sửa scheduler xuất lịch beam theo slot cho MCU. Nối cáp: mỗi cổng SP8T qua bộ suy hao tới 1 UE (giả lập 1 hướng). Đo throughput từng UE khi có/không đồng bộ. Dự phòng: quay vòng beam theo lịch cố định khóa PPS.",
+    "owner": "ben",
+    "status": "todo",
+    "priority": "high",
+    "due": "2027-02-15",
+    "progress": 0,
+    "tags": [
+      "5G",
+      "srsRAN",
+      "PoC"
+    ],
+    "depends_on": [
+      "T-005"
+    ],
+    "updated": "2026-12-10",
+    "checklist": [
+      {
+        "text": "Mượn USRP (hỏi lab/khoa)",
+        "done": false
+      },
+      {
+        "text": "Chạy srsRAN gNB + UE nối cáp, có kết nối",
+        "done": false
+      },
+      {
+        "text": "Ánh xạ 8 SSB ↔ 8 beam",
+        "done": false
+      },
+      {
+        "text": "Sửa scheduler xuất lịch beam theo slot",
+        "done": false
+      },
+      {
+        "text": "Ghép với MCU + SP8T, đo throughput có/không đồng bộ",
         "done": false
       }
     ]

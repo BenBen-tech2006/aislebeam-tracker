@@ -1,14 +1,19 @@
 {
-  "updated": "2026-12-09",
-  "stage": "Thiết kế phần tử (T-003) – chưa có kết quả HFSS",
-  "related_tasks": ["T-003", "T-004", "T-005"],
+  "updated": "2026-12-10",
+  "stage": "v7: mảng 2×8 + Butler 8×8 + SP8T, đồng bộ gNB (NCR). Chưa có kết quả HFSS",
+  "related_tasks": [
+    "T-003",
+    "T-004",
+    "T-005",
+    "T-013"
+  ],
   "design": {
-    "note": "Giá trị khởi đầu ước lượng tay, sẽ thay bằng giá trị tối ưu từ HFSS.",
+    "note": "Theo report v7 (09/12/2026). Kích thước patch/khe khí là giá trị khởi đầu, sẽ thay bằng giá trị tối ưu từ HFSS.",
     "f_low_ghz": 3.6,
     "f_high_ghz": 4.0,
     "f0_ghz": 3.8,
     "element": {
-      "type": "Patch vuông treo trên khe không khí, cấp nguồn probe, dual-pol ±45°",
+      "type": "Patch vuông treo trên khe không khí, cấp nguồn probe, dual-pol ±45° (PoC chạy 1 phân cực)",
       "patch_mm": 33,
       "air_gap_mm": 6,
       "probe_offset_mm": 9,
@@ -17,87 +22,305 @@
     "array": {
       "nx": 8,
       "ny": 2,
-      "dx_mm": 38,
+      "dx_mm": 37.5,
       "dy_mm": 42,
-      "ground_x_mm": 360,
-      "ground_y_mm": 130,
-      "phase_bits": 6,
-      "scan_max_deg": 45,
-      "scan_plane": "x (8 phần tử, quét phương vị dọc lối đi)"
+      "ground_x_mm": 320,
+      "ground_y_mm": 110,
+      "beamformer": "butler",
+      "butler_n": 8,
+      "switch": "SP8T",
+      "scan_plane": "phương ngang (8 cột nối 8 cổng ra Butler)",
+      "mount": "tường đầu dãy kệ, cao 9.5 m, chúc xuống 25°"
     },
     "element_pattern_q": 1.2
   },
   "model_stl": "",
   "specs": [
     {
-      "id": "S1", "group": "Phần tử",
-      "name": "S11 cả 2 port trong 3.6–4.0 GHz",
+      "id": "E1",
+      "group": "Phần tử",
+      "name": "S11 trong 3.6–4.0 GHz",
       "target": "≤ −10 dB",
-      "check": { "csv": "", "cols": ["S(1,1)", "S(2,2)"], "rule": "max_in_band", "limit": -10, "unit": "dB" }
+      "check": {
+        "csv": "",
+        "cols": [
+          "S(1,1)",
+          "S(2,2)"
+        ],
+        "rule": "max_in_band",
+        "limit": -10,
+        "unit": "dB"
+      }
     },
     {
-      "id": "S2", "group": "Phần tử",
-      "name": "Cách ly giữa 2 port ±45° (S21)",
+      "id": "E2",
+      "group": "Phần tử",
+      "name": "Cách ly 2 port ±45° (S21)",
       "target": "≤ −20 dB",
-      "check": { "csv": "", "cols": ["S(2,1)"], "rule": "max_in_band", "limit": -20, "unit": "dB" }
+      "check": {
+        "csv": "",
+        "cols": [
+          "S(2,1)"
+        ],
+        "rule": "max_in_band",
+        "limit": -20,
+        "unit": "dB"
+      }
     },
     {
-      "id": "S3", "group": "Phần tử",
-      "name": "Gain phần tử tại 3.8 GHz",
-      "target": "≥ 7 dBi",
-      "check": { "rule": "manual", "limit": 7, "dir": "min", "unit": "dBi" },
-      "theory": "~8 dBi (patch treo, khe ≈ 0.08λ)"
+      "id": "M1",
+      "group": "Mảng 2×8",
+      "name": "Active S11 ở cả 8 beam",
+      "target": "≤ −10 dB",
+      "check": {
+        "csv": "",
+        "cols": [],
+        "rule": "max_in_band",
+        "limit": -10,
+        "unit": "dB"
+      }
     },
     {
-      "id": "S4", "group": "Phần tử",
-      "name": "XPD (phân cực chéo) hướng chính",
-      "target": "≥ 15 dB",
-      "check": { "rule": "manual", "limit": 15, "dir": "min", "unit": "dB" }
+      "id": "M2",
+      "group": "Mảng 2×8",
+      "name": "Gain beam trong (±7.6°)",
+      "target": "≥ 17.9 dBi",
+      "check": {
+        "rule": "manual",
+        "limit": 17.9,
+        "dir": "min",
+        "unit": "dBi"
+      },
+      "theory_key": "gain_in"
     },
     {
-      "id": "A1", "group": "Mảng 2×8",
-      "name": "Gain mảng hướng chính (broadside)",
-      "target": "≥ 17 dBi",
-      "check": { "rule": "manual", "limit": 17, "dir": "min", "unit": "dBi" },
-      "theory_key": "array_gain"
+      "id": "M3",
+      "group": "Mảng 2×8",
+      "name": "Gain beam ±41.1°",
+      "target": "≥ 14.2 dBi",
+      "check": {
+        "rule": "manual",
+        "limit": 14.2,
+        "dir": "min",
+        "unit": "dBi"
+      },
+      "theory_key": "gain_41"
     },
     {
-      "id": "A2", "group": "Mảng 2×8",
-      "name": "Tổn hao khi quét tới ±45°",
-      "target": "≤ 3 dB",
-      "check": { "rule": "manual", "limit": 3, "dir": "max", "unit": "dB" },
-      "theory_key": "scan_loss"
+      "id": "M4",
+      "group": "Mảng 2×8",
+      "name": "HPBW azimuth (6 beam trong)",
+      "target": "13–16°",
+      "check": {
+        "rule": "manual",
+        "limit": [
+          13,
+          16
+        ],
+        "dir": "range",
+        "unit": "°"
+      },
+      "theory_key": "hpbw"
     },
     {
-      "id": "A3", "group": "Mảng 2×8",
-      "name": "Mức búp phụ (SLL) mặt phẳng quét",
-      "target": "≤ −12 dB",
-      "check": { "rule": "manual", "limit": -12, "dir": "max", "unit": "dB" },
+      "id": "M5",
+      "group": "Mảng 2×8",
+      "name": "Điểm giao 2 beam kề",
+      "target": "≈ −4 dB (không thấp hơn −4 dB)",
+      "check": {
+        "rule": "manual",
+        "limit": -4,
+        "dir": "min",
+        "unit": "dB"
+      },
+      "theory_key": "xover"
+    },
+    {
+      "id": "M6",
+      "group": "Mảng 2×8",
+      "name": "Sidelobe",
+      "target": "≤ −13 dB",
+      "check": {
+        "rule": "manual",
+        "limit": -13,
+        "dir": "max",
+        "unit": "dB"
+      },
       "theory_key": "sll"
     },
     {
-      "id": "A4", "group": "Mảng 2×8",
-      "name": "Không có grating lobe khi quét ±45° tới 4.0 GHz",
-      "target": "d/λ ≤ 0.586",
-      "check": { "rule": "manual", "limit": 0.586, "dir": "max", "unit": "" },
+      "id": "M7",
+      "group": "Mảng 2×8",
+      "name": "Không grating lobe tới 4.0 GHz",
+      "target": "d ≤ 0.5λ",
+      "check": {
+        "rule": "manual",
+        "limit": 0.5,
+        "dir": "max",
+        "unit": "λ"
+      },
       "theory_key": "grating"
     },
     {
-      "id": "A5", "group": "Mảng 2×8",
-      "name": "Coupling giữa 2 phần tử kề nhau",
-      "target": "≤ −15 dB",
-      "check": { "csv": "", "cols": [], "rule": "max_in_band", "limit": -15, "unit": "dB" }
+      "id": "B1",
+      "group": "Butler + SP8T",
+      "name": "Suy hao Butler 8×8",
+      "target": "≤ 2 dB",
+      "check": {
+        "rule": "manual",
+        "limit": 2,
+        "dir": "max",
+        "unit": "dB"
+      }
     },
     {
-      "id": "A6", "group": "Mảng 2×8",
-      "name": "Active S11 khi quét 0…±45°",
-      "target": "≤ −10 dB",
-      "check": { "csv": "", "cols": [], "rule": "max_in_band", "limit": -10, "unit": "dB" }
+      "id": "B2",
+      "group": "Butler + SP8T",
+      "name": "Lệch biên độ Butler",
+      "target": "≤ 1 dB",
+      "check": {
+        "rule": "manual",
+        "limit": 1,
+        "dir": "max",
+        "unit": "dB"
+      }
+    },
+    {
+      "id": "B3",
+      "group": "Butler + SP8T",
+      "name": "Sai pha Butler",
+      "target": "≤ 8°",
+      "check": {
+        "rule": "manual",
+        "limit": 8,
+        "dir": "max",
+        "unit": "°"
+      }
+    },
+    {
+      "id": "B4",
+      "group": "Butler + SP8T",
+      "name": "Suy hao SP8T",
+      "target": "≤ 1.2 dB",
+      "check": {
+        "rule": "manual",
+        "limit": 1.2,
+        "dir": "max",
+        "unit": "dB"
+      }
+    },
+    {
+      "id": "B5",
+      "group": "Butler + SP8T",
+      "name": "Cách ly SP8T",
+      "target": "≥ 25 dB",
+      "check": {
+        "rule": "manual",
+        "limit": 25,
+        "dir": "min",
+        "unit": "dB"
+      }
+    },
+    {
+      "id": "B6",
+      "group": "Butler + SP8T",
+      "name": "Thời gian đổi beam",
+      "target": "< 1 µs (nhỏ hơn CP 2.3 µs)",
+      "check": {
+        "rule": "manual",
+        "limit": 1,
+        "dir": "max",
+        "unit": "µs"
+      }
+    },
+    {
+      "id": "B7",
+      "group": "Butler + SP8T",
+      "name": "Lệch pha 8 cáp sau hiệu chỉnh",
+      "target": "≤ 5°",
+      "check": {
+        "rule": "manual",
+        "limit": 5,
+        "dir": "max",
+        "unit": "°"
+      }
+    },
+    {
+      "id": "C1",
+      "group": "Đồng bộ gNB",
+      "name": "Sai lệch thời điểm đổi beam so với biên slot",
+      "target": "< 2 µs",
+      "check": {
+        "rule": "manual",
+        "limit": 2,
+        "dir": "max",
+        "unit": "µs"
+      }
+    },
+    {
+      "id": "S1",
+      "group": "Hệ thống (kho 60×40×10 m)",
+      "name": "Phủ SINR > 10 dB, 3 nút",
+      "target": "> 85% (3 cell trần)",
+      "check": {
+        "rule": "manual",
+        "limit": 85,
+        "dir": "min",
+        "unit": "%"
+      },
+      "measured": {
+        "value": 91,
+        "source": "Ray tracing + Monte Carlo v7 (report7)",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "S2",
+      "group": "Hệ thống (kho 60×40×10 m)",
+      "name": "SINR tại 5% vị trí xấu nhất",
+      "target": "> 0.2 dB (3 cell trần)",
+      "check": {
+        "rule": "manual",
+        "limit": 0.2,
+        "dir": "min",
+        "unit": "dB"
+      },
+      "measured": {
+        "value": 7.6,
+        "source": "Ray tracing + Monte Carlo v7 (report7)",
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "id": "S3",
+      "group": "Hệ thống (kho 60×40×10 m)",
+      "name": "Throughput 5% mỗi AGV, 30 AGV",
+      "target": "≥ 5 Mbps",
+      "check": {
+        "rule": "manual",
+        "limit": 5,
+        "dir": "min",
+        "unit": "Mbps"
+      },
+      "measured": {
+        "value": 11.8,
+        "source": "Ray tracing + Monte Carlo v7 (report7), 3 cell trần: 4.2",
+        "date": "2026-12-09"
+      }
     }
   ],
   "charts": [],
   "images": [],
   "log": [
-    { "date": "2026-12-09", "member": "ben", "text": "Tạo trang theo dõi thiết kế anten. Spec là mục tiêu sơ bộ, chờ nhóm chốt. Chưa có kết quả HFSS." }
+    {
+      "date": "2026-12-10",
+      "member": "ben",
+      "text": "Chuyển sang kiến trúc v7: Butler 8×8 + SP8T + MCU đồng bộ gNB (NCR Rel-18), bỏ phase shifter 6-bit. d = 37.5 mm, 8 beam ±7.6/±23.2/±41.1/±67.1°. Spec lấy theo report v7; thêm kết quả hệ thống từ ray tracing v7."
+    },
+    {
+      "date": "2026-12-09",
+      "member": "ben",
+      "text": "Tạo trang theo dõi thiết kế anten. Spec là mục tiêu sơ bộ, chờ nhóm chốt. Chưa có kết quả HFSS."
+    }
   ]
 }
