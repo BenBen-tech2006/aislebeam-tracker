@@ -62,7 +62,7 @@ Tuỳ chọn hay dùng: `--speed 4` (tua nhanh), `--drain 5` (pin tụt nhanh đ
 Ba hàng đầu khớp v7 trong ±10 %. Hai nhận xét:
 
 1. **Tăng suy hao mạch 4.5 → 6 dB gần như không đổi SINR 5 %**: ở điểm xấu nhất hệ bị giới hạn bởi nhiễu giữa các nút, mà suy hao mạch giảm cả tín hiệu lẫn nhiễu như nhau. SNR giảm 1.5 dB nhưng vẫn dư (SNR 5 % ~30 dB).
-2. **Khi xe chạy nhiệm vụ thật, số 5 % thấp hơn v7** (7.0 thay vì 11.8 Mbps), vì v7 rải xe đều trên lối dọc còn ở đây gần nửa thời gian xe nằm ở lối ngang trước và dock (sát tường gắn nút, dưới búp chúc 25°) và tụ thành cụm nên một nút phải chia slot cho nhiều xe hơn. AisleBeam vẫn gấp đôi cell trần ở phân vị 5 % (7.0 so với 3.5 Mbps; 99.3 % so với 89.5 % xe ≥ 5 Mbps).
+2. **Khi xe chạy nhiệm vụ thật, số 5 % thấp hơn v7** (7.0 thay vì 11.8 Mbps), vì v7 rải xe đều trên lối dọc còn ở đây gần nửa thời gian xe nằm ở lối ngang trước và dock (sát tường gắn nút, dưới búp chúc 25°) và tụ thành cụm nên một nút phải chia slot cho nhiều xe hơn. Ngay dưới nút (lối ngang trước, y ≈ 2 m) xe nằm lệch ~54° so với trục búp đã chúc 25°, trong khi beam ±67° của nút bên cạnh quét dọc đúng lối này, nên SINR ở đó chỉ 3–10 dB; đây là hệ quả của hình học v7, không phải lỗi giả lập. AisleBeam vẫn gấp đôi cell trần ở phân vị 5 % (7.0 so với 3.5 Mbps; 99.3 % so với 89.5 % xe ≥ 5 Mbps).
 
 ## Kịch bản (`scenarios/*.json`)
 

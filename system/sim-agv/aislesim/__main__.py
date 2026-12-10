@@ -35,7 +35,7 @@ def _sink(args, mode="w"):
         h, p = _broker(args.broker)
         out.append(MqttSink(h, p, client_id=f"aislesim-{os.getpid()}", username=os.environ.get("MQTT_USER"),
                             password=os.environ.get("MQTT_PASS")))
-        print(f"[mqtt] đã kết nối {h}:{p}", flush=True)
+        print(f"[mqtt] đã kết nối {h}:{p}", file=sys.stderr, flush=True)
     if getattr(args, "stdout", False):
         out.append(JsonlSink(sys.stdout))
     if getattr(args, "record", None):

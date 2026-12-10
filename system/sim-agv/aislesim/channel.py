@@ -152,7 +152,7 @@ def build(cfg: ChannelConfig, verbose=True) -> Channel:
         warnings.simplefilter("ignore")
         for x in cfg.node_x:
             if verbose:
-                print(f"[channel] dò tia nút x={x}", flush=True)
+                print(f"[channel] dò tia nút x={x}", file=sys.stderr, flush=True)
             paths = rt.trace((x, cfg.node_y, cfg.node_z))
             beam.append(np.stack([_pmap(paths, lambda d, s=s: g_arr(d, fr, s, w), cfg.pt_dbm - cfg.loss_db,
                                         cfg.lp_db, len(rt.P)) for s in BEAM_SIN]))
@@ -172,7 +172,7 @@ def load(cfg: ChannelConfig | None = None, verbose=True) -> Channel:
     path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path, beam=ch.beam.astype(np.float64), omni=ch.omni, inrack=ch.inrack)
     if verbose:
-        print(f"[channel] lưu {path}", flush=True)
+        print(f"[channel] lưu {path}", file=sys.stderr, flush=True)
     return ch
 
 

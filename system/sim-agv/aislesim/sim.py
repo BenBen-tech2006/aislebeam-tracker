@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -147,7 +148,7 @@ class Simulator:
             elif do == "node_sched_loss":
                 j = self.node_ids.index(tg)
                 self.node_fault[j] = self.t + dur
-            print(f"[scenario] t={self.t:.1f}s {do} {tg} {dur:.0f}s", flush=True)
+            print(f"[scenario] t={self.t:.1f}s {do} {tg} {dur:.0f}s", file=sys.stderr, flush=True)
         for a in self.fleet.agvs:
             if not a.online and self.t >= a.offline_t:
                 a.online = True
