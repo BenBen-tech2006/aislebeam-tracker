@@ -1,0 +1,51 @@
+# srsUE (srsRAN_4G 26.10) 5G SA qua ZMQ cho PoC AisleBeam. ${...} thay bởi entrypoint.
+[rf]
+freq_offset = 0
+tx_gain = 50
+rx_gain = 40
+srate = 11.52e6
+nof_antennas = 1
+device_name = zmq
+device_args = tx_port=tcp://*:${UE_TX_PORT},rx_port=tcp://${BROKER_HOST}:${UE_RX_PORT},base_srate=11.52e6
+
+[rat.eutra]
+dl_earfcn = 2850
+nof_carriers = 0
+
+[rat.nr]
+bands = 3
+nof_carriers = 1
+max_nof_prb = 52
+nof_prb = 52
+
+[pcap]
+enable = none
+
+[log]
+all_level = warning
+filename = /tmp/ue${UE_ID}.log
+
+[usim]
+mode = soft
+algo = milenage
+opc  = 63BFA50EE6523365FF14C1F45F88737D
+k    = 00112233445566778899AABBCCDDEEFF
+imsi = ${UE_IMSI}
+imei = 35349006987331${UE_ID}
+
+[rrc]
+release = 15
+ue_category = 4
+
+[nas]
+apn = internet
+apn_protocol = ipv4
+
+[gw]
+netns = ${UE_NETNS}
+ip_devname = tun_srsue
+# UE_SUBNET của Open5GS là 10.45.0.0/16 (IP UE 10.45.1.x, gateway 10.45.0.1)
+ip_netmask = 255.255.0.0
+
+[gui]
+enable = false

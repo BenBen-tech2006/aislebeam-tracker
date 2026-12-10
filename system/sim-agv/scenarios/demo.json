@@ -1,0 +1,10 @@
+{
+  "name": "Kịch bản quay video 5 phút",
+  "note": "at = giây mô phỏng kể từ lúc chạy. do: agv_error | agv_offline | node_sched_loss. dur = thời lượng (s).",
+  "events": [
+    {"at": 60,  "do": "agv_error",       "target": "AGV-09", "dur": 30, "code": "E101"},
+    {"at": 120, "do": "node_sched_loss", "target": "N2",     "dur": 20},
+    {"at": 180, "do": "agv_offline",     "target": "AGV-23", "dur": 15},
+    {"at": 240, "do": "agv_error",       "target": "AGV-17", "dur": 25, "code": "E203"}
+  ]
+}

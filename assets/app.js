@@ -12,10 +12,12 @@
   const STATUS_LABEL = Object.fromEntries(STATUSES);
   const PRIO_LABEL = { high: "Cao", medium: "Vừa", low: "Thấp" };
   const FILES = { team: "data/team.json", tasks: "data/tasks.json", log: "data/log.json" };
-  const LS_TOKEN = "abt_token", LS_ME = "abt_me";
+  const LS_TOKEN = "abt_token", LS_ME = "abt_me", LS_CODE = "abt_code", LS_BMODE = "abt_bmode";
 
-  const S = { team: null, tasks: [], log: [], commits: [], filter: "", view: "overview" };
+  const S = { team: null, tasks: [], raw: [], ticks: {}, tickLog: [], ticksOk: null, tickLocked: false, log: [], commits: [], filter: "", view: "overview" };
   const $ = (q, el = document) => el.querySelector(q);
+  // Đọc design token (design/tokens.css). Không viết mã màu hex trong JS.
+  const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const linkify = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/https?:\/\/[^\s<>"`]+[^\s<>"`.,;:)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
@@ -103,10 +105,125 @@
 
   async function load() {
     S.team = await (await fetch(`${FILES.team}?t=${Date.now()}`)).json();
-    [S.team, S.tasks, S.log] = await Promise.all([loadJson(FILES.team), loadJson(FILES.tasks), loadJson(FILES.log)]);
-    try { S.commits = repo() ? await gh(`/commits?per_page=15`) : []; } catch (_) { S.commits = []; }
+    [S.team, S.raw, S.log] = await Promise.all([loadJson(FILES.team), loadJson(FILES.tasks), loadJson(FILES.log)]);
+    await Promise.all([
+      loadTicks(),
+      (async () => { try { S.commits = repo() ? await gh(`/commits?per_page=15`) : []; } catch (_) { S.commits = []; } })(),
+    ]);
+    S.tasks = overlay(S.raw);
     renderAll();
     window.ABT_LOADED = true; window.dispatchEvent(new Event("abt:loaded"));
+  }
+
+  // ---------- tick hoàn thành (lớp phủ lưu ở trạm Apps Script, không sửa data/tasks.json) ----------
+  // Khoá "T-001" = tick cả task, "T-015#3" = tick bước thứ 4 của checklist. Trạm giữ ai tick và lúc nào.
+  const tickProxy = () => ((S.team && S.team.ticks) || {}).proxy || ((S.team && S.team.assistant) || {}).proxy || "";
+  async function tickCall(payload) {
+    const r = await fetch(tickProxy(), { method: "POST", body: JSON.stringify({ app: "aislebeam-tracker", ...payload }), redirect: "follow" });
+    return r.json();
+  }
+  async function loadTicks() {
+    if (!tickProxy()) { S.ticksOk = false; return false; }
+    try {
+      const j = await tickCall({ op: "ticks_get" });
+      if (!j.ok) throw new Error("bad");
+      const changed = JSON.stringify([j.ticks, j.log]) !== JSON.stringify([S.ticks, S.tickLog]);
+      S.ticks = j.ticks || {}; S.tickLog = j.log || []; S.tickLocked = !!j.locked; S.ticksOk = true;
+      return changed;
+    } catch (_) { S.ticksOk = false; return false; }
+  }
+  // Áp lớp tick lên danh sách task gốc. Không sửa bản gốc; _tick = ai/lúc nào, dùng để hiển thị.
+  function overlay(raw) {
+    return raw.map((t) => {
+      const e = S.ticks[t.id], cl = t.checklist || [];
+      const items = {};
+      cl.forEach((_, i) => { const x = S.ticks[`${t.id}#${i}`]; if (x) items[i] = x; });
+      if (!e && !Object.keys(items).length) return t;
+      const n = { ...t };
+      if (Object.keys(items).length) {
+        n.checklist = cl.map((c, i) => (items[i] ? { ...c, done: items[i].done } : c));
+        const k = n.checklist.filter((c) => c.done).length;
+        if (!e) {
+          n.progress = Math.round((100 * k) / n.checklist.length);
+          if (n.status === "todo" && k) n.status = "doing";
+        }
+      }
+      if (e) {
+        if (e.done) { n.status = "done"; n.progress = 100; }
+        else if (t.status === "done") {
+          n.status = "doing";
+          n.progress = n.checklist && n.checklist.length ? Math.round((100 * n.checklist.filter((c) => c.done).length) / n.checklist.length) : 0;
+        }
+      }
+      n._tick = { task: e || null, items };
+      return n;
+    });
+  }
+  const unTick = ({ _tick, ...t }) => t;
+  async function commitTasks(mutate, msg) {
+    S.raw = await commitJson(FILES.tasks, mutate, msg);
+    S.tasks = overlay(S.raw);
+    return S.raw;
+  }
+  function refresh() { S.tasks = overlay(S.raw); renderAll(); if ($("#tickBox")) syncTickBox(); }
+  const tickWhen = (at) => {
+    const d = new Date(at);
+    return isNaN(d) ? "" : `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  const tickLabel = (e) => (e && e.done ? `${member(e.by).name} · ${tickWhen(e.at)}` : "");
+  const tickBusy = new Set();
+  function tickBtn(t) {
+    const on = t.status === "done", e = t._tick && t._tick.task;
+    const by = e && e.done ? ` (${tickLabel(e)})` : "";
+    return `<button type="button" class="tk${on ? " on" : ""}${S.ticks[t.id] && S.ticks[t.id].pending ? " wait" : ""}" data-tick="${esc(t.id)}" aria-pressed="${on}" aria-label="${on ? "Bỏ đánh dấu hoàn thành" : "Đánh dấu hoàn thành"} ${esc(t.id)}" title="${on ? "Đã hoàn thành" + esc(by) + ". Bấm để bỏ tick" : "Tick hoàn thành"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button>`;
+  }
+  const tickBy = (t) => (t._tick && t._tick.task && t._tick.task.done ? `<span class="tkby" title="Tick hoàn thành">✓ ${esc(member(t._tick.task.by).name)} · ${esc(tickWhen(t._tick.task.at))}</span>` : "");
+  const tickWho = () => (me() ? member(me()).name : "");
+
+  function tickIdentityForm(key, want) {
+    openModal(`<h2>Bạn là ai?</h2>
+      <p class="hint">Để ghi lại ai tick hoàn thành và lúc nào. Chỉ lưu trong trình duyệt này, không cần tài khoản hay token.</p>
+      <form class="form" id="whoForm">
+        <label class="full">Tôi là<select name="me">${memberOptions(me())}</select></label>
+        ${S.tickLocked ? `<label class="full">Mã nhóm (Ben gửi trong nhóm chat)<input name="code" type="password" autocomplete="off" value="${esc(localStorage.getItem(LS_CODE) || "")}" placeholder="mã nhóm"></label>` : ""}
+      </form>
+      <div class="row"><button data-close>Huỷ</button><button class="primary" id="btnWho">Lưu${key ? " và tick" : ""}</button></div>`);
+    $("#btnWho").onclick = () => {
+      const f = Object.fromEntries(new FormData($("#whoForm")));
+      localStorage.setItem(LS_ME, f.me);
+      if (S.tickLocked) localStorage.setItem(LS_CODE, (f.code || "").trim());
+      closeModal(); renderChrome();
+      if (key) toggleTick(key, want);
+    };
+  }
+
+  function toggleTick(key, want) {
+    if (!tickProxy() || S.ticksOk === false) return toast("Chưa kết nối được trạm lưu tick. Thử tải lại trang, hoặc báo Ben.", 5000);
+    if (!me() || (S.tickLocked && !localStorage.getItem(LS_CODE))) return tickIdentityForm(key, want);
+    if (tickBusy.has(key)) return;
+    tickBusy.add(key);
+    const prev = S.ticks[key], who = me();
+    S.ticks[key] = { done: want, by: who, at: new Date().toISOString(), rev: prev ? prev.rev : 0, pending: true };
+    refresh();
+    (async () => {
+      try {
+        const j = await tickCall({ op: "ticks_set", key, done: want, by: who, rev: prev ? prev.rev : 0, code: localStorage.getItem(LS_CODE) || "" });
+        if (j.ok) { if (j.entry) S.ticks[key] = j.entry; else delete S.ticks[key]; toast(want ? `Đã tick hoàn thành ${key}` : `Đã bỏ tick ${key}`, 1800); }
+        else if (j.conflict) {
+          if (j.entry) S.ticks[key] = j.entry; else delete S.ticks[key];
+          toast(`${j.entry ? member(j.entry.by).name : "Ai đó"} vừa đổi ${key}${j.entry ? " lúc " + tickWhen(j.entry.at) : ""}. Đã cập nhật lại, bấm lần nữa nếu vẫn muốn đổi.`, 6000);
+        } else {
+          if (prev) S.ticks[key] = prev; else delete S.ticks[key];
+          if (j.error && j.error.needCode) { localStorage.removeItem(LS_CODE); tickBusy.delete(key); refresh(); return tickIdentityForm(key, want); }
+          toast((j.error && j.error.message) || "Không lưu được tick.", 5000);
+        }
+      } catch (_) {
+        if (prev) S.ticks[key] = prev; else delete S.ticks[key];
+        toast("Không kết nối được trạm, tick chưa được lưu.", 5000);
+      }
+      tickBusy.delete(key);
+      refresh();
+    })();
   }
 
   // ---------- helpers ----------
@@ -118,7 +235,7 @@
   const rel = (d) => { const n = dayDiff(todayStr(), d); return n === 0 ? "hôm nay" : n === 1 ? "hôm qua" : n > 1 && n < 7 ? `${n} ngày trước` : fmtFull(d); };
   const shortMs = (s) => String(s || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+tại\s+.*$/i, "").trim();
   const lc1 = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : s);
-  const member = (id) => (S.team.members.find((m) => m.id === id) || { id, name: id || "Chưa giao", color: "#94a3b8" });
+  const member = (id) => (S.team.members.find((m) => m.id === id) || { id, name: id || "Chưa giao", color: tok("neutral-unassigned") });
   const avatar = (id) => { const m = member(id); return `<span class="avatar" style="--c:${esc(m.color)}" title="${esc(m.name)}">${esc((m.name || "?").trim().charAt(0).toUpperCase())}</span>`; };
   const visibleTasks = () => S.tasks.filter((t) => !S.filter || t.owner === S.filter);
   const visibleMembers = () => S.team.members.filter((m) => !S.filter || m.id === S.filter);
@@ -132,18 +249,19 @@
     const r = 15.5, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p));
     const arc = v > 0 ? `<circle cx="18" cy="18" r="${r}" fill="none" stroke="${color}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${((c * v) / 100).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 18 18)"/>` : "";
     const txt = label ? `<text x="18" y="18.5" text-anchor="middle" dominant-baseline="central" font-size="${opt.fs || 10}" font-weight="700" fill="${opt.ink || "currentColor"}" font-family="Inter Tight, Inter, sans-serif">${esc(label)}</text>` : "";
-    return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="${opt.track || "#e8efec"}" stroke-width="3.6"/>${arc}${txt}</svg>`;
+    return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" fill="none" stroke="${opt.track || tok("neutral-tint-2")}" stroke-width="3.6"/>${arc}${txt}</svg>`;
   }
 
   function taskCard(t, opts = {}) {
     const m = member(t.owner), p = prog(t);
     return `<div class="task" data-task="${esc(t.id)}" ${opts.drag ? 'draggable="true"' : ""}>
-      <div class="t">${esc(t.title)}</div>
+      <div class="top">${tickBtn(t)}<div class="t">${esc(t.title)}</div></div>
       <div class="meta"><span class="id">${esc(t.id)}</span>${t.priority === "high" ? '<span class="prio" title="Ưu tiên cao">▲</span>' : ""}${opts.status ? `<span class="status st-${esc(t.status)}">${STATUS_LABEL[t.status] || ""}</span>` : ""}${dueBadge(t)}<span class="sp"></span>${ckCount(t)}${avatar(t.owner)}</div>
+      ${tickBy(t)}
       ${t.status !== "done" && p > 0 ? `<div class="bar-p" style="--c:${esc(m.color)}" title="${p}%"><i style="width:${p}%"></i></div>` : ""}
     </div>`;
   }
-  const rowTask = (t) => `<div class="row-t" data-task="${esc(t.id)}">${dueBadge(t) || '<span class="pill">—</span>'}<span class="id">${esc(t.id)}</span><span class="tt">${esc(t.title)}</span>${avatar(t.owner)}</div>`;
+  const rowTask = (t) => `<div class="row-t" data-task="${esc(t.id)}">${tickBtn(t)}${dueBadge(t) || '<span class="pill">—</span>'}<span class="id">${esc(t.id)}</span><span class="tt">${esc(t.title)}</span>${avatar(t.owner)}</div>`;
 
   // ---------- overview ----------
   function metro(ms, today, nm, dl) {
@@ -210,9 +328,9 @@
     const show = [...now, ...next].slice(0, 3);
     const last = S.log.filter((l) => l.member === m.id).sort((a, b) => b.date.localeCompare(a.date))[0];
     return `<div class="card mem">
-      <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${done}/${mine.length}`, { ink: "#10201c", fs: 9.5 })}
+      <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${done}/${mine.length}`, { ink: tok("neutral-ink"), fs: 9.5 })}
         <div><div class="nm">${esc(m.name)}</div><div class="rl">${esc(m.role || "")}</div></div></div>
-      <div class="mem-now">${show.map((t) => `<div class="row-t" data-task="${esc(t.id)}"><span class="status st-${esc(t.status)}"><span class="sdot"></span></span><span class="tt"><span class="id">${esc(t.id)}</span> ${esc(t.title)}</span>${dueBadge(t)}</div>`).join("") || '<div class="empty">Không còn task mở.</div>'}</div>
+      <div class="mem-now">${show.map((t) => `<div class="row-t" data-task="${esc(t.id)}">${tickBtn(t)}<span class="status st-${esc(t.status)}"><span class="sdot"></span></span><span class="tt"><span class="id">${esc(t.id)}</span> ${esc(t.title)}</span>${dueBadge(t)}</div>`).join("") || '<div class="empty">Không còn task mở.</div>'}</div>
       <div class="mem-last">${last ? `Cập nhật <b>${rel(last.date)}</b>` : "Chưa có cập nhật"} · ${done} trên ${mine.length} task đã xong</div>
     </div>`;
   }
@@ -235,7 +353,7 @@
         <div class="hero-top">
           <div><h2>${title}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
           <div class="kpis">
-            <div class="kpi ring">${ring(pct, "#e6f5c8", "", { track: "rgba(255,255,255,.18)" })}<div><b>${pct}%</b><span>Tiến độ chung</span></div></div>
+            <div class="kpi ring">${ring(pct, tok("brand-lime"), "", { track: tok("on-brand-track-soft") })}<div><b>${pct}%</b><span>Tiến độ chung</span></div></div>
             <div class="kpi"><b>${done}/${ts.length}</b><span>Task xong</span></div>
             <div class="kpi"><b>${doing}</b><span>Đang làm</span></div>
             <div class="kpi ${late.length ? "warn" : ""}"><b>${late.length}</b><span>Trễ hạn</span></div>
@@ -253,9 +371,20 @@
   }
 
   // ---------- board ----------
+  function renderBoardList(ts) {
+    const order = { blocked: 0, doing: 1, review: 2, todo: 3, done: 4 };
+    const rows = ts.slice().sort((a, b) => order[a.status] - order[b.status] || sortTasks(a, b));
+    return `<div class="card tlist"><div class="tl-h"><span></span><span>Mã</span><span>Việc</span><span>Người làm</span><span>Trạng thái</span><span>Hạn</span></div>${rows.map((t) => `<div class="tl-r${t.status === "done" ? " done" : ""}" data-task="${esc(t.id)}">${tickBtn(t)}<span class="id">${esc(t.id)}</span><span class="tt">${esc(t.title)}${ckCount(t)}${tickBy(t)}</span><span class="own">${avatar(t.owner)}</span><span class="status st-${esc(t.status)}"><span class="sdot"></span>${STATUS_LABEL[t.status]}</span><span>${dueBadge(t) || "—"}</span></div>`).join("") || '<div class="empty">Không có task.</div>'}</div>`;
+  }
+  function boardBar() {
+    const m = localStorage.getItem(LS_BMODE) || "kanban";
+    return `<div class="board-bar"><div class="seg" role="group" aria-label="Kiểu hiển thị">${[["kanban", "Bảng"], ["list", "Danh sách"]].map(([v, l]) => `<button data-bmode="${v}" class="${v === m ? "on" : ""}">${l}</button>`).join("")}</div>
+      <span class="hint">${tickProxy() ? `Tick ô vuông để đánh dấu xong, ai trong nhóm cũng tick được. ${me() ? `Đang tick với tên <b>${esc(tickWho())}</b> · <a href="#" data-who>đổi</a>` : `<a href="#" data-who>Chọn tên của bạn</a>`}` : ""}</span></div>`;
+  }
   function renderBoard() {
     const ts = visibleTasks().sort(sortTasks);
-    $("#view-board").innerHTML = `<div class="board">${STATUSES.map(([s, label]) => {
+    if ((localStorage.getItem(LS_BMODE) || "kanban") === "list") { $("#view-board").innerHTML = boardBar() + renderBoardList(ts); return; }
+    $("#view-board").innerHTML = boardBar() + `<div class="board">${STATUSES.map(([s, label]) => {
       const list = ts.filter((t) => t.status === s);
       return `<div class="col st-${s}" data-status="${s}"><h3><span class="sdot"></span>${label}<span class="n">${list.length}</span></h3>${list.map((t) => taskCard(t, { drag: true })).join("") || `<div class="ph">${token() ? "Kéo thẻ vào đây" : "Trống"}</div>`}</div>`;
     }).join("")}</div>
@@ -281,7 +410,7 @@
       const logs = S.log.filter((l) => l.member === m.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
       const n = (s) => mine.filter((t) => t.status === s).length;
       return `<div class="card person">
-        <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${mine.length ? Math.round((done / mine.length) * 100) : 0}%`, { ink: "#10201c", fs: 9 })}
+        <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${mine.length ? Math.round((done / mine.length) * 100) : 0}%`, { ink: tok("neutral-ink"), fs: 9 })}
           <div><div class="nm">${esc(m.name)}</div><div class="rl">${esc(m.role || "")}</div>${m.github ? `<a class="hint" href="https://github.com/${esc(m.github)}" target="_blank" rel="noopener">@${esc(m.github)}</a>` : ""}</div></div>
         <div class="pstats"><div><b>${done}</b><span>Xong</span></div><div><b>${n("doing") + n("review") + n("blocked")}</b><span>Đang làm</span></div><div><b>${n("todo")}</b><span>Cần làm</span></div></div>
         <div class="sub-h">Việc đang mở</div>
@@ -337,9 +466,13 @@
     const logs = kind === "commit" ? [] : S.log.filter((l) => !S.filter || l.member === S.filter).map((l) => ({ day: l.date, t: l.date + "T99", html: `${avatar(l.member)}<div><b>${esc(member(l.member).name)}</b>${l.task ? ` <span class="id">${esc(l.task)}</span>` : ""}<div class="txt">${linkify(l.text)}</div><div class="when">${rel(l.date)}</div></div>` }));
     const commits = kind === "log" || S.filter ? [] : S.commits.map((c) => {
       const dt = new Date(c.commit.author.date);
-      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `<span class="avatar" style="--c:#5a6a66" title="commit">⎇</span><div><div class="commit">${esc(c.commit.message.split("\n")[0])}</div><div class="when">${esc(c.commit.author.name)}, ${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))} · <a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.sha.slice(0, 7))}</a></div></div>` };
+      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `<span class="avatar" style="--c:var(--ab-neutral-mute)" title="commit">⎇</span><div><div class="commit">${esc(c.commit.message.split("\n")[0])}</div><div class="when">${esc(c.commit.author.name)}, ${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))} · <a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.sha.slice(0, 7))}</a></div></div>` };
     });
-    return [...logs, ...commits].sort((a, b) => b.t.localeCompare(a.t));
+    const ticks = kind === "commit" ? [] : S.tickLog.filter((x) => !S.filter || x[2] === S.filter).map(([key, done, by, at]) => {
+      const dt = new Date(at), [tid, step] = key.split("#"), tk = S.tasks.find((x) => x.id === tid);
+      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `${avatar(by)}<div><b>${esc(member(by).name)}</b> ${done ? "tick xong" : "bỏ tick"} ${step !== undefined ? `bước ${+step + 1} của ` : ""}<span class="id">${esc(tid)}</span><div class="txt">${esc(tk ? tk.title : "")}</div><div class="when">${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))}</div></div>` };
+    });
+    return [...logs, ...commits, ...ticks].sort((a, b) => b.t.localeCompare(a.t));
   }
   const feedItems = (limit) => feedList("all").slice(0, limit).map((i) => `<div class="item">${i.html}</div>`);
   function renderLog() {
@@ -375,6 +508,18 @@
   function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), ms); }
   const memberOptions = (sel) => S.team.members.map((m) => `<option value="${esc(m.id)}" ${m.id === sel ? "selected" : ""}>${esc(m.name)}</option>`).join("");
 
+  // Ô "Đánh dấu hoàn thành" trong hộp task; vẽ lại sau mỗi lần tick, không đụng tới các ô đang gõ dở.
+  function syncTickBox() {
+    const box = $("#tickBox"); if (!box) return;
+    const t = S.tasks.find((x) => x.id === box.dataset.tid); if (!t) return;
+    const e = t._tick && t._tick.task, done = t.status === "done";
+    box.innerHTML = `${tickBtn(t)}<div><b>${done ? "Đã hoàn thành" : "Chưa hoàn thành"}</b><div class="hint">${done && e && e.done ? `Tick bởi ${esc(member(e.by).name)} lúc ${esc(tickWhen(e.at))}` : done ? "Đánh dấu trong dữ liệu task" : tickProxy() ? "Bấm ô vuông để tick xong, mọi người thấy ngay khi tải lại" : "Chưa cấu hình trạm lưu tick"}${tickProxy() ? ` · <a href="#" data-who>${me() ? "tick với tên " + esc(tickWho()) + " (đổi)" : "chọn tên"}</a>` : ""}</div></div>`;
+    if (t.checklist && t.checklist.length) {
+      t.checklist.forEach((c, i) => { const b = $(`#modalBox input[data-ci="${i}"]`); if (b) b.checked = !!c.done; });
+      const h = $("#modalBox .checklist .hint b"); if (h) h.textContent = `Các bước (${t.checklist.filter((c) => c.done).length}/${t.checklist.length})`;
+    }
+  }
+
   function taskForm(t) {
     const isNew = !t;
     t = t || { id: nextId(), title: "", description: "", owner: me() || S.team.members[0].id, status: "todo", priority: "medium", due: "", progress: 0, tags: [], depends_on: [] };
@@ -384,7 +529,8 @@
       <form class="form" id="taskForm">
         <label class="full">Tiêu đề<input name="title" required value="${esc(t.title)}"></label>
         <label class="full">Mô tả / tiêu chí xong<textarea name="description" rows="4">${esc(t.description)}</textarea></label>
-        ${cl.length ? `<div class="full checklist"><div class="hint"><b>Các bước (${cl.filter((c) => c.done).length}/${cl.length})</b>${token() ? " · tick là lưu ngay" : " · kết nối GitHub (nút Chỉ xem ở thanh bên) để tick"}</div>${cl.map((c, i) => `<label class="ck"><input type="checkbox" data-ci="${i}" ${c.done ? "checked" : ""} ${token() ? "" : "disabled"}><span>${i + 1}. ${linkify(c.text)}</span></label>`).join("")}</div>` : ""}
+        ${isNew ? "" : `<div class="full tickbox" id="tickBox" data-tid="${esc(t.id)}"></div>`}
+        ${cl.length ? `<div class="full checklist"><div class="hint"><b>Các bước (${cl.filter((c) => c.done).length}/${cl.length})</b>${tickProxy() || token() ? " · tick là lưu ngay" : " · kết nối GitHub (nút Chỉ xem ở thanh bên) để tick"}</div>${cl.map((c, i) => `<label class="ck"><input type="checkbox" data-ci="${i}" ${c.done ? "checked" : ""} ${tickProxy() || token() ? "" : "disabled"}><span>${i + 1}. ${linkify(c.text)}</span></label>`).join("")}</div>` : ""}
         <label>Người phụ trách<select name="owner">${memberOptions(t.owner)}</select></label>
         <label>Trạng thái<select name="status">${STATUSES.map(([s, l]) => `<option value="${s}" ${s === t.status ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>Ưu tiên<select name="priority">${Object.entries(PRIO_LABEL).map(([k, l]) => `<option value="${k}" ${k === t.priority ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -407,7 +553,9 @@
       saveTask(nt, isNew ? `${nt.id}: tạo task "${nt.title}"` : `${nt.id}: cập nhật`);
       closeModal();
     };
+    if (!isNew) syncTickBox();
     $("#modalBox").querySelectorAll("input[data-ci]").forEach((box) => box.addEventListener("change", () => {
+      if (tickProxy() && S.ticksOk !== false) { box.checked = !box.checked; return toggleTick(`${t.id}#${box.dataset.ci}`, !box.checked); }
       cl[+box.dataset.ci].done = box.checked;
       const n = cl.filter((c) => c.done).length;
       const pf = $("#taskForm [name=progress]");
@@ -426,20 +574,21 @@
       if (!confirm(`Xoá ${t.id}?`)) return;
       closeModal();
       try {
-        S.tasks = await commitJson(FILES.tasks, (arr) => arr.filter((x) => x.id !== t.id), `${t.id}: xoá task (web)`);
+        await commitTasks((arr) => arr.filter((x) => x.id !== t.id), `${t.id}: xoá task (web)`);
         renderAll(); toast("Đã xoá");
       } catch (e) { toast(e.message, 5000); }
     };
   }
 
   async function saveTask(nt, msg, quiet) {
+    nt = unTick(nt);
     nt.updated = todayStr();
     const idx = S.tasks.findIndex((x) => x.id === nt.id);
     const prev = S.tasks.slice();
     if (idx >= 0) S.tasks[idx] = nt; else S.tasks.push(nt);
     renderAll();
     try {
-      S.tasks = await commitJson(FILES.tasks, (arr) => {
+      await commitTasks((arr) => {
         const i = arr.findIndex((x) => x.id === nt.id);
         if (i >= 0) arr[i] = nt; else arr.push(nt);
         return arr;
@@ -508,6 +657,12 @@
     window.scrollTo({ top: 0 });
   }));
   document.addEventListener("click", (e) => {
+    const tk = e.target.closest("[data-tick]");
+    if (tk) { e.preventDefault(); e.stopPropagation(); toggleTick(tk.dataset.tick, tk.getAttribute("aria-pressed") !== "true"); return; }
+    const wh = e.target.closest("[data-who]");
+    if (wh) { e.preventDefault(); tickIdentityForm(null); return; }
+    const bm = e.target.closest("[data-bmode]");
+    if (bm) { localStorage.setItem(LS_BMODE, bm.dataset.bmode); renderBoard(); return; }
     const g = e.target.closest("[data-goto]");
     if (g) { e.preventDefault(); const b = document.querySelector(`.tabs button[data-view="${g.dataset.goto}"]`); if (b) b.click(); return; }
     const f = e.target.closest("[data-filter]");
@@ -559,7 +714,7 @@
     state: () => S, me, token, member, toast, todayStr, renderAll, settingsForm,
     statuses: STATUS_LABEL, prios: PRIO_LABEL,
     async updateTask(a) {
-      S.tasks = await commitJson(FILES.tasks, (arr) => {
+      await commitTasks((arr) => {
         const t = arr.find((x) => x.id === a.id);
         if (!t) throw new Error(`Không thấy ${a.id}`);
         patchTask(t, a);
@@ -574,7 +729,7 @@
     },
     async createTask(a) {
       let id = "";
-      S.tasks = await commitJson(FILES.tasks, (arr) => {
+      await commitTasks((arr) => {
         id = "T-" + String(Math.max(0, ...arr.map((t) => parseInt(t.id.slice(2)) || 0)) + 1).padStart(3, "0");
         const x = a.task || {};
         arr.push({
@@ -593,5 +748,9 @@
     },
   };
   window.ABT_TASKS = () => S.tasks;
+  // Mỗi 60 giây (khi tab đang mở) và khi quay lại tab: lấy tick mới của người khác.
+  const pollTicks = async () => { if (document.hidden || !S.raw.length || tickBusy.size || !modal.classList.contains("hidden")) return; if (await loadTicks()) refresh(); };
+  setInterval(pollTicks, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pollTicks(); });
   load().catch((e) => { $("#view-overview").innerHTML = `<div class="card">Không tải được dữ liệu: ${esc(e.message)}</div>`; });
 })();

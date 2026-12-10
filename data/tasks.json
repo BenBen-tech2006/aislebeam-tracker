@@ -336,8 +336,8 @@
   },
   {
     "id": "T-015",
-    "title": "App mô phỏng 3D nhà kho: đặt anten, xem bản đồ thông lượng (cho video vòng 1)",
-    "description": "Phần mềm 3D kiểu Revit thu gọn chạy trên web, chỉ làm mô hình nhà kho 60×40×10 m như report v7: dựng/sửa kệ, đặt anten, bấm Mô phỏng để xem bản đồ RSRP/SINR/thông lượng phủ trên sàn như HFSS hiển thị trường, so sánh các cách đặt anten (3 AisleBeam vs small cell trần). Yêu cầu chi tiết và tiêu chí nghiệm thu: docs/app-mo-phong-3D.md. Thông số kênh lấy từ ref/sim/ana.py, rt.py (3.8 GHz, 100 MHz, 20 dBm, NF 9 dB, xuyên kệ 12 dB), không tự đặt số khác. Xong khi: kết quả 3 AisleBeam khớp bản Python T-014 (phủ SINR>10 dB lệch ≤ 3 điểm %, SINR 5% lệch ≤ 1.5 dB) và Ben nhận đoạn quay 30–60 s.",
+    "title": "App mô phỏng 3D kiểu Revit: nhà kho, phân xưởng, cảng + bản đồ thông lượng (cho video vòng 1)",
+    "description": "Phần mềm 3D kiểu Revit thu gọn chạy trên web, có 3 mô hình: nhà kho 60×40×10 m như report v7 (mô hình chính, dùng để nghiệm thu), phân xưởng 96×48×12 m và cảng hàng hoá 300×200 m; dựng/sửa kệ, đặt anten, bấm Mô phỏng để xem bản đồ RSRP/SINR/thông lượng phủ trên sàn như HFSS hiển thị trường, so sánh các cách đặt anten (3 AisleBeam vs small cell trần). Yêu cầu chi tiết và tiêu chí nghiệm thu: docs/app-mo-phong-3D.md. Thông số kênh lấy từ ref/sim/ana.py, rt.py (3.8 GHz, 100 MHz, 20 dBm, NF 9 dB, xuyên kệ 12 dB), không tự đặt số khác. Xong khi: kết quả 3 AisleBeam khớp bản Python T-014 (phủ SINR>10 dB lệch ≤ 3 điểm %, SINR 5% lệch ≤ 1.5 dB) và Ben nhận đoạn quay 30–60 s.",
     "owner": "tv3",
     "status": "doing",
     "priority": "high",

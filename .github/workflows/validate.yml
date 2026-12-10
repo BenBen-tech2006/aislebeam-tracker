@@ -1,7 +1,7 @@
 name: validate-data
 on:
   push:
-    paths: ["data/**", "scripts/validate.py"]
+    paths: ["data/**", "scripts/**", "design/**", "assets/**"]
   pull_request:
 jobs:
   validate:
@@ -11,3 +11,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python scripts/validate.py
+      - run: python scripts/check_design.py
