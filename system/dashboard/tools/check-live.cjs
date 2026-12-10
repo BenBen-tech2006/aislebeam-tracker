@@ -17,6 +17,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] });
   });
+  // REST W5 giả: 1 cảnh báo đang bật + 120 khung lịch sử (2 phút trước khi mở trang)
+  const hist = new Sim(reg, { seed: 9, t0: Date.now() - 140000 }); const frames = []; const cur = new Map();
+  hist.on((t, p) => { if (t.startsWith('wh1/') && t.endsWith('/fused')) cur.set(p.agv, p); });
+  for (let i = 0; i < 240; i++) { hist.step(); if (i % 2) frames.push({ t: hist.iso(), agvs: [...cur.values()] }); }
+  const apiHits = [];
+  await p.route('http://broker.test:8080/**', r => {
+    const u = new URL(r.request().url()); apiHits.push(u.pathname + u.search);
+    const body = u.pathname === '/api/alarms' ? [{ id: 'SYNC_MISS:N2:20261210T080000Z', site: 'wh1', type: 'SYNC_MISS', severity: 'warn', target: { kind: 'node', id: 'N2' }, raised_t: new Date(Date.now() - 60000).toISOString(), cleared_t: null, value: 4, threshold: 0, msg: 'N2 lỡ lịch beam 4 slot trong 1 s', pos: null, sim: true }]
+      : u.pathname === '/api/replay' && u.searchParams.get('site') === 'wh1' ? { site: 'wh1', frames } : { frames: [] };
+    r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  });
   const subs = []; let wsRef = null;
   await p.routeWebSocket('ws://broker.test:9001/', ws => {
     wsRef = ws;
@@ -39,11 +50,11 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await p.waitForTimeout(3000);
   sim.loseAgv('AGV-05', 8);
   await p.waitForTimeout(3000);
-  const st = await p.evaluate(() => ({ src: document.querySelector('#srcText').textContent, kpi: [...document.querySelectorAll('.kpi b')].map(e => e.textContent), rows: document.querySelectorAll('#fleet tbody tr').length, alarms: document.querySelector('#alarmCount').textContent, demoHidden: document.querySelector('#demoBar').hidden }));
+  const st = await p.evaluate(() => ({ src: document.querySelector('#srcText').textContent, kpi: [...document.querySelectorAll('.kpi b')].map(e => e.textContent), rows: document.querySelectorAll('#fleet tbody tr').length, alarms: document.querySelector('#alarmCount').textContent, demoHidden: document.querySelector('#demoBar').hidden, frames: __abm.store.sites.ab.frames.length, alarmText: document.querySelector('#alarmList').innerText }));
   await p.screenshot({ path: process.env.SHOT || '/tmp/abm-live.png' });
   clearInterval(iv);
-  console.log(JSON.stringify({ subs, published: n, st, errs }, null, 1));
+  console.log(JSON.stringify({ subs, published: n, apiHits, st, errs }, null, 1));
   await b.close();
-  const ok = st.rows === 30 && st.src.startsWith('LIVE') && st.kpi[0].startsWith('29') && +st.alarms >= 1 && st.demoHidden && !errs.length;
+  const ok = st.rows === 30 && st.src.startsWith('LIVE') && st.kpi[0].startsWith('29') && +st.alarms >= 1 && st.demoHidden && st.frames > 120 && st.alarmText.includes('N2 lỡ lịch') && !errs.length;
   console.log(ok ? 'OK' : 'FAIL'); process.exit(ok ? 0 : 1);
 })();

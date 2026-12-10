@@ -25,6 +25,7 @@ Trên GitHub Pages: `https://benben-tech2006.github.io/aislebeam-tracker/system/
 | `&agv=AGV-17` | Chọn sẵn một xe |
 | `&app3d=<url>` | Hiện nút "3D ↗" trỏ tới app 3D (W7/T-015) |
 | `&registry=<url>` | Danh mục kho khác |
+| `&api=http://host:8080` | REST của W5 để nạp sẵn 10 phút lịch sử và cảnh báo đang bật khi mới mở trang. Mặc định cùng máy với broker, cổng 8080; `&api=off` để tắt |
 
 Bấm vào ô nguồn dữ liệu (góc phải trên) để đổi giữa demo và broker; lựa chọn được nhớ trong trình duyệt.
 
@@ -47,7 +48,7 @@ Hướng quạt: `az_deg − beam_deg` tính từ +x ngược chiều kim đồn
 
 ## Phát lại 10 phút
 
-Trình duyệt giữ 10 phút gần nhất (khung 0.5 s) cho từng gốc. Bấm **⟲ 10 phút** để phát lại từ đầu, kéo thanh trượt để tua, **● LIVE** hoặc `Esc` để về trực tiếp. Lịch sử dài hơn lấy từ REST của W5 (chưa nối).
+Trình duyệt giữ 10 phút gần nhất (khung 0.5 s) cho từng gốc. Bấm **⟲ 10 phút** để phát lại từ đầu, kéo thanh trượt để tua, **● LIVE** hoặc `Esc` để về trực tiếp. Khi nối broker, dashboard gọi thêm `GET /api/replay?site=…&minutes=10` và `GET /api/alarms?active=1` của W5 (`system/backend/`) nên mở trang là có ngay 10 phút để phát lại và đủ cảnh báo đang bật; REST lỗi thì dashboard vẫn chạy bằng MQTT.
 
 ## Chế độ demo
 
@@ -68,7 +69,7 @@ Kịch bản 0:40–1:30 của video: chạy demo, bấm **Cell trần** (DL 5% 
 # 1. mọi bản tin của bộ giả lập demo đạt schema W0 (≈ 38 000 bản tin, 5 phút ảo, có chèn lỗi)
 node tools/check-sim.cjs | python ../contracts/contract.py --jsonl        # in OK
 
-# 2. đường MQTT-over-WebSocket, không cần broker: Playwright giả broker
+# 2. đường MQTT-over-WebSocket + REST W5, không cần broker: Playwright giả broker và API
 npm i --no-save mqtt-packet
 node tools/check-live.cjs                                                 # in OK
 

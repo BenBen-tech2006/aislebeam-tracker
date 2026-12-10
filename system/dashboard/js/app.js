@@ -4,6 +4,8 @@
  *   ?src=demo                                        giả lập trong trình duyệt (mặc định)
  *   &mode=bare  mở ở chế độ cell trần · &agv=AGV-17  chọn sẵn xe · &app3d=<url> hiện nút 3D
  *   &registry=<url>  danh mục kho khác (mặc định ../contracts/config/registry.example.json)
+ *   &api=http://host:8080  REST của W5 để nạp sẵn 10 phút lịch sử + cảnh báo đang bật
+ *                          (mặc định: cùng máy với broker, cổng 8080; &api=off để tắt)
  */
 (function () {
   'use strict';
@@ -72,10 +74,30 @@
       setSrc('live', 'LIVE · ' + cfg.site);
     });
     client.on('message', (t, buf) => store.ingest(t, buf));
+    client.once('connect', () => seedFromApi());
     client.on('reconnect', () => setSrc(null, 'NỐI LẠI…'));
     client.on('offline', () => setSrc('err', 'MẤT BROKER'));
     client.on('error', () => setSrc('err', 'LỖI BROKER'));
   }
+  // REST W5: nạp lịch sử phát lại + cảnh báo đang bật. Lỗi thì bỏ qua (dashboard vẫn chạy bằng MQTT).
+  function apiBase() {
+    const a = qs.get('api');
+    if (a === 'off') return null;
+    if (a) return a.replace(/\/$/, '');
+    try { const u = new URL(cfg.broker); return `${u.protocol === 'wss:' ? 'https' : 'http'}://${u.hostname}:8080`; } catch (e) { return null; }
+  }
+  async function seedFromApi() {
+    const base = apiBase(); if (!base) return;
+    const get = async path => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000); try { const r = await fetch(base + path, { signal: ctl.signal }); return r.ok ? await r.json() : null; } catch (e) { return null; } finally { clearTimeout(tm); } };
+    const al = await get('/api/alarms?active=1&limit=500');
+    if (Array.isArray(al)) store.seedAlarms(al);
+    for (const [key, site] of [['ab', cfg.site], ['bare', cfg.site + '-bare']]) {
+      const r = await get(`/api/replay?site=${encodeURIComponent(site)}&minutes=10`);
+      if (r && Array.isArray(r.frames)) store.seedHistory(key, r.frames);
+    }
+    lastUi = 0;
+  }
+
   function startSource() { (cfg.src === 'mqtt' ? startMqtt : startDemo)(); }
 
   // ---------- trạng thái hiển thị ----------

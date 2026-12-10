@@ -94,6 +94,32 @@
     while (S.frames.length && S.frames[0].t < tt - HIST_S * 1000) S.frames.shift();
   };
 
+  // Nạp lịch sử từ REST của W5 (/api/replay: {frames:[{t, agvs:[fused…]}]}) khi mới mở trang,
+  // để phát lại 10 phút và sparkline có số ngay. Chỉ chèn những khung cũ hơn khung live đầu tiên.
+  Store.prototype.seedHistory = function (key, frames) {
+    const S = this.sites[key];
+    const first = S.frames.length ? S.frames[0].t : Infinity;
+    const old = frames.map(f => ({ t: Date.parse(f.t), agvs: f.agvs || [], nodes: {}, kpi: null, alarms: [] }))
+      .filter(f => f.t && f.t < first && f.agvs.length);
+    S.frames = old.concat(S.frames);
+    for (const f of old) for (const a of f.agvs) {
+      if (f.t < (old.length ? old[old.length - 1].t : 0) - SPARK_S * 1000) continue;
+      let sp = S.spark.get(a.agv); if (!sp) S.spark.set(a.agv, sp = []);
+      sp.push([f.t, a.sinr, a.dl_mbps]);
+    }
+    for (const sp of S.spark.values()) sp.sort((x, y) => x[0] - y[0]);
+    return old.length;
+  };
+
+  // Nạp cảnh báo đang bật từ /api/alarms?active=1 (bản tin alarm không retain).
+  Store.prototype.seedAlarms = function (list, now) {
+    for (const r of list) {
+      const key = this.keyOf((r.site || this.site) + '/alarm'); if (!key) continue;
+      const S = this.sites[key]; if (S.alarms.has(r.id)) continue;
+      S.alarms.set(r.id, { v: 1, t: r.raised_t, id: r.id, type: r.type, state: 'RAISED', severity: r.severity, target: r.target, value: r.value, threshold: r.threshold, msg: r.msg, _rx: now || Date.now() });
+    }
+  };
+
   Store.prototype.activeAlarms = function (key) {
     return [...this.sites[key].alarms.values()].filter(a => a.state === 'RAISED');
   };
