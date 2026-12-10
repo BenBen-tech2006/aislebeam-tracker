@@ -232,7 +232,7 @@
     "status": "doing",
     "priority": "high",
     "due": "2026-12-11",
-    "progress": 89,
+    "progress": 100,
     "tags": [
       "setup"
     ],
@@ -273,7 +273,7 @@
       },
       {
         "text": "Tick hết các bước ở đây, đổi Trạng thái sang Xong rồi bấm Lưu để xác nhận với nhóm.",
-        "done": false
+        "done": true
       }
     ]
   },
