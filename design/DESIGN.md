@@ -147,7 +147,7 @@ Màu nhấn in là `--ab-print-accent` (mặc định `brand-800`). Ô đạt/kh
 
 | Hạng mục | Trước | Sau |
 |---|---|---|
-| Màu thương hiệu | Web xanh rêu `#00463c`; report v7 và end-to-end xanh navy `#1f4e79`; hình matplotlib navy + cam + `RdYlGn` | Một token `brand-800`, report và hình theo `print.css` / `ab_style` (chờ Ben chốt, xem mục 8) |
+| Màu thương hiệu | Web xanh rêu `#00463c`; report v7 và end-to-end xanh navy `#1f4e79`; hình matplotlib navy + cam + `RdYlGn` | Một token `brand-800` cho mọi đầu ra (Ben chốt 10/12), report và hình theo `print.css` / `ab_style` |
 | Mã màu viết cứng | 51 mã trong `style.css`, 6 trong `app.js`, 14 trong `antenna.js` | 0 (CI kiểm tra) |
 | Màu thành viên | Ben `#2563eb` trùng họ màu "Đang làm"; Côsin `#16a34a` trùng "Xong"; chữ trắng trên Côsin 3.3:1 và Khang 3.2:1 | Cam đất / xanh ngọc / tím hồng, chữ trắng ≥ 4.6:1, tách màu mù màu ΔE ≥ 12.3 |
 | Chữ "Cần làm" | `#71817c`, 4.1:1 (dưới 4.5) | `#63726d`, 5.1:1 |
@@ -157,9 +157,9 @@ Màu nhấn in là `--ab-print-accent` (mặc định `brand-800`). Ô đạt/kh
 
 Còn lại (chưa làm trong bản này): padding trong `style.css` vẫn là số px viết tay, chưa đổi hết sang `space-*`; `ref/sim/*.py` và report v7 giữ nguyên để không đổi số liệu đã nộp, chỉ áp từ report v8; app 3D ở repo của Khang cần Khang tự copy `tokens.json`; chưa có chế độ tối.
 
-## 8. Quyết định đang chờ
+## 8. Quyết định đã chốt
 
-Màu thương hiệu chung cho tài liệu in: bản này mặc định xanh rêu của web. Nếu Ben chọn giữ navy cho PDF, chỉ cần đặt `--ab-print-accent: #1f4e79` trong `print.css`, web không đổi.
+- 10/12/2026: Ben chốt **xanh rêu `#00463c`** làm màu thương hiệu chung cho web, thuyết minh/report PDF (từ v8), hình, app 3D và video. Report v1–v7 giữ nguyên như đã nộp.
 
 ## 9. Thay đổi
 
