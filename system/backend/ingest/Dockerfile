@@ -10,5 +10,5 @@ RUN --mount=type=secret,id=ca,required=false \
     pip install -r /app/requirements.txt
 COPY contracts/ /app/contracts/
 COPY backend/ingest/mec/ /app/mec/
-COPY backend/tools/fakepub.py /app/tools/fakepub.py
+COPY backend/tools/fakepub.py backend/tools/e2e_check.py /app/tools/
 CMD ["python", "-m", "mec.service"]

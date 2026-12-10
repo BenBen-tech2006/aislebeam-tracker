@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import threading
 import time
@@ -26,7 +27,7 @@ import paho.mqtt.client as mqtt
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parents[1] / "contracts"))
+sys.path.insert(0, os.environ.get("CONTRACTS_DIR") or str(HERE.parents[1] / "contracts"))  # image: /app/contracts
 import fakepub  # noqa: E402
 from contract import validate_message  # noqa: E402
 

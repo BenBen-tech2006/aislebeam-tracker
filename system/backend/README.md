@@ -36,6 +36,39 @@ Sửa `../contracts/config/registry.json` (nếu không có thì dùng `registry
 
 Mạng có proxy chặn TLS (như container cloud): build image bằng `docker build --secret id=ca,src=<ca.crt> -f backend/ingest/Dockerfile -t aislebeam-mec:latest ..` rồi `docker compose up -d`.
 
+## Chạy trên Windows (Docker Desktop, máy 16 GB)
+
+Đã đo trên máy 16 GB, tải 30 AGV × 10 Hz: cả stack dùng khoảng 150–250 MB RAM (DB ~150 MB, ingest ~30 MB, API ~40 MB, broker <10 MB), ingest ~15 % một nhân CPU. DB đã được giới hạn còn 1 GB cho bộ đệm (`DB_MEMORY`, mặc định `1GB`), nên máy 16 GB chạy thoải mái cùng trình duyệt và dashboard.
+
+1. Cài [Docker Desktop](https://www.docker.com/products/docker-desktop/) (chọn backend WSL 2), mở nó lên và chờ biểu tượng cá voi báo "running".
+2. (Nên làm) Giới hạn RAM cho WSL để Docker không ăn quá nửa máy: tạo file `%UserProfile%\.wslconfig` với nội dung dưới, rồi chạy `wsl --shutdown` và mở lại Docker Desktop.
+   ```ini
+   [wsl2]
+   memory=6GB
+   processors=4
+   ```
+3. Mở PowerShell trong thư mục repo:
+   ```powershell
+   cd system\backend
+   docker compose up -d --build                     # lần đầu mất vài phút để tải image
+   docker compose ps                                # 4 dịch vụ phải "running"/"healthy"
+   docker compose --profile fake up -d              # thêm 30 AGV giả để xem dữ liệu chạy
+   start http://localhost:8080/docs                 # mở API trên trình duyệt
+   ```
+4. Kiểm thử nghiệm thu chạy luôn trong Docker, không cần cài Python trên Windows. Tắt publisher giả trước (`docker compose stop fakepub`) vì hai nguồn cùng tên xe sẽ làm sai phép đếm:
+   ```powershell
+   docker compose --profile test run --rm e2e                                   # 60 s, kịch bản 6 cảnh báo
+   docker compose --profile test run --rm e2e --duration 3600 --scenario loop --report /reports/e2e-1h.md
+   type reports\e2e-1h.md
+   ```
+   Chạy trong container còn có lợi là đồng hồ của bộ kiểm thử và ingest là một (đồng hồ WSL hay lệch với Windows sau khi máy ngủ, làm số đo trễ sai).
+5. Trong bài 1 giờ, cắm sạc và tắt chế độ ngủ (Settings → System → Power → Screen and sleep: Never), nếu không máy ngủ giữa chừng sẽ làm bài kiểm thử trượt.
+6. Dừng: `docker compose down` (giữ dữ liệu) hoặc `docker compose down -v` (xoá cả DB).
+
+Ổ đĩa: telemetry thô khoảng 200 MB mỗi giờ chạy 30 xe, giữ 24 h nên chạy liên tục cả ngày chiếm tối đa ~5 GB rồi tự xoá dần; fused 1 s được nén sau 1 ngày. Chạy demo vài giờ thì không đáng kể.
+
+Nếu clone repo bằng Git for Windows, file `.gitattributes` trong thư mục này giữ xuống dòng kiểu LF cho cấu hình Mosquitto và SQL, nên không cần chỉnh `core.autocrlf`.
+
 ## Ingest làm gì
 
 Một luồng xử lý duy nhất (không khoá) nhận bản tin từ hàng đợi paho, kiểm schema W0 (bản tin sai bị bỏ và đếm vào `rx_invalid`), cập nhật trạng thái sống, và cứ đúng biên 0.5 s của đồng hồ thì chạy một nhịp fuse. Luồng ghi DB gom dòng và `COPY` mỗi 0.25 s; DB mất kết nối thì giữ dòng trong RAM và ghi lại khi có lại.
@@ -93,6 +126,7 @@ pip install -r ingest/requirements.txt -r ../contracts/requirements.txt pytest
 python -m pytest -q tests                                  # lõi: ghép khoá, schema, 6 cảnh báo, hysteresis (không cần Docker)
 python tools/e2e_check.py --duration 60                    # trên stack đang chạy: kịch bản 6 cảnh báo
 python tools/e2e_check.py --duration 3600 --scenario loop --report e2e-1h.md   # nghiệm thu 1 giờ
+docker compose --profile test run --rm e2e --duration 3600 --scenario loop --report /reports/e2e-1h.md  # như trên, trong Docker
 ```
 
 `e2e_check.py` chạy publisher giả, nghe kết quả qua WebSocket 9001 như dashboard, rồi so với DB: số telemetry đã gửi bằng số dòng trong `telemetry_raw` (không mất bản ghi), trễ agent → fused (`age_ms.agent` + thời gian tới subscriber) p99 < 500 ms, mọi bản tin ra đạt schema, 6 cảnh báo bật rồi tắt, fused đúng 2 Hz.
