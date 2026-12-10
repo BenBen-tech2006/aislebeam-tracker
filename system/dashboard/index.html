@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AisleBeam Monitor · Kho A</title>
+<link rel="preload" href="../../assets/vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><b>AisleBeam Monitor</b><span class="site" id="siteName">Kho A</span></div>
+  <div class="mode" role="group" aria-label="Phương án">
+    <button id="modeAB" class="on" data-mode="ab" title="Gốc topic wh1">Đồng bộ beam</button>
+    <button id="modeBare" data-mode="bare" title="Gốc topic wh1-bare">Cell trần</button>
+  </div>
+  <div class="right">
+    <button id="srcBtn" class="pill" title="Nguồn dữ liệu"><i class="dot"></i><span id="srcText">DEMO</span></button>
+    <span class="clock" id="clock">--:--:--</span>
+    <a class="ghost" href="../../app3d/" id="link3d" title="Bản sao số 3D">3D ↗</a>
+  </div>
+</header>
+
+<section class="kpis" id="kpis">
+  <div class="kpi" data-k="online"><span>AGV online</span><b>–</b><small></small></div>
+  <div class="kpi" data-k="pass"><span>Đạt ≥ 5 Mbps</span><b>–</b><small></small></div>
+  <div class="kpi" data-k="dl"><span>DL 5% đội</span><b>–</b><small></small></div>
+  <div class="kpi" data-k="sinr"><span>SINR 5%</span><b>–</b><small></small></div>
+  <div class="kpi" data-k="rtt"><span>RTT p99</span><b>–</b><small></small></div>
+  <div class="kpi" data-k="alarm"><span>Cảnh báo</span><b>–</b><small></small></div>
+</section>
+
+<main class="grid">
+  <section class="panel mapwrap">
+    <canvas id="map" aria-label="Bản đồ kho 60×40 m với 30 AGV và beam đang bật"></canvas>
+    <div class="legend">
+      <span><i class="c g"></i>SINR ≥ 10 dB</span><span><i class="c a"></i>3–10</span><span><i class="c r"></i>&lt; 3</span><span><i class="c o"></i>mất kết nối</span>
+      <span class="fanlg" id="fanLegend"><i class="fan"></i>beam đang bật</span>
+    </div>
+    <div class="replay" id="replayBar">
+      <button id="replayBtn" class="ghost sm" title="Phát lại 10 phút gần nhất">⟲ 10 phút</button>
+      <input type="range" id="replaySlider" min="0" max="0" value="0" hidden>
+      <span id="replayTime" class="mono"></span>
+      <button id="liveBtn" class="ghost sm" hidden>● LIVE</button>
+    </div>
+    <div class="demo" id="demoBar" hidden>
+      <span title="Chỉ có ở chế độ demo">Kịch bản:</span>
+      <button class="ghost sm" id="evBlock" title="Vật cản che xe đang chọn thêm 10 dB trong 15 s">Chắn sóng</button>
+      <button class="ghost sm" id="evLose">Mất 1 xe</button>
+      <button class="ghost sm" id="evSync">Lệch sync N1</button>
+      <span class="hint">kéo thả xe trên bản đồ</span>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="panel detail" id="detail">
+      <div class="dhead"><b id="dName">–</b><span class="tag" id="dState"></span><span class="dtask" id="dTask"></span></div>
+      <div class="dgrid" id="dGrid"></div>
+      <div class="spark">
+        <div class="slabel"><span class="sw s1"></span>SINR <span class="sw s2"></span>DL Mbps <span class="mute">· 60 s</span></div>
+        <canvas id="spark"></canvas>
+      </div>
+    </section>
+    <section class="panel alarms">
+      <div class="phead"><b>Cảnh báo</b><span class="count" id="alarmCount">0</span></div>
+      <ul id="alarmList"></ul>
+    </section>
+  </aside>
+
+  <section class="panel fleet">
+    <table id="fleet">
+      <thead><tr>
+        <th data-s="agv">AGV</th><th data-s="state">Trạng thái</th><th data-s="node">Nút·beam</th>
+        <th data-s="sinr" class="num">SINR dB</th><th data-s="dl" class="num">DL Mbps</th>
+        <th data-s="rtt" class="num">RTT p99</th><th data-s="batt" class="num">Pin</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<dialog id="srcDlg">
+  <form method="dialog">
+    <h3>Nguồn dữ liệu</h3>
+    <label><input type="radio" name="src" value="demo" checked> Demo trong trình duyệt (giả lập rút gọn, <code>sim:true</code>)</label>
+    <label><input type="radio" name="src" value="mqtt"> Broker MQTT qua WebSocket</label>
+    <input id="brokerUrl" placeholder="ws://localhost:9001" spellcheck="false">
+    <input id="siteRoot" placeholder="wh1" spellcheck="false">
+    <p class="mute">Đăng ký <code>{site}/agv/+/fused</code>, <code>{site}/kpi</code>, <code>{site}/alarm</code>, <code>{site}/node/+/status</code> cho cả <code>{site}</code> và <code>{site}-bare</code> (chuẩn W0).</p>
+    <menu><button value="cancel" class="ghost">Huỷ</button><button value="ok" id="srcOk" class="primary">Kết nối</button></menu>
+  </form>
+</dialog>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/store.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
