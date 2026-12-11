@@ -70,6 +70,12 @@ Tôi là tv3. Tạo task mới: "Thêm chế độ quay video cho app mô phỏn
 Tôi là Côsin (tv2). Tôi vừa bỏ elem_v2_sparam.csv vào data/antenna. Theo AGENTS.md: thêm đồ thị S11, S22, S21 vào trang Anten, gắn vào spec S1 và S2 để tự chấm, ghi gain 7.6 dBi tại 3.8 GHz cho S3, đổi thông số patch thành 32.5 mm và khe khí 6.5 mm, thêm log anten, T-003 lên 60%. Commit và push.
 ```
 
+**6b. Đưa kết quả anten thật từ file .aedt lên mục "Anten thiết kế thực tế"** (web tự chấm % so với spec; đóng project trong HFSS trước)
+```
+/upanten Tôi là Côsin (tv2). File D:/HFSS/Patch_v2.aedt, design Single_Element, đơn phần tử, tên "Patch v2 khe 6 mm". Chạy thử trước, cho tôi xem bảng chấm rồi mới đẩy lên.
+```
+Mảng thì đổi thành: `design Array_2x8, mảng 2×8, tên "Mảng 2×8 taper B"`. Chi tiết: `tools/hfss/README.md`.
+
 **7. Chỉ xem, không sửa**
 ```
 Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào trễ hạn hoặc bị chặn, còn bao nhiêu ngày tới hạn nộp vòng 1. Không sửa file nào.
