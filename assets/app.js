@@ -90,6 +90,26 @@
     throw new Error("Xung đột khi lưu, thử lại sau vài giây.");
   }
 
+  // Commit nhiều file trong 1 lần (Git Data API), dùng cho mục Anten thiết kế thực tế (JSON + ảnh).
+  // files: [{ path, b64 }]. Thử lại khi main vừa có commit khác.
+  async function putFiles(files, message) {
+    if (!token()) throw new Error("Chưa kết nối GitHub (bấm nút Chỉ xem ở thanh bên).");
+    const blobs = [];
+    for (const f of files) {
+      const b = await gh(`/git/blobs`, { method: "POST", body: JSON.stringify({ content: f.b64, encoding: "base64" }) });
+      blobs.push({ path: f.path, mode: "100644", type: "blob", sha: b.sha });
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const ref = await gh(`/git/ref/heads/main?t=${Date.now()}`);
+      const head = await gh(`/git/commits/${ref.object.sha}`);
+      const tree = await gh(`/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha, tree: blobs }) });
+      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message, tree: tree.sha, parents: [ref.object.sha] }) });
+      try { await gh(`/git/refs/heads/main`, { method: "PATCH", body: JSON.stringify({ sha: c.sha }) }); return c.sha; }
+      catch (e) { if (e.status !== 422 && e.status !== 409) throw e; }
+    }
+    throw new Error("Xung đột khi lưu, thử lại sau vài giây.");
+  }
+
   // ---------- load ----------
   async function loadJson(file) {
     // Prefer the live file from the GitHub API (fresher than Pages cache); fall back to the static copy.
@@ -652,7 +672,8 @@
     S.view = view;
   }
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
-    go(b.dataset.view); location.hash = b.dataset.view;
+    go(b.dataset.view);
+    if (location.hash.slice(1).split("?")[0] !== b.dataset.view) location.hash = b.dataset.view; // giữ "#antenna?real"
     if (matchMedia("(max-width:760px)").matches) b.scrollIntoView({ inline: "center", block: "nearest" });
     window.scrollTo({ top: 0 });
   }));
@@ -712,6 +733,7 @@
   const who = () => (me() ? ", " + member(me()).name : "");
   window.ABT = {
     state: () => S, me, token, member, toast, todayStr, renderAll, settingsForm,
+    gh, repo, putFiles, b64enc, b64dec,
     statuses: STATUS_LABEL, prios: PRIO_LABEL,
     async updateTask(a) {
       await commitTasks((arr) => {

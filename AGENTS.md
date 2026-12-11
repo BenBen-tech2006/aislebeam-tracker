@@ -1,7 +1,7 @@
 # AGENTS.md – hướng dẫn cho AI agent (Antigravity, Claude, Copilot…)
 
 Repo này là **bảng theo dõi tiến độ** của nhóm AisleBeam5G (REV WIC 2026).
-Web tĩnh (GitHub Pages) chỉ đọc các file JSON trong `data/` (tiến độ: `team.json`, `tasks.json`, `log.json`; thiết kế anten: `data/antenna/antenna.json`). Muốn cập nhật tiến độ = sửa các file này rồi commit + push lên `main`.
+Web tĩnh (GitHub Pages) chỉ đọc các file JSON trong `data/` (tiến độ: `team.json`, `tasks.json`, `log.json`; thiết kế anten: `data/antenna/antenna.json`; anten thiết kế thực tế: `data/antenna/real/`). Muốn cập nhật tiến độ = sửa các file này rồi commit + push lên `main`.
 
 ## Quy trình bắt buộc mỗi lần cập nhật
 
@@ -97,6 +97,14 @@ Tab **Anten** hiển thị mô hình 3D, bảng spec và đồ thị. Cập nh�
 Mỗi lần cập nhật: sửa `stage` + `updated`, thêm 1 dòng vào `log` của antenna.json (`{date, member, text}`) và cập nhật % task T-003/T-004 trong `tasks.json`.
 **Không bịa số liệu**: chỉ ghi giá trị lấy từ file HFSS/đo thật. Không sửa `specs[].target`/`limit` nếu người dùng không yêu cầu rõ (spec do nhóm chốt).
 
+## Anten thiết kế thực tế (`data/antenna/real/`)
+
+Mục con thứ hai trong tab Anten (`#antenna?real`): kết quả HFSS thật của đơn phần tử và mảng 2×8, web tự chấm % so với `data/antenna/real/spec.json` và kết luận Khả thi / Cần chỉnh / Chưa đạt / Chưa đủ dữ liệu cho hệ thống AisleBeam.
+- Khi người dùng gõ `/upanten` hoặc nhờ đưa kết quả anten từ file `.aedt` lên web, làm theo `.agent/workflows/upanten.md` (script `tools/hfss/upload_aedt.py`, hướng dẫn `tools/hfss/README.md`).
+- Mỗi kết quả là `data/antenna/real/<id>/result.json` (schema `aislebeam-antenna-result/1`) + ảnh, liệt kê ở `data/antenna/real/index.json` (mới nhất ở đầu). Không sửa tay số trong `metrics`; chỉ lấy từ HFSS qua script.
+- `spec.json` là spec chấm điểm (mục tiêu, `tol`, trọng số, `hard`, ngưỡng kết luận). Chỉ sửa khi người dùng yêu cầu rõ. Tiêu chí `"assumed": true` là giả định chưa chốt.
+- Kết quả `"sample": true` là dữ liệu mẫu giả (sinh bằng `tools/hfss/make_sample.py`), không bao giờ trình bày như kết quả thật.
+
 ## Trợ lý dự án trên web (tab 🤖 Trợ lý)
 
 Chatbot riêng của nhóm, chạy bằng Gemini gói miễn phí qua trạm Google Apps Script của nhóm (`proxy/gemini-proxy.gs`, URL ở `data/team.json` → `assistant.proxy`). Khoá Gemini chỉ nằm trong trạm, không bao giờ ghi vào repo; không ai cần nhập khoá. Nó đã đọc task, nhật ký, `antenna.json`, report v7, `ref/README.md`, `AGENTS.md`, `HUONG_DAN.md`, `data/qa.json`.
@@ -111,6 +119,7 @@ Chatbot riêng của nhóm, chạy bằng Gemini gói miễn phí qua trạm Goo
 - "Tôi là Phúc Khang (tv3). T-015: xong bước 1–3, app đã dựng kho và 3 nút. Tick checklist, ghi log, commit và push."
 - "Tóm tắt hôm nay ai đang làm gì và task nào trễ hạn." (chỉ đọc, không commit)
 - "/hoi Spec HPBW beam ±41° là bao nhiêu, đang đạt chưa?" (hỏi Trợ lý trên web rồi tóm tắt lại)
+- "/upanten D:/HFSS/Patch_v2.aedt, design Single_Element, đơn phần tử, tên Patch v2 khe 6 mm" (đưa kết quả HFSS lên mục Anten thiết kế thực tế)
 - "Tôi là tv2. Tôi vừa bỏ file elem_v2_sparam.csv vào data/antenna. Thêm đồ thị S11/S22/S21, gắn vào spec S1, S2, ghi gain 7.6 dBi cho S3, cập nhật log anten và T-003 lên 60%. Commit và push."
 
 ## Hệ thống thiết kế (màu, chữ, hình)

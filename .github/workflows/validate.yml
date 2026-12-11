@@ -1,7 +1,7 @@
 name: validate-data
 on:
   push:
-    paths: ["data/**", "scripts/**", "design/**", "assets/**"]
+    paths: ["data/**", "scripts/**", "design/**", "assets/**", "tools/**"]
   pull_request:
 jobs:
   validate:
@@ -12,3 +12,4 @@ jobs:
         with: { python-version: "3.12" }
       - run: python scripts/validate.py
       - run: python scripts/check_design.py
+      - run: python tools/hfss/test_ab_antenna.py

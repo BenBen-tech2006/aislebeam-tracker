@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "updated": "2026-12-11",
+  "note": "Spec dùng để chấm mục 'Anten thiết kế thực tế'. Sửa số ở đây là web + script upload_aedt.py tự chấm lại, không cần sửa code. Mục có \"assumed\": true là GIẢ ĐỊNH (spec nhóm chưa chốt): Ben/Côsin xem lại rồi đổi \"assumed\" thành false khi chốt. tol = khoảng lệch (cùng đơn vị) mà tại đó tiêu chí còn 0%; lệch ít hơn thì % giảm tuyến tính từ 100%.",
+  "band": { "f_low_ghz": 3.6, "f_high_ghz": 4.0, "f0_ghz": 3.8 },
+  "array_design": {
+    "nx": 8,
+    "ny": 2,
+    "dx_mm": 37.5,
+    "butler_n": 8,
+    "taper": [0.8, 0.8, 1, 1, 1, 1, 0.8, 0.8],
+    "inner_beams": 6,
+    "note": "Giống data/antenna/antenna.json → design.array. Beam theo Butler 8×8: β = ±22.5°, ±67.5°, ±112.5°, ±157.5° → ±7.6°, ±23.2°, ±41.1°, ±67.1° tại 3.8 GHz."
+  },
+  "scoring": {
+    "verdicts": {
+      "kha_thi": { "label": "Khả thi", "min_total": 85, "all_hard_pass": true, "min_coverage": 80 },
+      "can_chinh": { "label": "Cần chỉnh", "min_total": 60, "min_hard_pct": 50 },
+      "chua_dat": { "label": "Chưa đạt" },
+      "thieu": { "label": "Chưa đủ dữ liệu" }
+    },
+    "assumed_thresholds": true,
+    "note": "Tổng % = trung bình có trọng số của các tiêu chí CÓ dữ liệu. Độ phủ = tổng trọng số có dữ liệu / tổng trọng số. Khả thi: tổng ≥ 85%, mọi tiêu chí bắt buộc (hard) đạt, độ phủ ≥ 80%. Cần chỉnh: tổng ≥ 60% và mọi tiêu chí bắt buộc ≥ 50%. Thiếu tiêu chí bắt buộc nào thì không kết luận Khả thi (ghi Chưa đủ dữ liệu). Các ngưỡng 85/60/50/80 là giả định của Claude."
+  },
+  "criteria": [
+    { "id": "E1", "kind": "element", "key": "s11_max_db", "name": "S11 xấu nhất trong 3.6–4.0 GHz", "dir": "max", "limit": -10, "unit": "dB", "tol": 5, "weight": 3, "hard": true, "source": "antenna.json E1, report v7 mục 4", "assumed": false },
+    { "id": "E2", "kind": "element", "key": "s21_max_db", "name": "Cách ly 2 port ±45° (S21 lớn nhất trong băng)", "dir": "max", "limit": -20, "unit": "dB", "tol": 10, "weight": 2, "hard": false, "source": "antenna.json E2 (PoC chạy 1 phân cực nên không bắt buộc)", "assumed": false },
+    { "id": "E3", "kind": "element", "key": "gain_dbi", "name": "Gain phần tử tại f₀, hướng pháp tuyến", "dir": "min", "limit": 5.9, "unit": "dBi", "tol": 3, "weight": 1.5, "hard": false, "source": "Suy ra từ report v7: 17.9 dBi mảng − 10·log₁₀16 = 5.9 dBi", "assumed": true },
+    { "id": "E4", "kind": "element", "key": "hpbw_scan_deg", "name": "HPBW phần tử trong mặt phẳng quét (ngang)", "dir": "min", "limit": 80, "unit": "°", "tol": 30, "weight": 1, "hard": false, "source": "Mô hình búp phần tử cos^1.2θ của report v7 cho HPBW ≈ 83°; hẹp hơn thì gain beam ±41° tụt", "assumed": true },
+    { "id": "E5", "kind": "element", "key": "efficiency_pct", "name": "Hiệu suất bức xạ tại f₀", "dir": "min", "limit": 80, "unit": "%", "tol": 30, "weight": 1, "hard": false, "source": "Giả định: patch treo trên khe khí thường > 80%", "assumed": true },
+    { "id": "E6", "kind": "element", "key": "xpd_db", "name": "Phân biệt phân cực chéo (XPD) ở pháp tuyến", "dir": "min", "limit": 15, "unit": "dB", "tol": 10, "weight": 0.5, "hard": false, "source": "Giả định cho dual-pol ±45° (PoC 1 phân cực)", "assumed": true },
+
+    { "id": "M1", "kind": "array", "key": "active_s11_max_db", "name": "Active S11 xấu nhất, 8 beam, trong băng", "dir": "max", "limit": -10, "unit": "dB", "tol": 5, "weight": 3, "hard": true, "source": "antenna.json M1, report v7 mục 4", "assumed": false },
+    { "id": "M2", "kind": "array", "key": "gain_inner_dbi", "name": "Gain beam ±7.6° (đã trừ tổn hao taper)", "dir": "min", "limit": 16.9, "unit": "dBi", "tol": 3, "weight": 3, "hard": true, "source": "antenna.json M2 (v7 17.9 − 1.0 do taper B)", "assumed": false },
+    { "id": "M3", "kind": "array", "key": "gain_41_dbi", "name": "Gain beam ±41.1° (đã trừ tổn hao taper)", "dir": "min", "limit": 13.3, "unit": "dBi", "tol": 3, "weight": 2, "hard": true, "source": "antenna.json M3 (v7 14.2 − 0.9 do taper B)", "assumed": false },
+    { "id": "M4", "kind": "array", "key": "hpbw_inner_deg", "name": "HPBW ngang của 6 beam trong (min–max)", "dir": "range", "limit": [13, 16], "unit": "°", "tol": 4, "weight": 2, "hard": false, "source": "antenna.json M4", "assumed": false },
+    { "id": "M5", "kind": "array", "key": "crossover_min_db", "name": "Điểm giao 2 beam kề (xấu nhất, beam trong)", "dir": "min", "limit": -4, "unit": "dB", "tol": 3, "weight": 1.5, "hard": false, "source": "antenna.json M5", "assumed": false },
+    { "id": "M6", "kind": "array", "key": "sll_inner_max_db", "name": "Sidelobe xấu nhất của 6 beam trong", "dir": "max", "limit": -13, "unit": "dB", "tol": 5, "weight": 1.5, "hard": false, "source": "antenna.json M6 (lý thuyết taper B ≈ −13.3 dB, sát ngưỡng)", "assumed": false },
+    { "id": "M7", "kind": "array", "key": "dx_lambda_fhigh", "name": "Khoảng cách cột / λ tại 4.0 GHz (không grating lobe)", "dir": "max", "limit": 0.5, "unit": "λ", "tol": 0.1, "weight": 1, "hard": false, "source": "antenna.json M7", "assumed": false },
+    { "id": "M8", "kind": "array", "key": "pointing_err_max_deg", "name": "Lệch hướng 6 beam trong so với thiết kế (xấu nhất)", "dir": "max", "limit": 2, "unit": "°", "tol": 3, "weight": 1.5, "hard": false, "source": "Hướng beam theo report v7 (±7.6/±23.2/±41.1°); dung sai ±2° là giả định. Beam ±67° bị búp phần tử kéo vào trong nên chỉ hiển thị, không chấm", "assumed": true },
+    { "id": "M9", "kind": "array", "key": "hpbw_el_deg", "name": "HPBW đứng (beam trong)", "dir": "range", "limit": [35, 45], "unit": "°", "tol": 10, "weight": 1, "hard": false, "source": "Report v7: ≈ 40°; khoảng 35–45° là giả định", "assumed": true },
+    { "id": "M10", "kind": "array", "key": "coupling_max_db", "name": "Ghép cặp lớn nhất giữa 2 cổng trong băng", "dir": "max", "limit": -15, "unit": "dB", "tol": 10, "weight": 0, "hard": false, "source": "Chỉ để tham khảo (trọng số 0), giả định", "assumed": true }
+  ]
+}
