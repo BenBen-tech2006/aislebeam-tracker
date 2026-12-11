@@ -12,16 +12,18 @@
  *
  * Tick hoàn thành task trên web (op ticks_get / ticks_set): trạng thái tick lưu trong Script Properties
  * (khoá "tick:T-001" hoặc "tick:T-015#3" cho bước checklist), không đụng tới data/tasks.json.
- * Tuỳ chọn nhưng nên bật: thêm Script Property TEAM_CODE = <mã nhóm> → chỉ ai nhập đúng mã (web hỏi 1 lần) mới tick được.
+ * Không có mã nhóm: ai có link web đều tick/đổi cột được. Bảo vệ còn lại: chỉ nhận tên thành viên trong MEMBERS,
+ * khoá task hợp lệ, trạng thái hợp lệ, độ dài ghi chú, khoá rev chống ghi đè và trần lượt ghi mỗi ngày.
  * Đổi cột Kanban từ web (op status_set): lưu "st:T-001" = {s: trạng thái mới, b: trạng thái trong data/tasks.json lúc đổi,
  * by, at, r, n: lý do nếu chuyển sang Bị chặn}. Web phủ lên tasks.json; scripts/pull_web_state.py ghi vào repo.
- * Đọc trạng thái thì không cần mã. Không cần khoá gì khác, không tốn token Claude/Gemini.
+ * Không cần khoá gì khác cho tick/đổi cột, không tốn token Claude/Gemini. Khoá Gemini vẫn chỉ nằm trong Script Properties.
  */
 const GEM = 'https://generativelanguage.googleapis.com/v1beta';
 const MAX_PER_DAY = 500;            // trần lượt hỏi/ngày cho cả nhóm, chặn người lạ xài hết hạn mức free
 const MAX_BODY = 600000;            // ký tự, đủ cho ngữ cảnh dự án + hội thoại dài
 const MODEL_RE = /^(gemini|gemma)-[a-z0-9.\-]+$/;
-const MAX_TICKS_PER_DAY = 3000;     // trần lượt ghi tick/ngày (chống người lạ spam)
+const MAX_TICKS_PER_DAY = 1000;     // trần lượt ghi tick/đổi cột mỗi ngày (chống người lạ spam)
+const MEMBERS = ['ben', 'tv2', 'tv3']; // id thành viên (data/team.json); thêm người mới thì thêm id vào đây rồi Deploy → New version
 const TICK_KEY_RE = /^T-\d{3,5}(#\d{1,3})?$/;
 const TICK_BY_RE = /^[a-z0-9_]{1,24}$/;
 const TICK_LOG_MAX = 40;
@@ -65,17 +67,15 @@ function ticksGet_() {
   });
   let log = [];
   try { log = JSON.parse(all.tick_log || '[]'); } catch (_) {}
-  return out_({ ok: true, ticks: ticks, status: status, log: log, locked: !!all.TEAM_CODE });
+  return out_({ ok: true, ticks: ticks, status: status, log: log });
 }
 
 function ticksSet_(req) {
   const p = PropertiesService.getScriptProperties();
   const key = String(req.key || ''), by = String(req.by || '');
   if (!TICK_KEY_RE.test(key)) return out_({ error: { code: 400, message: 'Khoá task không hợp lệ.' } });
-  if (!TICK_BY_RE.test(by)) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
+  if (MEMBERS.indexOf(by) < 0 || !TICK_BY_RE.test(by)) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
   if (typeof req.done !== 'boolean') return out_({ error: { code: 400, message: 'Thiếu trạng thái tick.' } });
-  const team = p.getProperty('TEAM_CODE');
-  if (team && String(req.code || '') !== team) return out_({ error: { code: 401, message: 'Sai hoặc thiếu mã nhóm.', needCode: true } });
   const lock = LockService.getScriptLock();
   lock.waitLock(8000);
   try {
@@ -99,17 +99,15 @@ function ticksSet_(req) {
   } finally { lock.releaseLock(); }
 }
 
-// Đổi trạng thái (cột Kanban) của một task. Cùng cơ chế rev/mã nhóm/khoá như tick.
+// Đổi trạng thái (cột Kanban) của một task. Cùng cơ chế rev/khoá như tick.
 function statusSet_(req) {
   const p = PropertiesService.getScriptProperties();
   const key = String(req.key || ''), by = String(req.by || ''), st = String(req.status || ''), base = String(req.base || '');
   const note = String(req.note || '').replace(/[\r\n]+/g, ' ').slice(0, NOTE_MAX);
   if (!TASK_KEY_RE.test(key)) return out_({ error: { code: 400, message: 'Khoá task không hợp lệ.' } });
-  if (!TICK_BY_RE.test(by)) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
+  if (MEMBERS.indexOf(by) < 0 || !TICK_BY_RE.test(by)) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
   if (!STATUS_SET[st] || (base && !STATUS_SET[base])) return out_({ error: { code: 400, message: 'Trạng thái không hợp lệ.' } });
   if (st === 'blocked' && !note) return out_({ error: { code: 400, message: 'Chuyển sang Bị chặn cần ghi lý do.' } });
-  const team = p.getProperty('TEAM_CODE');
-  if (team && String(req.code || '') !== team) return out_({ error: { code: 401, message: 'Sai hoặc thiếu mã nhóm.', needCode: true } });
   const lock = LockService.getScriptLock();
   lock.waitLock(8000);
   try {

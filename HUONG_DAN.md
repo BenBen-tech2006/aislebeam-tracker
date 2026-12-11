@@ -99,7 +99,7 @@ Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhậ
 
 ### Tick hoàn thành (không cần token, không cần agent)
 
-Ở **Kanban** và **Danh sách** (nút chuyển ở đầu trang Kanban), bấm ô vuông bên trái mỗi task để tick hoàn thành; bấm lại để bỏ tick. Lần đầu web hỏi bạn là ai (và mã nhóm nếu Ben đã bật). Ai tick, lúc nào đều hiện ngay trên thẻ và trong **Nhật ký**; tiến độ tổng quan cập nhật theo, mọi người thấy khi tải lại (web tự lấy tick mới mỗi 60 giây). Từng bước checklist trong hộp task cũng tick được theo cách này.
+Ở **Kanban** và **Danh sách** (nút chuyển ở đầu trang Kanban), bấm ô vuông bên trái mỗi task để tick hoàn thành; bấm lại để bỏ tick. Lần đầu web hỏi bạn là ai (chỉ chọn tên, không cần mã hay token). Ai tick, lúc nào đều hiện ngay trên thẻ và trong **Nhật ký**; tiến độ tổng quan cập nhật theo, mọi người thấy khi tải lại (web tự lấy tick mới mỗi 60 giây). Từng bước checklist trong hộp task cũng tick được theo cách này.
 
 ### Chuyển cột Kanban (không cần token, không cần agent)
 
