@@ -15,7 +15,7 @@ Web tự cập nhật sau ~1 phút.
 
 ## Trạng thái đổi trên web (có thể MỚI HƠN file trong repo)
 
-Trên web, thành viên tự chuyển task giữa các cột Kanban (kéo thả hoặc ô "Chuyển sang…"), tick xong cả task hoặc từng bước checklist, **không cần token GitHub và không qua AI**. Những thay đổi này lưu ở trạm Apps Script (cùng mã nhóm với tick), web phủ lên `tasks.json` khi hiển thị, nên **web có thể đang cho thấy trạng thái mới hơn `data/tasks.json`**. Hai nơi được hợp nhất như sau:
+Trên web, thành viên tự chuyển task giữa các cột Kanban (kéo thả hoặc ô "Chuyển sang…"), tick xong cả task hoặc từng bước checklist, **không cần token GitHub và không qua AI**. Những thay đổi này lưu ở trạm Apps Script (cùng chỗ với tick, không cần mã), web phủ lên `tasks.json` khi hiển thị, nên **web có thể đang cho thấy trạng thái mới hơn `data/tasks.json`**. Hai nơi được hợp nhất như sau:
 
 - `scripts/pull_web_state.py` kéo trạng thái web về `tasks.json` + `log.json` (đã có lịch tự chạy mỗi 3 giờ ở `.github/workflows/sync-web-state.yml`). Luôn chạy nó sau `git pull` và trước khi sửa `status`/`progress`/`checklist` của task nào đó, kẻo bạn ghi đè lên thay đổi mới trên web.
 - Mỗi thay đổi trên web nhớ `base` = trạng thái trong repo lúc đó. Nếu bạn commit một trạng thái **khác** `base` thì bản của bạn thắng và thay đổi web cũ bị bỏ qua; nếu bạn commit trạng thái giống web thì hai bên đã khớp.

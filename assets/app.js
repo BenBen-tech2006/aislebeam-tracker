@@ -12,9 +12,9 @@
   const STATUS_LABEL = Object.fromEntries(STATUSES);
   const PRIO_LABEL = { high: "Cao", medium: "Vừa", low: "Thấp" };
   const FILES = { team: "data/team.json", tasks: "data/tasks.json", log: "data/log.json" };
-  const LS_TOKEN = "abt_token", LS_ME = "abt_me", LS_CODE = "abt_code", LS_BMODE = "abt_bmode";
+  const LS_TOKEN = "abt_token", LS_ME = "abt_me", LS_BMODE = "abt_bmode";
 
-  const S = { team: null, tasks: [], raw: [], ticks: {}, stat: {}, tickLog: [], ticksOk: null, tickLocked: false, log: [], commits: [], filter: "", view: "overview" };
+  const S = { team: null, tasks: [], raw: [], ticks: {}, stat: {}, tickLog: [], ticksOk: null, log: [], commits: [], filter: "", view: "overview" };
   const $ = (q, el = document) => el.querySelector(q);
   // Đọc design token (design/tokens.css). Không viết mã màu hex trong JS.
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
@@ -128,7 +128,7 @@
       const j = await tickCall({ op: "ticks_get" });
       if (!j.ok) throw new Error("bad");
       const changed = JSON.stringify([j.ticks, j.status, j.log]) !== JSON.stringify([S.ticks, S.stat, S.tickLog]);
-      S.ticks = j.ticks || {}; S.stat = j.status || {}; S.tickLog = j.log || []; S.tickLocked = !!j.locked; S.ticksOk = true;
+      S.ticks = j.ticks || {}; S.stat = j.status || {}; S.tickLog = j.log || []; S.ticksOk = true;
       return changed;
     } catch (_) { S.ticksOk = false; return false; }
   }
@@ -198,16 +198,14 @@
 
   function tickIdentityForm(then) {
     openModal(`<h2>Bạn là ai?</h2>
-      <p class="hint">Để ghi lại ai tick hoàn thành và lúc nào. Chỉ lưu trong trình duyệt này, không cần tài khoản hay token.</p>
+      <p class="hint">Để ghi lại ai tick hoặc chuyển cột và lúc nào. Chỉ lưu trong trình duyệt này, không cần tài khoản, token hay mã.</p>
       <form class="form" id="whoForm">
         <label class="full">Tôi là<select name="me">${memberOptions(me())}</select></label>
-        ${S.tickLocked ? `<label class="full">Mã nhóm (Ben gửi trong nhóm chat)<input name="code" type="password" autocomplete="off" value="${esc(localStorage.getItem(LS_CODE) || "")}" placeholder="mã nhóm"></label>` : ""}
       </form>
       <div class="row"><button data-close>Huỷ</button><button class="primary" id="btnWho">Lưu${then ? " và tiếp tục" : ""}</button></div>`);
     $("#btnWho").onclick = () => {
       const f = Object.fromEntries(new FormData($("#whoForm")));
       localStorage.setItem(LS_ME, f.me);
-      if (S.tickLocked) localStorage.setItem(LS_CODE, (f.code || "").trim());
       closeModal(); renderChrome();
       if (then) then();
     };
@@ -215,7 +213,7 @@
 
   function toggleTick(key, want) {
     if (!tickProxy() || S.ticksOk === false) return toast("Chưa kết nối được trạm lưu tick. Thử tải lại trang, hoặc báo Ben.", 5000);
-    if (!me() || (S.tickLocked && !localStorage.getItem(LS_CODE))) return tickIdentityForm(() => toggleTick(key, want));
+    if (!me()) return tickIdentityForm(() => toggleTick(key, want));
     if (key.indexOf("#") < 0) { // tick cả task = chuyển trạng thái sang Xong; bỏ tick = về trạng thái trước đó
       const e = S.stat[key], raw = S.raw.find((x) => x.id === key);
       return setStatus(key, want ? "done" : e && e.base && e.base !== "done" ? e.base : raw && raw.status !== "done" ? raw.status : "doing");
@@ -227,15 +225,14 @@
     refresh();
     (async () => {
       try {
-        const j = await tickCall({ op: "ticks_set", key, done: want, by: who, rev: prev ? prev.rev : 0, code: localStorage.getItem(LS_CODE) || "" });
+        const j = await tickCall({ op: "ticks_set", key, done: want, by: who, rev: prev ? prev.rev : 0 });
         if (j.ok) { if (j.entry) S.ticks[key] = j.entry; else delete S.ticks[key]; toast(want ? `Đã tick hoàn thành ${key}` : `Đã bỏ tick ${key}`, 1800); }
         else if (j.conflict) {
           if (j.entry) S.ticks[key] = j.entry; else delete S.ticks[key];
           toast(`${j.entry ? member(j.entry.by).name : "Ai đó"} vừa đổi ${key}${j.entry ? " lúc " + tickWhen(j.entry.at) : ""}. Đã cập nhật lại, bấm lần nữa nếu vẫn muốn đổi.`, 6000);
         } else {
           if (prev) S.ticks[key] = prev; else delete S.ticks[key];
-          if (j.error && j.error.needCode) { localStorage.removeItem(LS_CODE); tickBusy.delete(key); refresh(); return tickIdentityForm(() => toggleTick(key, want)); }
-          toast((j.error && j.error.message) || "Không lưu được tick.", 5000);
+                    toast((j.error && j.error.message) || "Không lưu được tick.", 5000);
         }
       } catch (_) {
         if (prev) S.ticks[key] = prev; else delete S.ticks[key];
@@ -246,10 +243,10 @@
     })();
   }
 
-  // Chuyển task sang cột khác (Đang làm, Chờ duyệt, ...) ngay trên web; lưu ở trạm cùng mã nhóm với tick.
+  // Chuyển task sang cột khác (Đang làm, Chờ duyệt, ...) ngay trên web; lưu ở trạm cùng chỗ với tick.
   function setStatus(id, status, note) {
     if (!canMove()) return toast("Chưa kết nối được trạm lưu trạng thái. Thử tải lại trang, hoặc báo Ben.", 5000);
-    if (!me() || (S.tickLocked && !localStorage.getItem(LS_CODE))) return tickIdentityForm(() => setStatus(id, status, note));
+    if (!me()) return tickIdentityForm(() => setStatus(id, status, note));
     const raw = S.raw.find((x) => x.id === id), shown = S.tasks.find((x) => x.id === id);
     if (!raw || !shown || shown.status === status) return refresh();
     if (status === "blocked" && !note) return blockedForm(id);
@@ -261,15 +258,14 @@
     refresh();
     (async () => {
       try {
-        const j = await tickCall({ op: "status_set", key: id, status, base: raw.status, note: note || "", by: who, rev: prev ? prev.rev : 0, code: localStorage.getItem(LS_CODE) || "" });
+        const j = await tickCall({ op: "status_set", key: id, status, base: raw.status, note: note || "", by: who, rev: prev ? prev.rev : 0 });
         if (j.ok) { if (j.entry) S.stat[id] = j.entry; toast(`${id} → ${STATUS_LABEL[status]}`, 1800); }
         else if (j.conflict) {
           if (j.entry) S.stat[id] = j.entry; else delete S.stat[id];
           toast(`${j.entry ? member(j.entry.by).name : "Ai đó"} vừa chuyển ${id}${j.entry ? " sang " + STATUS_LABEL[j.entry.status] + " lúc " + tickWhen(j.entry.at) : ""}. Đã cập nhật lại, kéo lần nữa nếu vẫn muốn đổi.`, 6500);
         } else {
           if (prev) S.stat[id] = prev; else delete S.stat[id];
-          if (j.error && j.error.needCode) { localStorage.removeItem(LS_CODE); tickBusy.delete(bk); refresh(); return tickIdentityForm(() => setStatus(id, status, note)); }
-          toast((j.error && j.error.message) || "Không lưu được trạng thái.", 5000);
+                    toast((j.error && j.error.message) || "Không lưu được trạng thái.", 5000);
         }
       } catch (_) {
         if (prev) S.stat[id] = prev; else delete S.stat[id];

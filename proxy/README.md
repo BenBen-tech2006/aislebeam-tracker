@@ -25,7 +25,7 @@ Cùng cơ chế, khoá `st:T-001` = `{s: trạng thái mới, b: trạng thái t
 Web phủ nó lên `data/tasks.json`; nếu repo đã bị commit sang trạng thái khác `b` thì bản repo thắng. `scripts/pull_web_state.py` (và workflow `sync-web-state`, 3 giờ/lần) ghi chúng vào repo.
 Sau khi cập nhật `gemini-proxy.gs` cần Deploy → New version như trên.
 
-**Nên bật mã nhóm:** thêm Script Property `TEAM_CODE` = một chuỗi bí mật, chia sẻ riêng cho 3 người. Khi có `TEAM_CODE`, ai không có mã thì chỉ xem được tick, không ghi được. Web hỏi mã một lần rồi nhớ trong trình duyệt. Mã không nằm trong repo.
+**Không có mã nhóm (Ben chốt 11/12):** web không hỏi mã, ai có link web đều tick/đổi cột được. Giảm rủi ro người lạ phá: trạm chỉ nhận tên trong `MEMBERS` (ben, tv2, tv3; thêm người mới thì thêm id vào `MEMBERS` rồi Deploy → New version), khoá task và trạng thái phải hợp lệ, ghi chú ≤200 ký tự, khoá `rev` chống ghi đè, trần 1000 lượt ghi/ngày. Khoá Gemini vẫn chỉ ở Script Properties và không thể đọc qua web. Nếu sau này cần siết lại thì thêm kiểm tra `TEAM_CODE` vào `ticksSet_`/`statusSet_`. Script Property `TEAM_CODE` cũ (nếu còn) không còn tác dụng.
 
 **Sau khi sửa `gemini-proxy.gs` phải deploy lại:** Deploy → Manage deployments → ✏️ Edit → Version: *New version* → Deploy (URL giữ nguyên).
 Nếu chưa deploy bản mới, web vẫn chạy bình thường nhưng ô tick báo "Chưa kết nối được trạm lưu tick".
