@@ -4,7 +4,7 @@ description: Check-in tiến độ AisleBeam (2–3 lần/ngày) – cập nhậ
 
 # /checkin – cập nhật tiến độ lên tracker
 
-1. Vào thư mục repo `aislebeam-tracker` (nếu đang ở thư mục khác, `cd` sang đó). Chạy `git pull --rebase origin main`.
+1. Vào thư mục repo `aislebeam-tracker` (nếu đang ở thư mục khác, `cd` sang đó). Chạy `git pull --rebase origin main`. Rồi chạy `python scripts/pull_web_state.py` (kéo về tick/chuyển cột mới trên web; nếu nó in thay đổi thì commit riêng).
 2. Đọc `AGENTS.md`. Xác định người dùng: họ tự xưng tên, hoặc `git config user.name` (`Do-Cosin Nguyen` → `tv2`, `PucKang` / `Phúc Khang` → `tv3`, `BenBen-tech2006` → `ben`). Không chắc thì hỏi.
 3. Liệt kê task của họ đang `todo/doing/review/blocked` trong `data/tasks.json` (kèm checklist chưa tick).
 4. Tự tìm việc đã làm từ lần check-in trước (xem dòng log gần nhất của họ trong `data/log.json`):

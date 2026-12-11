@@ -14,7 +14,7 @@
   const FILES = { team: "data/team.json", tasks: "data/tasks.json", log: "data/log.json" };
   const LS_TOKEN = "abt_token", LS_ME = "abt_me", LS_CODE = "abt_code", LS_BMODE = "abt_bmode";
 
-  const S = { team: null, tasks: [], raw: [], ticks: {}, tickLog: [], ticksOk: null, tickLocked: false, log: [], commits: [], filter: "", view: "overview" };
+  const S = { team: null, tasks: [], raw: [], ticks: {}, stat: {}, tickLog: [], ticksOk: null, tickLocked: false, log: [], commits: [], filter: "", view: "overview" };
   const $ = (q, el = document) => el.querySelector(q);
   // Đọc design token (design/tokens.css). Không viết mã màu hex trong JS.
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
@@ -127,35 +127,41 @@
     try {
       const j = await tickCall({ op: "ticks_get" });
       if (!j.ok) throw new Error("bad");
-      const changed = JSON.stringify([j.ticks, j.log]) !== JSON.stringify([S.ticks, S.tickLog]);
-      S.ticks = j.ticks || {}; S.tickLog = j.log || []; S.tickLocked = !!j.locked; S.ticksOk = true;
+      const changed = JSON.stringify([j.ticks, j.status, j.log]) !== JSON.stringify([S.ticks, S.stat, S.tickLog]);
+      S.ticks = j.ticks || {}; S.stat = j.status || {}; S.tickLog = j.log || []; S.tickLocked = !!j.locked; S.ticksOk = true;
       return changed;
     } catch (_) { S.ticksOk = false; return false; }
   }
   // Áp lớp tick lên danh sách task gốc. Không sửa bản gốc; _tick = ai/lúc nào, dùng để hiển thị.
   function overlay(raw) {
     return raw.map((t) => {
-      const e = S.ticks[t.id], cl = t.checklist || [];
+      const st = S.stat[t.id], cl = t.checklist || [];
+      // Trạng thái web chỉ có hiệu lực khi tasks.json chưa bị ai đổi sang giá trị khác kể từ lúc đó
+      // (raw = đích hoặc raw = trạng thái gốc lúc đổi); nếu AI đã commit trạng thái khác thì bản trong repo thắng.
+      const se = st && (!st.base || t.status === st.status || t.status === st.base) ? st : null;
+      const stale = !!st && !se;
+      const e = st ? null : S.ticks[t.id];
       const items = {};
       cl.forEach((_, i) => { const x = S.ticks[`${t.id}#${i}`]; if (x) items[i] = x; });
-      if (!e && !Object.keys(items).length) return t;
+      if (!se && !e && !stale && !Object.keys(items).length) return t;
       const n = { ...t };
+      const pct = () => (n.checklist && n.checklist.length ? Math.round((100 * n.checklist.filter((c) => c.done).length) / n.checklist.length) : 0);
       if (Object.keys(items).length) {
         n.checklist = cl.map((c, i) => (items[i] ? { ...c, done: items[i].done } : c));
-        const k = n.checklist.filter((c) => c.done).length;
-        if (!e) {
-          n.progress = Math.round((100 * k) / n.checklist.length);
-          if (n.status === "todo" && k) n.status = "doing";
+        if (!se && !e) {
+          n.progress = pct();
+          if (n.status === "todo" && n.checklist.some((c) => c.done)) n.status = "doing";
         }
       }
-      if (e) {
+      if (se) {
+        n.status = se.status;
+        if (se.status === "done") n.progress = 100;
+        else if (t.status === "done") n.progress = +t.progress < 100 ? +t.progress : pct();
+      } else if (e) {
         if (e.done) { n.status = "done"; n.progress = 100; }
-        else if (t.status === "done") {
-          n.status = "doing";
-          n.progress = n.checklist && n.checklist.length ? Math.round((100 * n.checklist.filter((c) => c.done).length) / n.checklist.length) : 0;
-        }
+        else if (t.status === "done") { n.status = "doing"; n.progress = pct(); }
       }
-      n._tick = { task: e || null, items };
+      n._tick = { task: e || null, st: se, stale, items };
       return n;
     });
   }
@@ -173,33 +179,47 @@
   const tickLabel = (e) => (e && e.done ? `${member(e.by).name} · ${tickWhen(e.at)}` : "");
   const tickBusy = new Set();
   function tickBtn(t) {
-    const on = t.status === "done", e = t._tick && t._tick.task;
-    const by = e && e.done ? ` (${tickLabel(e)})` : "";
-    return `<button type="button" class="tk${on ? " on" : ""}${S.ticks[t.id] && S.ticks[t.id].pending ? " wait" : ""}" data-tick="${esc(t.id)}" aria-pressed="${on}" aria-label="${on ? "Bỏ đánh dấu hoàn thành" : "Đánh dấu hoàn thành"} ${esc(t.id)}" title="${on ? "Đã hoàn thành" + esc(by) + ". Bấm để bỏ tick" : "Tick hoàn thành"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button>`;
+    const on = t.status === "done", e = t._tick && (t._tick.st || t._tick.task);
+    const by = e && (e.status === "done" || e.done) ? ` (${tickLabel({ ...e, done: true })})` : "";
+    return `<button type="button" class="tk${on ? " on" : ""}${(S.stat[t.id] || S.ticks[t.id] || {}).pending ? " wait" : ""}" data-tick="${esc(t.id)}" aria-pressed="${on}" aria-label="${on ? "Bỏ đánh dấu hoàn thành" : "Đánh dấu hoàn thành"} ${esc(t.id)}" title="${on ? "Đã hoàn thành" + esc(by) + ". Bấm để bỏ tick" : "Tick hoàn thành"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button>`;
   }
-  const tickBy = (t) => (t._tick && t._tick.task && t._tick.task.done ? `<span class="tkby" title="Tick hoàn thành">✓ ${esc(member(t._tick.task.by).name)} · ${esc(tickWhen(t._tick.task.at))}</span>` : "");
+  const tickBy = (t) => {
+    const k = t._tick; if (!k) return "";
+    if (k.st) return `<span class="tkby${k.st.status === "done" ? "" : " neutral"}" title="${esc(k.st.note || "Đổi trạng thái trên web")}">${k.st.status === "done" ? "✓ " : ""}${esc(member(k.st.by).name)} · ${esc(tickWhen(k.st.at))}${k.st.note ? " · " + esc(k.st.note) : ""}</span>`;
+    return k.task && k.task.done ? `<span class="tkby" title="Tick hoàn thành">✓ ${esc(member(k.task.by).name)} · ${esc(tickWhen(k.task.at))}</span>` : "";
+  };
+  const canMove = () => !!tickProxy() && S.ticksOk !== false;
+  function moveSel(t, cur) {
+    if (!canMove()) return cur ? `<span class="status st-${esc(t.status)}"><span class="sdot"></span>${STATUS_LABEL[t.status]}</span>` : "";
+    const opts = (cur ? STATUSES : STATUSES.filter(([s]) => s !== t.status)).map(([s, l]) => `<option value="${s}" ${cur && s === t.status ? "selected" : ""}>${l}</option>`).join("");
+    return `<select class="mv${cur ? " cur st-" + esc(t.status) : ""}" data-mv="${esc(t.id)}" aria-label="Chuyển trạng thái ${esc(t.id)}">${cur ? "" : '<option value="" selected>Chuyển sang…</option>'}${opts}</select>`;
+  }
   const tickWho = () => (me() ? member(me()).name : "");
 
-  function tickIdentityForm(key, want) {
+  function tickIdentityForm(then) {
     openModal(`<h2>Bạn là ai?</h2>
       <p class="hint">Để ghi lại ai tick hoàn thành và lúc nào. Chỉ lưu trong trình duyệt này, không cần tài khoản hay token.</p>
       <form class="form" id="whoForm">
         <label class="full">Tôi là<select name="me">${memberOptions(me())}</select></label>
         ${S.tickLocked ? `<label class="full">Mã nhóm (Ben gửi trong nhóm chat)<input name="code" type="password" autocomplete="off" value="${esc(localStorage.getItem(LS_CODE) || "")}" placeholder="mã nhóm"></label>` : ""}
       </form>
-      <div class="row"><button data-close>Huỷ</button><button class="primary" id="btnWho">Lưu${key ? " và tick" : ""}</button></div>`);
+      <div class="row"><button data-close>Huỷ</button><button class="primary" id="btnWho">Lưu${then ? " và tiếp tục" : ""}</button></div>`);
     $("#btnWho").onclick = () => {
       const f = Object.fromEntries(new FormData($("#whoForm")));
       localStorage.setItem(LS_ME, f.me);
       if (S.tickLocked) localStorage.setItem(LS_CODE, (f.code || "").trim());
       closeModal(); renderChrome();
-      if (key) toggleTick(key, want);
+      if (then) then();
     };
   }
 
   function toggleTick(key, want) {
     if (!tickProxy() || S.ticksOk === false) return toast("Chưa kết nối được trạm lưu tick. Thử tải lại trang, hoặc báo Ben.", 5000);
-    if (!me() || (S.tickLocked && !localStorage.getItem(LS_CODE))) return tickIdentityForm(key, want);
+    if (!me() || (S.tickLocked && !localStorage.getItem(LS_CODE))) return tickIdentityForm(() => toggleTick(key, want));
+    if (key.indexOf("#") < 0) { // tick cả task = chuyển trạng thái sang Xong; bỏ tick = về trạng thái trước đó
+      const e = S.stat[key], raw = S.raw.find((x) => x.id === key);
+      return setStatus(key, want ? "done" : e && e.base && e.base !== "done" ? e.base : raw && raw.status !== "done" ? raw.status : "doing");
+    }
     if (tickBusy.has(key)) return;
     tickBusy.add(key);
     const prev = S.ticks[key], who = me();
@@ -214,7 +234,7 @@
           toast(`${j.entry ? member(j.entry.by).name : "Ai đó"} vừa đổi ${key}${j.entry ? " lúc " + tickWhen(j.entry.at) : ""}. Đã cập nhật lại, bấm lần nữa nếu vẫn muốn đổi.`, 6000);
         } else {
           if (prev) S.ticks[key] = prev; else delete S.ticks[key];
-          if (j.error && j.error.needCode) { localStorage.removeItem(LS_CODE); tickBusy.delete(key); refresh(); return tickIdentityForm(key, want); }
+          if (j.error && j.error.needCode) { localStorage.removeItem(LS_CODE); tickBusy.delete(key); refresh(); return tickIdentityForm(() => toggleTick(key, want)); }
           toast((j.error && j.error.message) || "Không lưu được tick.", 5000);
         }
       } catch (_) {
@@ -224,6 +244,51 @@
       tickBusy.delete(key);
       refresh();
     })();
+  }
+
+  // Chuyển task sang cột khác (Đang làm, Chờ duyệt, ...) ngay trên web; lưu ở trạm cùng mã nhóm với tick.
+  function setStatus(id, status, note) {
+    if (!canMove()) return toast("Chưa kết nối được trạm lưu trạng thái. Thử tải lại trang, hoặc báo Ben.", 5000);
+    if (!me() || (S.tickLocked && !localStorage.getItem(LS_CODE))) return tickIdentityForm(() => setStatus(id, status, note));
+    const raw = S.raw.find((x) => x.id === id), shown = S.tasks.find((x) => x.id === id);
+    if (!raw || !shown || shown.status === status) return refresh();
+    if (status === "blocked" && !note) return blockedForm(id);
+    const bk = "s:" + id;
+    if (tickBusy.has(bk)) return;
+    tickBusy.add(bk);
+    const prev = S.stat[id], who = me();
+    S.stat[id] = { status, base: raw.status, by: who, at: new Date().toISOString(), rev: prev ? prev.rev : 0, note: note || "", pending: true };
+    refresh();
+    (async () => {
+      try {
+        const j = await tickCall({ op: "status_set", key: id, status, base: raw.status, note: note || "", by: who, rev: prev ? prev.rev : 0, code: localStorage.getItem(LS_CODE) || "" });
+        if (j.ok) { if (j.entry) S.stat[id] = j.entry; toast(`${id} → ${STATUS_LABEL[status]}`, 1800); }
+        else if (j.conflict) {
+          if (j.entry) S.stat[id] = j.entry; else delete S.stat[id];
+          toast(`${j.entry ? member(j.entry.by).name : "Ai đó"} vừa chuyển ${id}${j.entry ? " sang " + STATUS_LABEL[j.entry.status] + " lúc " + tickWhen(j.entry.at) : ""}. Đã cập nhật lại, kéo lần nữa nếu vẫn muốn đổi.`, 6500);
+        } else {
+          if (prev) S.stat[id] = prev; else delete S.stat[id];
+          if (j.error && j.error.needCode) { localStorage.removeItem(LS_CODE); tickBusy.delete(bk); refresh(); return tickIdentityForm(() => setStatus(id, status, note)); }
+          toast((j.error && j.error.message) || "Không lưu được trạng thái.", 5000);
+        }
+      } catch (_) {
+        if (prev) S.stat[id] = prev; else delete S.stat[id];
+        toast("Không kết nối được trạm, trạng thái chưa được lưu.", 5000);
+      }
+      tickBusy.delete(bk);
+      refresh();
+    })();
+  }
+  function blockedForm(id) {
+    const t = S.tasks.find((x) => x.id === id);
+    openModal(`<h2>Chuyển ${esc(id)} sang Bị chặn</h2><p class="hint">${esc(t ? t.title : "")}</p>
+      <form class="form" id="blkForm"><label class="full">Lý do bị chặn (bắt buộc, hiện trên thẻ và trong Nhật ký)<textarea name="note" rows="3" maxlength="200" required></textarea></label></form>
+      <div class="row"><button data-close>Huỷ</button><button class="primary" id="btnBlk">Chuyển</button></div>`);
+    $("#btnBlk").onclick = () => {
+      const note = new FormData($("#blkForm")).get("note").trim();
+      if (!note) return toast("Ghi lý do đã");
+      closeModal(); setStatus(id, "blocked", note);
+    };
   }
 
   // ---------- helpers ----------
@@ -257,7 +322,7 @@
     return `<div class="task" data-task="${esc(t.id)}" ${opts.drag ? 'draggable="true"' : ""}>
       <div class="top">${tickBtn(t)}<div class="t">${esc(t.title)}</div></div>
       <div class="meta"><span class="id">${esc(t.id)}</span>${t.priority === "high" ? '<span class="prio" title="Ưu tiên cao">▲</span>' : ""}${opts.status ? `<span class="status st-${esc(t.status)}">${STATUS_LABEL[t.status] || ""}</span>` : ""}${dueBadge(t)}<span class="sp"></span>${ckCount(t)}${avatar(t.owner)}</div>
-      ${tickBy(t)}
+      ${tickBy(t)}${opts.drag ? moveSel(t) : ""}
       ${t.status !== "done" && p > 0 ? `<div class="bar-p" style="--c:${esc(m.color)}" title="${p}%"><i style="width:${p}%"></i></div>` : ""}
     </div>`;
   }
@@ -374,21 +439,21 @@
   function renderBoardList(ts) {
     const order = { blocked: 0, doing: 1, review: 2, todo: 3, done: 4 };
     const rows = ts.slice().sort((a, b) => order[a.status] - order[b.status] || sortTasks(a, b));
-    return `<div class="card tlist"><div class="tl-h"><span></span><span>Mã</span><span>Việc</span><span>Người làm</span><span>Trạng thái</span><span>Hạn</span></div>${rows.map((t) => `<div class="tl-r${t.status === "done" ? " done" : ""}" data-task="${esc(t.id)}">${tickBtn(t)}<span class="id">${esc(t.id)}</span><span class="tt">${esc(t.title)}${ckCount(t)}${tickBy(t)}</span><span class="own">${avatar(t.owner)}</span><span class="status st-${esc(t.status)}"><span class="sdot"></span>${STATUS_LABEL[t.status]}</span><span>${dueBadge(t) || "—"}</span></div>`).join("") || '<div class="empty">Không có task.</div>'}</div>`;
+    return `<div class="card tlist"><div class="tl-h"><span></span><span>Mã</span><span>Việc</span><span>Người làm</span><span>Trạng thái</span><span>Hạn</span></div>${rows.map((t) => `<div class="tl-r${t.status === "done" ? " done" : ""}" data-task="${esc(t.id)}">${tickBtn(t)}<span class="id">${esc(t.id)}</span><span class="tt">${esc(t.title)}${ckCount(t)}${tickBy(t)}</span><span class="own">${avatar(t.owner)}</span><span>${moveSel(t, true)}</span><span>${dueBadge(t) || "—"}</span></div>`).join("") || '<div class="empty">Không có task.</div>'}</div>`;
   }
   function boardBar() {
     const m = localStorage.getItem(LS_BMODE) || "kanban";
     return `<div class="board-bar"><div class="seg" role="group" aria-label="Kiểu hiển thị">${[["kanban", "Bảng"], ["list", "Danh sách"]].map(([v, l]) => `<button data-bmode="${v}" class="${v === m ? "on" : ""}">${l}</button>`).join("")}</div>
-      <span class="hint">${tickProxy() ? `Tick ô vuông để đánh dấu xong, ai trong nhóm cũng tick được. ${me() ? `Đang tick với tên <b>${esc(tickWho())}</b> · <a href="#" data-who>đổi</a>` : `<a href="#" data-who>Chọn tên của bạn</a>`}` : ""}</span></div>`;
+      <span class="hint">${tickProxy() ? `Kéo thẻ sang cột khác hoặc chọn ô “Chuyển sang…” (dùng được trên điện thoại); tick ô vuông để đánh dấu xong. Ai trong nhóm cũng làm được. ${me() ? `Đang tick với tên <b>${esc(tickWho())}</b> · <a href="#" data-who>đổi</a>` : `<a href="#" data-who>Chọn tên của bạn</a>`}` : ""}</span></div>`;
   }
   function renderBoard() {
     const ts = visibleTasks().sort(sortTasks);
     if ((localStorage.getItem(LS_BMODE) || "kanban") === "list") { $("#view-board").innerHTML = boardBar() + renderBoardList(ts); return; }
     $("#view-board").innerHTML = boardBar() + `<div class="board">${STATUSES.map(([s, label]) => {
       const list = ts.filter((t) => t.status === s);
-      return `<div class="col st-${s}" data-status="${s}"><h3><span class="sdot"></span>${label}<span class="n">${list.length}</span></h3>${list.map((t) => taskCard(t, { drag: true })).join("") || `<div class="ph">${token() ? "Kéo thẻ vào đây" : "Trống"}</div>`}</div>`;
+      return `<div class="col st-${s}" data-status="${s}"><h3><span class="sdot"></span>${label}<span class="n">${list.length}</span></h3>${list.map((t) => taskCard(t, { drag: true })).join("") || `<div class="ph">${token() || canMove() ? "Kéo thẻ vào đây" : "Trống"}</div>`}</div>`;
     }).join("")}</div>
-    ${token() ? "" : '<p class="hint">Muốn kéo thả để đổi trạng thái thì kết nối GitHub ở góc dưới thanh bên.</p>'}`;
+    ${token() || canMove() ? "" : '<p class="hint">Muốn kéo thả để đổi trạng thái thì kết nối GitHub ở góc dưới thanh bên.</p>'}`;
     $("#view-board").querySelectorAll(".task").forEach((el) => el.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", el.dataset.task)));
     $("#view-board").querySelectorAll(".col").forEach((col) => {
       col.addEventListener("dragover", (e) => { e.preventDefault(); col.classList.add("drop"); });
@@ -397,7 +462,10 @@
         e.preventDefault(); col.classList.remove("drop");
         const id = e.dataTransfer.getData("text/plain"), st = col.dataset.status;
         const t = S.tasks.find((x) => x.id === id);
-        if (t && t.status !== st) saveTask({ ...t, status: st, progress: st === "done" ? 100 : t.progress }, `${id}: ${STATUS_LABEL[t.status]} → ${STATUS_LABEL[st]}`);
+        if (!t || t.status === st) return;
+        if (canMove()) setStatus(id, st);
+        else if (token()) saveTask({ ...t, status: st, progress: st === "done" ? 100 : t.progress }, `${id}: ${STATUS_LABEL[t.status]} → ${STATUS_LABEL[st]}`);
+        else toast("Chưa kết nối được trạm lưu trạng thái. Thử tải lại trang.", 4000);
       });
     });
   }
@@ -468,9 +536,10 @@
       const dt = new Date(c.commit.author.date);
       return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `<span class="avatar" style="--c:var(--ab-neutral-mute)" title="commit">⎇</span><div><div class="commit">${esc(c.commit.message.split("\n")[0])}</div><div class="when">${esc(c.commit.author.name)}, ${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))} · <a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.sha.slice(0, 7))}</a></div></div>` };
     });
-    const ticks = kind === "commit" ? [] : S.tickLog.filter((x) => !S.filter || x[2] === S.filter).map(([key, done, by, at]) => {
+    const ticks = kind === "commit" ? [] : S.tickLog.filter((x) => !S.filter || x[2] === S.filter).map(([key, done, by, at, ...extra]) => {
       const dt = new Date(at), [tid, step] = key.split("#"), tk = S.tasks.find((x) => x.id === tid);
-      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `${avatar(by)}<div><b>${esc(member(by).name)}</b> ${done ? "tick xong" : "bỏ tick"} ${step !== undefined ? `bước ${+step + 1} của ` : ""}<span class="id">${esc(tid)}</span><div class="txt">${esc(tk ? tk.title : "")}</div><div class="when">${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))}</div></div>` };
+      const what = done === 2 ? `chuyển <span class="id">${esc(tid)}</span> sang <b>${esc(STATUS_LABEL[extra[0]] || extra[0])}</b>` : `${done ? "tick xong" : "bỏ tick"} ${step !== undefined ? `bước ${+step + 1} của ` : ""}<span class="id">${esc(tid)}</span>`;
+      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `${avatar(by)}<div><b>${esc(member(by).name)}</b> ${what}<div class="txt">${esc(tk ? tk.title : "")}${done === 2 && extra[1] ? ` · Lý do: ${esc(extra[1])}` : ""}</div><div class="when">${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))}</div></div>` };
     });
     return [...logs, ...commits, ...ticks].sort((a, b) => b.t.localeCompare(a.t));
   }
@@ -512,8 +581,8 @@
   function syncTickBox() {
     const box = $("#tickBox"); if (!box) return;
     const t = S.tasks.find((x) => x.id === box.dataset.tid); if (!t) return;
-    const e = t._tick && t._tick.task, done = t.status === "done";
-    box.innerHTML = `${tickBtn(t)}<div><b>${done ? "Đã hoàn thành" : "Chưa hoàn thành"}</b><div class="hint">${done && e && e.done ? `Tick bởi ${esc(member(e.by).name)} lúc ${esc(tickWhen(e.at))}` : done ? "Đánh dấu trong dữ liệu task" : tickProxy() ? "Bấm ô vuông để tick xong, mọi người thấy ngay khi tải lại" : "Chưa cấu hình trạm lưu tick"}${tickProxy() ? ` · <a href="#" data-who>${me() ? "tick với tên " + esc(tickWho()) + " (đổi)" : "chọn tên"}</a>` : ""}</div></div>`;
+    const e = t._tick && (t._tick.st ? { done: t._tick.st.status === "done", by: t._tick.st.by, at: t._tick.st.at } : t._tick.task), done = t.status === "done";
+    box.innerHTML = `${tickBtn(t)}<div><b>${done ? "Đã hoàn thành" : "Chưa hoàn thành"}</b><div class="hint">${done && e && e.done ? `Tick bởi ${esc(member(e.by).name)} lúc ${esc(tickWhen(e.at))}` : done ? "Đánh dấu trong dữ liệu task" : tickProxy() ? "Bấm ô vuông để tick xong, mọi người thấy ngay khi tải lại" : "Chưa cấu hình trạm lưu tick"}${tickProxy() ? ` · <a href="#" data-who>${me() ? "tick với tên " + esc(tickWho()) + " (đổi)" : "chọn tên"}</a>` : ""}</div></div>${canMove() ? `<label class="mvl">Chuyển cột${moveSel(t, true)}</label>` : ""}`;
     if (t.checklist && t.checklist.length) {
       t.checklist.forEach((c, i) => { const b = $(`#modalBox input[data-ci="${i}"]`); if (b) b.checked = !!c.done; });
       const h = $("#modalBox .checklist .hint b"); if (h) h.textContent = `Các bước (${t.checklist.filter((c) => c.done).length}/${t.checklist.length})`;
@@ -532,7 +601,7 @@
         ${isNew ? "" : `<div class="full tickbox" id="tickBox" data-tid="${esc(t.id)}"></div>`}
         ${cl.length ? `<div class="full checklist"><div class="hint"><b>Các bước (${cl.filter((c) => c.done).length}/${cl.length})</b>${tickProxy() || token() ? " · tick là lưu ngay" : " · kết nối GitHub (nút Chỉ xem ở thanh bên) để tick"}</div>${cl.map((c, i) => `<label class="ck"><input type="checkbox" data-ci="${i}" ${c.done ? "checked" : ""} ${tickProxy() || token() ? "" : "disabled"}><span>${i + 1}. ${linkify(c.text)}</span></label>`).join("")}</div>` : ""}
         <label>Người phụ trách<select name="owner">${memberOptions(t.owner)}</select></label>
-        <label>Trạng thái<select name="status">${STATUSES.map(([s, l]) => `<option value="${s}" ${s === t.status ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label>Trạng thái<select name="status" ${canMove() ? 'disabled title="Đổi ở ô Chuyển cột phía trên"' : ""}>${STATUSES.map(([s, l]) => `<option value="${s}" ${s === t.status ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>Ưu tiên<select name="priority">${Object.entries(PRIO_LABEL).map(([k, l]) => `<option value="${k}" ${k === t.priority ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>Hạn<input type="date" name="due" value="${esc(t.due)}"></label>
         <label>Tiến độ (%)<input type="number" min="0" max="100" step="5" name="progress" value="${+t.progress || 0}"></label>
@@ -661,6 +730,7 @@
     if (tk) { e.preventDefault(); e.stopPropagation(); toggleTick(tk.dataset.tick, tk.getAttribute("aria-pressed") !== "true"); return; }
     const wh = e.target.closest("[data-who]");
     if (wh) { e.preventDefault(); tickIdentityForm(null); return; }
+    if (e.target.closest("[data-mv]")) return;
     const bm = e.target.closest("[data-bmode]");
     if (bm) { localStorage.setItem(LS_BMODE, bm.dataset.bmode); renderBoard(); return; }
     const g = e.target.closest("[data-goto]");
@@ -671,6 +741,13 @@
     if (k) { S.logKind = k.dataset.kind; renderLog(); return; }
     const el = e.target.closest("[data-task]");
     if (el && !modal.contains(el)) { hideTip(); taskForm(S.tasks.find((t) => t.id === el.dataset.task)); }
+  });
+  document.addEventListener("change", (e) => {
+    const sel = e.target.closest && e.target.closest("select[data-mv]");
+    if (!sel || !sel.value) return;
+    const v = sel.value, cur = sel.classList.contains("cur");
+    setStatus(sel.dataset.mv, v);
+    if (!cur) sel.value = "";
   });
   // Tooltip for roadmap stops and calendar chips
   const tip = $("#tip");
