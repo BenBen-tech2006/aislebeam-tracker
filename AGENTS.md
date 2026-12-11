@@ -5,13 +5,23 @@ Web tĩnh (GitHub Pages) chỉ đọc các file JSON trong `data/` (tiến độ
 
 ## Quy trình bắt buộc mỗi lần cập nhật
 
-1. `git pull --rebase origin main` **trước khi sửa** (3 người cùng sửa, tránh conflict).
+1. `git pull --rebase origin main` **trước khi sửa** (3 người cùng sửa, tránh conflict). Rồi chạy `python scripts/pull_web_state.py` để kéo về những gì mọi người vừa tick hoặc chuyển cột trên web (xem mục "Trạng thái đổi trên web" bên dưới); nếu nó in thay đổi thì commit riêng một lần (`sync: trạng thái đổi trên web`) trước khi sửa tiếp.
 2. Sửa `data/tasks.json` và/hoặc thêm dòng vào `data/log.json` theo schema bên dưới.
 3. Chạy `python scripts/validate.py` (Windows có thể là `py scripts/validate.py`) → phải in `OK`. Nếu máy chưa có Python thì bỏ qua bước này, GitHub Actions sẽ kiểm tra sau khi push; khi đó tự soát kỹ JSON hợp lệ.
 4. Commit với message dạng `T-003: doing 40% – xong mô hình phần tử` hoặc `log: <tên> – <tóm tắt>`.
 5. `git push origin main`. Nếu bị từ chối → `git pull --rebase` rồi push lại. Không dùng `--force`.
 
 Web tự cập nhật sau ~1 phút.
+
+## Trạng thái đổi trên web (có thể MỚI HƠN file trong repo)
+
+Trên web, thành viên tự chuyển task giữa các cột Kanban (kéo thả hoặc ô "Chuyển sang…"), tick xong cả task hoặc từng bước checklist, **không cần token GitHub và không qua AI**. Những thay đổi này lưu ở trạm Apps Script (cùng mã nhóm với tick), web phủ lên `tasks.json` khi hiển thị, nên **web có thể đang cho thấy trạng thái mới hơn `data/tasks.json`**. Hai nơi được hợp nhất như sau:
+
+- `scripts/pull_web_state.py` kéo trạng thái web về `tasks.json` + `log.json` (đã có lịch tự chạy mỗi 3 giờ ở `.github/workflows/sync-web-state.yml`). Luôn chạy nó sau `git pull` và trước khi sửa `status`/`progress`/`checklist` của task nào đó, kẻo bạn ghi đè lên thay đổi mới trên web.
+- Mỗi thay đổi trên web nhớ `base` = trạng thái trong repo lúc đó. Nếu bạn commit một trạng thái **khác** `base` thì bản của bạn thắng và thay đổi web cũ bị bỏ qua; nếu bạn commit trạng thái giống web thì hai bên đã khớp.
+- Chuyển sang `blocked` trên web bắt buộc ghi lý do; nó được ghi vào `log.json` khi hợp nhất.
+- Muốn mở lại một task đã tick/chuyển trên web mà bản web vẫn hiện cũ thì chạy `pull_web_state.py` trước rồi mới sửa `status`.
+- Không có cơ chế "chờ Ben duyệt" nào ngoài cột Chờ duyệt: ai trong nhóm cũng chuyển được mọi cột, kể cả Xong. Ghi tên người đổi và giờ trên thẻ và trong Nhật ký.
 
 ## Thành viên (`data/team.json`)
 

@@ -59,15 +59,31 @@ Tính trong băng 3.7–3.9 GHz. Chưa gồm ký sinh của T-junction, bend và
 
 Kết luận: đạt spec trên mô hình. Rủi ro lớn nhất là εr của tấm thật: lệch 0.2 so với thiết kế đã làm vỡ chỉ tiêu lệch biên độ. Nên đo εr, tanδ và h của tấm lab trước khi chốt layout.
 
+## Kiểm tra trong HFSS Circuit (AEDT 2018.2 trên máy Ben, 10/12)
+Máy lab chỉ có AEDT 2018.2 nên PyAEDT không chạy; sơ đồ được dựng bằng IronPython (`ansysedt -RunScriptAndExit`) với chất nền riêng FR4LAB (H 1.6 mm, εr 4.4, tanδ 0.02, Cu 35 µm, nhám 1 µm). Script IronPython nằm trên máy Ben (`HFSS_Analyze_Script\butler_8x8\aedt2018\`), chưa đưa vào repo.
+
+Với chiều dài theo mô hình Python (kL = 1.00), AEDT cho mạch dời lên khoảng 100 MHz vì εeff của AEDT thấp hơn skrf. Quét hệ số kéo dài kL (mọi đoạn nhân kL, giữ W), 3.7–3.9 GHz:
+
+| kL | Suy hao max | Lệch biên độ | Sai pha | S11 | Cách ly | Kết luận |
+|---|---|---|---|---|---|---|
+| 1.00 | 2.73 dB | 1.38 dB | 6.8° | −17.3 dB | −18.6 dB | không đạt (biên độ) |
+| 1.02 | 2.63 | 0.65 | 3.9° | −21.6 | −21.0 | đạt |
+| **1.026** | 2.69 | **0.51** | **3.4°** | −19.9 | −21.0 | **đạt, tốt nhất** |
+| 1.03 | 2.72 | 0.53 | 4.2° | −18.9 | −20.0 | đạt |
+| 1.04 | 2.85 | 0.78 | 6.2° | −17.0 | −18.0 | đạt sát ngưỡng |
+
+Với kL = 1.026, hybrid S11 −35.5 dB tại 3.8 GHz, crossover truyền qua −0.62 dB; góc beam ±7.54°, ±23.24°, ±41.15°, ±67.12°. Đây là số mô phỏng AEDT; mô hình microstrip của AEDT chưa phải full-wave. `butler_netlist_aedt.json` đã nhân sẵn 1.026 (`AEDT_LEN_SCALE` trong `butler_fr4.py`); dùng chiều dài này làm điểm xuất phát cho layout.
+
 ## File
 - `butler_fr4.py`: tổng hợp kích thước, netlist, mô phỏng; `--sens` chạy độ nhạy.
-- `butler_netlist.json`: 106 đoạn microstrip (W, L, node), làm nguồn chung cho script AEDT.
+- `butler_netlist.json`: 106 đoạn microstrip (W, L, node) theo mô hình Python.
+- `butler_netlist_aedt.json`: cùng netlist nhưng L đã nhân 1.026 để khớp εeff của AEDT.
 - `aedt_build_butler.py`: PyAEDT dựng 3 design trong HFSS Circuit (Hybrid_test, Crossover_test, Butler8x8), chạy LNA 3.5–4.1 GHz, xuất Touchstone. Nên chạy `--probe` trước để kiểm tên linh kiện `MS_TRL` và tham số của bản AEDT trên máy.
 - `analyze_touchstone.py`: chấm nghiệm thu và vẽ AF từ file .s16p bất kỳ (AEDT hoặc VNA).
 - `out/`: s16p, metrics.json, sensitivity.json, band.png, af_8beam.png của mô hình Python.
 
 ## Bước tiếp
-1. Chạy HFSS Circuit (script trên), so với `out/metrics.json`.
+1. (Xong 10/12) Chạy HFSS Circuit và hiệu chỉnh kL = 1.026.
 2. Đo εr/h của tấm FR4 lab (ring resonator hoặc 2 đường dài khác nhau trên VNA) rồi sửa `SUB` và chạy lại.
 3. Layout trong HFSS 3D Layout: chốt độ dài khe B theo đường thật (đang ước 450°), thêm T-junction/bend, chạy full-wave từng khối rồi toàn mạch.
 4. Ghép π-pad −1.9 dB (cột 1, 2, 7, 8) và SP8T vào chuỗi để tính ngân sách tổng.
