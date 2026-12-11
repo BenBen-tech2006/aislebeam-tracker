@@ -95,6 +95,10 @@ Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhậ
 
 Ở **Kanban** và **Danh sách** (nút chuyển ở đầu trang Kanban), bấm ô vuông bên trái mỗi task để tick hoàn thành; bấm lại để bỏ tick. Lần đầu web hỏi bạn là ai (và mã nhóm nếu Ben đã bật). Ai tick, lúc nào đều hiện ngay trên thẻ và trong **Nhật ký**; tiến độ tổng quan cập nhật theo, mọi người thấy khi tải lại (web tự lấy tick mới mỗi 60 giây). Từng bước checklist trong hộp task cũng tick được theo cách này.
 
+### Chuyển cột Kanban (không cần token, không cần agent)
+
+Kéo thẻ sang cột khác, hoặc (nhất là trên điện thoại) bấm ô **Chuyển sang…** dưới mỗi thẻ rồi chọn cột: Đang làm, Chờ duyệt, Bị chặn (phải ghi lý do), Xong, Cần làm. Trong **Danh sách** và trong hộp task cũng có ô chọn trạng thái. Thẻ ghi ai chuyển và lúc nào, Nhật ký có dòng tương ứng. Thay đổi lưu ngay trên trạm và cả nhóm thấy sau tối đa 60 giây. Cứ 3 giờ một bot tự ghi chúng vào `data/tasks.json`; AI agent thì chạy `python scripts/pull_web_state.py` sau `git pull` để có bản mới nhất.
+
 ## F. Hỏi Trợ lý dự án (tab 🤖 Trợ lý)
 
 Trợ lý đã đọc toàn bộ task, nhật ký, tab Anten, report v7 và hướng dẫn trong repo, nên hỏi số liệu hay cách làm của dự án đều được. Nhờ cập nhật tiến độ thì nó đề xuất, bấm **Áp dụng** mới lưu (cần token GitHub ở ⚙︎ góc trên, như mục E).

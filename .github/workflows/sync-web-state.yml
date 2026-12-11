@@ -1,0 +1,28 @@
+name: sync-web-state
+# Kéo trạng thái đổi trên web (tick, chuyển cột Kanban) về data/*.json để repo luôn khớp với web.
+# Chạy mỗi 3 giờ và có thể bấm tay (Actions > sync-web-state > Run workflow). Chỉ commit khi có thay đổi.
+on:
+  schedule: [{ cron: "17 */3 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: sync-web-state, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/pull_web_state.py
+      - run: python scripts/validate.py
+      - name: Commit nếu có thay đổi
+        run: |
+          if git diff --quiet -- data; then echo "Không có gì để commit"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tasks.json data/log.json
+          git commit -m "sync: trạng thái đổi trên web (tick, chuyển cột)"
+          git pull --rebase origin main
+          git push origin HEAD:main
