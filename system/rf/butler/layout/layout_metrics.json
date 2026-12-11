@@ -1,0 +1,133 @@
+{
+ "board_mm": [
+  172.26,
+  92.84
+ ],
+ "rank_pitch_mm": 10.977,
+ "n_elements": 204,
+ "copper_length_mm": 2140.9,
+ "crossings_per_line": {
+  "E0": 0,
+  "O0": 3,
+  "E1": 2,
+  "O1": 1,
+  "E2": 1,
+  "O2": 2,
+  "E3": 3,
+  "O3": 0
+ },
+ "kL": 1.026,
+ "ideal": {
+  "il_max": 0.3,
+  "amp_imb": 0.9,
+  "phase_err": 13.28,
+  "s11": -19.6,
+  "iso": -14.5
+ },
+ "fr4": {
+  "il_max": 4.3,
+  "amp_imb": 1.62,
+  "phase_err": 10.72,
+  "s11": -21.6,
+  "iso": -17.5
+ },
+ "beams": [
+  {
+   "port": "B1",
+   "slope_deg": -22.14,
+   "slope_ideal": -22.5,
+   "theta_deg": 7.44,
+   "il_f0_dB": 3.89,
+   "il_band_max_dB": 4.09,
+   "amp_imb_max_dB": 1.28,
+   "phase_err_max_deg": 10.25,
+   "s11_band_max_dB": -21.6,
+   "iso_band_worst_dB": -20.9
+  },
+  {
+   "port": "B2",
+   "slope_deg": 157.73,
+   "slope_ideal": 157.5,
+   "theta_deg": -67.28,
+   "il_f0_dB": 3.9,
+   "il_band_max_dB": 4.06,
+   "amp_imb_max_dB": 1.62,
+   "phase_err_max_deg": 10.72,
+   "s11_band_max_dB": -23.1,
+   "iso_band_worst_dB": -20.9
+  },
+  {
+   "port": "B3",
+   "slope_deg": -112.39,
+   "slope_ideal": -112.5,
+   "theta_deg": 41.09,
+   "il_f0_dB": 3.93,
+   "il_band_max_dB": 4.3,
+   "amp_imb_max_dB": 1.19,
+   "phase_err_max_deg": 5.83,
+   "s11_band_max_dB": -22.3,
+   "iso_band_worst_dB": -17.5
+  },
+  {
+   "port": "B4",
+   "slope_deg": 67.61,
+   "slope_ideal": 67.5,
+   "theta_deg": -23.29,
+   "il_f0_dB": 3.9,
+   "il_band_max_dB": 4.08,
+   "amp_imb_max_dB": 1.6,
+   "phase_err_max_deg": 5.89,
+   "s11_band_max_dB": -23.1,
+   "iso_band_worst_dB": -22.5
+  },
+  {
+   "port": "B5",
+   "slope_deg": -67.61,
+   "slope_ideal": -67.5,
+   "theta_deg": 23.29,
+   "il_f0_dB": 3.9,
+   "il_band_max_dB": 4.08,
+   "amp_imb_max_dB": 1.6,
+   "phase_err_max_deg": 5.89,
+   "s11_band_max_dB": -23.1,
+   "iso_band_worst_dB": -22.5
+  },
+  {
+   "port": "B6",
+   "slope_deg": 112.39,
+   "slope_ideal": 112.5,
+   "theta_deg": -41.09,
+   "il_f0_dB": 3.93,
+   "il_band_max_dB": 4.3,
+   "amp_imb_max_dB": 1.19,
+   "phase_err_max_deg": 5.83,
+   "s11_band_max_dB": -22.3,
+   "iso_band_worst_dB": -17.5
+  },
+  {
+   "port": "B7",
+   "slope_deg": -157.73,
+   "slope_ideal": -157.5,
+   "theta_deg": 67.28,
+   "il_f0_dB": 3.9,
+   "il_band_max_dB": 4.06,
+   "amp_imb_max_dB": 1.62,
+   "phase_err_max_deg": 10.72,
+   "s11_band_max_dB": -23.1,
+   "iso_band_worst_dB": -20.9
+  },
+  {
+   "port": "B8",
+   "slope_deg": 22.14,
+   "slope_ideal": 22.5,
+   "theta_deg": -7.44,
+   "il_f0_dB": 3.89,
+   "il_band_max_dB": 4.09,
+   "amp_imb_max_dB": 1.28,
+   "phase_err_max_deg": 10.25,
+   "s11_band_max_dB": -21.6,
+   "iso_band_worst_dB": -20.9
+  }
+ ],
+ "note": "mô hình TL, chưa có bend/T-junction; L đã chia kL khi mô phỏng bằng skrf"
+}

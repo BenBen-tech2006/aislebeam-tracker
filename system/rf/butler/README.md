@@ -22,13 +22,13 @@ Bản thiết kế mạch 0.1 (10/12/2026). Mạch ở mức sơ đồ TL; chưa
 λg (50 Ω) = 42.8 mm; suy hao đường 50 Ω ≈ 0.128 dB/cm, tức khoảng 0.55 dB mỗi λg. Đoạn trễ: 22.5° = 2.67 mm, 45° = 5.35 mm, 67.5° = 8.02 mm (50 Ω).
 
 ## Topology
-12 hybrid branch-line, **2 crossover** (3 nhánh, tương đương 2 hybrid ghép liền), 10 đoạn trễ.
+12 hybrid branch-line, 10 đoạn trễ, và **8 crossover** khi vẽ layout trên PCB 1 lớp (2 ở khe A giữa tầng 1 và 2, thêm **6** ở khe B giữa tầng 2 và 3). Bản 0.1 ghi "chỉ 2 crossover" là **sai**: mô hình netlist khi đó chỉ nối node điện, chưa tính việc đi dây trên mặt phẳng. Quy hoạch thứ tự hybrid bằng quy hoạch động cho thấy 8 là số giao cắt tối thiểu (2 + 6, khe B là hoán vị perfect-shuffle). Cổng ra nối anten bằng cáp nên không phải cắt thêm ở đầu ra.
 
 ```
-B1..B8 ─ 4 hybrid tầng 1 ─ khe A (1 crossover + trễ 45° cho mỗi khối 4×4) ─ 4 hybrid tầng 2
-        ─ khe B (trễ 0/22.5/45/67.5°) ─ 4 hybrid tầng 3 ─ A1..A8 (SMA → cáp → cột 1..8)
+B1..B8 ─ 4 hybrid tầng 1 ─ khe A (2 crossover + đường trễ 45°) ─ 4 hybrid tầng 2
+        ─ khe B (6 crossover trong 3 cột 1+2+3, đường trễ 0/22.5/45/67.5°) ─ 4 hybrid tầng 3 ─ A1..A8
 ```
-Hai khối 4×4 (nhóm E và O) đứng riêng, mỗi khối chỉ cần 1 crossover. Tầng 3 nối E_m với O_m bằng các cung lồng nhau (đặt khối O đối xứng gương với E), nên không cần crossover. Hybrid tầng 3 thứ m cho ra cột m+1 (cổng thẳng) và cột m+5 (cổng chéo).
+Thứ tự hàng trên layout: B1..B8 từ trên xuống; cổng ra từ trên xuống là A1, A5, A3, A7, A2, A6, A4, A8.
 
 | Cổng beam | Dốc pha | Góc beam |
 |---|---|---|
@@ -74,7 +74,24 @@ Với chiều dài theo mô hình Python (kL = 1.00), AEDT cho mạch dời lên
 
 Với kL = 1.026, hybrid S11 −35.5 dB tại 3.8 GHz, crossover truyền qua −0.62 dB; góc beam ±7.54°, ±23.24°, ±41.15°, ±67.12°. Đây là số mô phỏng AEDT; mô hình microstrip của AEDT chưa phải full-wave. `butler_netlist_aedt.json` đã nhân sẵn 1.026 (`AEDT_LEN_SCALE` trong `butler_fr4.py`); dùng chiều dài này làm điểm xuất phát cho layout.
 
+## Layout (butler_layout.py, bản v1)
+PCB 1 lớp, **172.3 × 92.8 mm**, bước hàng 10.98 mm, 8 hàng; cổng beam B1..B8 ở mép trái, cổng ra A1..A8 ở mép phải (đầu nối edge-launch hoặc vertical SMA, bước 10.98 mm, kiểm tra thân đầu nối ≤ 10 mm). Mọi hybrid và crossover nằm trên lưới nên đường nối thẳng; phần chiều dài thêm (đoạn trễ, bù crossover) là các đoạn uốn serpentine trong vùng mỗi cột. Chiều dài từng đoạn lấy từ đường tâm của chính hình học, đã nhân kL = 1.026.
+
+Mô hình TL của chính layout (có đủ 8 crossover, **chưa có bend, T-junction, ghép giữa các đường**), 3.7–3.9 GHz:
+
+| Chỉ tiêu | Yêu cầu | Layout v1 |
+|---|---|---|
+| Suy hao | ≤ 3.5 dB | **4.3 dB** (không đạt) |
+| Lệch biên độ | ≤ 1 dB | **1.62 dB** (không đạt) |
+| Sai pha | ≤ 8° | **10.7°** (không đạt) |
+| S11 / cách ly | ≤ −10 dB | −21.6 dB / −17.5 dB |
+
+Nguyên nhân: đường đi qua cả 3 cột crossover dài khoảng 1 λg hơn bản 0.1 (~1.6 dB thêm), mỗi lần qua crossover tốn thêm ~0.25 dB so với đoạn thẳng cùng độ dài điện và pha lệch ~±4° trong băng, mà số lần qua crossover giữa các đường khác nhau (0 đến 3). Quy hoạch thứ tự cho thấy không có cách xếp nào làm đều số crossover (độ chênh tối thiểu 4 lần qua giữa các đường đi). Hướng xử lý: dùng cáp nhảy cho khe B (bỏ 6 crossover) hoặc nới spec; Ben chọn trong thread.
+
+File trong `layout/`: `butler_layout.dxf` (đồng mặt trên, viền, nhãn), `butler_layout_top.gbr`, `butler_layout_bottom.gbr` (ground phủ kín), `butler_layout_outline.gbr`, `.svg`/`.png`, `butler_layout_netlist.json`, `layout_metrics.json`, `layout_band.png`, `layout_af.png`. Gerber/DXF chưa có lỗ khoan, mặt nạ hàn, vị trí đầu nối; chỉ để xem và nhập vào HFSS 3D Layout.
+
 ## File
+- `butler_layout.py`: sinh layout (DXF/Gerber/SVG), rút netlist từ hình học và mô phỏng lại.
 - `butler_fr4.py`: tổng hợp kích thước, netlist, mô phỏng; `--sens` chạy độ nhạy.
 - `butler_netlist.json`: 106 đoạn microstrip (W, L, node) theo mô hình Python.
 - `butler_netlist_aedt.json`: cùng netlist nhưng L đã nhân 1.026 để khớp εeff của AEDT.
@@ -85,5 +102,5 @@ Với kL = 1.026, hybrid S11 −35.5 dB tại 3.8 GHz, crossover truyền qua �
 ## Bước tiếp
 1. (Xong 10/12) Chạy HFSS Circuit và hiệu chỉnh kL = 1.026.
 2. Đo εr/h của tấm FR4 lab (ring resonator hoặc 2 đường dài khác nhau trên VNA) rồi sửa `SUB` và chạy lại.
-3. Layout trong HFSS 3D Layout: chốt độ dài khe B theo đường thật (đang ước 450°), thêm T-junction/bend, chạy full-wave từng khối rồi toàn mạch.
+3. Chọn phương án cho khe B (xem thread), rồi chạy full-wave layout trong HFSS 3D Layout (có bend, T-junction) và chỉnh chiều dài.
 4. Ghép π-pad −1.9 dB (cột 1, 2, 7, 8) và SP8T vào chuỗi để tính ngân sách tổng.
