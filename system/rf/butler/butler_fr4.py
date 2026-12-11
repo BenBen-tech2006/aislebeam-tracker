@@ -33,6 +33,7 @@ LEAD_IN_DEG = 90.0             # cổng beam -> hybrid tầng 1
 LEAD_A_DEG = 45.0              # hai đoạn dẫn quanh crossover ở khe A (mỗi bên)
 GAP_B_DEG = 450.0              # khe B: 4x4 -> hybrid tầng 3 (cung lồng nhau, ước ~1.25 λg)
 LEAD_OUT_DEG = 90.0            # hybrid tầng 3 -> đầu nối SMA
+AEDT_LEN_SCALE = 1.026         # hệ số kéo dài đoạn khi đưa sang AEDT (hiệu chỉnh theo kết quả AEDT 10/12)
 PIPAD_DB = -1.9                # taper B: cột 1,2,7,8
 PIPAD_COLS = [0, 1, 6, 7]
 
@@ -307,6 +308,10 @@ def main():
     json.dump(dict(substrate=dict(SUB), f0=F0, sweep=FSWEEP, ports=ports,
                    elements=[dict(e, W_mm=e["W"] * 1e3, L_mm=e["L"] * 1e3) for e in net.el]),
               open(os.path.join(HERE, "butler_netlist.json"), "w"), indent=1, ensure_ascii=False)
+    # bản hiệu chỉnh cho AEDT: AEDT cho εeff thấp hơn skrf nên đoạn λ/4 ngắn, mạch dời lên ~2.6% (10/12, AEDT 2018.2)
+    json.dump(dict(substrate=dict(SUB), f0=F0, sweep=FSWEEP, ports=ports, len_scale=AEDT_LEN_SCALE,
+                   elements=[dict(e, W_mm=e["W"] * 1e3, L_mm=e["L"] * 1e3 * AEDT_LEN_SCALE) for e in net.el]),
+              open(os.path.join(HERE, "butler_netlist_aedt.json"), "w"), indent=1, ensure_ascii=False)
     print(json.dumps(widths, indent=1))
     print("crossover thru phase", round(xph, 2), "path ≈", round(path_deg / 360, 2), "λg")
     for r in (ri, rr):
