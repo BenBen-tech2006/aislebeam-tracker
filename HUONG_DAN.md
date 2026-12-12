@@ -97,6 +97,8 @@ Bấm nút **Chỉ xem** ở góc dưới thanh bên trái (trên điện thoạ
 (Resource owner: **BenBen-tech2006**, chỉ chọn repo `aislebeam-tracker`, Permissions → Contents: *Read and write*) → dán vào, chọn tên mình.
 Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhật ký. Mỗi thao tác là 1 commit.
 
+**Token chỉ cần cho việc sửa nội dung** (tạo/sửa/xoá task, ghi nhật ký bằng nút + Cập nhật). **Tick và chuyển cột Kanban không dùng token**, dù có hay không có token. Gặp lỗi `GitHub 403 ... personal access token` nghĩa là token chưa có quyền ghi: tạo lại với Repository access chọn đúng repo `aislebeam-tracker` và Contents: *Read and write* (web sẽ nhắc cách sửa).
+
 ### Tick hoàn thành (không cần token, không cần agent)
 
 Ở **Kanban** và **Danh sách** (nút chuyển ở đầu trang Kanban), bấm ô vuông bên trái mỗi task để tick hoàn thành; bấm lại để bỏ tick. Lần đầu web hỏi bạn là ai (chỉ chọn tên, không cần mã hay token). Ai tick, lúc nào đều hiện ngay trên thẻ và trong **Nhật ký**; tiến độ tổng quan cập nhật theo, mọi người thấy khi tải lại (web tự lấy tick mới mỗi 60 giây). Từng bước checklist trong hộp task cũng tick được theo cách này.

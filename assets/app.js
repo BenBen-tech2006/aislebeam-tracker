@@ -51,6 +51,18 @@
   const b64enc = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
   const b64dec = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
 
+  // Báo lỗi GitHub bằng tiếng Việt, nói rõ nguyên nhân và cách sửa (nhất là lỗi token khi ghi).
+  function ghMessage(status, method, body) {
+    const write = method && method !== "GET";
+    const fix = ` Cách sửa: tạo lại token ở github.com/settings/personal-access-tokens/new, Resource owner = BenBen-tech2006, Repository access = chỉ repo ${repo()}, Permissions → Contents: Read and write, rồi dán lại ở nút góc dưới thanh bên. Lưu ý: tick và chuyển cột không cần token.`;
+    if (status === 401) return "GitHub từ chối vì token sai hoặc đã hết hạn." + fix;
+    if (status === 403 && /not accessible by personal access token|resource not accessible/i.test(body)) return "GitHub từ chối: token này chưa có quyền ghi vào repo." + fix;
+    if (status === 403 && /rate limit/i.test(body)) return "GitHub đang giới hạn số lần gọi (rate limit), đợi vài phút rồi thử lại.";
+    if (status === 404 && token() && write) return "GitHub không thấy repo hoặc token không được cấp repo này." + fix;
+    if (status === 403 || status === 404) return `GitHub ${status}: không đủ quyền.` + (token() ? fix : " Chưa kết nối GitHub (nút Chỉ xem ở thanh bên), hoặc dùng tick/chuyển cột không cần token.");
+    return `GitHub ${status}: ${body.slice(0, 200)}`;
+  }
+
   async function gh(path, opts = {}) {
     const headers = { Accept: "application/vnd.github+json" };
     if (token()) headers.Authorization = `Bearer ${token()}`;
@@ -58,7 +70,7 @@
     const r = await fetch(`https://api.github.com/repos/${repo()}${path}`, { ...opts, headers });
     if (!r.ok) {
       const msg = await r.text().catch(() => "");
-      const e = new Error(`GitHub ${r.status}: ${msg.slice(0, 200)}`);
+      const e = new Error(ghMessage(r.status, opts.method, msg));
       e.status = r.status;
       throw e;
     }
@@ -150,7 +162,7 @@
       const changed = JSON.stringify([j.ticks, j.status, j.log]) !== JSON.stringify([S.ticks, S.stat, S.tickLog]);
       S.ticks = j.ticks || {}; S.stat = j.status || {}; S.tickLog = j.log || []; S.ticksOk = true;
       return changed;
-    } catch (_) { S.ticksOk = false; return false; }
+    } catch (_) { if (S.ticksOk !== true) S.ticksOk = false; return false; } // lỗi mạng thoáng qua không làm mất kết nối đã có
   }
   // Áp lớp tick lên danh sách task gốc. Không sửa bản gốc; _tick = ai/lúc nào, dùng để hiển thị.
   function overlay(raw) {
@@ -208,7 +220,10 @@
     if (k.st) return `<span class="tkby${k.st.status === "done" ? "" : " neutral"}" title="${esc(k.st.note || "Đổi trạng thái trên web")}">${k.st.status === "done" ? "✓ " : ""}${esc(member(k.st.by).name)} · ${esc(tickWhen(k.st.at))}${k.st.note ? " · " + esc(k.st.note) : ""}</span>`;
     return k.task && k.task.done ? `<span class="tkby" title="Tick hoàn thành">✓ ${esc(member(k.task.by).name)} · ${esc(tickWhen(k.task.at))}</span>` : "";
   };
-  const canMove = () => !!tickProxy() && S.ticksOk !== false;
+  // Tick và chuyển cột chỉ đi qua trạm Apps Script, không bao giờ ghi lên GitHub bằng token.
+  const canMove = () => !!tickProxy();
+  const NO_STATION = "Chưa kết nối được trạm lưu trạng thái (lỗi mạng hoặc trạm đang bận). Thử lại sau vài giây; nếu vẫn lỗi thì báo Ben.";
+  async function ensureTicks() { if (S.ticksOk !== true) await loadTicks(); return S.ticksOk === true; }
   function moveSel(t, cur) {
     if (!canMove()) return cur ? `<span class="status st-${esc(t.status)}"><span class="sdot"></span>${STATUS_LABEL[t.status]}</span>` : "";
     const opts = (cur ? STATUSES : STATUSES.filter(([s]) => s !== t.status)).map(([s, l]) => `<option value="${s}" ${cur && s === t.status ? "selected" : ""}>${l}</option>`).join("");
@@ -232,7 +247,8 @@
   }
 
   function toggleTick(key, want) {
-    if (!tickProxy() || S.ticksOk === false) return toast("Chưa kết nối được trạm lưu tick. Thử tải lại trang, hoặc báo Ben.", 5000);
+    if (!tickProxy()) return toast("Web chưa cấu hình trạm lưu tick (assistant.proxy trong data/team.json).", 5000);
+    if (S.ticksOk !== true) return ensureTicks().then((ok) => (ok ? toggleTick(key, want) : toast(NO_STATION, 5000)));
     if (!me()) return tickIdentityForm(() => toggleTick(key, want));
     if (key.indexOf("#") < 0) { // tick cả task = chuyển trạng thái sang Xong; bỏ tick = về trạng thái trước đó
       const e = S.stat[key], raw = S.raw.find((x) => x.id === key);
@@ -265,7 +281,8 @@
 
   // Chuyển task sang cột khác (Đang làm, Chờ duyệt, ...) ngay trên web; lưu ở trạm cùng chỗ với tick.
   function setStatus(id, status, note) {
-    if (!canMove()) return toast("Chưa kết nối được trạm lưu trạng thái. Thử tải lại trang, hoặc báo Ben.", 5000);
+    if (!tickProxy()) return toast("Web chưa cấu hình trạm lưu trạng thái (assistant.proxy trong data/team.json).", 5000);
+    if (S.ticksOk !== true) return ensureTicks().then((ok) => (ok ? setStatus(id, status, note) : (toast(NO_STATION, 5000), refresh())));
     if (!me()) return tickIdentityForm(() => setStatus(id, status, note));
     const raw = S.raw.find((x) => x.id === id), shown = S.tasks.find((x) => x.id === id);
     if (!raw || !shown || shown.status === status) return refresh();
@@ -481,7 +498,7 @@
         if (!t || t.status === st) return;
         if (canMove()) setStatus(id, st);
         else if (token()) saveTask({ ...t, status: st, progress: st === "done" ? 100 : t.progress }, `${id}: ${STATUS_LABEL[t.status]} → ${STATUS_LABEL[st]}`);
-        else toast("Chưa kết nối được trạm lưu trạng thái. Thử tải lại trang.", 4000);
+        else toast("Web chưa cấu hình trạm lưu trạng thái.", 4000);
       });
     });
   }
@@ -640,7 +657,7 @@
     };
     if (!isNew) syncTickBox();
     $("#modalBox").querySelectorAll("input[data-ci]").forEach((box) => box.addEventListener("change", () => {
-      if (tickProxy() && S.ticksOk !== false) { box.checked = !box.checked; return toggleTick(`${t.id}#${box.dataset.ci}`, !box.checked); }
+      if (tickProxy()) { box.checked = !box.checked; return toggleTick(`${t.id}#${box.dataset.ci}`, !box.checked); }
       cl[+box.dataset.ci].done = box.checked;
       const n = cl.filter((c) => c.done).length;
       const pf = $("#taskForm [name=progress]");
