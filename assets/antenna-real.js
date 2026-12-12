@@ -231,7 +231,7 @@ async function draw() {
   ${howCard()}`;
   wire(res, s, cur);
   // nạp động: three.js chỉ tải khi mở mục này (và test node import file này không cần three)
-  if (res) import("./antenna-3d.js?v=20261212").then((m) => m.mountAntenna3D(document.getElementById("real3d"), { kind: R.kind, element: R.kind === "element" ? res : repr.element, array: R.kind === "array" ? res : repr.array }))
+  if (res) import("./antenna-3d.js?v=20261212a3d").then((m) => m.mountAntenna3D(document.getElementById("real3d"), { kind: R.kind, element: R.kind === "element" ? res : repr.element, array: R.kind === "array" ? res : repr.array }))
     .catch((e) => { const c = document.getElementById("real3d"); if (c) c.innerHTML = `<h2>Mô hình 3D</h2><div class="empty">Không dựng được 3D: ${esc(e.message)}</div>`; });
 }
 const key = (e) => (e._draft ? "draft:" : "") + e.id;

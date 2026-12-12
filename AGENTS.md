@@ -15,10 +15,10 @@ Web tự cập nhật sau ~1 phút.
 
 ## Trạng thái đổi trên web (có thể MỚI HƠN file trong repo)
 
-Trên web, thành viên tự chuyển task giữa các cột Kanban (kéo thả hoặc ô "Chuyển sang…"), tick xong cả task hoặc từng bước checklist, **không cần token GitHub và không qua AI**. Những thay đổi này lưu ở trạm Apps Script (cùng chỗ với tick, không cần mã), web phủ lên `tasks.json` khi hiển thị, nên **web có thể đang cho thấy trạng thái mới hơn `data/tasks.json`**. Hai nơi được hợp nhất như sau:
+Trên web, thành viên tự chuyển task giữa các cột Kanban (kéo thả hoặc ô "Chuyển sang…"), tick xong cả task hoặc từng bước checklist, sửa tiến độ/hạn/tiêu đề/mô tả/checklist, tạo và xoá task, ghi nhật ký và lưu hỏi–đáp, **không cần token GitHub và không qua AI**. Những thay đổi này lưu ở trạm Apps Script (cùng chỗ với tick, không cần mã), web phủ lên `tasks.json` khi hiển thị, nên **web có thể đang cho thấy trạng thái mới hơn `data/tasks.json`**. Hai nơi được hợp nhất như sau:
 
-- `scripts/pull_web_state.py` kéo trạng thái web về `tasks.json` + `log.json` (đã có lịch tự chạy mỗi 3 giờ ở `.github/workflows/sync-web-state.yml`). Luôn chạy nó sau `git pull` và trước khi sửa `status`/`progress`/`checklist` của task nào đó, kẻo bạn ghi đè lên thay đổi mới trên web.
-- Mỗi thay đổi trên web nhớ `base` = trạng thái trong repo lúc đó. Nếu bạn commit một trạng thái **khác** `base` thì bản của bạn thắng và thay đổi web cũ bị bỏ qua; nếu bạn commit trạng thái giống web thì hai bên đã khớp.
+- `scripts/pull_web_state.py` kéo trạng thái web về `tasks.json` + `log.json` + `qa.json` (đã có lịch tự chạy mỗi 3 giờ ở `.github/workflows/sync-web-state.yml`). Luôn chạy nó sau `git pull` và trước khi sửa `status`/`progress`/`checklist` của task nào đó, kẻo bạn ghi đè lên thay đổi mới trên web.
+- Mỗi thay đổi trên web (trạng thái và từng trường sửa như `progress`, `due`) nhớ `base` = giá trị trong repo lúc đó. Nếu bạn commit một trạng thái **khác** `base` thì bản của bạn thắng và thay đổi web cũ bị bỏ qua; nếu bạn commit trạng thái giống web thì hai bên đã khớp.
 - Chuyển sang `blocked` trên web bắt buộc ghi lý do; nó được ghi vào `log.json` khi hợp nhất.
 - Muốn mở lại một task đã tick/chuyển trên web mà bản web vẫn hiện cũ thì chạy `pull_web_state.py` trước rồi mới sửa `status`.
 - Không có cơ chế "chờ Ben duyệt" nào ngoài cột Chờ duyệt: ai trong nhóm cũng chuyển được mọi cột, kể cả Xong. Ghi tên người đổi và giờ trên thẻ và trong Nhật ký.
@@ -120,7 +120,7 @@ Mục con thứ hai trong tab Anten (`#antenna?real`): kết quả HFSS thật c
 
 Chatbot riêng của nhóm, chạy bằng Gemini gói miễn phí qua trạm Google Apps Script của nhóm (`proxy/gemini-proxy.gs`, URL ở `data/team.json` → `assistant.proxy`). Khoá Gemini chỉ nằm trong trạm, không bao giờ ghi vào repo; không ai cần nhập khoá. Nó đã đọc task, nhật ký, `antenna.json`, report v7, `ref/README.md`, `AGENTS.md`, `HUONG_DAN.md`, `data/qa.json`.
 - Khi người dùng gõ `/hoi <câu hỏi>` hoặc nhờ "hỏi trợ lý", làm theo `.agent/workflows/hoi.md`.
-- Trợ lý có thể đề xuất cập nhật task/nhật ký; chỉ commit khi bấm **Áp dụng** trên web (cần token GitHub: nút "Chỉ xem / Kết nối GitHub" ở góc dưới thanh bên).
+- Trợ lý có thể đề xuất cập nhật task/nhật ký; chỉ lưu khi bấm **Áp dụng** trên web (lưu qua trạm, không cần token).
 - Hỏi–đáp đã lưu: `data/qa.json` (mảng, mới nhất ở đầu): `{ "date": "2026-12-10", "member": "tv2", "from": "web|agent", "q": "…", "a": "…", "model": "claude-opus-5-5" }`. Agent được thêm mục vào đây khi người dùng muốn lưu một câu trả lời; không sửa câu trả lời cũ.
 
 ## Prompt mẫu cho người dùng
