@@ -93,11 +93,10 @@ Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào 
 
 ## E. Sửa trực tiếp trên web (không cần Antigravity)
 
-Bấm nút **Chỉ xem** ở góc dưới thanh bên trái (trên điện thoại ở góc trên bên phải) → tạo fine-grained token tại https://github.com/settings/personal-access-tokens/new
-(Resource owner: **BenBen-tech2006**, chỉ chọn repo `aislebeam-tracker`, Permissions → Contents: *Read and write*) → dán vào, chọn tên mình.
-Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhật ký. Mỗi thao tác là 1 commit.
+Mở web, bấm nút ở góc dưới thanh bên trái (trên điện thoại ở góc trên bên phải) → chọn tên mình. **Không cần token GitHub.**
+Sau đó kéo thả Kanban, tick, mở task để sửa tiến độ/hạn/tiêu đề/mô tả, tạo task mới (+ Task), xoá task, bấm **+ Cập nhật** để ghi nhật ký. Mọi thay đổi lưu ở trạm của nhóm (Apps Script), cả nhóm thấy ngay; mỗi 3 giờ workflow `sync-web-state` ghi chúng vào repo thành commit.
 
-**Token chỉ cần cho việc sửa nội dung** (tạo/sửa/xoá task, ghi nhật ký bằng nút + Cập nhật). **Tick và chuyển cột Kanban không dùng token**, dù có hay không có token. Gặp lỗi `GitHub 403 ... personal access token` nghĩa là token chưa có quyền ghi: tạo lại với Repository access chọn đúng repo `aislebeam-tracker` và Contents: *Read and write* (web sẽ nhắc cách sửa).
+Token GitHub (tuỳ chọn, dán cùng chỗ chọn tên) giờ chỉ cần cho nút **Lưu lên web** ở mục Anten thiết kế thực tế (đẩy ảnh + result.json), hoặc dùng `tools/hfss/upload_aedt.py` thay thế. Gặp lỗi `GitHub 403 ... personal access token` ở đó nghĩa là token chưa có quyền ghi: tạo lại tại https://github.com/settings/personal-access-tokens/new với Resource owner **BenBen-tech2006**, chỉ repo `aislebeam-tracker`, Contents: *Read and write*.
 
 ### Tick hoàn thành (không cần token, không cần agent)
 
@@ -109,7 +108,7 @@ Kéo thẻ sang cột khác, hoặc (nhất là trên điện thoại) bấm ô 
 
 ## F. Hỏi Trợ lý dự án (tab 🤖 Trợ lý)
 
-Trợ lý đã đọc toàn bộ task, nhật ký, tab Anten, report v7 và hướng dẫn trong repo, nên hỏi số liệu hay cách làm của dự án đều được. Nhờ cập nhật tiến độ thì nó đề xuất, bấm **Áp dụng** mới lưu (cần token GitHub ở ⚙︎ góc trên, như mục E).
+Trợ lý đã đọc toàn bộ task, nhật ký, tab Anten, report v7 và hướng dẫn trong repo, nên hỏi số liệu hay cách làm của dự án đều được. Nhờ cập nhật tiến độ thì nó đề xuất, bấm **Áp dụng** mới lưu (không cần token, như mục E).
 
 - **Không cần khoá, không tốn tiền:** trợ lý chạy bằng Gemini gói miễn phí qua khoá chung của nhóm (Ben giữ). Mở tab, hỏi là được.
 - **Antigravity:** gõ `/hoi <câu hỏi>`, agent tự mở web, hỏi, đọc câu trả lời rồi làm tiếp.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hợp nhất trạng thái đổi trên web (tick, chuyển cột Kanban) vào data/tasks.json + data/log.json.
+"""Hợp nhất thay đổi trên web (tick, chuyển cột, sửa task/tiến độ, nhật ký, hỏi–đáp) vào data/*.json.
 
 Web lưu thay đổi ở trạm Apps Script (đọc công khai, không cần mã). File này lấy chúng về và ghi vào repo
 để AI agent và lịch sử git luôn thấy trạng thái mới nhất.
@@ -12,7 +12,10 @@ Quy tắc hợp nhất (giống phần phủ trên web, assets/app.js > overlay)
 - Mục trạng thái web có `base` = trạng thái trong tasks.json lúc người dùng đổi. Chỉ áp dụng khi tasks.json
   vẫn đang ở `base` (hoặc đã bằng trạng thái đích). Nếu ai đó đã commit một trạng thái KHÁC `base` thì bản trong
   repo thắng và mục web bị bỏ qua (cũ).
+- Sửa task (edits): mỗi trường có `base` = giá trị trong tasks.json lúc sửa; chỉ áp dụng khi tasks.json vẫn còn
+  giá trị đó (cùng quy tắc với trạng thái). Task mới (create) được thêm nếu chưa có id; xoá (deleted) thì bỏ task.
 - Tick bước checklist (T-015#3) được áp dụng thẳng.
+- Nhật ký và hỏi–đáp ghi trên web được thêm nếu repo chưa có (so date+member+task+text / date+q).
 - Chạy lại nhiều lần không sinh thay đổi thừa.
 """
 import argparse, json, sys, urllib.request, datetime as dt
@@ -34,13 +37,51 @@ def fetch(url):
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode("utf-8"))
 
-def merge(tasks, log, state):
+FIELDS = ("title", "description", "owner", "priority", "due", "progress", "tags", "depends_on", "checklist")
+FLABEL = {"title": "tiêu đề", "description": "mô tả", "owner": "người phụ trách", "priority": "ưu tiên", "due": "hạn",
+          "progress": "tiến độ", "tags": "tags", "depends_on": "phụ thuộc", "checklist": "checklist"}
+
+def merge(tasks, log, state, qa=None):
     by_id = {t["id"]: t for t in tasks}
     status, ticks = state.get("status", {}), state.get("ticks", {})
     changes, notes = [], {}
 
     def add_log(tid, member, date, text):
         notes.setdefault(tid, []).append((member, date, text))
+
+    for tid, e in sorted((state.get("edits") or {}).items()):
+        t, f, base = by_id.get(tid), e.get("fields") or {}, e.get("base") or {}
+        when = vn_date(e.get("at", ""))
+        if e.get("deleted"):
+            if t:
+                tasks.remove(t); del by_id[tid]
+                add_log("", e.get("by"), when, f"Xoá task {tid} \"{t.get('title', '')}\" (trên web)")
+                changes.append(f"{tid}: xoá")
+            continue
+        if not t:
+            if not e.get("create") or not f.get("title"):
+                continue
+            t = {"id": tid, "title": "", "description": "", "owner": e.get("by"), "status": e.get("status") or "todo",
+                 "priority": "medium", "due": "", "progress": 0, "tags": [], "depends_on": []}
+            t.update({k: v for k, v in f.items() if k in FIELDS})
+            t["updated"] = when
+            tasks.append(t); by_id[tid] = t
+            add_log(tid, e.get("by"), when, f"Tạo task \"{t['title']}\" (trên web)")
+            changes.append(f"{tid}: tạo mới")
+            continue
+        done = []
+        for k, v in f.items():
+            if k not in FIELDS or t.get(k) == v:
+                continue
+            if not e.get("create") and (k not in base or t.get(k) != base[k]):
+                continue  # repo đã đổi trường này sang giá trị khác: bản repo thắng
+            old = t.get(k)
+            t[k] = v
+            done.append(f"tiến độ {old or 0}% → {v}%" if k == "progress" else FLABEL[k])
+        if done:
+            t["updated"] = when
+            add_log(tid, e.get("by"), when, "Sửa " + ", ".join(done) + " (trên web)")
+            changes.append(f"{tid}: " + ", ".join(done))
 
     for tid, e in status.items():
         t = by_id.get(tid)
@@ -83,10 +124,30 @@ def merge(tasks, log, state):
             add_log(tid, e.get("by"), t["updated"], "Tick hoàn thành (đổi trên web)")
             changes.append(f"{tid}: ✓ xong")
 
-    members = {m for m in (x[0] for v in notes.values() for x in v) if m}
+    key = lambda l: (l.get("date"), l.get("member"), l.get("task") or "", str(l.get("text", "")).strip())
+    have = {key(l) for l in log}
+    for l in sorted(state.get("logs") or [], key=lambda x: x.get("id", "")):
+        e = {"date": l.get("date"), "member": l.get("member"), "task": l.get("task") or "", "text": str(l.get("text", "")).strip()}
+        if e["text"] and key(e) not in have:
+            notes.setdefault("\0web", []).append(e); have.add(key(e))
+            changes.append(f"nhật ký: {e['member']} {e['date']}")
+    if qa is not None:
+        qhave = {(x.get("date"), x.get("q")) for x in qa}
+        for x in sorted(state.get("qa") or [], key=lambda x: x.get("id", "")):
+            if (x.get("date"), x.get("q")) not in qhave:
+                qa.insert(0, {k: x.get(k, "") for k in ("date", "member", "from", "q", "a", "model")})
+                qhave.add((x.get("date"), x.get("q")))
+                changes.append(f"hỏi–đáp: {x.get('q', '')[:40]}")
+
+    members = set()
     for tid, items in notes.items():
-        for member, date, text in items:
-            log.insert(0, {"date": date, "member": member, "task": tid, "text": text})
+        for it in items:
+            if tid == "\0web":
+                log.insert(0, it); members.add(it["member"])
+            else:
+                member, date, text = it
+                log.insert(0, {"date": date, "member": member, "task": tid, "text": text}); members.add(member)
+    members.discard(None); members.discard("")
     return changes, members
 
 def main():
@@ -102,9 +163,12 @@ def main():
     if not state.get("ok"):
         sys.exit("Trạm trả lỗi: " + json.dumps(state, ensure_ascii=False)[:300])
     tp, lp = ROOT / "data/tasks.json", ROOT / "data/log.json"
+    qp = ROOT / "data/qa.json"
     tasks, log = json.loads(tp.read_text(encoding="utf-8")), json.loads(lp.read_text(encoding="utf-8"))
+    qa = json.loads(qp.read_text(encoding="utf-8")) if qp.exists() else []
+    qa_n = len(qa)
     member_ids = {m["id"] for m in team["members"]}
-    changes, members = merge(tasks, log, state)
+    changes, members = merge(tasks, log, state, qa)
     if members - member_ids:
         sys.exit(f"Trạm có người lạ {sorted(members - member_ids)}, dừng để khỏi làm hỏng log.")
     if not changes:
@@ -113,6 +177,8 @@ def main():
     if not a.dry_run:
         tp.write_text(json.dumps(tasks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         lp.write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if len(qa) != qa_n:
+            qp.write_text(json.dumps(qa[:200], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Đã ghi {len(changes)} thay đổi. Chạy tiếp: python scripts/validate.py")
 
 if __name__ == "__main__":
