@@ -6,6 +6,7 @@
  "member": "tv2",
  "date": "2026-12-12",
  "sample": false,
+ "geometry": "data/antenna/real/dpt-20261212-h-slot-crossed-dipole-3-8-ghz/geometry.json",
  "source": {
   "tool": "HFSS",
   "aedt": "",

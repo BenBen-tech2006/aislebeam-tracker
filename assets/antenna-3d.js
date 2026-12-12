@@ -36,7 +36,152 @@ const DEF = {
   array: { nx: 8, ny: 2, dx: 37.5, dy: 42, ground_x: 320, ground_y: 110 },
 };
 
-const V = { kind: "element", explode: 0, dims: true, hide: {}, view: null, design: null };
+const V = { kind: "element", explode: 0, dims: true, airbox: false, hide: {}, view: null, design: null, geomCache: {} };
+
+async function loadGeomFile(url) {
+  if (!url || typeof url !== "string") return null;
+  if (V.geomCache[url]) return V.geomCache[url];
+  try {
+    const g = await (await fetch(`${url}?t=${Date.now()}`)).json();
+    if (g && g.schema === "aislebeam-antenna-geometry/1") { V.geomCache[url] = g; return g; }
+  } catch (_) {}
+  return null;
+}
+
+// Dựng THREE.ShapeGeometry trong mặt phẳng bất kỳ từ mảng điểm 3D + lỗ 3D
+function polyGeo3D(pts, holes) {
+  const p0 = new THREE.Vector3(...pts[0]);
+  const u = new THREE.Vector3(...pts[1]).sub(p0).normalize();
+  const n = new THREE.Vector3();
+  for (let i = 2; i < pts.length; i++) {
+    const w = new THREE.Vector3(...pts[i]).sub(p0);
+    n.crossVectors(u, w);
+    if (n.lengthSq() > 1e-10) break;
+  }
+  n.normalize();
+  const v = new THREE.Vector3().crossVectors(n, u).normalize();
+  const proj = (p) => { const d = new THREE.Vector3(...p).sub(p0); return [d.dot(u), d.dot(v)]; };
+  const s = new THREE.Shape();
+  const p2 = pts.map(proj);
+  s.moveTo(p2[0][0], p2[0][1]);
+  for (let i = 1; i < p2.length; i++) s.lineTo(p2[i][0], p2[i][1]);
+  s.closePath();
+  if (holes && holes.length) {
+    for (const h of holes) {
+      const h2 = h.map(proj), hp = new THREE.Path();
+      hp.moveTo(h2[0][0], h2[0][1]);
+      for (let i = 1; i < h2.length; i++) hp.lineTo(h2[i][0], h2[i][1]);
+      hp.closePath();
+      s.holes.push(hp);
+    }
+  }
+  const geo = new THREE.ShapeGeometry(s);
+  const m = new THREE.Matrix4().makeBasis(u, v, n).setPosition(p0);
+  geo.applyMatrix4(m);
+  return geo;
+}
+
+function buildExactScene(geom, st) {
+  const M = {
+    copper: new THREE.MeshStandardMaterial({ color: tok("scene-copper"), metalness: 0.9, roughness: 0.3, side: THREE.DoubleSide }),
+    ground: new THREE.MeshStandardMaterial({ color: tok("scene-ground"), metalness: 0.65, roughness: 0.4, side: THREE.DoubleSide }),
+    sub: new THREE.MeshStandardMaterial({ color: tok("scene-substrate"), transparent: true, opacity: 0.55, depthWrite: false, roughness: 0.6 }),
+    feed: new THREE.MeshStandardMaterial({ color: tok("scene-feed"), metalness: 0.75, roughness: 0.35, side: THREE.DoubleSide }),
+    port: new THREE.MeshStandardMaterial({ color: tok("scene-probe"), metalness: 0.25, roughness: 0.45, side: THREE.DoubleSide }),
+    air: new THREE.LineBasicMaterial({ color: tok("scene-rack-edge"), transparent: true, opacity: 0.45 }),
+  };
+  const root = new THREE.Group();
+  const L = Object.fromEntries(LAYERS.map((l) => [l.id, new THREE.Group()]));
+  const airGroup = new THREE.Group();
+  Object.values(L).forEach((x) => root.add(x));
+  root.add(airGroup);
+
+  for (const p of geom.parts) {
+    if (p.role === "airbox") {
+      if (p.kind === "box") {
+        const [ox, oy, oz] = p.origin, [sx, sy, sz] = p.size;
+        const wf = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sx, sy, sz)), M.air);
+        wf.position.set(ox + sx / 2, oy + sy / 2, oz + sz / 2);
+        airGroup.add(wf);
+      }
+      continue;
+    }
+    const nl = p.name.toLowerCase();
+    let layer = "radiator", mat = M.copper;
+    if (p.role === "substrate") { layer = "substrate"; mat = M.sub; }
+    else if (p.role === "port") { layer = "feed"; mat = M.port; }
+    else if (nl.startsWith("ground_")) { layer = "ground"; mat = M.ground; }
+    else if (nl.startsWith("feed") || nl.startsWith("gamma")) { layer = "feed"; mat = M.feed; }
+
+    let mesh = null;
+    if (p.kind === "box") {
+      const [ox, oy, oz] = p.origin, [sx, sy, sz] = p.size;
+      if (p.holes && p.holes.length) {
+        const s = new THREE.Shape();
+        s.moveTo(ox, oy); s.lineTo(ox + sx, oy); s.lineTo(ox + sx, oy + sy); s.lineTo(ox, oy + sy); s.closePath();
+        for (const h of p.holes) {
+          if (h.kind === "cylinder") {
+            const hp = new THREE.Path();
+            hp.absarc(h.cx, h.cy, h.radius, 0, Math.PI * 2, true);
+            s.holes.push(hp);
+          }
+        }
+        const geo = new THREE.ExtrudeGeometry(s, { depth: sz, bevelEnabled: false, curveSegments: 24 });
+        mesh = new THREE.Mesh(geo, mat);
+        mesh.position.z = oz;
+      } else {
+        mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+        mesh.position.set(ox + sx / 2, oy + sy / 2, oz + sz / 2);
+      }
+    } else if (p.kind === "cylinder") {
+      const [cx, cy, cz] = p.center;
+      const geo = new THREE.CylinderGeometry(p.radius, p.radius, p.height, 24);
+      if ((p.axis || "Z") === "Z") geo.rotateX(Math.PI / 2);
+      mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(cx, cy, cz + p.height / 2);
+    } else if (p.kind === "polygon") {
+      mesh = new THREE.Mesh(polyGeo3D(p.points, p.holes), mat);
+    }
+    if (mesh) L[layer].add(mesh);
+  }
+
+  const [bmin, bmax] = [geom.bbox.min, geom.bbox.max];
+  const dx = bmax[0] - bmin[0], dy = bmax[1] - bmin[1], dz = bmax[2] - bmin[2];
+  const D = st.dims;
+  D.items.forEach((d) => d.el.remove()); D.items = [];
+  dimLine(L.ground, [bmin[0], bmin[1] - 5, 0], [bmax[0], bmin[1] - 5, 0], [0, 1.8, 0], mm(dx), D);
+  dimLine(L.ground, [bmax[0] + 5, bmin[1], 0], [bmax[0] + 5, bmax[1], 0], [1.8, 0, 0], mm(dy), D);
+  dimLine(L.feed, [bmin[0] - 5, bmax[1], bmin[2]], [bmin[0] - 5, bmax[1], bmax[2]], [1.8, 0, 0], `z ${mm(dz)}`, D);
+  return { root, L, airGroup, size: Math.max(dx, dy, dz), H: dz, center: [(bmin[0] + bmax[0]) / 2, (bmin[1] + bmax[1]) / 2, (bmin[2] + bmax[2]) / 2] };
+}
+
+function exactPartDimText(p) {
+  if (p.kind === "box") return `${mm(p.size[0])} × ${mm(p.size[1])} × ${mm(p.size[2])} (z=${mm(p.origin[2])})${p.holes ? `, ${p.holes.length} lỗ` : ""}`;
+  if (p.kind === "cylinder") return `Ø ${mm(2 * p.radius)} × ${mm(p.height)} tại (${+p.center[0].toFixed(2)}, ${+p.center[1].toFixed(2)}, ${+p.center[2].toFixed(2)})`;
+  const xs = p.points.map((q) => q[0]), ys = p.points.map((q) => q[1]), zs = p.points.map((q) => q[2]);
+  const dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys), dz = Math.max(...zs) - Math.min(...zs);
+  return `${mm(dx)} × ${mm(dy)}${dz > 0.01 ? ` × ${mm(dz)}` : ` (z=${mm(zs[0])})`}${p.holes ? `, ${p.holes.length} lỗ` : ""}`;
+}
+
+function exactCardHtml(kind, geom, res) {
+  const [bmin, bmax] = [geom.bbox.min, geom.bbox.max];
+  const bboxTxt = `${mm(bmax[0] - bmin[0])} × ${mm(bmax[1] - bmin[1])} × ${mm(bmax[2] - bmin[2])}`;
+  const hasAir = geom.parts.some((p) => p.role === "airbox");
+  const rows = geom.parts.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.material)}</td><td>${esc(exactPartDimText(p))}</td></tr>`).join("");
+  return `<div class="a3-head"><h2>Mô hình 3D</h2>
+      <div class="seg" role="tablist" aria-label="Xem 3D">${[["element", "Đơn phần tử"], ["array", "Mảng 2×8"]].map(([k, l]) => `<button role="tab" data-a3kind="${k}" class="${kind === k ? "on" : ""}" aria-selected="${kind === k}">${l}</button>`).join("")}</div></div>
+    <div class="a3-src"><span class="pill ok">Hình học thật từ HFSS</span><span class="hint">Nguồn: ${esc(geom.source)} · ${esc(geom.design)} (${geom.parts.length} phần, đơn vị ${esc(geom.units)})${res ? ` · "${esc(res.title)}"` : ""}</span></div>
+    <div class="a3-stage"><div class="a3-canvas" role="img" aria-label="Mô hình 3D HFSS ${esc(geom.design)}"></div><div class="a3-labels" aria-hidden="true"></div>
+      <div class="a3-views" role="group" aria-label="Góc nhìn">${[["iso", "3D"], ["top", "Trên"], ["side", "Ngang"]].map(([k, l]) => `<button type="button" data-a3view="${k}">${l}</button>`).join("")}</div></div>
+    <div class="a3-tools">
+      <div class="a3-layers" role="group" aria-label="Lớp hiển thị">${LAYERS.map((l) => `<button type="button" class="a3-chip" data-a3layer="${l.id}" aria-pressed="${!V.hide[l.id]}"><i style="background:var(--ab-${l.color})"></i>${esc(typeof LAYER_NAME[l.id] === "string" ? LAYER_NAME[l.id] : LAYER_NAME[l.id].crossed_dipole)}</button>`).join("")}</div>
+      <label class="a3-explode">Tách lớp <input type="range" min="0" max="1" step="0.01" value="${V.explode}" aria-label="Tách lớp"></label>
+      <button type="button" class="a3-chip a3-dimbtn" aria-pressed="${V.dims}">Kích thước</button>
+      ${hasAir ? `<label class="a3-explode"><input type="checkbox" class="a3-airbox" ${V.airbox ? "checked" : ""}> Hiện hộp bức xạ (khung dây)</label>` : ""}
+    </div>
+    <details class="a3-table"><summary>Bảng phần tử &amp; kích thước (BBox: ${esc(bboxTxt)})</summary><div style="overflow-x:auto"><table class="spec a3-kv"><thead><tr><th>Phần</th><th>Vật liệu</th><th>Kích thước (mm)</th></tr></thead><tbody>${rows}</tbody></table></div></details>
+    <p class="hint">Kéo để xoay, cuộn để zoom, chuột phải để dịch. Nguồn: ${esc(geom.source)} · ${esc(geom.design)}.</p>`;
+}
 
 // ---------------------------------------------------------------- hình học + nguồn gốc từng số
 const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
@@ -257,8 +402,11 @@ export async function mountAntenna3D(card, src) {
   if (!card) return;
   await designDefaults();
   if (src.kind) V.kind = src.kind;
-  const kind = V.kind, g = geometry(kind, src);
-  card.innerHTML = cardHtml(kind, g);
+  const kind = V.kind;
+  const own = kind === "array" ? src.array : src.element;
+  const exactGeom = own && typeof own.geometry === "string" ? await loadGeomFile(own.geometry) : null;
+  const g = exactGeom ? null : geometry(kind, src);
+  card.innerHTML = exactGeom ? exactCardHtml(kind, exactGeom, own) : cardHtml(kind, g);
   const host = card.querySelector(".a3-canvas"), lab = card.querySelector(".a3-labels");
   const hH = () => host.clientHeight || 360;
   const W = host.clientWidth || 600;
@@ -269,10 +417,11 @@ export async function mountAntenna3D(card, src) {
   scene.add(new THREE.HemisphereLight(tok("scene-sky"), tok("scene-ground-light"), 1.7));
   const dl = new THREE.DirectionalLight(tok("scene-sky"), 1.5); dl.position.set(200, -300, 500); scene.add(dl);
   const st = { dims: { host: lab, items: [], mat: new THREE.LineBasicMaterial({ color: tok("scene-dim"), depthTest: false, transparent: true }) } };
-  const S = buildScene(kind, g, st); scene.add(S.root);
+  const S = exactGeom ? buildExactScene(exactGeom, st) : buildScene(kind, g, st); scene.add(S.root);
   const E = Math.max(14, S.H * 1.2) * (kind === "array" ? 1.3 : 1);
   const OFF = { ground: -0.5, feed: 0, substrate: 0.7, radiator: 1.4 };
-  const midZ = () => S.H / 2 + ((OFF.radiator + OFF.ground) / 2) * E * V.explode; // giữ khối ở giữa khung khi tách lớp
+  const baseZ = S.center ? S.center[2] : S.H / 2;
+  const midZ = () => baseZ + ((OFF.radiator + OFF.ground) / 2) * E * V.explode; // giữ khối ở giữa khung khi tách lớp
   let lastMid = null;
 
   let pending = false;
@@ -292,6 +441,7 @@ export async function mountAntenna3D(card, src) {
   const req = () => { if (!pending) { pending = true; requestAnimationFrame(draw); } };
   const apply = () => {
     Object.entries(S.L).forEach(([id, grp]) => { grp.visible = !V.hide[id]; grp.position.z = OFF[id] * E * V.explode; });
+    if (S.airGroup) S.airGroup.visible = V.airbox;
     const m = midZ();
     if (lastMid !== null && m !== lastMid) { ctl.target.z += m - lastMid; cam.position.z += m - lastMid; ctl.update(); }
     lastMid = m;
@@ -300,10 +450,11 @@ export async function mountAntenna3D(card, src) {
   const setView = (k) => {
     V.view = k;
     const R = S.size * (kind === "array" ? 0.85 : 1.8) * (host.clientWidth < 500 ? 1.35 : 1), zc = midZ();
-    ctl.target.set(0, 0, zc);
-    if (k === "top") cam.position.set(0, -0.001, zc + R * 1.25);
-    else if (k === "side") cam.position.set(0, -R * 1.25, zc + R * 0.05);
-    else cam.position.set(R * 0.55, -R * 0.85, zc + R * 0.7);
+    const cx = S.center ? S.center[0] : 0, cy = S.center ? S.center[1] : 0;
+    ctl.target.set(cx, cy, zc);
+    if (k === "top") cam.position.set(cx, cy - 0.001, zc + R * 1.25);
+    else if (k === "side") cam.position.set(cx, cy - R * 1.25, zc + R * 0.05);
+    else cam.position.set(cx + R * 0.55, cy - R * 0.85, zc + R * 0.7);
     cam.lookAt(ctl.target); ctl.update(); req();
   };
   ctl.addEventListener("change", req);
@@ -317,6 +468,8 @@ export async function mountAntenna3D(card, src) {
   card.querySelectorAll("[data-a3layer]").forEach((b) => b.addEventListener("click", () => {
     const id = b.dataset.a3layer; V.hide[id] = !V.hide[id]; b.setAttribute("aria-pressed", !V.hide[id]); apply();
   }));
-  card.querySelector(".a3-explode input").addEventListener("input", (ev) => { V.explode = +ev.target.value; apply(); });
+  card.querySelector(".a3-explode input[type=range]").addEventListener("input", (ev) => { V.explode = +ev.target.value; apply(); });
+  const airCb = card.querySelector(".a3-airbox");
+  if (airCb) airCb.addEventListener("change", (ev) => { V.airbox = ev.target.checked; apply(); });
   card.querySelector(".a3-dimbtn").addEventListener("click", (ev) => { V.dims = !V.dims; ev.currentTarget.setAttribute("aria-pressed", V.dims); req(); });
 }

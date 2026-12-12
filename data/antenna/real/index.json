@@ -8,6 +8,7 @@
    "date": "2026-12-12",
    "sample": false,
    "path": "data/antenna/real/dpt-20261212-h-slot-crossed-dipole-3-8-ghz/result.json",
+   "geometry": "data/antenna/real/dpt-20261212-h-slot-crossed-dipole-3-8-ghz/geometry.json",
    "total_pct": 90.7,
    "verdict": "can_chinh"
   },
