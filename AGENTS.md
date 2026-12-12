@@ -113,6 +113,7 @@ Mục con thứ hai trong tab Anten (`#antenna?real`): kết quả HFSS thật c
 - Khi người dùng gõ `/upanten` hoặc nhờ đưa kết quả anten từ file `.aedt` lên web, làm theo `.agent/workflows/upanten.md` (script `tools/hfss/upload_aedt.py`, hướng dẫn `tools/hfss/README.md`).
 - Mỗi kết quả là `data/antenna/real/<id>/result.json` (schema `aislebeam-antenna-result/1`) + ảnh, liệt kê ở `data/antenna/real/index.json` (mới nhất ở đầu). Không sửa tay số trong `metrics`; chỉ lấy từ HFSS qua script.
 - `spec.json` là spec chấm điểm (mục tiêu, `tol`, trọng số, `hard`, ngưỡng kết luận). Chỉ sửa khi người dùng yêu cầu rõ. Tiêu chí `"assumed": true` là giả định chưa chốt.
+- Mô hình 3D của mục này dựng từ `geometry` trong `result.json` (schema ở `tools/hfss/README.md`); thiếu thì web hiện mô hình minh họa. Chỉ ghi kích thước lấy từ HFSS (Côsin cung cấp).
 - Kết quả `"sample": true` là dữ liệu mẫu giả (sinh bằng `tools/hfss/make_sample.py`), không bao giờ trình bày như kết quả thật.
 
 ## Trợ lý dự án trên web (tab 🤖 Trợ lý)
