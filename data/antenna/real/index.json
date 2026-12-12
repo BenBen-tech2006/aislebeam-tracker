@@ -1,6 +1,17 @@
 {
  "results": [
   {
+   "id": "dpt-20261212-h-slot-crossed-dipole-3-8-ghz",
+   "kind": "element",
+   "title": "H-Slot Crossed Dipole 3.8 GHz",
+   "member": "tv2",
+   "date": "2026-12-12",
+   "sample": false,
+   "path": "data/antenna/real/dpt-20261212-h-slot-crossed-dipole-3-8-ghz/result.json",
+   "total_pct": 90.7,
+   "verdict": "can_chinh"
+  },
+  {
    "id": "mau-gia-mang-2x8",
    "kind": "array",
    "title": "MẪU GIẢ – mảng 2×8",
