@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-11",
+    "member": "ben",
+    "task": "T-014",
+    "text": "Chuyển Cần làm → Xong (đổi trên web)"
+  },
+  {
+    "date": "2026-12-11",
+    "member": "ben",
+    "task": "T-001",
+    "text": "Chuyển Đang làm → Xong (đổi trên web)"
+  },
+  {
+    "date": "2026-12-12",
+    "member": "tv2",
+    "task": "T-003",
+    "text": "Chuyển Cần làm → Đang làm (đổi trên web)"
+  },
+  {
+    "date": "2026-12-12",
+    "member": "ben",
+    "task": "T-002",
+    "text": "Chuyển Đang làm → Xong (đổi trên web)"
+  },
+  {
+    "date": "2026-12-11",
+    "member": "ben",
+    "task": "T-005",
+    "text": "Chuyển Cần làm → Đang làm (đổi trên web)"
+  },
+  {
     "date": "2026-12-10",
     "member": "tv3",
     "task": "T-015",

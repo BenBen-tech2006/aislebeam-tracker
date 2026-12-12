@@ -4,38 +4,38 @@
     "title": "Chốt vị trí lắp: 3 nút trên tường đầu dãy kệ (cao 9.5 m, chúc 25°)",
     "description": "Theo v7: 3 nút AisleBeam, mỗi nút thẳng trục 1 lối, phục vụ ~4 lối. Ray tracing: phủ SINR > 10 dB 91% (3 cell trần 85%), SINR 5% 7.6 dB (cell trần 0.2 dB). Cần chốt để mọi phần khác bám theo.",
     "owner": "ben",
-    "status": "doing",
+    "status": "done",
     "priority": "high",
     "due": "2026-12-10",
-    "progress": 60,
+    "progress": 100,
     "tags": [
       "hệ thống",
       "ray tracing"
     ],
     "depends_on": [],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11"
   },
   {
     "id": "T-002",
     "title": "Lấy góp ý của thầy về bản tóm tắt v6",
     "description": "Gửi file AisleBeam5G_tom-tat_WIC2026_v6.pdf, ghi lại góp ý vào nhật ký và tạo task mới nếu cần.",
     "owner": "ben",
-    "status": "doing",
+    "status": "done",
     "priority": "high",
     "due": "2026-12-12",
-    "progress": 30,
+    "progress": 100,
     "tags": [
       "quản lý"
     ],
     "depends_on": [],
-    "updated": "2026-12-08"
+    "updated": "2026-12-12"
   },
   {
     "id": "T-003",
     "title": "Mô phỏng HFSS phần tử: patch treo khe không khí, probe feed, dual-pol ±45°",
     "description": "Băng 3.6–4.0 GHz. Mục tiêu sơ bộ: S11 < −10 dB toàn băng, cách ly giữa 2 port phân cực > 20 dB, gain phần tử ~8 dBi. Xuất S-parameter và pattern để dùng cho mảng.",
     "owner": "tv2",
-    "status": "todo",
+    "status": "doing",
     "priority": "high",
     "due": "2026-12-16",
     "progress": 0,
@@ -44,7 +44,7 @@
       "anten"
     ],
     "depends_on": [],
-    "updated": "2026-12-08"
+    "updated": "2026-12-12"
   },
   {
     "id": "T-004",
@@ -70,7 +70,7 @@
     "title": "Board RF: Butler 8×8 + π-pad + SP8T + MCU đồng bộ gNB",
     "description": "Butler 8×8 trên PCB 1 lớp (12 hybrid 90°, crossover, dịch pha cố định): suy hao ≤ 2 dB, lệch biên ≤ 1 dB, sai pha ≤ 8°. π-pad −1.9 dB (điện trở 0402) trên 4 cổng ra Butler nối cột 1, 2, 7, 8 để taper (phương án B). Switch SP8T 3–4 GHz: suy hao ≤ 1.2 dB, cách ly ≥ 25 dB, chuyển < 1 µs. 8 bộ chia 1:2 + cáp cùng chiều dài (lệch pha ≤ 5°). Firmware STM32 (C): nhận lịch beam qua Ethernet, đổi beam bằng ngắt theo biên slot, sai lệch < 2 µs. Phase shifter 6-bit (v6) đã bỏ.",
     "owner": "ben",
-    "status": "todo",
+    "status": "doing",
     "priority": "high",
     "due": "2026-12-18",
     "progress": 0,
@@ -81,7 +81,7 @@
       "firmware"
     ],
     "depends_on": [],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11"
   },
   {
     "id": "T-006",
@@ -323,16 +323,16 @@
     "title": "Chạy lại ray tracing với pattern taper B",
     "description": "Phương án B làm gain giảm ~1 dB và suy hao mạch 4.5 → ~5.4 dB. Chạy lại kho 60×40×10 m, 3 nút, 30 AGV để cập nhật 91% / 7.6 dB / 11.8 Mbps trong thuyết minh và tab Anten (spec S1–S3). Code: ref/sim/ (sim7.py, sim6.py).",
     "owner": "ben",
-    "status": "todo",
+    "status": "done",
     "priority": "high",
     "due": "2026-12-14",
-    "progress": 0,
+    "progress": 100,
     "tags": [
       "ray tracing",
       "Python"
     ],
     "depends_on": [],
-    "updated": "2026-12-10"
+    "updated": "2026-12-11"
   },
   {
     "id": "T-015",
