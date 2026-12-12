@@ -27,5 +27,11 @@ Sau khi cập nhật `gemini-proxy.gs` cần Deploy → New version như trên.
 
 **Không có mã nhóm (Ben chốt 11/12):** web không hỏi mã, ai có link web đều tick/đổi cột được. Giảm rủi ro người lạ phá: trạm chỉ nhận tên trong `MEMBERS` (ben, tv2, tv3; thêm người mới thì thêm id vào `MEMBERS` rồi Deploy → New version), khoá task và trạng thái phải hợp lệ, ghi chú ≤200 ký tự, khoá `rev` chống ghi đè, trần 1000 lượt ghi/ngày. Khoá Gemini vẫn chỉ ở Script Properties và không thể đọc qua web. Nếu sau này cần siết lại thì thêm kiểm tra `TEAM_CODE` vào `ticksSet_`/`statusSet_`. Script Property `TEAM_CODE` cũ (nếu còn) không còn tác dụng.
 
+### Sửa task, nhật ký, hỏi–đáp (`task_set`, `log_add`, `qa_add`)
+
+Từ 12/12 mọi thao tác ghi trên web đều qua trạm, không dùng token GitHub nữa (trước đó sửa tiến độ/task bằng token bị lỗi 403).
+`task_set`: khoá `ed:T-004` = `{f: các trường đã sửa, b: giá trị trong tasks.json lúc sửa, c: task mới, s: trạng thái task mới, x: xoá, by, at, r}`. Trường sửa được: title, description, owner, priority, due, progress, tags, depends_on, checklist (trạng thái vẫn đi qua `status_set`). Web gộp mọi lần sửa của một task vào một khoá; trường nào repo đã đổi sang giá trị khác `b` thì bản repo thắng.
+`log_add` / `qa_add`: mỗi mục một khoá `lg:<thời gian>` / `qa:<thời gian>`, trạm giữ 150 nhật ký và 25 hỏi–đáp gần nhất (repo có bản sync 3 giờ/lần nên mục cũ xoá được). `ticks_get` trả thêm `edits`, `logs`, `qa`.
+
 **Sau khi sửa `gemini-proxy.gs` phải deploy lại:** Deploy → Manage deployments → ✏️ Edit → Version: *New version* → Deploy (URL giữ nguyên).
 Nếu chưa deploy bản mới, web vẫn chạy bình thường nhưng ô tick báo "Chưa kết nối được trạm lưu tick".
