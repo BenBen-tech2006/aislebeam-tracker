@@ -262,6 +262,9 @@ def build_result(args, spec, metrics, curves, beams_tab, notes, man):
     }
     if beams_tab:
         res["beams"] = beams_tab
+    if getattr(args, "geometry", None):
+        with open(args.geometry, encoding="utf-8") as f:
+            res["geometry"] = json.load(f)
     res["score"] = ab.score(res, spec)
     return res
 
@@ -387,6 +390,7 @@ def main():
     ap.add_argument("--title", help="tên ngắn hiện trên web, vd 'Patch v2 khe 6 mm'")
     ap.add_argument("--member", default="tv2", help="id người upload (mặc định tv2 = Côsin)")
     ap.add_argument("--note", default="", help="ghi chú thêm")
+    ap.add_argument("--geometry", help="file JSON kích thước anten (mm) để web dựng 3D, xem README mục geometry")
     ap.add_argument("--image", action="append", help="ảnh kèm theo: đường_dẫn.png=chú thích (lặp lại được)")
     ap.add_argument("--id", help="id kết quả (mặc định tự sinh)")
     ap.add_argument("--repo", default=REPO, help="thư mục repo aislebeam-tracker")

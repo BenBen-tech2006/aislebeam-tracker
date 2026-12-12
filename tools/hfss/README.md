@@ -95,6 +95,23 @@ các file trên vào một thư mục (tên `beam1.csv … beam8.csv` theo góc 
 }
 ```
 
+## `geometry` (tuỳ chọn): kích thước để web dựng mô hình 3D
+
+Mục "Mô hình 3D" trong Anten thiết kế thực tế đọc `geometry` trong `result.json`. Thiếu trường nào thì web dùng số mặc định và ghi nhãn **minh họa** cạnh số đó; không có `geometry` thì cả mô hình là minh họa (loại anten đoán theo tên, có "dipole" → crossed dipole, còn lại → patch). Thêm bằng `--geometry geom.json` khi chạy `upload_aedt.py`, hoặc sửa tay `result.json` (chỉ ghi số lấy từ HFSS).
+
+```jsonc
+"geometry": {                                      // đơn vị mm, mặt trên ground ở z = 0
+  "type": "crossed_dipole",                        // crossed_dipole | patch
+  "ground":    { "x": 64, "y": 64, "t": 1 },
+  "substrate": { "x": 35, "y": 35, "h": 0.8, "er": 4.4, "name": "FR4" },   // tấm mang phần tử bức xạ
+  "height": 18,                                    // ground → mặt dưới substrate bức xạ
+  "dipole": { "arm_len": 14.5, "arm_w": 7, "r0": 4.3, "slot_len": 4.6, "slot_w": 0.8, "slot_sep": 6 },  // r0: tâm → chân tay; khe H: 2 chân dài slot_len cách nhau slot_sep
+  "patch":  { "x": 33, "y": 33, "probe_offset": 9, "probe_d": 1.3 },      // khi type = patch
+  "feed":   { "balun_w": 9, "board_t": 0.8, "line_w": 1.4, "sma_d": 6.4 },
+  "array":  { "nx": 8, "ny": 2, "dx": 37.5, "dy": 42, "ground_x": 320, "ground_y": 110 }  // chỉ cho kind = array
+}
+```
+
 ## Chấm điểm
 
 Mỗi tiêu chí trong `spec.json`: đạt → 100%; chưa đạt → `100·(1 − lệch/tol)`, tối thiểu 0. Tổng = trung bình có trọng số các tiêu chí

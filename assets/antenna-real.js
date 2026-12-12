@@ -230,6 +230,9 @@ async function draw() {
   ${specCard()}
   ${howCard()}`;
   wire(res, s, cur);
+  // nạp động: three.js chỉ tải khi mở mục này (và test node import file này không cần three)
+  if (res) import("./antenna-3d.js?v=20261212").then((m) => m.mountAntenna3D(document.getElementById("real3d"), { kind: R.kind, element: R.kind === "element" ? res : repr.element, array: R.kind === "array" ? res : repr.array }))
+    .catch((e) => { const c = document.getElementById("real3d"); if (c) c.innerHTML = `<h2>Mô hình 3D</h2><div class="empty">Không dựng được 3D: ${esc(e.message)}</div>`; });
 }
 const key = (e) => (e._draft ? "draft:" : "") + e.id;
 
@@ -291,6 +294,7 @@ function resultView(res, s, entry) {
     </div>
     <ul class="real-why">${s.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
   </div>
+  <div class="card a3-card" id="real3d" style="margin-top:16px"><h2>Mô hình 3D</h2><div class="empty">Đang dựng mô hình 3D…</div></div>
   <div class="card" style="margin-top:16px"><h2>So sánh với spec · ${KIND[res.kind]}</h2>
     <div style="overflow-x:auto"><table class="spec real-tab"><thead><tr><th>Tiêu chí</th><th>Spec</th><th>Kết quả</th><th>% đạt</th><th>Trọng số</th><th>Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>
     <table class="kv real-kv" style="margin-top:10px">${extra.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("")}</table>

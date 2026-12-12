@@ -483,3 +483,23 @@ table.real-tab{min-width:680px}table.real-beams{min-width:760px}
 .tickbox{flex-wrap:wrap}
 .tkby.neutral{background:var(--tint2);color:var(--ab-neutral-ink-2)}
 @media (max-width:760px){.mv{min-height:38px;font-size:14px}}
+/* Mô hình 3D anten thực tế (assets/antenna-3d.js) */
+.a3-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.a3-head h2{margin:0}
+.a3-src{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.a3-src .pill{flex:none}.a3-src .hint{margin:0}
+.pill.a3-demo{background:var(--ab-feedback-warn-bg);color:var(--ab-feedback-warn-ink);font-weight:600}
+.a3-stage{position:relative;height:420px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.a3-canvas{position:absolute;inset:0}.a3-canvas canvas{display:block;touch-action:none}
+.a3-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.a3-dim{position:absolute;left:0;top:0;font-size:12px;font-weight:600;line-height:1.3;color:var(--ab-scene-dim);background:var(--ab-neutral-surface);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:.94}
+.a3-views{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+.a3-views button,.a3-chip{border:1px solid var(--line);background:var(--ab-neutral-surface);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:13px;min-height:32px;cursor:pointer}
+.a3-views button:hover,.a3-chip:hover{border-color:var(--mute)}
+.a3-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px}
+.a3-layers{display:flex;flex-wrap:wrap;gap:6px}
+.a3-chip{display:inline-flex;align-items:center;gap:6px}.a3-chip i{width:10px;height:10px;border-radius:3px;flex:none}
+.a3-chip[aria-pressed="false"]{color:var(--mute);background:var(--tint)}.a3-chip[aria-pressed="false"] i{opacity:.3}
+.a3-explode{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.a3-explode input{width:130px}
+.a3-table{margin-top:10px}.a3-table summary{cursor:pointer;font-size:14px;font-weight:600}
+.a3-kv td:first-child{width:150px}.a3-kv td:last-child{width:70px;text-align:right}
+.a3-src-ok{color:var(--ab-feedback-ok-ink);font-size:12px}.a3-src-demo{color:var(--ab-feedback-warn-ink);font-size:12px}
+@media (max-width:760px){.a3-stage{height:320px}.a3-src{flex-direction:column;gap:4px}.a3-explode{flex:1 1 100%}.a3-explode input{flex:1}.a3-dim{font-size:11px;padding:0 4px}.a3-kv td:first-child{width:110px}}
