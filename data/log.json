@@ -2,6 +2,18 @@
   {
     "date": "2026-12-13",
     "member": "tv2",
+    "task": "T-004",
+    "text": "Chuyển Xong → Đang làm (đổi trên web)"
+  },
+  {
+    "date": "2026-12-13",
+    "member": "tv2",
+    "task": "T-003",
+    "text": "Chuyển Đang làm → Xong (đổi trên web)"
+  },
+  {
+    "date": "2026-12-13",
+    "member": "tv2",
     "task": "T-003",
     "text": "Cập nhật số liệu CSV mới từ work.aedt (SEED_3p8GHz): đạt 98.7% Khả thi (S11 ≤ -13.27 dB, S21 ≤ -29.29 dB, gain 7.46 dBi, XPD 31.5 dB)"
   },
