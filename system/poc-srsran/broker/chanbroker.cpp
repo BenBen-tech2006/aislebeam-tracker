@@ -399,8 +399,12 @@ int main(int argc, char** argv)
                               (unsigned long long)((u.ul_in.base + u.ul_in.size() - ns + k0) / sps), p,
                               (unsigned long long)ul_g);
               }
-              if (p > u.ul_ref * 2) u.ul_ref = p;
-              else if (p > u.ul_ref * 0.5) u.ul_ref = 0.995 * u.ul_ref + 0.005 * p;
+              // Đường bao công suất UL của UE: tăng nhanh nhưng không nhảy thẳng theo 1 khối (một khối đột biến, vd lúc UE vừa
+              // khởi động, từng làm ul_ref kẹt cao hàng chục dB -> UL bị chuẩn hoá quá nhỏ, SNR UL ~ -25 dB), và giảm dần
+              // theo thời gian (~0.5 s mỗi 1/e) nên tự hồi phục sau đột biến.
+              if (u.ul_ref <= 0) u.ul_ref = p;
+              else if (p > u.ul_ref) u.ul_ref += 0.1 * (p - u.ul_ref);
+              else if (p > 1e-4 * u.ul_ref) u.ul_ref *= 0.9995; // bỏ qua khối gần như im lặng (rò, làm tròn)
             }
             u.ul_bytes += n;
           }
