@@ -1,8 +1,9 @@
 // Xem 3D thiết kế anten thực tế (mục "Anten thiết kế thực tế" trong tab Anten).
 // Đơn phần tử ↔ mảng 2×8; xoay / zoom / pan bằng chuột và cảm ứng (OrbitControls); bật tắt và tách lớp
 // (bức xạ, substrate, feed, ground); đường kích thước có nhãn.
-// Hình học lấy từ result.json → "geometry" (xem tools/hfss/README.md). Trường nào thiếu thì dùng mô hình
-// tham số mặc định và gắn nhãn "minh họa". Chỉ đọc dữ liệu, không ghi gì.
+// Hình học lấy từ result.json → "geometry": đường dẫn tới geometry.json xuất từ .aedt (tools/hfss/aedt_geometry.py),
+// hoặc đối tượng kích thước đủ mọi trường (xem tools/hfss/README.md). Không có hoặc thiếu trường thì KHÔNG dựng
+// mô hình giả: hiện chỗ trống "chờ dữ liệu từ HFSS". Chỉ đọc dữ liệu, không ghi gì.
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/three/OrbitControls.js";
 import { tok, esc } from "./chart.js";
@@ -17,26 +18,17 @@ const LAYERS = [
 const LAYER_NAME = { radiator: { crossed_dipole: "Dipole chéo", patch: "Patch" }, substrate: "Substrate", feed: "Feed", ground: "Ground" };
 const TYPE_NAME = { crossed_dipole: "Crossed dipole khe H (±45°)", patch: "Patch treo trên khe khí, probe ±45°" };
 
-// Mô hình tham số mặc định (minh họa). Kích thước chọn cho 3.8 GHz, vừa bước mảng 37.5 mm.
-const DEF = {
-  crossed_dipole: {
-    ground: { x: 64, y: 64, t: 1 },
-    substrate: { x: 35, y: 35, h: 0.8, er: 4.4, name: "FR4" },
-    height: 18,
-    dipole: { arm_len: 14.5, arm_w: 7, r0: 4.3, slot_len: 4.6, slot_w: 0.8, slot_sep: 6 },
-    feed: { balun_w: 9, board_t: 0.8, line_w: 1.4, sma_d: 6.4 },
-  },
-  patch: {
-    ground: { x: 64, y: 64, t: 1 },
-    substrate: { x: 36, y: 36, h: 0.8, er: 4.4, name: "FR4" },
-    height: 6,
-    patch: { x: 33, y: 33, probe_offset: 9, probe_d: 1.3 },
-    feed: { sma_d: 6.4 },
-  },
-  array: { nx: 8, ny: 2, dx: 37.5, dy: 42, ground_x: 320, ground_y: 110 },
+// Trường bắt buộc khi "geometry" là đối tượng kích thước (mm). Mọi số phải lấy từ HFSS; thiếu một trường là không dựng.
+const REQ = {
+  crossed_dipole: ["ground.x", "ground.y", "ground.t", "substrate.x", "substrate.y", "substrate.h", "height",
+    "dipole.arm_len", "dipole.arm_w", "dipole.r0", "dipole.slot_len", "dipole.slot_w", "dipole.slot_sep",
+    "feed.balun_w", "feed.board_t", "feed.line_w", "feed.sma_d"],
+  patch: ["ground.x", "ground.y", "ground.t", "substrate.x", "substrate.y", "substrate.h", "height",
+    "patch.x", "patch.y", "patch.probe_offset", "patch.probe_d", "feed.sma_d"],
+  array: ["array.nx", "array.ny", "array.dx", "array.dy", "array.ground_x", "array.ground_y"],
 };
 
-const V = { kind: "element", explode: 0, dims: true, airbox: false, hide: {}, view: null, design: null, geomCache: {} };
+const V = { kind: "element", explode: 0, dims: true, airbox: false, hide: {}, view: null, geomCache: {} };
 
 async function loadGeomFile(url) {
   if (!url || typeof url !== "string") return null;
@@ -168,8 +160,7 @@ function exactCardHtml(kind, geom, res) {
   const bboxTxt = `${mm(bmax[0] - bmin[0])} × ${mm(bmax[1] - bmin[1])} × ${mm(bmax[2] - bmin[2])}`;
   const hasAir = geom.parts.some((p) => p.role === "airbox");
   const rows = geom.parts.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.material)}</td><td>${esc(exactPartDimText(p))}</td></tr>`).join("");
-  return `<div class="a3-head"><h2>Mô hình 3D</h2>
-      <div class="seg" role="tablist" aria-label="Xem 3D">${[["element", "Đơn phần tử"], ["array", "Mảng 2×8"]].map(([k, l]) => `<button role="tab" data-a3kind="${k}" class="${kind === k ? "on" : ""}" aria-selected="${kind === k}">${l}</button>`).join("")}</div></div>
+  return `<div class="a3-head"><h2>Mô hình 3D</h2>${kindSeg(kind)}</div>
     <div class="a3-src"><span class="pill ok">Hình học thật từ HFSS</span><span class="hint">Nguồn: ${esc(geom.source)} · ${esc(geom.design)} (${geom.parts.length} phần, đơn vị ${esc(geom.units)})${res ? ` · "${esc(res.title)}"` : ""}</span></div>
     <div class="a3-stage"><div class="a3-canvas" role="img" aria-label="Mô hình 3D HFSS ${esc(geom.design)}"></div><div class="a3-labels" aria-hidden="true"></div>
       <div class="a3-views" role="group" aria-label="Góc nhìn">${[["iso", "3D"], ["top", "Trên"], ["side", "Ngang"]].map(([k, l]) => `<button type="button" data-a3view="${k}">${l}</button>`).join("")}</div></div>
@@ -183,47 +174,24 @@ function exactCardHtml(kind, geom, res) {
     <p class="hint">Kéo để xoay, cuộn để zoom, chuột phải để dịch. Nguồn: ${esc(geom.source)} · ${esc(geom.design)}.</p>`;
 }
 
-// ---------------------------------------------------------------- hình học + nguồn gốc từng số
+// ---------------------------------------------------------------- hình học dạng tham số (đủ trường mới dựng)
 const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
-function merge(def, data, path, have) {
-  const out = {};
-  for (const k of Object.keys(def)) {
-    const p = path ? `${path}.${k}` : k, d = data ? data[k] : undefined;
-    if (isObj(def[k])) out[k] = merge(def[k], isObj(d) ? d : null, p, have);
-    else if (typeof d === "number" && Number.isFinite(d)) { out[k] = d; have.add(p); }
-    else if (typeof d === "string" && typeof def[k] === "string" && d) { out[k] = d; have.add(p); }
-    else out[k] = def[k];
-  }
-  return out;
-}
-function guessType(res) {
-  const g = res && res.geometry;
-  if (g && DEF[g.type]) return g.type;
-  return res && /dipole|lưỡng cực/i.test(`${res.title} ${res.notes || ""}`) ? "crossed_dipole" : null;
-}
-async function designDefaults() {
-  if (V.design !== null) return V.design;
-  try { V.design = (await (await fetch(`data/antenna/antenna.json?t=${Date.now()}`)).json()).design || {}; } catch (_) { V.design = {}; }
-  const e = V.design.element, a = V.design.array;
-  if (e) Object.assign(DEF.patch.patch, { x: e.patch_mm, y: e.patch_mm, probe_offset: e.probe_offset_mm, probe_d: e.probe_diameter_mm }), (DEF.patch.height = e.air_gap_mm);
-  if (a) Object.assign(DEF.array, { nx: a.nx, ny: a.ny, dx: a.dx_mm, dy: a.dy_mm, ground_x: a.ground_x_mm, ground_y: a.ground_y_mm });
-  return V.design;
-}
-// Gom hình học cho một loại xem: element → kết quả đơn phần tử; array → kết quả mảng (phần tử lấy theo
-// geometry của mảng, nếu không có thì theo kết quả đơn phần tử đại diện).
-function geometry(kind, src) {
-  const have = new Set();
+const at = (o, path) => path.split(".").reduce((x, k) => (isObj(x) ? x[k] : undefined), o);
+// Gom hình học tham số cho một loại xem. Mảng: phần tử lấy theo geometry của kết quả mảng, nếu không ghi loại
+// thì theo geometry của kết quả đơn phần tử đại diện (cũng phải là số HFSS). Trả { g } khi đủ, { missing } khi thiếu.
+function paramGeometry(kind, src) {
   const own = kind === "array" ? src.array : src.element;
-  const elRes = kind === "array" ? (own && own.geometry && own.geometry.type ? own : src.element) : own;
-  const type = guessType(own) || guessType(elRes) || "patch";
-  const gData = (own && own.geometry) || (kind === "array" && elRes && elRes.geometry) || null;
-  const g = merge(DEF[type], gData, "", have);
-  g.type = type;
-  if (gData && gData.type === type) have.add("type");
-  if (kind === "array") g.array = merge(DEF.array, own && own.geometry && own.geometry.array, "array", have);
-  g.have = have;
+  let gd = own && isObj(own.geometry) ? own.geometry : null;
+  if (!gd) return null;
+  if (kind === "array" && !REQ[gd.type] && src.element && isObj(src.element.geometry)) gd = { ...src.element.geometry, array: gd.array };
+  if (!REQ[gd.type]) return { missing: ["type"] };
+  const keys = [...REQ[gd.type], ...(kind === "array" ? REQ.array : [])];
+  const missing = keys.filter((k) => !Number.isFinite(at(gd, k)));
+  if (missing.length) return { missing };
+  const g = JSON.parse(JSON.stringify(gd));
+  g.substrate.name = g.substrate.name || "";
   g.res = own;
-  return g;
+  return { g };
 }
 
 // ---------------------------------------------------------------- dựng cảnh
@@ -341,51 +309,40 @@ function dispose() {
   cur = null;
 }
 
-function provenance(g, kind) {
-  const leaves = (o, pre) => Object.entries(o).flatMap(([k, v]) => (isObj(v) ? leaves(v, `${pre}${k}.`) : typeof v === "number" ? [pre + k] : []));
-  const all = [...leaves(DEF[g.type], ""), ...(kind === "array" ? leaves(DEF.array, "array.") : [])];
-  const n = all.filter((k) => g.have.has(k)).length;
-  return n === all.length ? "data" : n ? "partial" : "demo";
-}
 function dimRows(g, kind) {
-  const src = (ks) => { const n = ks.filter((k) => g.have.has(k)).length; return n === ks.length ? `<span class="a3-src-ok">dữ liệu</span>` : n ? `<span class="a3-src-demo">một phần</span>` : `<span class="a3-src-demo">minh họa</span>`; };
   const lam = C0 / ((g.res && g.res.band && g.res.band.f0_ghz) || 3.8);
   const rows = [];
-  const r = (name, val, k) => rows.push(`<tr><td>${esc(name)}</td><td>${val}</td><td>${src(k.split(" "))}</td></tr>`);
+  const r = (name, val) => rows.push(`<tr><td>${esc(name)}</td><td>${val}</td></tr>`);
   if (kind === "array") {
     const a = g.array;
-    r("Số phần tử", `${a.ny} × ${a.nx}`, "array.nx array.ny");
-    r("Bước cột dx", `${mm(a.dx)} (${(a.dx / lam).toFixed(2)} λ₀)`, "array.dx");
-    r("Bước hàng dy", `${mm(a.dy)} (${(a.dy / lam).toFixed(2)} λ₀)`, "array.dy");
-    r("Ground mảng", `${mm(a.ground_x)} × ${mm(a.ground_y)}`, "array.ground_x array.ground_y");
+    r("Số phần tử", `${a.ny} × ${a.nx}`);
+    r("Bước cột dx", `${mm(a.dx)} (${(a.dx / lam).toFixed(2)} λ₀)`);
+    r("Bước hàng dy", `${mm(a.dy)} (${(a.dy / lam).toFixed(2)} λ₀)`);
+    r("Ground mảng", `${mm(a.ground_x)} × ${mm(a.ground_y)}`);
   } else {
-    r("Ground", `${mm(g.ground.x)} × ${mm(g.ground.y)} × ${mm(g.ground.t)}`, "ground.x ground.y ground.t");
+    r("Ground", `${mm(g.ground.x)} × ${mm(g.ground.y)} × ${mm(g.ground.t)}`);
   }
-  r("Độ cao bức xạ h", `${mm(g.height)} (${(g.height / lam).toFixed(3)} λ₀)`, "height");
-  r("Substrate", `${mm(g.substrate.x)} × ${mm(g.substrate.y)} × ${mm(g.substrate.h)}, ${esc(g.substrate.name)} εr ${g.substrate.er}`, "substrate.x substrate.y substrate.h substrate.er");
+  r("Độ cao bức xạ h", `${mm(g.height)} (${(g.height / lam).toFixed(3)} λ₀)`);
+  r("Substrate", `${mm(g.substrate.x)} × ${mm(g.substrate.y)} × ${mm(g.substrate.h)}${g.substrate.name ? `, ${esc(g.substrate.name)}` : ""}${Number.isFinite(g.substrate.er) ? ` εr ${g.substrate.er}` : ""}`);
   if (g.type === "crossed_dipole") {
     const d = g.dipole;
-    r("Dipole (đầu–đầu)", `${mm(2 * (d.r0 + d.arm_len))} (${((2 * (d.r0 + d.arm_len)) / lam).toFixed(2)} λ₀)`, "dipole.arm_len dipole.r0");
-    r("Tay dipole", `dài ${mm(d.arm_len)}, rộng ${mm(d.arm_w)}, cách tâm ${mm(d.r0)}`, "dipole.arm_len dipole.arm_w dipole.r0");
-    r("Khe H", `chân ${mm(d.slot_len)} × ${mm(d.slot_w)}, cách nhau ${mm(d.slot_sep)}`, "dipole.slot_len dipole.slot_w dipole.slot_sep");
-    r("Balun / feed", `2 board ${mm(g.feed.balun_w)} × ${mm(g.height)} × ${mm(g.feed.board_t)}, đường Γ rộng ${mm(g.feed.line_w)}`, "feed.balun_w feed.board_t feed.line_w");
+    r("Dipole (đầu–đầu)", `${mm(2 * (d.r0 + d.arm_len))} (${((2 * (d.r0 + d.arm_len)) / lam).toFixed(2)} λ₀)`);
+    r("Tay dipole", `dài ${mm(d.arm_len)}, rộng ${mm(d.arm_w)}, cách tâm ${mm(d.r0)}`);
+    r("Khe H", `chân ${mm(d.slot_len)} × ${mm(d.slot_w)}, cách nhau ${mm(d.slot_sep)}`);
+    r("Balun / feed", `2 board ${mm(g.feed.balun_w)} × ${mm(g.height)} × ${mm(g.feed.board_t)}, đường Γ rộng ${mm(g.feed.line_w)}`);
   } else {
     const p = g.patch;
-    r("Patch", `${mm(p.x)} × ${mm(p.y)}`, "patch.x patch.y");
-    r("Probe", `lệch tâm ${mm(p.probe_offset)} trên đường chéo ±45°, Ø ${mm(p.probe_d)}`, "patch.probe_offset patch.probe_d");
+    r("Patch", `${mm(p.x)} × ${mm(p.y)}`);
+    r("Probe", `lệch tâm ${mm(p.probe_offset)} trên đường chéo ±45°, Ø ${mm(p.probe_d)}`);
   }
   return rows.join("");
 }
 
+const kindSeg = (kind) => `<div class="seg" role="tablist" aria-label="Xem 3D">${[["element", "Đơn phần tử"], ["array", "Mảng 2×8"]].map(([k, l]) => `<button role="tab" data-a3kind="${k}" class="${kind === k ? "on" : ""}" aria-selected="${kind === k}">${l}</button>`).join("")}</div>`;
+
 function cardHtml(kind, g) {
-  const pv = provenance(g, kind);
-  const badge = pv === "data" ? `<span class="pill ok">Kích thước từ dữ liệu</span>` : pv === "partial" ? `<span class="pill medium">Một phần minh họa</span>` : `<span class="pill a3-demo">Minh họa</span>`;
-  const why = pv === "demo"
-    ? `Kết quả này chưa có kích thước (<code>geometry</code> trong result.json), nên đây là mô hình tham số mặc định cho ${esc(TYPE_NAME[g.type].toLowerCase())}${g.res ? `, đoán theo "${esc(g.res.title)}"` : ""}. Không dùng để đọc số thiết kế.`
-    : pv === "partial" ? `Số có nhãn "dữ liệu" lấy từ result.json, phần còn lại là mặc định minh họa.` : `Kích thước lấy từ result.json${g.res ? ` của "${esc(g.res.title)}"` : ""}.`;
-  return `<div class="a3-head"><h2>Mô hình 3D</h2>
-      <div class="seg" role="tablist" aria-label="Xem 3D">${[["element", "Đơn phần tử"], ["array", "Mảng 2×8"]].map(([k, l]) => `<button role="tab" data-a3kind="${k}" class="${kind === k ? "on" : ""}" aria-selected="${kind === k}">${l}</button>`).join("")}</div></div>
-    <div class="a3-src">${badge}<span class="hint">${esc(TYPE_NAME[g.type])} · ${why}</span></div>
+  return `<div class="a3-head"><h2>Mô hình 3D</h2>${kindSeg(kind)}</div>
+    <div class="a3-src"><span class="pill ok">Kích thước từ dữ liệu</span><span class="hint">${esc(TYPE_NAME[g.type])} · kích thước ghi trong result.json${g.res ? ` của "${esc(g.res.title)}"` : ""}.</span></div>
     <div class="a3-stage"><div class="a3-canvas" role="img" aria-label="Mô hình 3D ${kind === "array" ? "mảng 2×8" : "đơn phần tử"}: ${esc(TYPE_NAME[g.type])}"></div><div class="a3-labels" aria-hidden="true"></div>
       <div class="a3-views" role="group" aria-label="Góc nhìn">${[["iso", "3D"], ["top", "Trên"], ["side", "Ngang"]].map(([k, l]) => `<button type="button" data-a3view="${k}">${l}</button>`).join("")}</div></div>
     <div class="a3-tools">
@@ -397,15 +354,30 @@ function cardHtml(kind, g) {
     <p class="hint">Kéo để xoay, cuộn hoặc chụm hai ngón để zoom, chuột phải hoặc kéo hai ngón để dịch. Trục x là mặt phẳng quét (8 cột), z vuông góc mặt anten.</p>`;
 }
 
+// Chưa có hình học thật: chỉ hiện chỗ trống, không dựng mô hình giả.
+function waitHtml(kind, own, missing) {
+  const what = kind === "array" ? "mảng 2×8" : "đơn phần tử";
+  const msg = !own
+    ? `Chưa có kết quả ${what} từ HFSS nên chưa có mô hình 3D. Khi Côsin đưa kết quả ${what} kèm file hình học lên, mô hình tự dựng ở đây.`
+    : missing && missing.length
+      ? `Kích thước trong result.json của "${esc(own.title || own.id)}" còn thiếu: ${missing.map((k) => `<code>${esc(k)}</code>`).join(", ")}. Mô hình chỉ dựng khi đủ số từ HFSS.`
+      : `Kết quả "${esc(own.title || own.id)}" chưa có file hình học. Mô hình tự dựng khi result.json có <code>geometry</code>.`;
+  return `<div class="a3-head"><h2>Mô hình 3D</h2>${kindSeg(kind)}</div>
+    <div class="a3-src"><span class="pill a3-demo">Chờ dữ liệu từ HFSS</span></div>
+    <div class="empty a3-wait">${msg}<br>Xuất hình học từ file .aedt: <code>py tools/hfss/aedt_geometry.py --aedt work.aedt --out data/antenna/real/&lt;id&gt;/geometry.json</code>, rồi ghi đường dẫn đó vào trường <code>geometry</code> của result.json và index.json.</div>`;
+}
+
 export async function mountAntenna3D(card, src) {
   dispose();
   if (!card) return;
-  await designDefaults();
   if (src.kind) V.kind = src.kind;
   const kind = V.kind;
   const own = kind === "array" ? src.array : src.element;
   const exactGeom = own && typeof own.geometry === "string" ? await loadGeomFile(own.geometry) : null;
-  const g = exactGeom ? null : geometry(kind, src);
+  const pg = exactGeom ? null : paramGeometry(kind, src);
+  const g = pg && pg.g;
+  const wireKind = () => card.querySelectorAll("[data-a3kind]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.a3kind !== V.kind) mountAntenna3D(card, { ...src, kind: b.dataset.a3kind }); }));
+  if (!exactGeom && !g) { card.innerHTML = waitHtml(kind, own, pg && pg.missing); wireKind(); return; }
   card.innerHTML = exactGeom ? exactCardHtml(kind, exactGeom, own) : cardHtml(kind, g);
   const host = card.querySelector(".a3-canvas"), lab = card.querySelector(".a3-labels");
   const hH = () => host.clientHeight || 360;
@@ -463,7 +435,7 @@ export async function mountAntenna3D(card, src) {
   cur = { ren, ctl, scene, ro };
   apply(); setView(V.view || "iso");
 
-  card.querySelectorAll("[data-a3kind]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.a3kind !== V.kind) mountAntenna3D(card, { ...src, kind: b.dataset.a3kind }); }));
+  wireKind();
   card.querySelectorAll("[data-a3view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.a3view)));
   card.querySelectorAll("[data-a3layer]").forEach((b) => b.addEventListener("click", () => {
     const id = b.dataset.a3layer; V.hide[id] = !V.hide[id]; b.setAttribute("aria-pressed", !V.hide[id]); apply();

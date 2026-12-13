@@ -11,28 +11,6 @@
    "geometry": "data/antenna/real/dpt-20261212-h-slot-crossed-dipole-3-8-ghz/geometry.json",
    "total_pct": 90.7,
    "verdict": "can_chinh"
-  },
-  {
-   "id": "mau-gia-mang-2x8",
-   "kind": "array",
-   "title": "MẪU GIẢ – mảng 2×8",
-   "member": "tv2",
-   "date": "2026-12-11",
-   "sample": true,
-   "path": "data/antenna/real/mau-gia-mang-2x8/result.json",
-   "total_pct": 76.9,
-   "verdict": "chua_dat"
-  },
-  {
-   "id": "mau-gia-don-phan-tu",
-   "kind": "element",
-   "title": "MẪU GIẢ – đơn phần tử",
-   "member": "tv2",
-   "date": "2026-12-11",
-   "sample": true,
-   "path": "data/antenna/real/mau-gia-don-phan-tu/result.json",
-   "total_pct": 100.0,
-   "verdict": "kha_thi"
   }
  ]
 }

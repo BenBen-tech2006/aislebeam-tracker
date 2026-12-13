@@ -97,7 +97,14 @@ các file trên vào một thư mục (tên `beam1.csv … beam8.csv` theo góc 
 
 ## `geometry` (tuỳ chọn): kích thước để web dựng mô hình 3D
 
-Mục "Mô hình 3D" trong Anten thiết kế thực tế đọc `geometry` trong `result.json`. Thiếu trường nào thì web dùng số mặc định và ghi nhãn **minh họa** cạnh số đó; không có `geometry` thì cả mô hình là minh họa (loại anten đoán theo tên, có "dipole" → crossed dipole, còn lại → patch). Thêm bằng `--geometry geom.json` khi chạy `upload_aedt.py`, hoặc sửa tay `result.json` (chỉ ghi số lấy từ HFSS).
+Mục "Mô hình 3D" trong Anten thiết kế thực tế đọc `geometry` trong `result.json`, theo một trong hai dạng:
+
+1. **Đường dẫn tới `geometry.json`** (khuyên dùng): hình học chính xác xuất thẳng từ file `.aedt` bằng
+   `py tools\hfss\aedt_geometry.py --aedt work.aedt --out data/antenna/real/<id>/geometry.json`
+   (schema `aislebeam-antenna-geometry/1`), rồi ghi `"geometry": "data/antenna/real/<id>/geometry.json"` vào `result.json` và dòng tương ứng trong `index.json`.
+2. **Đối tượng kích thước** như dưới, thêm bằng `--geometry geom.json` khi chạy `upload_aedt.py`. Phải có **đủ mọi trường số** của loại anten (riêng `substrate.er`, `substrate.name` là tuỳ chọn; `array` chỉ cần cho kind = array). Số trong ví dụ chỉ để minh hoạ định dạng, phải thay bằng số HFSS.
+
+Không có `geometry` hoặc thiếu trường thì web **không dựng mô hình giả**, chỉ hiện "Chờ dữ liệu từ HFSS" và liệt kê trường còn thiếu.
 
 ```jsonc
 "geometry": {                                      // đơn vị mm, mặt trên ground ở z = 0
