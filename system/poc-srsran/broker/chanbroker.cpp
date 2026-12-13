@@ -106,6 +106,7 @@ struct config {
   int                ctrl_port = 5600;
   std::string        stats_udp; // ip:port, JSON every second
   double             snr_ref = 30.0;
+  double             ul_snr_cap = 1e9;   // giới hạn SNR UL từng UE (dB), mô phỏng điều khiển công suất UL; chẩn đoán near-far
   double             ref_power = 0.0; // 0 = auto (EMA of DL power on loaded symbols)
   double             default_snr = 25.0;
   int64_t            dl_offset = 0, ul_offset = 0; // samples, slot alignment correction
@@ -123,7 +124,7 @@ static void usage()
 {
   std::puts("chanbroker [--gnb-tx tcp://h:2000] [--gnb-rx-bind tcp://*:2001] --ue tx=tcp://h:2101,rx=tcp://*:2100 ...\n"
             "           [--srate 11.52e6] [--mu 0] [--ctrl-port 5600] [--stats-udp ip:port] [--snr-ref 30]\n"
-            "           [--ref-power P] [--default-snr 25] [--dl-offset N] [--ul-offset N] [--calib-file f]\n"
+            "           [--ref-power P] [--ul-snr-cap dB] [--default-snr 25] [--dl-offset N] [--ul-offset N] [--calib-file f]\n"
             "           [--no-beam] [--idle-hold]");
 }
 
@@ -159,6 +160,7 @@ static config parse(int argc, char** argv)
     else if (a == "--stats-udp") c.stats_udp = nx();
     else if (a == "--snr-ref") c.snr_ref = std::atof(nx().c_str());
     else if (a == "--ref-power") c.ref_power = std::atof(nx().c_str());
+    else if (a == "--ul-snr-cap") c.ul_snr_cap = std::atof(nx().c_str());
     else if (a == "--default-snr") c.default_snr = std::atof(nx().c_str());
     else if (a == "--dl-offset") c.dl_offset = std::atoll(nx().c_str());
     else if (a == "--ul-offset") c.ul_offset = std::atoll(nx().c_str());
@@ -617,7 +619,7 @@ int main(int argc, char** argv)
           for (int i = 0; i < UE_N; ++i) {
             ue_ctx& u = ues[i];
             if (!u.active) continue;
-            float s_db = snr_of(i, b);
+            float s_db = std::min<float>(snr_of(i, b), static_cast<float>(cfg.ul_snr_cap));
             // Chuẩn hoá: UE phát ở thang biên độ riêng (tx_gain 50 dB) -> đưa về cùng công suất tham chiếu với DL
             // của gNB, rồi mới áp SNR của beam. Nhờ vậy SNR UL = snr_i(b) khi UE phát đầy tải.
             double nrm = u.ul_ref > 1e-12 ? std::sqrt(std::max(ref_power, 1e-12) / u.ul_ref) : 0.0;
@@ -679,6 +681,17 @@ int main(int argc, char** argv)
                          (unsigned long long)dl_in.base, (unsigned long long)ul_g, (int)gnb_tx_out, (int)gnb_rx_pending,
                          gnb_ul_out.size(), ues[0].ul_ref, (unsigned long long)ues[0].start, (unsigned long long)ues[0].ul_in.base,
                          (int)ues[0].rx_pending, (int)ues[0].tx_outstanding);
+      // chẩn đoán đứng (deadlock lockstep): trạng thái từng UE
+      w += std::snprintf(js + w, sizeof(js) - w, ",\"ue_dbg\":[");
+      for (int i = 0; i < UE_N; ++i) {
+        const ue_ctx& u = ues[i];
+        w += std::snprintf(js + w, sizeof(js) - w,
+                           "%s{\"a\":%d,\"st\":%llu,\"dlb\":%llu,\"dlq\":%zu,\"ulb\":%llu,\"ulq\":%zu,\"rxp\":%d,\"txo\":%d,\"ulref\":%.3e}",
+                           i ? "," : "", (int)u.active, (unsigned long long)u.start, (unsigned long long)u.dl_out.base,
+                           u.dl_out.size(), (unsigned long long)u.ul_in.base, u.ul_in.size(), (int)u.rx_pending,
+                           (int)u.tx_outstanding, u.ul_ref);
+      }
+      w += std::snprintf(js + w, sizeof(js) - w, "]");
       w += std::snprintf(js + w, sizeof(js) - w, ",\"beam_share_dl\":[");
       uint64_t tot = 0;
       for (int b = 0; b <= NB; ++b) tot += st_beam_hist[0][b];
