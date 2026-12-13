@@ -37,6 +37,9 @@ cell_cfg:
     dedicated:
       ss2_type: common
       dci_format_0_1_and_1_1: false
+  scheduler:
+    policy:
+      rr_sched:
   ta:
     ta_cmd_offset_threshold: -1   # ZMQ: TA thật luôn 0; UE ở 7 dB làm ước lượng TA nhiễu, gNB gửi 300+ TA_CMD ngẫu nhiên làm UL UE trôi và bị bỏ đói
   pucch:
