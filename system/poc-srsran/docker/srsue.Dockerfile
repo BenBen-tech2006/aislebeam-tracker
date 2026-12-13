@@ -19,7 +19,7 @@ RUN cmake -S /src -B /src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_UHD
 FROM ubuntu:${OS_VERSION}
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-       libfftw3-double3 libmbedtls-dev libboost-program-options1.83.0 libconfig++9v5 libsctp1 libzmq5 \
+       libfftw3-double3 libfftw3-single3 libmbedtls-dev libboost-program-options1.83.0 libconfig++9v5 libsctp1 libzmq5 \
        python3 iproute2 iputils-ping iperf3 gettext-base \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /src/build/srsue/src/srsue /usr/local/bin/srsue

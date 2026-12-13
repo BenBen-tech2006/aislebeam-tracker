@@ -280,6 +280,9 @@ int main(int argc, char** argv)
   fifo     gnb_ul_out; // mixed UL waiting for gNB
   uint64_t ul_g          = 0; // next global UL sample to produce
   bool     gnb_tx_out    = false;
+  bool     dl_seen       = false; // đã nhận DL đầu tiên từ gNB
+  double   gnb_first_t   = -1;    // thời điểm gNB gửi yêu cầu UL đầu tiên (gNB đã khởi tạo xong radio)
+  double   last_dl_t     = -1;    // thời điểm nhận DL gần nhất (để phát hiện gNB bị đứng)
   bool     gnb_rx_pending = false;
   double   gnb_tx_sent_t = 0;
 
@@ -363,6 +366,8 @@ int main(int argc, char** argv)
       if (n > 0) {
         dl_in.push(rxbuf.data(), static_cast<size_t>(n) / sizeof(cf));
         gnb_tx_out = false;
+        dl_seen    = true;
+        last_dl_t  = tnow;
       }
     }
     // --- UL from UEs
@@ -406,22 +411,30 @@ int main(int argc, char** argv)
         if (zmq_recv(u.rep_rx, d, sizeof(d), ZMQ_DONTWAIT) >= 0) {
           u.rx_pending = true;
           u.last_req_t = tnow;
-          if (!u.active) {
-            u.active = true;
-            // UE vào muộn bắt đầu nhận DL từ ranh giới khung (10 slot) kế tiếp, để mốc thời gian UE khớp khung của gNB
-            const uint64_t fr = 10 * sps;
-            u.start  = cfg.align_start ? ((dl_in.base + 20 * sps + fr - 1) / fr) * fr : dl_in.base;
-            u.dl_out.clear(u.start);
-            u.ul_in.clear(u.start);
-            std::printf("UE%d active from global sample %llu (t=%.2fs)\n", i, (unsigned long long)u.start,
-                        double(u.start) / cfg.srate);
-          }
         }
       }
     }
+    // Kích hoạt UE (đã gửi yêu cầu DL) chỉ khi gNB đã chạy ổn định >= 2 s. UE vào ngay lúc gNB còn khởi tạo
+    // làm gNB đứng/phát DL cực chậm hoặc UL của UE lệch mốc (đã đo trên cloud: UE trễ >=3 s sau gNB 5/5 attach, UE vào ngay 1/5).
+    for (int i = 0; i < UE_N; ++i) {
+      ue_ctx& u = ues[i];
+      if (u.active || !u.rx_pending) continue;
+      if (!(gnb_first_t >= 0 && tnow - gnb_first_t > 2.0)) continue;
+      u.active = true;
+      // UE vào muộn bắt đầu nhận DL từ ranh giới khung (10 slot) kế tiếp, để mốc thời gian UE khớp khung của gNB
+      const uint64_t fr = 10 * sps;
+      u.start  = cfg.align_start ? ((dl_in.base + 20 * sps + fr - 1) / fr) * fr : dl_in.base;
+      u.dl_out.clear(u.start);
+      u.ul_in.clear(u.start);
+      std::printf("UE%d active from global sample %llu (t=%.2fs)\n", i, (unsigned long long)u.start,
+                  double(u.start) / cfg.srate);
+    }
     if (items[1].revents & ZMQ_POLLIN) {
       char d[16];
-      if (zmq_recv(gnb_rx, d, sizeof(d), ZMQ_DONTWAIT) >= 0) gnb_rx_pending = true;
+      if (zmq_recv(gnb_rx, d, sizeof(d), ZMQ_DONTWAIT) >= 0) {
+        gnb_rx_pending = true;
+        if (gnb_first_t < 0) gnb_first_t = tnow;
+      }
     }
 
     // --- UE liveness
@@ -506,7 +519,10 @@ int main(int argc, char** argv)
     for (auto& u : ues) {
       if (u.active && u.rx_pending && u.dl_out.size() > 0) {
         size_t m = std::min(u.dl_out.size(), MAXCHUNK);
-        zmq_send(u.rep_rx, u.dl_out.data(), m * sizeof(cf), ZMQ_DONTWAIT);
+        if (zmq_send(u.rep_rx, u.dl_out.data(), m * sizeof(cf), ZMQ_DONTWAIT) < 0) {
+          std::printf("UE DL reply failed: %s\n", zmq_strerror(zmq_errno()));
+          continue; // giữ dữ liệu và thử lại ở vòng sau
+        }
         u.dl_out.pop(m);
         u.rx_pending = false;
       }
@@ -559,13 +575,24 @@ int main(int argc, char** argv)
         if (u.active && u.ul_in.base < ul_g) u.ul_in.pop(std::min<uint64_t>(ul_g - u.ul_in.base, u.ul_in.size()));
       // UL không bao giờ được đi trước DL đã nhận từ gNB: gNB phát DL sớm hơn UL ~1 ms, UE chỉ có thể trả mẫu UL
       // cho thời điểm t sau khi nhận DL tới t. Nếu UL chạy trước (vì UE chưa vào) thì lúc UE vào sẽ deadlock.
-      uint64_t limit = dl_in.base + static_cast<uint64_t>(cfg.lead_slots * double(sps)); // gNB cần UL dẫn trước khi khởi động
+
+
+      // Nếu gNB đứng >0.3 s không phát DL (số slot UL cần để phát DL ngẫu nhiên theo lần chạy), nới dần lead mỗi 50 ms
+      // thêm 1 slot cho tới khi DL chảy lại. Các ràng buộc lockstep theo từng UE (lim_u) bên dưới vẫn giữ nguyên.
+      if (last_dl_t < 0) last_dl_t = tnow;
+      double lead_eff = cfg.lead_slots;
+      if (tnow - last_dl_t > 0.3) lead_eff += (tnow - last_dl_t - 0.3) / 0.05;
+      uint64_t limit = dl_in.base + static_cast<uint64_t>(lead_eff * double(sps)); // gNB cần UL dẫn trước khi khởi động
       for (auto& u : ues) {
         if (!u.active) continue;
         // srsUE chỉ trả lời yêu cầu UL sau khi bắt đầu phát (PRACH đầu tiên); trước đó UE đóng góp 0 và không được
         // chặn gNB (gNB cần mẫu UL đi trước DL). Khi UE đã phát, luồng UL của nó đi trước luồng thu ~4 ms nên chờ
         // đúng mẫu (lockstep như nối thẳng). Tuỳ chọn --ul-margin N: không chờ quá vị trí DL đã giao cho UE + N slot.
         if (!u.ul_started && cfg.ul_margin_slots < 0) continue;
+        // UE chưa nhận DL nào (dl_out.base còn ở mốc bắt đầu) thì khối UL nó trả về chỉ là đệm 0 -> không chờ nó.
+        // Nếu UE khởi động cùng lúc gNB, nó trả khối UL đầu ngay (ul_started=true) trong khi gNB cần UL đi trước
+        // nhiều slot mới phát DL đầu tiên -> chờ UE sẽ deadlock (UE chờ DL, gNB chờ UL).
+        if (u.dl_out.base <= u.start && cfg.ul_margin_slots < 0) continue;
         uint64_t avail_end = u.ul_in.base + u.ul_in.size();
         uint64_t lim_u     = std::max(avail_end, u.start);
         if (cfg.ul_margin_slots >= 0)
@@ -614,9 +641,16 @@ int main(int argc, char** argv)
     }
     if (gnb_rx_pending && gnb_ul_out.size() > 0) {
       size_t m = std::min(gnb_ul_out.size(), MAXCHUNK);
-      zmq_send(gnb_rx, gnb_ul_out.data(), m * sizeof(cf), ZMQ_DONTWAIT);
-      gnb_ul_out.pop(m);
-      gnb_rx_pending = false;
+      if (zmq_send(gnb_rx, gnb_ul_out.data(), m * sizeof(cf), ZMQ_DONTWAIT) < 0) {
+        static double last_e = 0;
+        if (tnow - last_e > 1.0) {
+          std::printf("gNB UL reply failed: %s\n", zmq_strerror(zmq_errno()));
+          last_e = tnow;
+        }
+      } else {
+        gnb_ul_out.pop(m);
+        gnb_rx_pending = false;
+      }
     }
 
     // --- stats

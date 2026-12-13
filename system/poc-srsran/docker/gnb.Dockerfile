@@ -23,7 +23,7 @@ RUN cmake -S /src -B /src/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_ZER
 FROM ubuntu:${OS_VERSION}
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-       libfftw3-double3 libmbedtls-dev libsctp1 libyaml-cpp0.8 libzmq5 iproute2 iputils-ping netcat-openbsd \
+       libfftw3-double3 libfftw3-single3 libmbedtls-dev libsctp1 libyaml-cpp0.8 libzmq5 iproute2 iputils-ping netcat-openbsd \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /src/build/apps/gnb/gnb /usr/local/bin/gnb
 COPY configs/gnb_zmq.yml /etc/srsran/gnb_zmq.yml
