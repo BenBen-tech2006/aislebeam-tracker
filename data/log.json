@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-13",
+    "member": "tv2",
+    "task": "T-003",
+    "text": "Sửa lỗi chồng lớp 3D, thêm mảng 2×8 dựng từ phần tử work.aedt"
+  },
+  {
     "date": "2026-12-12",
     "member": "tv2",
     "task": "T-003",

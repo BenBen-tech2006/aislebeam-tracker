@@ -28,7 +28,18 @@ const REQ = {
   array: ["array.nx", "array.ny", "array.dx", "array.dy", "array.ground_x", "array.ground_y"],
 };
 
-const V = { kind: "element", explode: 0, dims: true, airbox: false, hide: {}, view: null, geomCache: {} };
+const V = { kind: "element", explode: 0, dims: true, airbox: false, hide: {}, view: null, geomCache: {}, arrayDef: null };
+
+async function loadArrayDefaults() {
+  if (V.arrayDef) return V.arrayDef;
+  try {
+    const a = (await (await fetch(`data/antenna/antenna.json?t=${Date.now()}`)).json())?.design?.array;
+    if (a && Number.isFinite(a.nx) && Number.isFinite(a.ny) && Number.isFinite(a.dx_mm) && Number.isFinite(a.dy_mm)) {
+      return (V.arrayDef = { nx: a.nx, ny: a.ny, dx: a.dx_mm, dy: a.dy_mm, source: "antenna.json" });
+    }
+  } catch (_) {}
+  return (V.arrayDef = { nx: 8, ny: 2, dx: 37.5, dy: 42, source: "mặc định" });
+}
 
 async function loadGeomFile(url) {
   if (!url || typeof url !== "string") return null;
@@ -73,13 +84,14 @@ function polyGeo3D(pts, holes) {
   return geo;
 }
 
-function buildExactScene(geom, st) {
+function buildExactScene(geom, st, tiling = null) {
+  const polyOff = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
   const M = {
-    copper: new THREE.MeshStandardMaterial({ color: tok("scene-copper"), metalness: 0.9, roughness: 0.3, side: THREE.DoubleSide }),
-    ground: new THREE.MeshStandardMaterial({ color: tok("scene-ground"), metalness: 0.65, roughness: 0.4, side: THREE.DoubleSide }),
-    sub: new THREE.MeshStandardMaterial({ color: tok("scene-substrate"), transparent: true, opacity: 0.55, depthWrite: false, roughness: 0.6 }),
-    feed: new THREE.MeshStandardMaterial({ color: tok("scene-feed"), metalness: 0.75, roughness: 0.35, side: THREE.DoubleSide }),
-    port: new THREE.MeshStandardMaterial({ color: tok("scene-probe"), metalness: 0.25, roughness: 0.45, side: THREE.DoubleSide }),
+    copper: new THREE.MeshStandardMaterial({ color: tok("scene-copper"), metalness: 0.9, roughness: 0.3, side: THREE.DoubleSide, ...polyOff }),
+    ground: new THREE.MeshStandardMaterial({ color: tok("scene-ground"), metalness: 0.65, roughness: 0.4, side: THREE.DoubleSide, ...polyOff }),
+    sub: new THREE.MeshStandardMaterial({ color: tok("scene-substrate"), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide, roughness: 0.6 }),
+    feed: new THREE.MeshStandardMaterial({ color: tok("scene-feed"), metalness: 0.75, roughness: 0.35, side: THREE.DoubleSide, ...polyOff }),
+    port: new THREE.MeshStandardMaterial({ color: tok("scene-probe"), metalness: 0.25, roughness: 0.45, side: THREE.DoubleSide, ...polyOff }),
     air: new THREE.LineBasicMaterial({ color: tok("scene-rack-edge"), transparent: true, opacity: 0.45 }),
   };
   const root = new THREE.Group();
@@ -88,24 +100,31 @@ function buildExactScene(geom, st) {
   Object.values(L).forEach((x) => root.add(x));
   root.add(airGroup);
 
+  const offsets = [];
+  if (tiling) {
+    for (let j = 0; j < tiling.ny; j++) {
+      for (let i = 0; i < tiling.nx; i++) {
+        offsets.push([(i - (tiling.nx - 1) / 2) * tiling.dx, (j - (tiling.ny - 1) / 2) * tiling.dy]);
+      }
+    }
+  } else {
+    offsets.push([0, 0]);
+  }
+
+  let airPart = null;
   for (const p of geom.parts) {
     if (p.role === "airbox") {
-      if (p.kind === "box") {
-        const [ox, oy, oz] = p.origin, [sx, sy, sz] = p.size;
-        const wf = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sx, sy, sz)), M.air);
-        wf.position.set(ox + sx / 2, oy + sy / 2, oz + sz / 2);
-        airGroup.add(wf);
-      }
+      if (p.kind === "box") airPart = p;
       continue;
     }
     const nl = p.name.toLowerCase();
-    let layer = "radiator", mat = M.copper;
-    if (p.role === "substrate") { layer = "substrate"; mat = M.sub; }
-    else if (p.role === "port") { layer = "feed"; mat = M.port; }
+    let layer = "radiator", mat = M.copper, rOrder = 0;
+    if (p.role === "substrate") { layer = "substrate"; mat = M.sub; rOrder = 2; }
+    else if (p.role === "port") { layer = "feed"; mat = M.port; rOrder = 1; }
     else if (nl.startsWith("ground_")) { layer = "ground"; mat = M.ground; }
-    else if (nl.startsWith("feed") || nl.startsWith("gamma")) { layer = "feed"; mat = M.feed; }
+    else if (nl.startsWith("feed") || nl.startsWith("gamma") || nl.startsWith("bal") || nl.startsWith("jmp") || nl.startsWith("shortpin") || nl.startsWith("decpin")) { layer = "feed"; mat = M.feed; }
 
-    let mesh = null;
+    let geo = null, basePos = [0, 0, 0];
     if (p.kind === "box") {
       const [ox, oy, oz] = p.origin, [sx, sy, sz] = p.size;
       if (p.holes && p.holes.length) {
@@ -118,32 +137,75 @@ function buildExactScene(geom, st) {
             s.holes.push(hp);
           }
         }
-        const geo = new THREE.ExtrudeGeometry(s, { depth: sz, bevelEnabled: false, curveSegments: 24 });
-        mesh = new THREE.Mesh(geo, mat);
-        mesh.position.z = oz;
+        geo = new THREE.ExtrudeGeometry(s, { depth: sz, bevelEnabled: false, curveSegments: 24 });
+        basePos = [0, 0, oz];
       } else {
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
-        mesh.position.set(ox + sx / 2, oy + sy / 2, oz + sz / 2);
+        geo = new THREE.BoxGeometry(sx, sy, sz);
+        basePos = [ox + sx / 2, oy + sy / 2, oz + sz / 2];
       }
     } else if (p.kind === "cylinder") {
       const [cx, cy, cz] = p.center;
-      const geo = new THREE.CylinderGeometry(p.radius, p.radius, p.height, 24);
+      geo = new THREE.CylinderGeometry(p.radius, p.radius, p.height, 24);
       if ((p.axis || "Z") === "Z") geo.rotateX(Math.PI / 2);
-      mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(cx, cy, cz + p.height / 2);
+      basePos = [cx, cy, cz + p.height / 2];
     } else if (p.kind === "polygon") {
-      mesh = new THREE.Mesh(polyGeo3D(p.points, p.holes), mat);
+      geo = polyGeo3D(p.points, p.holes);
+      // Chống z-fighting cho mặt phẳng đồng trùng với mặt substrate
+      const zs = p.points.map((q) => q[2]);
+      const isHoriz = Math.max(...zs) - Math.min(...zs) < 1e-4;
+      if (isHoriz) {
+        basePos[2] += zs[0] > 0 ? 0.02 : -0.02;
+      } else if (nl.includes("rim")) {
+        const cx = p.points.reduce((a, q) => a + q[0], 0) / p.points.length;
+        const cy = p.points.reduce((a, q) => a + q[1], 0) / p.points.length;
+        const len = Math.hypot(cx, cy);
+        if (len > 0.1) { basePos[0] += (0.02 * cx) / len; basePos[1] += (0.02 * cy) / len; }
+      }
     }
-    if (mesh) L[layer].add(mesh);
+    if (!geo) continue;
+    for (const [ox, oy] of offsets) {
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = rOrder;
+      mesh.position.set(basePos[0] + ox, basePos[1] + oy, basePos[2]);
+      L[layer].add(mesh);
+    }
   }
 
-  const [bmin, bmax] = [geom.bbox.min, geom.bbox.max];
+  const [ebmin, ebmax] = [geom.bbox.min, geom.bbox.max];
+  const minOx = offsets[0][0], maxOx = offsets[offsets.length - 1][0];
+  const minOy = offsets[0][1], maxOy = offsets[offsets.length - 1][1];
+  const bmin = [ebmin[0] + minOx, ebmin[1] + minOy, ebmin[2]];
+  const bmax = [ebmax[0] + maxOx, ebmax[1] + maxOy, ebmax[2]];
   const dx = bmax[0] - bmin[0], dy = bmax[1] - bmin[1], dz = bmax[2] - bmin[2];
-  const D = st.dims;
+
+  if (airPart) {
+    const [aox, aoy, aoz] = airPart.origin, [asx, asy, asz] = airPart.size;
+    const padX = asx - (ebmax[0] - ebmin[0]), padY = asy - (ebmax[1] - ebmin[1]), padZ = asz - (ebmax[2] - ebmin[2]);
+    const sx = tiling ? dx + padX : asx, sy = tiling ? dy + padY : asy, sz = asz;
+    const cx = tiling ? (bmin[0] + bmax[0]) / 2 : aox + asx / 2;
+    const cy = tiling ? (bmin[1] + bmax[1]) / 2 : aoy + asy / 2;
+    const cz = tiling ? (bmin[2] + bmax[2]) / 2 + (aoz + asz / 2 - (ebmin[2] + ebmax[2]) / 2) : aoz + asz / 2;
+    const wf = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sx, sy, sz)), M.air);
+    wf.position.set(cx, cy, cz);
+    airGroup.add(wf);
+  }
+
+  const D = st.dims, s = tiling ? Math.max(dx, dy) / 60 : 1;
   D.items.forEach((d) => d.el.remove()); D.items = [];
-  dimLine(L.ground, [bmin[0], bmin[1] - 5, 0], [bmax[0], bmin[1] - 5, 0], [0, 1.8, 0], mm(dx), D);
-  dimLine(L.ground, [bmax[0] + 5, bmin[1], 0], [bmax[0] + 5, bmax[1], 0], [1.8, 0, 0], mm(dy), D);
-  dimLine(L.feed, [bmin[0] - 5, bmax[1], bmin[2]], [bmin[0] - 5, bmax[1], bmax[2]], [1.8, 0, 0], `z ${mm(dz)}`, D);
+  dimLine(L.ground, [bmin[0], bmin[1] - 5 * s, 0], [bmax[0], bmin[1] - 5 * s, 0], [0, 1.8 * s, 0], mm(dx), D);
+  dimLine(L.ground, [bmax[0] + 5 * s, bmin[1], 0], [bmax[0] + 5 * s, bmax[1], 0], [1.8 * s, 0, 0], mm(dy), D);
+  dimLine(L.feed, [bmin[0] - 5 * s, bmax[1], bmin[2]], [bmin[0] - 5 * s, bmax[1], bmax[2]], [1.8 * s, 0, 0], `z ${mm(dz)}`, D);
+  if (tiling) {
+    const topZ = bmax[2];
+    if (tiling.nx > 1) {
+      const [ax, ay] = offsets[offsets.length - tiling.nx], [bx] = offsets[offsets.length - tiling.nx + 1];
+      dimLine(L.substrate, [ax, ay + (ebmax[1] - ebmin[1]) / 2 + 5 * s, topZ], [bx, ay + (ebmax[1] - ebmin[1]) / 2 + 5 * s, topZ], [0, 2 * s, 0], `dx ${mm(tiling.dx)}`, D);
+    }
+    if (tiling.ny > 1) {
+      const [cx, cy] = offsets[0], [, ny_y] = offsets[tiling.nx];
+      dimLine(L.substrate, [cx - (ebmax[0] - ebmin[0]) / 2 - 5 * s, cy, topZ], [cx - (ebmax[0] - ebmin[0]) / 2 - 5 * s, ny_y, topZ], [2 * s, 0, 0], `dy ${mm(tiling.dy)}`, D);
+    }
+  }
   return { root, L, airGroup, size: Math.max(dx, dy, dz), H: dz, center: [(bmin[0] + bmax[0]) / 2, (bmin[1] + bmax[1]) / 2, (bmin[2] + bmax[2]) / 2] };
 }
 
@@ -155,13 +217,24 @@ function exactPartDimText(p) {
   return `${mm(dx)} × ${mm(dy)}${dz > 0.01 ? ` × ${mm(dz)}` : ` (z=${mm(zs[0])})`}${p.holes ? `, ${p.holes.length} lỗ` : ""}`;
 }
 
-function exactCardHtml(kind, geom, res) {
-  const [bmin, bmax] = [geom.bbox.min, geom.bbox.max];
-  const bboxTxt = `${mm(bmax[0] - bmin[0])} × ${mm(bmax[1] - bmin[1])} × ${mm(bmax[2] - bmin[2])}`;
+function exactCardHtml(kind, geom, res, tiling = null) {
+  const [ebmin, ebmax] = [geom.bbox.min, geom.bbox.max];
+  const spanX = tiling ? (tiling.nx - 1) * tiling.dx + (ebmax[0] - ebmin[0]) : ebmax[0] - ebmin[0];
+  const spanY = tiling ? (tiling.ny - 1) * tiling.dy + (ebmax[1] - ebmin[1]) : ebmax[1] - ebmin[1];
+  const bboxTxt = `${mm(spanX)} × ${mm(spanY)} × ${mm(ebmax[2] - ebmin[2])}`;
   const hasAir = geom.parts.some((p) => p.role === "airbox");
-  const rows = geom.parts.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.material)}</td><td>${esc(exactPartDimText(p))}</td></tr>`).join("");
+  const arrRows = tiling ? `<tr><td>Số phần tử</td><td>Thiết kế (${esc(tiling.source)})</td><td>${tiling.ny} × ${tiling.nx} (${tiling.nx * tiling.ny} phần tử)</td></tr>
+    <tr><td>Bước cột dx</td><td>Thiết kế (${esc(tiling.source)})</td><td>${mm(tiling.dx)}</td></tr>
+    <tr><td>Bước hàng dy</td><td>Thiết kế (${esc(tiling.source)})</td><td>${mm(tiling.dy)}</td></tr>` : "";
+  const rows = arrRows + geom.parts.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.material)}</td><td>${esc(exactPartDimText(p))}</td></tr>`).join("");
+  const badge = tiling
+    ? `<span class="pill medium">Phần tử thật từ HFSS · bố trí mảng theo thiết kế</span>`
+    : `<span class="pill ok">Hình học thật từ HFSS</span>`;
+  const srcHint = tiling
+    ? `Mảng ${tiling.ny}×${tiling.nx} dựng từ phần tử ${esc(geom.source)} (${esc(geom.design)}) xếp theo dx/dy trong ${esc(tiling.source)} — chưa phải mô hình mảng đã giải HFSS.`
+    : `Nguồn: ${esc(geom.source)} · ${esc(geom.design)} (${geom.parts.length} phần, đơn vị ${esc(geom.units)})${res ? ` · "${esc(res.title)}"` : ""}`;
   return `<div class="a3-head"><h2>Mô hình 3D</h2>${kindSeg(kind)}</div>
-    <div class="a3-src"><span class="pill ok">Hình học thật từ HFSS</span><span class="hint">Nguồn: ${esc(geom.source)} · ${esc(geom.design)} (${geom.parts.length} phần, đơn vị ${esc(geom.units)})${res ? ` · "${esc(res.title)}"` : ""}</span></div>
+    <div class="a3-src">${badge}<span class="hint">${srcHint}</span></div>
     <div class="a3-stage"><div class="a3-canvas" role="img" aria-label="Mô hình 3D HFSS ${esc(geom.design)}"></div><div class="a3-labels" aria-hidden="true"></div>
       <div class="a3-views" role="group" aria-label="Góc nhìn">${[["iso", "3D"], ["top", "Trên"], ["side", "Ngang"]].map(([k, l]) => `<button type="button" data-a3view="${k}">${l}</button>`).join("")}</div></div>
     <div class="a3-tools">
@@ -373,12 +446,17 @@ export async function mountAntenna3D(card, src) {
   if (src.kind) V.kind = src.kind;
   const kind = V.kind;
   const own = kind === "array" ? src.array : src.element;
-  const exactGeom = own && typeof own.geometry === "string" ? await loadGeomFile(own.geometry) : null;
+  let exactGeom = own && typeof own.geometry === "string" ? await loadGeomFile(own.geometry) : null;
+  let tiling = null;
+  if (!exactGeom && kind === "array" && src.element && typeof src.element.geometry === "string") {
+    exactGeom = await loadGeomFile(src.element.geometry);
+    if (exactGeom) tiling = await loadArrayDefaults();
+  }
   const pg = exactGeom ? null : paramGeometry(kind, src);
   const g = pg && pg.g;
   const wireKind = () => card.querySelectorAll("[data-a3kind]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.a3kind !== V.kind) mountAntenna3D(card, { ...src, kind: b.dataset.a3kind }); }));
   if (!exactGeom && !g) { card.innerHTML = waitHtml(kind, own, pg && pg.missing); wireKind(); return; }
-  card.innerHTML = exactGeom ? exactCardHtml(kind, exactGeom, own) : cardHtml(kind, g);
+  card.innerHTML = exactGeom ? exactCardHtml(kind, exactGeom, own || src.element, tiling) : cardHtml(kind, g);
   const host = card.querySelector(".a3-canvas"), lab = card.querySelector(".a3-labels");
   const hH = () => host.clientHeight || 360;
   const W = host.clientWidth || 600;
@@ -389,7 +467,8 @@ export async function mountAntenna3D(card, src) {
   scene.add(new THREE.HemisphereLight(tok("scene-sky"), tok("scene-ground-light"), 1.7));
   const dl = new THREE.DirectionalLight(tok("scene-sky"), 1.5); dl.position.set(200, -300, 500); scene.add(dl);
   const st = { dims: { host: lab, items: [], mat: new THREE.LineBasicMaterial({ color: tok("scene-dim"), depthTest: false, transparent: true }) } };
-  const S = exactGeom ? buildExactScene(exactGeom, st) : buildScene(kind, g, st); scene.add(S.root);
+  const S = exactGeom ? buildExactScene(exactGeom, st, tiling) : buildScene(kind, g, st); scene.add(S.root);
+  cam.near = Math.max(0.05, S.size / 500); cam.far = S.size * 200; cam.updateProjectionMatrix();
   const E = Math.max(14, S.H * 1.2) * (kind === "array" ? 1.3 : 1);
   const OFF = { ground: -0.5, feed: 0, substrate: 0.7, radiator: 1.4 };
   const baseZ = S.center ? S.center[2] : S.H / 2;
@@ -421,7 +500,7 @@ export async function mountAntenna3D(card, src) {
   };
   const setView = (k) => {
     V.view = k;
-    const R = S.size * (kind === "array" ? 0.85 : 1.8) * (host.clientWidth < 500 ? 1.35 : 1), zc = midZ();
+    const R = S.size * (kind === "array" ? 1.15 : 1.8) * (host.clientWidth < 500 ? 1.35 : 1), zc = midZ();
     const cx = S.center ? S.center[0] : 0, cy = S.center ? S.center[1] : 0;
     ctl.target.set(cx, cy, zc);
     if (k === "top") cam.position.set(cx, cy - 0.001, zc + R * 1.25);
