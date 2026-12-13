@@ -37,6 +37,8 @@ cell_cfg:
     dedicated:
       ss2_type: common
       dci_format_0_1_and_1_1: false
+  pucch:
+    max_consecutive_kos: 100000   # UE ở 7 dB hay hỏng PUCCH F2 (CSI) liên tiếp: mặc định 100 lần ~ 3 s thì gNB nhả UE (RLF)
   prach:
     prach_config_index: 1
     total_nof_ra_preambles: 64
@@ -47,6 +49,7 @@ cell_cfg:
     olla_cqi_inc_step: 0.05
     olla_target_bler: 0.1
     olla_max_cqi_offset: 20
+    max_consecutive_kos: 100000   # tắt RLF theo HARQ-ACK KO (UE lối khó có BLER cao lúc đầu, OLLA cần vài giây)
     # Beam analog: mỗi slot chỉ 1 beam -> chỉ 1 UE nhận PDSCH / 1 UE gửi PUSCH mỗi slot (TDMA theo beam)
     max_pdschs_per_slot: 1
   pusch:
@@ -54,6 +57,7 @@ cell_cfg:
     olla_snr_inc_step: 0.05
     olla_target_bler: 0.1
     olla_max_snr_offset: 10
+    max_consecutive_kos: 100000
     max_puschs_per_slot: 1
 
 log:
