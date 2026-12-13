@@ -37,6 +37,8 @@ cell_cfg:
     dedicated:
       ss2_type: common
       dci_format_0_1_and_1_1: false
+  ta:
+    ta_cmd_offset_threshold: -1   # ZMQ: TA thật luôn 0; UE ở 7 dB làm ước lượng TA nhiễu, gNB gửi 300+ TA_CMD ngẫu nhiên làm UL UE trôi và bị bỏ đói
   pucch:
     max_consecutive_kos: 100000   # UE ở 7 dB hay hỏng PUCCH F2 (CSI) liên tiếp: mặc định 100 lần ~ 3 s thì gNB nhả UE (RLF)
   prach:
