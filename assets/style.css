@@ -501,5 +501,5 @@ table.real-tab{min-width:680px}table.real-beams{min-width:760px}
 .a3-explode{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.a3-explode input{width:130px}
 .a3-table{margin-top:10px}.a3-table summary{cursor:pointer;font-size:14px;font-weight:600}
 .a3-kv td:first-child{width:150px}.a3-kv td:last-child{width:70px;text-align:right}
-.a3-src-ok{color:var(--ab-feedback-ok-ink);font-size:12px}.a3-src-demo{color:var(--ab-feedback-warn-ink);font-size:12px}
+.a3-wait{margin-top:8px;line-height:1.6}
 @media (max-width:760px){.a3-stage{height:320px}.a3-src{flex-direction:column;gap:4px}.a3-explode{flex:1 1 100%}.a3-explode input{flex:1}.a3-dim{font-size:11px;padding:0 4px}.a3-kv td:first-child{width:110px}}
