@@ -3,6 +3,12 @@
     "date": "2026-12-13",
     "member": "tv2",
     "task": "T-003",
+    "text": "Cập nhật số liệu CSV mới từ work.aedt (SEED_3p8GHz): đạt 98.7% Khả thi (S11 ≤ -13.27 dB, S21 ≤ -29.29 dB, gain 7.46 dBi, XPD 31.5 dB)"
+  },
+  {
+    "date": "2026-12-13",
+    "member": "tv2",
+    "task": "T-003",
     "text": "Sửa lỗi chồng lớp 3D, thêm mảng 2×8 dựng từ phần tử work.aedt"
   },
   {
