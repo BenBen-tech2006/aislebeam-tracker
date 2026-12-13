@@ -599,13 +599,13 @@ int main(int argc, char** argv)
         // Nếu UE khởi động cùng lúc gNB, nó trả khối UL đầu ngay (ul_started=true) trong khi gNB cần UL đi trước
         // nhiều slot mới phát DL đầu tiên -> chờ UE sẽ deadlock (UE chờ DL, gNB chờ UL).
         if (u.dl_out.base <= u.start && cfg.ul_margin_slots < 0) continue;
-        // UE chậm: đã nhận hết DL (dl_out rỗng, đang chờ DL mới) mà vẫn chưa trả khối UL đã hỏi > 0.1 s thì UL của nó bị
+        // UE chậm: đã nhận hết DL (dl_out rỗng, đang chờ DL mới) mà vẫn chưa trả khối UL đã hỏi > 2 s (ngưỡng 0.1 s làm hệ bò ở 0.05x thời gian thực vì lọt cả độ trễ tạm thời) thì UL của nó bị
         // coi là trễ: gNB chờ UL, UL chờ UE, UE chờ DL, DL chờ gNB (bắt được trên máy Ben khi 2 UE cùng tải). Bỏ qua ràng buộc
         // của UE này; mẫu UL nó trả về sau cho thời điểm đã qua sẽ bị loại (đúng mốc thời gian, chỉ mất mẫu trễ).
-        if (u.rx_pending && u.dl_out.size() == 0 && u.tx_outstanding && tnow - u.tx_sent_t > 0.1) {
+        if (u.rx_pending && u.dl_out.size() == 0 && u.tx_outstanding && tnow - u.tx_sent_t > 2.0) {
           static double last_w = 0;
           if (tnow - last_w > 2.0) {
-            std::printf("UL của UE bị trễ >0.1 s (ul_g=%llu): bỏ ràng buộc UE đó\n", (unsigned long long)ul_g);
+            std::printf("UL của UE bị trễ >2 s (ul_g=%llu): bỏ ràng buộc UE đó\n", (unsigned long long)ul_g);
             last_w = tnow;
           }
           continue;
