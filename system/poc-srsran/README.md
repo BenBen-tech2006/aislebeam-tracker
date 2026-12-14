@@ -61,7 +61,7 @@ Cả chuỗi Open5GS, gNB, broker, ncr_ctrl và 2 srsUE chạy được: NG Setu
 
 ## Chưa làm / còn hạn chế
 
-- Tải đồng thời cả 2 UE: UE0 (7 dB) bị đói trước UE1 (30 dB), iperf của UE0 timeout. Mỗi slot chỉ 1 beam nên 1 UE; cần thêm công bằng (vd. cân bằng thời gian beam) nếu muốn đo tải đồng thời.
+- Tải đồng thời cả 2 UE (cả hai iperf cùng lúc) chưa ổn định trên máy 12 luồng: UL của UE0 (7 dB) sụp (pusch_snr −9 đến −25 dB) và chuỗi lockstep ZMQ có lúc đứng hoặc bò ở ~0.05x thời gian thực. Đã thử và loại trừ: scheduler round-robin (`rr_sched`, vẫn giữ trong cấu hình), giới hạn SNR UL của UE gần (`--ul-snr-cap`, near-far không phải nguyên nhân chính), bỏ ràng buộc UL của UE chậm theo thời gian (`--ul-relax s`, mặc định tắt vì làm hệ bò hơn). Nghi nguyên nhân nằm ở đệm UL của srsUE bị mất "một khối đi trước" khi UE tụt dưới DL. `ue_dbg` trong stats broker dùng để bắt lúc đứng. Cách đo hiện dùng: tải từng UE trong cửa sổ riêng (luân phiên) hoặc một UE tải còn UE kia chỉ giữ kết nối.
 - UE0 ổn định khoảng 5/6 lần khởi động (1 lần link yếu, dl_mcs 2). Từng gặp RRC Release sau ~3.4 s (khoảng 1/5 lần trước khi tắt TA), chưa xác định hết nguyên nhân.
 - Một nút (x=29.35 m); 3 nút = 3 bộ gNB, chưa làm. Metrics gNB qua websocket (`--gnb-ws`) đã chạy; schema MQTT là tạm, chờ W0.
 

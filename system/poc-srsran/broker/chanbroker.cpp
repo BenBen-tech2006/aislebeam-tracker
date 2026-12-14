@@ -106,6 +106,7 @@ struct config {
   int                ctrl_port = 5600;
   std::string        stats_udp; // ip:port, JSON every second
   double             snr_ref = 30.0;
+  double             ul_relax_s = 0.0;   // >0: bỏ ràng buộc UL của UE chậm quá ngần này giây (mặc định tắt: làm hệ bò/đứng khi 2 UE cùng tải)
   double             ul_snr_cap = 1e9;   // giới hạn SNR UL từng UE (dB), mô phỏng điều khiển công suất UL; chẩn đoán near-far
   double             ref_power = 0.0; // 0 = auto (EMA of DL power on loaded symbols)
   double             default_snr = 25.0;
@@ -124,7 +125,7 @@ static void usage()
 {
   std::puts("chanbroker [--gnb-tx tcp://h:2000] [--gnb-rx-bind tcp://*:2001] --ue tx=tcp://h:2101,rx=tcp://*:2100 ...\n"
             "           [--srate 11.52e6] [--mu 0] [--ctrl-port 5600] [--stats-udp ip:port] [--snr-ref 30]\n"
-            "           [--ref-power P] [--ul-snr-cap dB] [--default-snr 25] [--dl-offset N] [--ul-offset N] [--calib-file f]\n"
+            "           [--ref-power P] [--ul-snr-cap dB] [--ul-relax s] [--default-snr 25] [--dl-offset N] [--ul-offset N] [--calib-file f]\n"
             "           [--no-beam] [--idle-hold]");
 }
 
@@ -160,6 +161,7 @@ static config parse(int argc, char** argv)
     else if (a == "--stats-udp") c.stats_udp = nx();
     else if (a == "--snr-ref") c.snr_ref = std::atof(nx().c_str());
     else if (a == "--ref-power") c.ref_power = std::atof(nx().c_str());
+    else if (a == "--ul-relax") c.ul_relax_s = std::atof(nx().c_str());
     else if (a == "--ul-snr-cap") c.ul_snr_cap = std::atof(nx().c_str());
     else if (a == "--default-snr") c.default_snr = std::atof(nx().c_str());
     else if (a == "--dl-offset") c.dl_offset = std::atoll(nx().c_str());
@@ -602,10 +604,11 @@ int main(int argc, char** argv)
         // UE chậm: đã nhận hết DL (dl_out rỗng, đang chờ DL mới) mà vẫn chưa trả khối UL đã hỏi > 2 s (ngưỡng 0.1 s làm hệ bò ở 0.05x thời gian thực vì lọt cả độ trễ tạm thời) thì UL của nó bị
         // coi là trễ: gNB chờ UL, UL chờ UE, UE chờ DL, DL chờ gNB (bắt được trên máy Ben khi 2 UE cùng tải). Bỏ qua ràng buộc
         // của UE này; mẫu UL nó trả về sau cho thời điểm đã qua sẽ bị loại (đúng mốc thời gian, chỉ mất mẫu trễ).
-        if (u.rx_pending && u.dl_out.size() == 0 && u.tx_outstanding && tnow - u.tx_sent_t > 2.0) {
+        if (cfg.ul_relax_s > 0 && u.rx_pending && u.dl_out.size() == 0 && u.tx_outstanding &&
+            tnow - u.tx_sent_t > cfg.ul_relax_s) {
           static double last_w = 0;
           if (tnow - last_w > 2.0) {
-            std::printf("UL của UE bị trễ >2 s (ul_g=%llu): bỏ ràng buộc UE đó\n", (unsigned long long)ul_g);
+            std::printf("UL của UE bị trễ quá --ul-relax (ul_g=%llu): bỏ ràng buộc UE đó\n", (unsigned long long)ul_g);
             last_w = tnow;
           }
           continue;
