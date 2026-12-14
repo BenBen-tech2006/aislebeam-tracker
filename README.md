@@ -3,7 +3,7 @@
 🌐 **Web:** https://benben-tech2006.github.io/aislebeam-tracker/
 
 Mảng anten 2×8 beam steering 3.6–4.0 GHz cho kho tự động hoá có AGV.
-Mốc: nộp vòng 1 **31/12/2026** · bán kết 03/03/2027 (dự kiến) · chung kết 27/03/2027.
+Mốc: nộp vòng 1 **31/12/2026** · chung kết 27/03/2027.
 
 ## Web có gì
 Thanh bên trái để chuyển trang, thanh trên để lọc theo người và thêm task/cập nhật; nút **Chỉ xem / Đã kết nối GitHub** ở góc dưới thanh bên.

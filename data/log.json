@@ -3,7 +3,7 @@
     "date": "2026-12-14",
     "member": "ben",
     "task": "",
-    "text": "Rà soát hồ sơ vòng loại: đưa sim8 (T-014) vào ref/sim kèm bảng v7 vs sim8 và độ nhạy suy hao Butler; sửa mô tả phần tử thành H-slot crossed dipole (T-003); mốc bán kết 03/03/2027 (dự kiến, theo báo chí); T-013 theo hướng srsRAN + ZMQ; trạm hỗ trợ khoá nhóm TEAM_KEY."
+    "text": "Rà soát hồ sơ vòng loại: đưa sim8 (T-014) vào ref/sim kèm bảng v7 vs sim8 và độ nhạy suy hao Butler; sửa mô tả phần tử thành H-slot crossed dipole (T-003); bỏ mốc bán kết khỏi tracker (chưa có ngày chắc chắn); T-013 theo hướng srsRAN + ZMQ; trạm hỗ trợ khoá nhóm TEAM_KEY."
   },
   {
     "date": "2026-12-13",
