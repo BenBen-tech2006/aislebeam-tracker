@@ -43,44 +43,55 @@ function excitation(b, fi, ideal) {
 
 // ---------- các khối giao diện ----------
 const ok = (v, lim, dir = "max") => (dir === "max" ? v <= lim : v >= lim);
+const METRICS = [
+  { key: "il", name: "Suy hao max", unit: "dB", dir: "max", dec: 2 }, { key: "amp", name: "Lệch biên độ", unit: "dB", dir: "max", dec: 1 },
+  { key: "phase", name: "Sai pha", unit: "°", dir: "max", dec: 1 }, { key: "s11", name: "S11", unit: "dB", dir: "min", dec: 1 },
+];
+const passOf = (m, v) => v <= S.B.spec[m.key]; // mọi chỉ tiêu đều dạng "≤ ngưỡng" (S11 ngưỡng −10 dB)
+function kpiCard(m, c) {
+  const lim = S.B.spec[m.key], v = c[m.key], good = passOf(m, v), gap = Math.abs(v - lim);
+  const pos = m.key === "s11" ? Math.min(-v / (2 * -lim), 1) : Math.min(v / (2 * lim), 1);
+  const u = m.unit === "°" ? "°" : ` ${m.unit}`, tgt = `≤ ${num(lim, m.key === "il" ? 1 : 0)}${u}`, delta = good ? `Dư ${num(gap, m.dec)}${u}` : `Vượt ${num(gap, m.dec)}${u}`;
+  return `<div class="bt-kpi ${good ? "ok" : "bad"}"><div class="bt-kh"><span>${m.name}</span><i class="bt-ic" aria-hidden="true">${good ? "✓" : "✗"}</i></div>
+    <div class="bt-kv">${num(v, m.dec)}<small class="${m.unit === "°" ? "deg" : ""}">${m.unit}</small></div>
+    <div class="bt-kt">Chỉ tiêu ${tgt}</div>
+    <div class="bt-gauge"><i style="width:${Math.max(pos * 100, 3).toFixed(1)}%"></i><u></u></div>
+    <div class="bt-kd"><b>${good ? "Đạt" : "Chưa đạt"}</b> · ${delta}</div></div>`;
+}
 function kpis() {
-  const c = S.B.versions.find((v) => v.current), sp = S.B.spec;
-  const items = [
-    ["Suy hao max", c.il, "dB", sp.il, `≤ ${sp.il} dB`, true], ["Lệch biên độ", c.amp, "dB", sp.amp, `≤ ${sp.amp} dB`, true],
-    ["Sai pha", c.phase, "°", sp.phase, `≤ ${sp.phase}°`, true], ["S11", c.s11, "dB", sp.s11, `≤ ${sp.s11} dB`.replace("-", "−"), true], ["Cách ly", c.iso, "dB", null, "chưa có chỉ tiêu", false],
-  ];
-  return `<div class="bt-kpis">${items.map(([n, v, u, lim, tgt, chk]) => { const good = chk && ok(v, lim); const cls = !chk ? "" : good ? "ok" : "bad";
-    return `<div class="bt-kpi ${cls}"><div class="n">${n}</div><div class="v">${num(v, u === "°" ? 1 : u === "dB" && n === "Suy hao max" ? 2 : 1)}<small>${u}</small></div><div class="t">${tgt}</div>${chk ? `<span class="pill ${good ? "ok" : "bad"}">${good ? "✓ Đạt" : "✗ Chưa đạt"}</span>` : ""}</div>`; }).join("")}</div>`;
+  const c = S.B.versions.find((v) => v.current), n = METRICS.filter((m) => passOf(m, c[m.key])).length;
+  return { score: `<div class="bt-score ${n === METRICS.length ? "ok" : n ? "mid" : "bad"}"><b>${n}/${METRICS.length}</b><span>chỉ tiêu đạt</span></div>`,
+    cards: `<div class="bt-kpis">${METRICS.map((m) => kpiCard(m, c)).join("")}<div class="bt-kpi neutral"><div class="bt-kh"><span>Cách ly</span></div><div class="bt-kv">${num(c.iso, 1)}<small>dB</small></div><div class="bt-kt">Chưa có chỉ tiêu</div><div class="bt-kd">Ghi lại để theo dõi</div></div></div>` };
 }
 function layoutSvg() {
-  const L = S.LAY, [x0, y0, x1, y1] = L.board_mm, pad = 12, W = x1 - x0 + 2 * pad, H = y1 - y0 + 2 * pad;
+  const L = S.LAY, [x0, y0, x1, y1] = L.board_mm, pad = 16, W = x1 - x0 + 2 * pad, H = y1 - y0 + 2 * pad;
   const P = (p) => `${(p[0] - x0 + pad).toFixed(2)},${(y1 - p[1] + pad).toFixed(2)}`;
   const ring = (pts) => `M${pts.map(P).join("L")}Z`;
   const lab = L.ports.map((p) => {
     const left = p.name[0] === "B" && p.x < (x0 + x1) / 2, right = p.name[0] === "B" && !left;
     const tx = p.x - x0 + pad + (left ? -3 : right ? 3 : 0), ty = y1 - p.y + pad + (p.name[0] === "A" ? -4.2 : 1.8);
-    return `<circle cx="${(p.x - x0 + pad).toFixed(2)}" cy="${(y1 - p.y + pad).toFixed(2)}" r="1.5" class="bt-pt"/><text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="${left ? "end" : right ? "start" : "middle"}" class="bt-lab">${p.name}</text>`;
+    return `<circle cx="${(p.x - x0 + pad).toFixed(2)}" cy="${(y1 - p.y + pad).toFixed(2)}" r="1.5" class="bt-pt" style="fill:var(--ab-neutral-surface);stroke:var(--ab-neutral-ink);stroke-width:.5"/><text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="${left ? "end" : right ? "start" : "middle"}" class="bt-lab" font-size="5.4" style="font-weight:700;font-family:var(--ab-font-body);fill:var(--ab-neutral-ink)">${p.name}</text>`;
   }).join("");
   return `<svg class="bt-layout" viewBox="0 0 ${W.toFixed(1)} ${H.toFixed(1)}" role="img" aria-label="Layout Butler 8×8 v2c, board ${(x1 - x0).toFixed(1)} × ${(y1 - y0).toFixed(1)} mm">
-    <rect x="${pad / 2}" y="${pad / 2}" width="${(x1 - x0 + pad).toFixed(1)}" height="${(y1 - y0 + pad).toFixed(1)}" rx="3" class="bt-board"/>
-    <path d="${ring(L.outline)}${L.holes.map(ring).join("")}" fill-rule="evenodd" class="bt-cu"/>${lab}</svg>`;
+    <rect x="${pad / 2}" y="${pad / 2}" width="${(x1 - x0 + pad).toFixed(1)}" height="${(y1 - y0 + pad).toFixed(1)}" rx="3" class="bt-board" style="fill:var(--ab-scene-ground-light);opacity:.22"/>
+    <path d="${ring(L.outline)}${L.holes.map(ring).join("")}" fill-rule="evenodd" class="bt-cu" style="fill:var(--ab-scene-copper)"/>${lab}</svg>`;
 }
 const flow = () => `<div class="bt-flow" aria-label="Sơ đồ khối Butler 8×8">${[
   ["B1…B8", "8 cổng beam", "io"], ["Tầng 1", "4 hybrid"], ["Khe A", "2 crossover · trễ 45°"], ["Tầng 2", "4 hybrid"], ["Khe B", "0 crossover khi gập · trễ 0/22.5/45/67.5°"], ["Tầng 3", "4 hybrid"], ["A1…A8", "8 cổng ra → cáp đồng pha → 8 cột", "io"],
 ].map(([a, b, c]) => `<div class="bt-st ${c || ""}"><b>${a}</b><span>${b}</span></div>`).join('<i class="bt-ar" aria-hidden="true">→</i>')}</div>`;
 
-function bar(v, lim, cap = 3) { const w = Math.min(v / (lim * cap), 1) * 100, good = v <= lim; return `<div class="bt-bar ${good ? "ok" : "bad"}" title="${num(v)} so với ngưỡng ${lim}"><i style="width:${Math.max(w, 2).toFixed(1)}%"></i><u style="left:${(100 / cap).toFixed(1)}%"></u></div>`; }
 function versionsTable() {
   const sp = S.B.spec, kindLbl = { plan: "Chỉ tiêu", tl: "Mô hình", circuit: "Mô hình", layout: "Mô hình", fullwave: "Full-wave" };
-  const cell = (v, lim, u, plan) => (v === null ? "<td>—</td>" : `<td class="bt-n"><b>${num(v, u === "°" ? 1 : 2)}</b>${plan ? "" : bar(v, lim)}</td>`);
+  const chip = (v, lim, dec, l) => (v === null ? "<td>—</td>" : `<td class="bt-n" data-l="${l}"><span class="bt-c ${v <= lim ? "ok" : "bad"}">${v <= lim ? "✓" : "✗"} ${num(v, dec)}</span></td>`);
   const rows = S.B.versions.map((v) => {
-    const plan = v.kind === "plan", pass = !plan && v.il <= sp.il && v.amp <= sp.amp && v.phase <= sp.phase && v.s11 <= sp.s11;
-    return `<tr class="${v.current ? "cur" : ""} ${plan ? "plan" : ""}"><td><b>${esc(v.label)}</b> ${v.current ? '<span class="pill">tốt nhất full-wave</span>' : ""}<div class="hint">${esc(kindLbl[v.kind])}${v.board ? ` · ${esc(v.board)} mm` : ""} · ${esc(v.note)}</div></td>
-      ${cell(v.il, sp.il, "dB", plan)}${cell(v.amp, sp.amp, "dB", plan)}${cell(v.phase, sp.phase, "°", plan)}<td class="bt-n"><b>${num(v.s11, 1)}</b></td><td class="bt-n">${num(v.iso, 1)}</td>
-      <td>${plan ? '<span class="pill">Mục tiêu</span>' : pass ? '<span class="pill ok">✓ Đạt</span>' : '<span class="pill bad">✗ Chưa đạt</span>'}</td></tr>`;
+    if (v.kind === "plan") return `<tr class="plan"><td><b>${esc(v.label)}</b><div class="hint">${esc(v.note)}</div></td><td class="bt-n" data-l="Suy hao">${num(v.il, 1)}</td><td class="bt-n" data-l="Biên độ">${num(v.amp, 1)}</td><td class="bt-n" data-l="Sai pha">${num(v.phase, 0)}</td><td class="bt-n" data-l="S11">${num(v.s11, 0)}</td><td class="bt-n" data-l="Cách ly">—</td><td data-l="Kết luận"><span class="pill">Mục tiêu</span></td></tr>`;
+    const pass = v.il <= sp.il && v.amp <= sp.amp && v.phase <= sp.phase && v.s11 <= sp.s11, n = [v.il <= sp.il, v.amp <= sp.amp, v.phase <= sp.phase, v.s11 <= sp.s11].filter(Boolean).length;
+    return `<tr class="${v.current ? "cur" : ""}"><td><b>${esc(v.label)}</b> ${v.current ? '<span class="pill">tốt nhất full-wave</span>' : ""}<div class="hint">${esc(kindLbl[v.kind])}${v.board ? ` · ${esc(v.board)} mm` : ""} · ${esc(v.note)}</div></td>
+      ${chip(v.il, sp.il, 2, "Suy hao")}${chip(v.amp, sp.amp, 2, "Biên độ")}${chip(v.phase, sp.phase, 1, "Sai pha")}${chip(v.s11, sp.s11, 1, "S11")}<td class="bt-n" data-l="Cách ly">${num(v.iso, 1)}</td>
+      <td data-l="Kết luận">${pass ? '<span class="pill ok">✓ Đạt</span>' : `<span class="pill bad">✗ ${n}/4 đạt</span>`}</td></tr>`;
   }).join("");
-  return `<div style="overflow-x:auto"><table class="spec bt-tab"><thead><tr><th>Phiên bản</th><th>Suy hao max (dB)<div class="hint">≤ ${sp.il}</div></th><th>Lệch biên độ (dB)<div class="hint">≤ ${sp.amp}</div></th><th>Sai pha (°)<div class="hint">≤ ${sp.phase}</div></th><th>S11 (dB)<div class="hint">≤ ${num(sp.s11, 0)}</div></th><th>Cách ly (dB)</th><th>Kết luận</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="hint">Dải 3.7–3.9 GHz. Thanh: độ dài tỉ lệ với giá trị, vạch đứng là ngưỡng, thanh dài quá 3× ngưỡng bị cắt. Đạt = đủ 4 chỉ tiêu (cách ly chưa có ngưỡng).</p>`;
+  return `<div style="overflow-x:auto"><table class="spec bt-tab bt-ver"><thead><tr><th>Phiên bản</th><th>Suy hao max<div class="hint">≤ ${sp.il} dB</div></th><th>Lệch biên độ<div class="hint">≤ ${sp.amp} dB</div></th><th>Sai pha<div class="hint">≤ ${sp.phase}°</div></th><th>S11<div class="hint">≤ ${num(sp.s11, 0)} dB</div></th><th>Cách ly<div class="hint">dB</div></th><th>Kết luận</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="hint">Ô xanh đạt, ô đỏ chưa đạt chỉ tiêu ở đầu cột. Dải 3.7–3.9 GHz.</p>`;
 }
 function freqCharts() {
   const f = S.SP.freq_ghz, bs = S.SP.beams, common = { xLabel: "Tần số (GHz)", band: S.SP.band_ghz };
@@ -132,18 +143,23 @@ function budget() {
 }
 
 // ---------- khung trang ----------
+function loadCss() {
+  const href = new URL("./antenna-butler.css?v=20261214b3", import.meta.url).href;
+  if (document.querySelector(`link[href="${href}"]`)) return Promise.resolve();
+  return new Promise((res) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; l.onload = l.onerror = res; document.head.appendChild(l); });
+}
 export async function renderButler(host) {
-  S.host = host; host.innerHTML = `<div class="card">Đang tải dữ liệu Butler…</div>`;
+  S.host = host; await loadCss(); host.innerHTML = `<div class="card">Đang tải dữ liệu Butler…</div>`;
   try {
     const [B, SP, LAY, ANT] = await Promise.all([get(`${DIR}/butler.json`), get(`${DIR}/sparams.json`), get(`${DIR}/layout_v2c.json`), get("data/antenna/antenna.json")]);
     Object.assign(S, { B, SP, LAY, ANT: { dx_mm: ANT.design.array.dx_mm, q: ANT.design.element_pattern_q } });
   } catch (e) { host.innerHTML = `<div class="card">Không tải được dữ liệu Butler: ${esc(e.message)}</div>`; return; }
-  const cur = S.B.versions.find((v) => v.current), A = S.B.assumptions;
+  const cur = S.B.versions.find((v) => v.current), A = S.B.assumptions, K = kpis();
   host.innerHTML = `
   <div class="bt-warn">Toàn bộ số trên mục này là <b>mô phỏng</b> (HFSS 2018.2 full-wave và mô hình đường truyền), chưa có số đo. Chất nền giả định: ${esc(A.substrate)}; εr và h của tấm lab chưa đo.</div>
-  <div class="card"><div class="card-h"><div><div class="stg bt-stg">Butler 8×8 trên FR4: ${esc(cur.label)}, chưa đạt spec</div><div class="hint">${esc(S.B.stage)} Cập nhật ${fmtD(S.B.updated)}.</div></div></div>${kpis()}
-    <p class="hint">Suy hao max và lệch biên độ lấy trong dải ${A.band_ghz[0]}–${A.band_ghz[1]} GHz, xấu nhất trong 8 cổng beam. ${esc(S.B.spec.note)}</p></div>
-  <div class="card" style="margin-top:16px"><h2>Bố cục gập v2c (đã chạy full-wave)</h2>${flow()}<div class="bt-scroll">${layoutSvg()}</div>
+  <div class="card"><div class="bt-head"><div><div class="bt-stg">${esc(cur.label)} trên FR4</div><div class="hint">Mô phỏng · dải ${A.band_ghz[0]}–${A.band_ghz[1]} GHz, xấu nhất trong 8 cổng beam · cập nhật ${fmtD(S.B.updated)}</div></div>${K.score}</div>${K.cards}
+    <p class="hint bt-note">Suy hao: ngưỡng nghiệm thu ${S.B.spec.il} dB (kế hoạch v7 dùng ${S.B.spec.il_plan} dB). ${esc(S.B.stage)}</p></div>
+  <div class="card" style="margin-top:16px"><h2>Bố cục gập v2c (đã chạy full-wave)</h2>${flow()}${layoutSvg()}
     <p class="hint">Hình học đúng như đã chạy HFSS (cổng lumped ở đầu đường, chưa có pad SMA). Board ${S.B.versions.find((v) => v.current).board} mm, đồng mặt trên, mặt dưới ground. B1…B4 ở mép trái, B5…B8 ở mép phải, A1…A8 đứng giữa board. Nguồn: ${esc(S.LAY.source)}.</p>
     <details class="real-how"><summary><h2>So sánh: layout v1 (bố cục một chiều, 8 crossover)</h2></summary><figure class="fig bt-v1"><img src="${DIR}/img/layout_v1.png" alt="Layout Butler v1" loading="lazy"><figcaption>Layout v1 (system/rf/butler/layout/butler_layout.png), 151.6 × 92.8 mm. Full-wave v1 hỏng (suy hao 8.8 dB, lệch biên độ 30 dB).</figcaption></figure></details></div>
   <div class="card" style="margin-top:16px"><h2>Các phiên bản so với chỉ tiêu</h2>${versionsTable()}</div>
