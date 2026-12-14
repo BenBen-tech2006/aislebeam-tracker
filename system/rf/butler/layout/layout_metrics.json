@@ -1,11 +1,11 @@
 {
  "board_mm": [
-  172.26,
+  151.57,
   92.84
  ],
  "rank_pitch_mm": 10.977,
  "n_elements": 204,
- "copper_length_mm": 2140.9,
+ "copper_length_mm": 1975.4,
  "crossings_per_line": {
   "E0": 0,
   "O0": 3,
@@ -18,115 +18,115 @@
  },
  "kL": 1.026,
  "ideal": {
-  "il_max": 0.3,
-  "amp_imb": 0.9,
-  "phase_err": 13.28,
-  "s11": -19.6,
-  "iso": -14.5
+  "il_max": 0.31,
+  "amp_imb": 0.8,
+  "phase_err": 10.85,
+  "s11": -19.7,
+  "iso": -14.3
  },
  "fr4": {
-  "il_max": 4.3,
-  "amp_imb": 1.62,
-  "phase_err": 10.72,
-  "s11": -21.6,
-  "iso": -17.5
+  "il_max": 4.02,
+  "amp_imb": 1.72,
+  "phase_err": 10.82,
+  "s11": -19.0,
+  "iso": -17.2
  },
  "beams": [
   {
    "port": "B1",
-   "slope_deg": -22.14,
+   "slope_deg": -22.13,
    "slope_ideal": -22.5,
    "theta_deg": 7.44,
-   "il_f0_dB": 3.89,
-   "il_band_max_dB": 4.09,
-   "amp_imb_max_dB": 1.28,
-   "phase_err_max_deg": 10.25,
-   "s11_band_max_dB": -21.6,
-   "iso_band_worst_dB": -20.9
+   "il_f0_dB": 3.63,
+   "il_band_max_dB": 3.8,
+   "amp_imb_max_dB": 1.3,
+   "phase_err_max_deg": 10.82,
+   "s11_band_max_dB": -24.5,
+   "iso_band_worst_dB": -20.4
   },
   {
    "port": "B2",
-   "slope_deg": 157.73,
+   "slope_deg": 157.72,
    "slope_ideal": 157.5,
-   "theta_deg": -67.28,
-   "il_f0_dB": 3.9,
-   "il_band_max_dB": 4.06,
-   "amp_imb_max_dB": 1.62,
-   "phase_err_max_deg": 10.72,
-   "s11_band_max_dB": -23.1,
-   "iso_band_worst_dB": -20.9
+   "theta_deg": -67.27,
+   "il_f0_dB": 3.64,
+   "il_band_max_dB": 3.8,
+   "amp_imb_max_dB": 1.72,
+   "phase_err_max_deg": 10.08,
+   "s11_band_max_dB": -19.0,
+   "iso_band_worst_dB": -19.8
   },
   {
    "port": "B3",
-   "slope_deg": -112.39,
+   "slope_deg": -112.42,
    "slope_ideal": -112.5,
-   "theta_deg": 41.09,
-   "il_f0_dB": 3.93,
-   "il_band_max_dB": 4.3,
-   "amp_imb_max_dB": 1.19,
-   "phase_err_max_deg": 5.83,
-   "s11_band_max_dB": -22.3,
-   "iso_band_worst_dB": -17.5
+   "theta_deg": 41.1,
+   "il_f0_dB": 3.65,
+   "il_band_max_dB": 4.02,
+   "amp_imb_max_dB": 1.07,
+   "phase_err_max_deg": 5.17,
+   "s11_band_max_dB": -20.5,
+   "iso_band_worst_dB": -17.2
   },
   {
    "port": "B4",
    "slope_deg": 67.61,
    "slope_ideal": 67.5,
    "theta_deg": -23.29,
-   "il_f0_dB": 3.9,
-   "il_band_max_dB": 4.08,
-   "amp_imb_max_dB": 1.6,
-   "phase_err_max_deg": 5.89,
-   "s11_band_max_dB": -23.1,
-   "iso_band_worst_dB": -22.5
+   "il_f0_dB": 3.64,
+   "il_band_max_dB": 3.82,
+   "amp_imb_max_dB": 1.71,
+   "phase_err_max_deg": 5.53,
+   "s11_band_max_dB": -25.1,
+   "iso_band_worst_dB": -22.3
   },
   {
    "port": "B5",
    "slope_deg": -67.61,
    "slope_ideal": -67.5,
    "theta_deg": 23.29,
-   "il_f0_dB": 3.9,
-   "il_band_max_dB": 4.08,
-   "amp_imb_max_dB": 1.6,
-   "phase_err_max_deg": 5.89,
-   "s11_band_max_dB": -23.1,
-   "iso_band_worst_dB": -22.5
+   "il_f0_dB": 3.64,
+   "il_band_max_dB": 3.82,
+   "amp_imb_max_dB": 1.71,
+   "phase_err_max_deg": 5.53,
+   "s11_band_max_dB": -25.1,
+   "iso_band_worst_dB": -22.3
   },
   {
    "port": "B6",
-   "slope_deg": 112.39,
+   "slope_deg": 112.42,
    "slope_ideal": 112.5,
-   "theta_deg": -41.09,
-   "il_f0_dB": 3.93,
-   "il_band_max_dB": 4.3,
-   "amp_imb_max_dB": 1.19,
-   "phase_err_max_deg": 5.83,
-   "s11_band_max_dB": -22.3,
-   "iso_band_worst_dB": -17.5
+   "theta_deg": -41.1,
+   "il_f0_dB": 3.65,
+   "il_band_max_dB": 4.02,
+   "amp_imb_max_dB": 1.07,
+   "phase_err_max_deg": 5.17,
+   "s11_band_max_dB": -20.5,
+   "iso_band_worst_dB": -17.2
   },
   {
    "port": "B7",
-   "slope_deg": -157.73,
+   "slope_deg": -157.72,
    "slope_ideal": -157.5,
-   "theta_deg": 67.28,
-   "il_f0_dB": 3.9,
-   "il_band_max_dB": 4.06,
-   "amp_imb_max_dB": 1.62,
-   "phase_err_max_deg": 10.72,
-   "s11_band_max_dB": -23.1,
-   "iso_band_worst_dB": -20.9
+   "theta_deg": 67.27,
+   "il_f0_dB": 3.64,
+   "il_band_max_dB": 3.8,
+   "amp_imb_max_dB": 1.72,
+   "phase_err_max_deg": 10.08,
+   "s11_band_max_dB": -19.0,
+   "iso_band_worst_dB": -19.8
   },
   {
    "port": "B8",
-   "slope_deg": 22.14,
+   "slope_deg": 22.13,
    "slope_ideal": 22.5,
    "theta_deg": -7.44,
-   "il_f0_dB": 3.89,
-   "il_band_max_dB": 4.09,
-   "amp_imb_max_dB": 1.28,
-   "phase_err_max_deg": 10.25,
-   "s11_band_max_dB": -21.6,
-   "iso_band_worst_dB": -20.9
+   "il_f0_dB": 3.63,
+   "il_band_max_dB": 3.8,
+   "amp_imb_max_dB": 1.3,
+   "phase_err_max_deg": 10.82,
+   "s11_band_max_dB": -24.5,
+   "iso_band_worst_dB": -20.4
   }
  ],
  "note": "mô hình TL, chưa có bend/T-junction; L đã chia kL khi mô phỏng bằng skrf"

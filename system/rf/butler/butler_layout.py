@@ -40,8 +40,9 @@ def L(W, deg):
 P = L(B.W50, 90)       # bước hàng = nhánh 50 Ω của hybrid
 H35 = L(B.W35, 90)     # nhánh 35.36 Ω
 PC = L(B.W25, 90)      # nhánh giữa của crossover (25 Ω)
-A45 = L(B.W50, 45)     # đoạn dẫn 45°
-G = A45                # khe giữa các cột crossover (đều cho mọi đường)
+IO_LEAD = float(os.environ.get("BUTLER_IO_LEAD", L(B.W50, 90)))   # đoạn dẫn tới đầu nối (mm); bản v1: 90° = 10.98
+A45 = float(os.environ.get("BUTLER_A_LEAD", L(B.W50, 45)))        # đoạn dẫn quanh crossover khe A (mm); bản v1: 45° = 5.49
+G = float(os.environ.get("BUTLER_GAP", L(B.W50, 45)))             # khe giữa các cột crossover (mm), tối thiểu ~4.7 (đều cho mọi đường)
 WLEG = 4.6             # khoảng cách tâm hai chân của một nửa sóng uốn (>= W50 + 1.6 mm)
 AMAX = 2.8             # biên độ uốn tối đa (đường kề nhau cách mép >= 2.3 mm)
 EDGE = 8.0             # lề board theo y
@@ -151,7 +152,7 @@ def build():
     # --- cổng beam B1..B8 (x = 0, mép board) ---
     for r in range(8):
         cur[r] = lay.node(0.0, rank_y(r), f"B{r+1}")
-    x = L(B.W50, 90)                        # lead-in 90°
+    x = IO_LEAD                             # lead-in
     # --- tầng 1: 4 hybrid ---
     for j in range(4):
         hybrid(f"H1_{j}", x, 2 * j)
@@ -171,7 +172,7 @@ def build():
         if r in (1, 2, 5, 6):
             line(r, xA1, A45, f"A2_{r}")                      # lead 45° sau crossover
         else:
-            line(r, xA1, L(B.W50, 405), f"Acomp_{r}")         # 45 + 315 + 45 độ
+            line(r, xA1, 2 * A45 + L(B.W50, 315), f"Acomp_{r}")  # lead + 315° + lead
     # nhãn đường sau khe A: [e0,o0,e1,o1] mỗi nhóm
     # sau hoán đổi, hàng 4g..4g+3 = e0,o0,e1,o1
     # --- tầng 2: 4 hybrid ---
@@ -238,7 +239,7 @@ def build():
     x += H35
     # --- cổng ra: A{m+1} (hàng trên), A{m+5} (hàng dưới) ---
     mm = [0, 2, 1, 3]
-    xend = x + P
+    xend = x + IO_LEAD
     for j in range(4):
         m = mm[j]
         for k, r in enumerate((2 * j, 2 * j + 1)):
