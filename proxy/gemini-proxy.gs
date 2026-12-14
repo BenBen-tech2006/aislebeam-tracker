@@ -12,14 +12,18 @@
  *
  * Tick hoàn thành task trên web (op ticks_get / ticks_set): trạng thái tick lưu trong Script Properties
  * (khoá "tick:T-001" hoặc "tick:T-015#3" cho bước checklist), không đụng tới data/tasks.json.
- * Không có mã nhóm: ai có link web đều tick/đổi cột được. Bảo vệ còn lại: chỉ nhận tên thành viên trong MEMBERS,
- * khoá task hợp lệ, trạng thái hợp lệ, độ dài ghi chú, khoá rev chống ghi đè và trần lượt ghi mỗi ngày.
+ * Khoá nhóm (tuỳ chọn, từ 14/12): nếu Script Properties có TEAM_KEY thì mọi thao tác GHI (tick, đổi cột, sửa task,
+ * nhật ký, hỏi–đáp) và mọi câu hỏi Gemini phải gửi kèm team_key đúng; chỉ ticks_get (đọc) vẫn mở cho scripts/pull_web_state.py.
+ * Chưa đặt TEAM_KEY thì trạm chạy như cũ (không cần khoá). Tạo khoá: chạy hàm taoKhoaNhom() một lần trong trình sửa.
+ * Đây chỉ là rào chắn thấp: khoá nằm trong trình duyệt của thành viên và trong link ?k=, ai có link đó đều ghi được.
+ * Bảo vệ khác: chỉ nhận tên thành viên trong MEMBERS, khoá task hợp lệ, trạng thái hợp lệ, độ dài ghi chú,
+ * khoá rev chống ghi đè và trần lượt ghi mỗi ngày.
  * Đổi cột Kanban từ web (op status_set): lưu "st:T-001" = {s: trạng thái mới, b: trạng thái trong data/tasks.json lúc đổi,
  * by, at, r, n: lý do nếu chuyển sang Bị chặn}. Web phủ lên tasks.json; scripts/pull_web_state.py ghi vào repo.
  * Sửa task từ web (op task_set): lưu "ed:T-004" = {f: các trường đã sửa (tiến độ, hạn, tiêu đề...), b: giá trị trong
  * data/tasks.json lúc sửa, c: 1 nếu là task mới, x: 1 nếu xoá, by, at, r}. Web phủ lên tasks.json giống trạng thái.
  * Ghi nhật ký (op log_add) và lưu hỏi–đáp (op qa_add): mỗi mục một khoá "lg:..." / "qa:...", tự dọn mục cũ khi quá trần.
- * Không cần khoá gì khác cho mọi thao tác ghi từ web, không ai phải tạo token GitHub. Khoá Gemini vẫn chỉ nằm trong Script Properties.
+ * Không ai phải tạo token GitHub. Khoá Gemini vẫn chỉ nằm trong Script Properties.
  */
 const GEM = 'https://generativelanguage.googleapis.com/v1beta';
 const MAX_PER_DAY = 500;            // trần lượt hỏi/ngày cho cả nhóm, chặn người lạ xài hết hạn mức free
@@ -44,6 +48,8 @@ function doPost(e) {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (req.app !== 'aislebeam-tracker') return out_({ error: { code: 403, message: 'Không đúng ứng dụng.' } });
     if (req.op === 'ticks_get') return ticksGet_();
+    const deny = checkTeamKey_(req); // mọi op còn lại (ghi + hỏi Gemini) cần khoá nhóm nếu đã bật TEAM_KEY
+    if (deny) return deny;
     if (req.op === 'ticks_set') return ticksSet_(req);
     if (req.op === 'status_set') return statusSet_(req);
     if (req.op === 'task_set') return taskSet_(req);
@@ -264,6 +270,24 @@ function parseTick_(raw) {
   if (!raw) return null;
   try { const o = JSON.parse(raw); return { done: !!o.d, by: String(o.by || ''), at: String(o.at || ''), rev: Number(o.r) || 0 }; }
   catch (_) { return null; }
+}
+
+// ---------- Khoá nhóm ----------
+// TEAM_KEY trong Script Properties; trống = tắt. So sánh chuỗi đơn giản (đây không phải cơ chế bảo mật mạnh).
+function checkTeamKey_(req) {
+  const want = PropertiesService.getScriptProperties().getProperty('TEAM_KEY');
+  if (!want) return null;
+  if (String(req.team_key || '') === want) return null;
+  return out_({ error: { code: 401, message: 'Trạm của nhóm cần khoá nhóm. Hỏi Ben khoá rồi nhập ở ô Khoá nhóm (nút góc dưới thanh bên).' } });
+}
+
+// Chạy tay một lần trong trình sửa Apps Script (chọn hàm taoKhoaNhom → Run): tạo khoá ngẫu nhiên, lưu vào
+// Script Properties TEAM_KEY và in ra log kèm link để gửi riêng cho nhóm. Chạy lại = đổi khoá (link cũ hết tác dụng).
+function taoKhoaNhom() {
+  const k = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  PropertiesService.getScriptProperties().setProperty('TEAM_KEY', k);
+  Logger.log('TEAM_KEY = ' + k);
+  Logger.log('Link gửi riêng cho nhóm: https://benben-tech2006.github.io/aislebeam-tracker/?k=' + k);
 }
 
 function doGet() {

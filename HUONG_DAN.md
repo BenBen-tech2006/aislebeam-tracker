@@ -93,7 +93,7 @@ Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào 
 
 ## E. Sửa trực tiếp trên web (không cần Antigravity)
 
-Mở web, bấm nút ở góc dưới thanh bên trái (trên điện thoại ở góc trên bên phải) → chọn tên mình. **Không cần token GitHub.**
+Mở web, bấm nút ở góc dưới thanh bên trái (trên điện thoại ở góc trên bên phải) → chọn tên mình. **Không cần token GitHub.** Nếu web hỏi **khoá nhóm**, mở link `?k=…` Ben gửi riêng (hoặc nhập khoá Ben đưa); không dán khoá vào repo, nhật ký hay Trợ lý.
 Sau đó kéo thả Kanban, tick, mở task để sửa tiến độ/hạn/tiêu đề/mô tả, tạo task mới (+ Task), xoá task, bấm **+ Cập nhật** để ghi nhật ký. Mọi thay đổi lưu ở trạm của nhóm (Apps Script), cả nhóm thấy ngay; mỗi 3 giờ workflow `sync-web-state` ghi chúng vào repo thành commit.
 
 Token GitHub (tuỳ chọn, dán cùng chỗ chọn tên) giờ chỉ cần cho nút **Lưu lên web** ở mục Anten thiết kế thực tế (đẩy ảnh + result.json), hoặc dùng `tools/hfss/upload_aedt.py` thay thế. Gặp lỗi `GitHub 403 ... personal access token` ở đó nghĩa là token chưa có quyền ghi: tạo lại tại https://github.com/settings/personal-access-tokens/new với Resource owner **BenBen-tech2006**, chỉ repo `aislebeam-tracker`, Contents: *Read and write*.

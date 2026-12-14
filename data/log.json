@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-14",
+    "member": "ben",
+    "task": "",
+    "text": "Rà soát hồ sơ vòng loại: đưa sim8 (T-014) vào ref/sim kèm bảng v7 vs sim8 và độ nhạy suy hao Butler; sửa mô tả phần tử thành H-slot crossed dipole (T-003); bỏ mốc bán kết khỏi tracker (chưa có ngày chắc chắn); T-013 theo hướng srsRAN + ZMQ; trạm hỗ trợ khoá nhóm TEAM_KEY."
+  },
+  {
     "date": "2026-12-13",
     "member": "tv2",
     "task": "T-004",
@@ -111,7 +117,7 @@
     "date": "2026-12-08",
     "member": "ben",
     "task": "T-010",
-    "text": "Xong ray tracing: tường đầu dãy kệ, 2 nút cho 97% diện tích SINR > 10 dB. Đã đưa vào bản tóm tắt v6."
+    "text": "Xong ray tracing: tường đầu dãy kệ, 2 nút cho 97% diện tích SINR > 10 dB. Đã đưa vào bản tóm tắt v6. [Đính chính 14/12: số v6 (2 nút, 97%) đã bỏ. Hiện hành: 3 nút, taper B (sim8): phủ SINR > 10 dB 91.6%, SINR 5% 7.8 dB, 30 AGV 11.8 Mbps/AGV.]"
   },
   {
     "date": "2026-12-08",

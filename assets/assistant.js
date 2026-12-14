@@ -285,10 +285,12 @@ async function gfetch(path, opts = {}, k = gkey()) {
 // Trạm Apps Script: body dạng text/plain (không preflight CORS), trả {status, data} hoặc {error}.
 async function proxy(payload, signal) {
   let r;
-  try { r = await fetch(proxyUrl(), { method: "POST", body: JSON.stringify({ app: "aislebeam-tracker", ...payload }), redirect: "follow", signal }); }
+  const team_key = (window.ABT && window.ABT.teamKey && window.ABT.teamKey()) || ""; // khoá nhóm nếu trạm bật TEAM_KEY
+  try { r = await fetch(proxyUrl(), { method: "POST", body: JSON.stringify({ app: "aislebeam-tracker", team_key, ...payload }), redirect: "follow", signal }); }
   catch (e) { if (/abort/i.test(e.name)) throw e; throw gErr({ message: "Không kết nối được trạm trợ lý của nhóm." }, 0, true); }
   let j;
   try { j = await r.json(); } catch (_) { throw gErr({ message: "Trạm trợ lý trả về dữ liệu lạ (có thể chưa triển khai quyền 'Anyone')." }, r.status, true); }
+  if (j.error && j.error.code === 401 && window.ABT && window.ABT.teamKeyForm) window.ABT.teamKeyForm(j.error.message);
   if (j.error) throw gErr(j.error, j.error.code || 500, true);
   if (j.status !== 200) throw gErr((j.data || {}).error, j.status, true);
   return j.data;

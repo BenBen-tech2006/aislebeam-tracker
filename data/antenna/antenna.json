@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-10",
-  "stage": "v7 + phương án B: Butler 8×8 + π-pad taper 4 cột biên + SP8T. Chưa có kết quả HFSS",
+  "updated": "2026-12-14",
+  "stage": "v7 + phương án B: Butler 8×8 + π-pad taper 4 cột biên + SP8T. Phần tử HFSS (H-slot crossed dipole) đã đạt spec, chờ mảng 2×8 (T-004)",
   "related_tasks": [
     "T-003",
     "T-004",
@@ -8,12 +8,12 @@
     "T-013"
   ],
   "design": {
-    "note": "Theo report v7 + phương án B (Ben chọn 10/12): π-pad −1.9 dB trên 4 cổng ra Butler nối cột 1, 2, 7, 8 để hạ sidelobe. Kích thước patch/khe khí là giá trị khởi đầu, sẽ thay bằng giá trị tối ưu từ HFSS.",
+    "note": "Theo report v7 + phương án B (Ben chọn 10/12): π-pad −1.9 dB trên 4 cổng ra Butler nối cột 1, 2, 7, 8 để hạ sidelobe. Mô hình 3D và kích thước patch/khe khí ở trang này là mô hình lý thuyết của v7. Phần tử HFSS thực tế là H-slot crossed dipole 3.8 GHz (Côsin, 13/12): xem mục Anten thiết kế thực tế. HPBW phần tử HFSS 76.6° hẹp hơn mức ~80° giả định ở đây, nên gain beam ±41° lý thuyết có thể lạc quan.",
     "f_low_ghz": 3.6,
     "f_high_ghz": 4.0,
     "f0_ghz": 3.8,
     "element": {
-      "type": "Patch vuông treo trên khe không khí, cấp nguồn probe, dual-pol ±45° (PoC chạy 1 phân cực)",
+      "type": "Mô hình lý thuyết v7: patch vuông treo trên khe không khí, probe, dual-pol ±45°. Phần tử HFSS đang dùng: H-slot crossed dipole 3.8 GHz (xem Anten thiết kế thực tế)",
       "patch_mm": 33,
       "air_gap_mm": 6,
       "probe_offset_mm": 9,
@@ -294,9 +294,9 @@
         "unit": "%"
       },
       "measured": {
-        "value": 91,
-        "source": "Ray tracing + Monte Carlo v7 (report7)",
-        "date": "2026-12-09"
+        "value": 91.6,
+        "source": "Ray tracing + Monte Carlo sim8 (T-014, taper B, tổng suy hao ≈ 5.4 dB; ref/sim/sim8.py). v7 đều: 91.1%. Butler FR4 xấu nhất (tổng 7.3 dB): 91.5%",
+        "date": "2026-12-11"
       }
     },
     {
@@ -311,15 +311,15 @@
         "unit": "dB"
       },
       "measured": {
-        "value": 7.6,
-        "source": "Ray tracing + Monte Carlo v7 (report7)",
-        "date": "2026-12-09"
+        "value": 7.8,
+        "source": "Ray tracing + Monte Carlo sim8 (T-014, taper B, tổng suy hao ≈ 5.4 dB; ref/sim/sim8.py). v7 đều: 7.6 dB. Butler FR4 xấu nhất (tổng 7.3 dB): 7.7 dB",
+        "date": "2026-12-11"
       }
     },
     {
       "id": "S3",
       "group": "Hệ thống (kho 60×40×10 m)",
-      "name": "Throughput 5% mỗi AGV, 30 AGV",
+      "name": "Throughput DL 5% mỗi AGV, 30 AGV",
       "target": "≥ 5 Mbps",
       "check": {
         "rule": "manual",
@@ -329,14 +329,19 @@
       },
       "measured": {
         "value": 11.8,
-        "source": "Ray tracing + Monte Carlo v7 (report7), 3 cell trần: 4.2",
-        "date": "2026-12-09"
+        "source": "Ray tracing + Monte Carlo sim8 (T-014, taper B, tổng suy hao ≈ 5.4 dB; ref/sim/sim8.py). v7 đều: 11.8; 3 cell trần: 4.2. Chỉ DL; UL chưa đạt 5 Mbps (xem ref/README.md)",
+        "date": "2026-12-11"
       }
     }
   ],
   "charts": [],
   "images": [],
   "log": [
+    {
+      "date": "2026-12-14",
+      "member": "ben",
+      "text": "Rà soát hồ sơ: S1–S3 cập nhật theo sim8 (T-014, taper B): phủ 91.6%, SINR 5% 7.8 dB, 30 AGV DL 11.8 Mbps. Ghi rõ phần tử HFSS đang dùng là H-slot crossed dipole (HPBW 76.6°), mô hình patch ở trang này chỉ là lý thuyết v7."
+    },
     {
       "date": "2026-12-10",
       "member": "ben",

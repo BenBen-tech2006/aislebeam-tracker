@@ -3,12 +3,12 @@
 🌐 **Web:** https://benben-tech2006.github.io/aislebeam-tracker/
 
 Mảng anten 2×8 beam steering 3.6–4.0 GHz cho kho tự động hoá có AGV.
-Mốc: nộp vòng 1 **31/12/2026** · bán kết 27/02/2027 · chung kết 27/03/2027.
+Mốc: nộp vòng 1 **31/12/2026** · chung kết 27/03/2027.
 
 ## Web có gì
 Thanh bên trái để chuyển trang, thanh trên để lọc theo người và thêm task/cập nhật; nút **Chỉ xem / Đã kết nối GitHub** ở góc dưới thanh bên.
 - **Tổng quan:** đếm ngược tới mốc tiếp theo, đường các mốc cuộc thi, lộ trình task của từng người theo hạn (rê chuột xem chi tiết, bấm để mở), thẻ từng thành viên, hạn 7 ngày tới, hoạt động gần đây.
-- **Kanban:** 5 cột Cần làm / Đang làm / Chờ duyệt / Bị chặn / Xong, kéo thả hoặc chọn ô "Chuyển sang…" để đổi trạng thái (không cần token, lưu ở trạm Apps Script; `scripts/pull_web_state.py` ghi vào repo).
+- **Kanban:** 5 cột Cần làm / Đang làm / Chờ duyệt / Bị chặn / Xong, kéo thả hoặc chọn ô "Chuyển sang…" để đổi trạng thái (không cần token GitHub, lưu ở trạm Apps Script; `scripts/pull_web_state.py` ghi vào repo).
 - **Thành viên:** task mở và cập nhật gần nhất của từng người.
 - **Lịch:** lịch tháng (điện thoại: danh sách theo ngày), task theo hạn và các mốc cuộc thi.
 - **Nhật ký:** cập nhật hằng ngày + commit, nhóm theo ngày, lọc Tất cả / Cập nhật / Commit.
@@ -20,7 +20,9 @@ Thanh bên trái để chuyển trang, thanh trên để lọc theo người và
 **1. Nhờ AI (Antigravity…)** – clone repo, mở trong Antigravity, prompt kiểu
 "Tôi là tv2, T-003 xong 50%, ghi log…". Agent đọc `AGENTS.md`, sửa `data/*.json`, chạy kiểm tra, commit và push.
 
-**2. Ngay trên web** – bấm nút **Chỉ xem** ở góc dưới thanh bên, dán fine-grained token (chỉ repo này, quyền *Contents: Read and write*), chọn mình là ai. Sau đó tạo/sửa task, kéo thả Kanban, đăng cập nhật; mỗi thao tác là một commit.
+**2. Ngay trên web** – bấm nút ở góc dưới thanh bên, chọn mình là ai (và nhập **khoá nhóm** nếu Ben đã bật). Tick, kéo thả Kanban, sửa/tạo task, ghi nhật ký đều lưu qua trạm Apps Script của nhóm, **không cần token GitHub**; `scripts/pull_web_state.py` (workflow 3 giờ/lần) ghi chúng vào repo. Token GitHub (fine-grained, chỉ repo này, *Contents: Read and write*) chỉ còn cần cho nút "Lưu lên web" ở mục Anten thiết kế thực tế.
+
+**Giới hạn bảo vệ:** repo và URL trạm (`data/team.json` → `assistant.proxy`) là công khai. Nếu chưa bật khoá nhóm thì ai có link web đều ghi được (chỉ bị chặn bởi danh sách tên `MEMBERS`, kiểm tra dữ liệu và trần lượt/ngày) và có thể dùng hết 500 câu Gemini/ngày. Khoá nhóm (`TEAM_KEY`, xem [`proxy/README.md`](proxy/README.md)) chặn người lạ ghi và hỏi Gemini, nhưng chỉ là rào chắn thấp: nó nằm trong trình duyệt của thành viên và trong link `?k=…`, lộ link là phải đổi khoá. Đọc trạng thái trên trạm vẫn công khai (dữ liệu này vốn đã công khai trong repo).
 
 ## Cấu trúc
 ```

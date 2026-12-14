@@ -102,7 +102,7 @@ h3{font-family:"Liberation Sans",sans-serif;font-size:11pt;color:#1f4e79;margin:
 <tr><td>Kích thước, lắp đặt</td><td class="v">≈ 320 × 110 mm</td><td>Gắn tường đầu dãy kệ ở độ cao 9.5 m, chúc xuống 25°</td></tr>
 </table>
 <figure><img src="fig_beams.png" style="width:78%"><figcaption>Hình 7. Tám beam của ma trận Butler 8×8 trên mảng 8 cột (mặt cắt ngang, 3.8 GHz, đã tính búp phần tử).</figcaption></figure>
-<figure><img src="fig_array.png" style="width:74%"><figcaption>Hình 8. Bố trí mảng 2×8 và mặt cắt phần tử: patch treo trên khe không khí để đạt băng thông 10.5% với PCB 1 lớp.</figcaption></figure>
+<figure><img src="fig_array.png" style="width:74%"><figcaption>Hình 8. Bố trí mảng 2×8 và mặt cắt phần tử: patch treo trên khe không khí để đạt băng thông 10.5% với PCB 1 lớp. <br><b>Cập nhật 14/12/2026:</b> mặt cắt phần tử trong hình là giả định của v7, không còn dùng. Phần tử HFSS đạt spec là <b>H-slot crossed dipole 3.8 GHz</b> (dual-pol ±45°, 3 lớp FR4 xếp chồng cách nhau bằng khe khí, ô 37.5×37.5 mm; mô phỏng: S11 ≤ −13.3 dB toàn 3.6–4.0 GHz, cách ly 29.3 dB, gain 7.46 dBi, HPBW 76.6°). Bố trí mảng 2×8 (bước 37.5 mm) giữ nguyên. Xem ref/README.md, mục "Phần tử anten".</figcaption></figure>
 
 <h3>4.1. Ngân sách suy hao</h3>
 <table class="keep">
@@ -159,7 +159,7 @@ h3{font-family:"Liberation Sans",sans-serif;font-size:11pt;color:#1f4e79;margin:
 <tr><td>Pr</td><td>Công suất thu: công suất tín hiệu đến anten của AGV</td><td>Hình 4: −65 dBm ở cả hai phương án</td></tr>
 <tr><td>Suy hao xuyên kệ</td><td>Phần công suất mất khi sóng đi xuyên một dãy kệ chứa hàng</td><td>Giả định 12 dB (còn khoảng 6% công suất)</td></tr>
 <tr><td>Suy hao phản xạ</td><td>Phần công suất mất khi sóng dội lại từ một bề mặt</td><td>Mặt kệ 6 dB, sàn bê tông 8 dB</td></tr>
-<tr><td>Suy hao mạch (feed loss)</td><td>Công suất mất trên cáp, switch, mạch tạo beam trước khi tới phần tử bức xạ</td><td>4.5 dB với Butler, 7.5 dB với phase shifter (mục 4.1)</td></tr>
+<tr><td>Suy hao mạch (feed loss)</td><td>Công suất mất trên cáp, switch, mạch tạo beam trước khi tới phần tử bức xạ</td><td>4.5 dB với Butler, 7.5 dB với phase shifter (mục 4.1)<br><i>Cập nhật 14/12/2026: taper B nâng lên ≈ 5.4 dB; Butler FR4 full-wave hiện cho tổng 6.9–7.3 dB (xem ref/README.md).</i></td></tr>
 <tr><td>Ngân sách suy hao (link budget)</td><td>Bảng cộng trừ công suất, gain và suy hao từ máy phát tới máy thu</td><td>Mục 4.1</td></tr>
 <tr><td>Nhiễu nền (noise floor)</td><td>Nhiễu nhiệt luôn có trong máy thu = −174 dBm/Hz + 10·log10(băng thông) + NF</td><td>−85 dBm với 100 MHz, NF 9 dB</td></tr>
 <tr><td>NF (Noise Figure)</td><td>Hệ số nhiễu: mức máy thu làm tăng thêm nhiễu</td><td>Suy hao mạch trước bộ thu cộng thẳng vào NF</td></tr>

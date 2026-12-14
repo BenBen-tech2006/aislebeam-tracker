@@ -25,7 +25,16 @@ Cùng cơ chế, khoá `st:T-001` = `{s: trạng thái mới, b: trạng thái t
 Web phủ nó lên `data/tasks.json`; nếu repo đã bị commit sang trạng thái khác `b` thì bản repo thắng. `scripts/pull_web_state.py` (và workflow `sync-web-state`, 3 giờ/lần) ghi chúng vào repo.
 Sau khi cập nhật `gemini-proxy.gs` cần Deploy → New version như trên.
 
-**Không có mã nhóm (Ben chốt 11/12):** web không hỏi mã, ai có link web đều tick/đổi cột được. Giảm rủi ro người lạ phá: trạm chỉ nhận tên trong `MEMBERS` (ben, tv2, tv3; thêm người mới thì thêm id vào `MEMBERS` rồi Deploy → New version), khoá task và trạng thái phải hợp lệ, ghi chú ≤200 ký tự, khoá `rev` chống ghi đè, trần 1000 lượt ghi/ngày. Khoá Gemini vẫn chỉ ở Script Properties và không thể đọc qua web. Nếu sau này cần siết lại thì thêm kiểm tra `TEAM_CODE` vào `ticksSet_`/`statusSet_`. Script Property `TEAM_CODE` cũ (nếu còn) không còn tác dụng.
+**Khoá nhóm `TEAM_KEY` (tuỳ chọn, thêm 14/12 theo rà soát hồ sơ):** 11/12 Ben bỏ mã nhóm cho tiện, nhưng URL trạm nằm công khai trong `data/team.json` nên người ngoài có thể sửa Kanban hoặc dùng hết hạn mức Gemini. Trạm giờ hỗ trợ khoá nhóm, **tắt cho tới khi Ben đặt `TEAM_KEY`**:
+
+1. Dán `gemini-proxy.gs` mới vào Code.gs → Save.
+2. Ở thanh chọn hàm, chọn `taoKhoaNhom` → **Run** (lần đầu cho phép quyền). Log in ra `TEAM_KEY` và link `https://benben-tech2006.github.io/aislebeam-tracker/?k=<khoá>`. (Hoặc tự thêm Script Property `TEAM_KEY` = chuỗi bất kỳ ≥ 12 ký tự.)
+3. Deploy → Manage deployments → ✏️ Edit → Version: *New version* → Deploy (URL giữ nguyên).
+4. Gửi link `?k=…` **riêng** cho Côsin và Phúc Khang (tin nhắn riêng, không dán vào repo, nhật ký hay Trợ lý). Mở link một lần là trình duyệt nhớ khoá và xoá nó khỏi thanh địa chỉ; hoặc nhập ở ô *Khoá nhóm* (nút góc dưới thanh bên). Antigravity không cần khoá vì ghi thẳng vào repo bằng git.
+
+Khi bật: mọi thao tác ghi (`ticks_set`, `status_set`, `task_set`, `log_add`, `qa_add`) và hỏi Gemini (`models`, `generate`) phải gửi `team_key` đúng, sai thì trạm trả lỗi 401 và web hiện ô nhập khoá. `ticks_get` (đọc) vẫn mở để `scripts/pull_web_state.py` và workflow sync chạy không cần bí mật trên GitHub. Tắt: xoá `TEAM_KEY` khỏi Script Properties. Đổi khoá: chạy lại `taoKhoaNhom` (khoá cũ hết tác dụng ngay, không cần deploy lại).
+
+**Giới hạn:** đây là rào chắn thấp, không phải xác thực. Khoá nằm trong localStorage của mỗi thành viên và trong link `?k=…`; ai có link đó (hoặc mở DevTools trên máy thành viên) đều ghi được. Không có phân quyền theo người: `by` vẫn là tên người dùng tự chọn. Bảo vệ còn lại vẫn giữ: `MEMBERS` (ben, tv2, tv3; thêm người mới thì thêm id rồi Deploy → New version), khoá task và trạng thái phải hợp lệ, ghi chú ≤200 ký tự, khoá `rev` chống ghi đè, trần 1000 lượt ghi/ngày và 500 câu Gemini/ngày. Khoá Gemini vẫn chỉ ở Script Properties và không thể đọc qua web. Script Property `TEAM_CODE` cũ (nếu còn) không có tác dụng.
 
 ### Sửa task, nhật ký, hỏi–đáp (`task_set`, `log_add`, `qa_add`)
 

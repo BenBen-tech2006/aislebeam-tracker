@@ -79,4 +79,4 @@ Thông số lấy đúng như `ref/sim/ana.py` và `ref/sim/rt.py`, không tự 
 
 **Đã có thêm (theo log của Khang ngày 10/12):** phân xưởng, cảng, so sánh A/B kèm bản đồ hiệu B − A, nạp pattern CSV từ HFSS, xuất CSV. Khi Côsin xong T-004 thì nạp pattern HFSS thật để thay pattern lý thuyết.
 
-**Làm thêm sau vòng 1 nếu còn thời gian (trước bán kết 27/02/2027):** mặt cắt theo độ cao, KPI riêng cho phân xưởng và cảng.
+**Làm thêm sau vòng 1 nếu còn thời gian (sau vòng 1):** mặt cắt theo độ cao, KPI riêng cho phân xưởng và cảng.
