@@ -1,10 +1,13 @@
+# v7 (09/12/2026): mảng BIÊN ĐỘ ĐỀU, suy hao mạch giả định LOSS = 4.5 dB.
+# Đã thay bằng sim8.py (T-014, taper B π-pad, tổng ≈ 5.4 dB) – xem ref/README.md, mục "v7 so với sim8".
+# Suy hao Butler FR4 full-wave hiện là 3.5–3.9 dB ⇒ tổng 6.9–7.3 dB, cao hơn 4.5 dB ở đây: chạy sim8.py --loss 6.4.
 import numpy as np, pickle, warnings, time; warnings.filterwarnings('ignore')
 t0=time.time()
 import rt, ana
 from ana import fspl, frame, local, g_ceil, L_RACKREF, L_FLOOR
 P=ana.P; inrack=ana.inrack; res=ana.res
 c=3e8; f=3.8e9; lam=c/f; k=2*np.pi/lam
-DH=37.5e-3; DV=45e-3; NC=8; LOSS=4.5
+DH=37.5e-3; DV=45e-3; NC=8; LOSS=4.5   # v7, biên độ đều; KHÔNG còn là số hiện hành (xem đầu file)
 m_=~inrack; aisle=m_&(P[:,1]>5)&(P[:,1]<33); AIDX=np.where(aisle)[0]
 X3=(11.35,29.35,47.35); X4=(11.35,24.85,38.35,51.85)
 for x in set(X3+X4): res[f'c{x}']=rt.trace((x,19,9.5))

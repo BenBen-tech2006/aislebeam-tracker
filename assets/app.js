@@ -12,7 +12,7 @@
   const STATUS_LABEL = Object.fromEntries(STATUSES);
   const PRIO_LABEL = { high: "Cao", medium: "Vừa", low: "Thấp" };
   const FILES = { team: "data/team.json", tasks: "data/tasks.json", log: "data/log.json" };
-  const LS_TOKEN = "abt_token", LS_ME = "abt_me", LS_BMODE = "abt_bmode";
+  const LS_TOKEN = "abt_token", LS_ME = "abt_me", LS_BMODE = "abt_bmode", LS_TEAMKEY = "abt_team_key";
 
   const S = { team: null, tasks: [], raw: [], ticks: {}, stat: {}, edits: {}, webLogs: [], webQa: [], tickLog: [], ticksOk: null, log: [], logRaw: [], commits: [], filter: "", view: "overview" };
   const $ = (q, el = document) => el.querySelector(q);
@@ -47,6 +47,15 @@
   }
   const token = () => localStorage.getItem(LS_TOKEN) || "";
   const me = () => localStorage.getItem(LS_ME) || "";
+  // Khoá nhóm (TEAM_KEY trong Script Properties của trạm): rào chắn thấp để người ngoài có link web không ghi được.
+  // Nhận một lần qua link ?k=<khoá> (Ben gửi riêng cho nhóm) hoặc ô "Khoá nhóm", lưu trong trình duyệt này.
+  const teamKey = () => localStorage.getItem(LS_TEAMKEY) || "";
+  (() => {
+    const u = new URL(location.href), k = u.searchParams.get("k");
+    if (k === null) return;
+    if (k.trim()) localStorage.setItem(LS_TEAMKEY, k.trim());
+    u.searchParams.delete("k"); history.replaceState(null, "", u.pathname + u.search + u.hash); // không để khoá nằm trên thanh địa chỉ
+  })();
 
   const b64enc = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
   const b64dec = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
@@ -151,8 +160,22 @@
   // Khoá "T-001" = tick cả task, "T-015#3" = tick bước thứ 4 của checklist. Trạm giữ ai tick và lúc nào.
   const tickProxy = () => ((S.team && S.team.ticks) || {}).proxy || ((S.team && S.team.assistant) || {}).proxy || "";
   async function tickCall(payload) {
-    const r = await fetch(tickProxy(), { method: "POST", body: JSON.stringify({ app: "aislebeam-tracker", ...payload }), redirect: "follow" });
-    return r.json();
+    const r = await fetch(tickProxy(), { method: "POST", body: JSON.stringify({ app: "aislebeam-tracker", team_key: teamKey(), ...payload }), redirect: "follow" });
+    const j = await r.json();
+    if (j && j.error && j.error.code === 401) setTimeout(() => teamKeyForm(j.error.message), 0); // trạm đang bật khoá nhóm
+    return j;
+  }
+  function teamKeyForm(note) {
+    openModal(`<h2>Khoá nhóm</h2>
+      ${note ? `<p class="hint"><b>${esc(note)}</b></p>` : ""}
+      <p class="hint">Trạm lưu của nhóm chỉ nhận thay đổi kèm khoá nhóm. Hỏi Ben khoá (hoặc mở link có <code>?k=…</code> Ben gửi), nhập một lần, trình duyệt này sẽ nhớ.</p>
+      <form class="form" id="keyForm"><label class="full">Khoá nhóm<input name="k" type="password" autocomplete="off" value="${esc(teamKey())}"></label></form>
+      <div class="row"><button data-close>Huỷ</button><button class="primary" id="btnKey">Lưu</button></div>`);
+    $("#btnKey").onclick = () => {
+      const k = String(new FormData($("#keyForm")).get("k") || "").trim();
+      if (k) localStorage.setItem(LS_TEAMKEY, k); else localStorage.removeItem(LS_TEAMKEY);
+      closeModal(); toast(k ? "Đã lưu khoá nhóm. Thử lại thao tác vừa rồi." : "Đã xoá khoá nhóm");
+    };
   }
   async function loadTicks() {
     if (!tickProxy()) { S.ticksOk = false; return false; }
@@ -270,7 +293,7 @@
 
   function tickIdentityForm(then) {
     openModal(`<h2>Bạn là ai?</h2>
-      <p class="hint">Để ghi lại ai tick hoặc chuyển cột và lúc nào. Chỉ lưu trong trình duyệt này, không cần tài khoản, token hay mã.</p>
+      <p class="hint">Để ghi lại ai tick hoặc chuyển cột và lúc nào. Chỉ lưu trong trình duyệt này, không cần tài khoản hay token GitHub. Nếu trạm báo cần khoá nhóm, hỏi Ben.</p>
       <form class="form" id="whoForm">
         <label class="full">Tôi là<select name="me">${memberOptions(me())}</select></label>
       </form>
@@ -843,7 +866,7 @@
   function settingsForm(note) {
     openModal(`<h2>${tickProxy() ? "Bạn là ai?" : "Kết nối GitHub"}</h2>
       ${note ? `<p class="hint"><b>${esc(note)}</b></p>` : ""}
-      ${tickProxy() ? `<p class="hint">Tick, chuyển cột, sửa tiến độ/task, tạo task và ghi nhật ký đều lưu qua trạm của nhóm, <b>không cần token</b>. Chỉ cần chọn tên bên dưới.
+      ${tickProxy() ? `<p class="hint">Tick, chuyển cột, sửa tiến độ/task, tạo task và ghi nhật ký đều lưu qua trạm của nhóm, <b>không cần token GitHub</b>. Chọn tên bên dưới, và nhập khoá nhóm nếu Ben đã bật.
       Token GitHub (tuỳ chọn) chỉ dùng cho nút "Lưu lên web" ở mục Anten thiết kế thực tế.</p>` : ""}
       <p class="hint">Token chỉ lưu trong trình duyệt của bạn (localStorage), không gửi đi đâu ngoài api.github.com.
       Tạo <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">fine-grained token</a>:
@@ -851,12 +874,14 @@
       <form class="form" id="setForm">
         <label class="full">Personal access token<input name="token" type="password" value="${esc(token())}" placeholder="github_pat_..."></label>
         <label class="full">Tôi là<select name="me"><option value="">—</option>${memberOptions(me())}</select></label>
+        ${tickProxy() ? `<label class="full">Khoá nhóm (nếu trạm yêu cầu)<input name="teamkey" type="password" autocomplete="off" value="${esc(teamKey())}"></label>` : ""}
       </form>
       <div class="row">${token() ? `<button class="danger" id="btnLogout">Gỡ token</button><span style="flex:1"></span>` : ""}<button data-close>Huỷ</button><button class="primary" id="btnSet">Lưu</button></div>`);
     $("#btnSet").onclick = async () => {
       const f = Object.fromEntries(new FormData($("#setForm")));
       localStorage.setItem(LS_TOKEN, f.token.trim());
       localStorage.setItem(LS_ME, f.me);
+      if ("teamkey" in f) { if (f.teamkey.trim()) localStorage.setItem(LS_TEAMKEY, f.teamkey.trim()); else localStorage.removeItem(LS_TEAMKEY); }
       if (f.token.trim()) { try { await gh(""); toast("Đã kết nối"); } catch (e) { toast("Token chưa dùng được: " + e.message, 6000); } }
       else toast(f.me ? `Đã lưu tên ${member(f.me).name}` : "Đã lưu");
       closeModal(); renderAll();
@@ -944,7 +969,7 @@
   }
   const who = () => (me() ? ", " + member(me()).name : "");
   window.ABT = {
-    state: () => S, me, token, member, toast, todayStr, renderAll, settingsForm,
+    state: () => S, me, token, teamKey, teamKeyForm, member, toast, todayStr, renderAll, settingsForm,
     gh, repo, putFiles, b64enc, b64dec,
     statuses: STATUS_LABEL, prios: PRIO_LABEL,
     canWrite: canEdit, askWho: (then) => tickIdentityForm(then), viaStation: () => !!tickProxy(),

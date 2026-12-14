@@ -32,8 +32,8 @@
   },
   {
     "id": "T-003",
-    "title": "Mô phỏng HFSS phần tử: patch treo khe không khí, probe feed, dual-pol ±45°",
-    "description": "Băng 3.6–4.0 GHz. Mục tiêu sơ bộ: S11 < −10 dB toàn băng, cách ly giữa 2 port phân cực > 20 dB, gain phần tử ~8 dBi. Xuất S-parameter và pattern để dùng cho mảng.",
+    "title": "Mô phỏng HFSS phần tử: H-slot crossed dipole dual-pol ±45° (3.6–4.0 GHz)",
+    "description": "Băng 3.6–4.0 GHz. Mục tiêu sơ bộ: S11 < −10 dB toàn băng, cách ly giữa 2 port phân cực > 20 dB, gain phần tử ~8 dBi. Xuất S-parameter và pattern để dùng cho mảng. Kết quả HFSS 13/12 (work.aedt, SEED_3p8GHz): S11 ≤ −13.3 dB, cách ly 29.3 dB, gain 7.46 dBi, HPBW 76.6° (spec ≥ 80°, chưa đạt), XPD 31.5 dB. Phần tử đổi từ patch treo khe khí (v7) sang H-slot crossed dipole; xem tab Anten › Anten thiết kế thực tế.",
     "owner": "tv2",
     "status": "done",
     "priority": "high",
@@ -44,12 +44,12 @@
       "anten"
     ],
     "depends_on": [],
-    "updated": "2026-12-13"
+    "updated": "2026-12-14"
   },
   {
     "id": "T-004",
     "title": "Mô phỏng HFSS mảng 2×8 với 8 beam Butler",
-    "description": "Dùng phần tử từ T-003, d = 37.5 mm, taper B [0.8 0.8 1 1 1 1 0.8 0.8]. Kiểm active S11 ≤ −10 dB ở cả 8 beam; gain ≥ 16.9 dBi (±7.6°), ≥ 13.3 dBi (±41.1°); SLL 6 beam trong ≤ −13 dB; điểm giao beam ≈ −4 dB. Xuất CSV đưa lên tab Anten.",
+    "description": "Dùng phần tử từ T-003 (H-slot crossed dipole), d = 37.5 mm, taper B [0.8 0.8 1 1 1 1 0.8 0.8]. Kiểm active S11 ≤ −10 dB ở cả 8 beam; gain ≥ 16.9 dBi (±7.6°), ≥ 13.3 dBi (±41.1°); SLL 6 beam trong ≤ −13 dB; điểm giao beam ≈ −4 dB. HPBW phần tử 76.6° hẹp hơn 80° giả định trong mô hình AF, nên chú ý gain beam ±41.1°. Xuất CSV đưa lên tab Anten.",
     "owner": "tv2",
     "status": "doing",
     "priority": "high",
@@ -63,12 +63,12 @@
     "depends_on": [
       "T-003"
     ],
-    "updated": "2026-12-13"
+    "updated": "2026-12-14"
   },
   {
     "id": "T-005",
     "title": "Board RF: Butler 8×8 + π-pad + SP8T + MCU đồng bộ gNB",
-    "description": "Butler 8×8 trên PCB 1 lớp (12 hybrid 90°, crossover, dịch pha cố định): suy hao ≤ 2 dB, lệch biên ≤ 1 dB, sai pha ≤ 8°. π-pad −1.9 dB (điện trở 0402) trên 4 cổng ra Butler nối cột 1, 2, 7, 8 để taper (phương án B). Switch SP8T 3–4 GHz: suy hao ≤ 1.2 dB, cách ly ≥ 25 dB, chuyển < 1 µs. 8 bộ chia 1:2 + cáp cùng chiều dài (lệch pha ≤ 5°). Firmware STM32 (C): nhận lịch beam qua Ethernet, đổi beam bằng ngắt theo biên slot, sai lệch < 2 µs. Phase shifter 6-bit (v6) đã bỏ.",
+    "description": "Butler 8×8 trên PCB 1 lớp (12 hybrid 90°, crossover, dịch pha cố định): suy hao ≤ 2 dB, lệch biên ≤ 1 dB, sai pha ≤ 8°. π-pad −1.9 dB (điện trở 0402) trên 4 cổng ra Butler nối cột 1, 2, 7, 8 để taper (phương án B). Switch SP8T 3–4 GHz: suy hao ≤ 1.2 dB, cách ly ≥ 25 dB, chuyển < 1 µs. 8 bộ chia 1:2 + cáp cùng chiều dài (lệch pha ≤ 5°). Firmware STM32 (C): nhận lịch beam qua Ethernet, đổi beam bằng ngắt theo biên slot, sai lệch < 2 µs. Phase shifter 6-bit (v6) đã bỏ. Tình trạng 14/12 (mô phỏng): Butler FR4 đi theo hướng thiết kế lại crossover; full-wave v2c suy hao 3.5–3.9 dB, lệch biên độ 1.8–4.3 dB, sai pha 8–17° (chưa đạt ≤ 1 dB / ≤ 8°), tổng suy hao trước anten 6.9–7.3 dB; RO4003C ước 4.4–4.9 dB, chưa mô phỏng. Chi tiết: system/rf/butler/, ref/README.md. SP8T, MCU, firmware chưa có kết quả trong repo.",
     "owner": "ben",
     "status": "doing",
     "priority": "high",
@@ -81,7 +81,7 @@
       "firmware"
     ],
     "depends_on": [],
-    "updated": "2026-12-11"
+    "updated": "2026-12-14"
   },
   {
     "id": "T-006",
@@ -279,13 +279,13 @@
   },
   {
     "id": "T-013",
-    "title": "PoC đồng bộ gNB: srsRAN + USRP nối cáp",
-    "description": "Mượn USRP của lab/khoa. srsRAN gNB: ánh xạ 8 SSB với 8 beam, sửa scheduler xuất lịch beam theo slot cho MCU. Nối cáp: mỗi cổng SP8T qua bộ suy hao tới 1 UE (giả lập 1 hướng). Đo throughput từng UE khi có/không đồng bộ. Dự phòng: quay vòng beam theo lịch cố định khóa PPS.",
+    "title": "PoC đồng bộ gNB: srsRAN + ZMQ (giả lập, không RF)",
+    "description": "Ben chốt 10/12: không có USRP, PoC chạy hoàn toàn bằng mô phỏng. srsRAN gNB + srsUE + Open5GS nối qua ZMQ, broker kênh áp SINR theo vị trí từ ray tracing và đổi beam theo slot; so sánh thông lượng từng UE khi có/không đồng bộ beam. Code và kết quả: system/poc-srsran/ (README). Dự phòng: quay vòng beam theo lịch cố định.",
     "owner": "ben",
-    "status": "todo",
+    "status": "doing",
     "priority": "high",
     "due": "2027-02-15",
-    "progress": 0,
+    "progress": 60,
     "tags": [
       "5G",
       "srsRAN",
@@ -294,26 +294,26 @@
     "depends_on": [
       "T-005"
     ],
-    "updated": "2026-12-10",
+    "updated": "2026-12-14",
     "checklist": [
       {
-        "text": "Mượn USRP (hỏi lab/khoa)",
+        "text": "Chạy srsRAN gNB + srsUE + Open5GS qua ZMQ, UE attach + PDU session (máy Ben, WSL2)",
+        "done": true
+      },
+      {
+        "text": "Broker kênh: 8 beam theo slot, SINR theo vị trí từ ray tracing",
+        "done": true
+      },
+      {
+        "text": "Đo thông lượng từng UE có/không đồng bộ (sync vs nosync)",
+        "done": true
+      },
+      {
+        "text": "Tải đồng thời nhiều UE ổn định",
         "done": false
       },
       {
-        "text": "Chạy srsRAN gNB + UE nối cáp, có kết nối",
-        "done": false
-      },
-      {
-        "text": "Ánh xạ 8 SSB ↔ 8 beam",
-        "done": false
-      },
-      {
-        "text": "Sửa scheduler xuất lịch beam theo slot",
-        "done": false
-      },
-      {
-        "text": "Ghép với MCU + SP8T, đo throughput có/không đồng bộ",
+        "text": "Mở rộng 3 nút",
         "done": false
       }
     ]
@@ -321,7 +321,7 @@
   {
     "id": "T-014",
     "title": "Chạy lại ray tracing với pattern taper B",
-    "description": "Phương án B làm gain giảm ~1 dB và suy hao mạch 4.5 → ~5.4 dB. Chạy lại kho 60×40×10 m, 3 nút, 30 AGV để cập nhật 91% / 7.6 dB / 11.8 Mbps trong thuyết minh và tab Anten (spec S1–S3). Code: ref/sim/ (sim7.py, sim6.py).",
+    "description": "Phương án B làm gain giảm ~1 dB và suy hao mạch 4.5 → ~5.4 dB. Chạy lại kho 60×40×10 m, 3 nút, 30 AGV để cập nhật 91% / 7.6 dB / 11.8 Mbps trong thuyết minh và tab Anten (spec S1–S3). Kết quả (ref/sim/sim8.py, ref/README.md): gain 17.0/15.9/13.3 dBi, SLL −16.0/−14.4/−12.4 dB; phủ SINR > 10 dB 91.6%, SINR 5% 7.8 dB, 30 AGV DL 11.8 Mbps. Với suy hao Butler FR4 xấu nhất (tổng 7.3 dB): 91.5% / 7.7 dB / 11.7 Mbps. UL 30 AGV chưa tính.",
     "owner": "ben",
     "status": "done",
     "priority": "high",
@@ -332,7 +332,7 @@
       "Python"
     ],
     "depends_on": [],
-    "updated": "2026-12-11"
+    "updated": "2026-12-14"
   },
   {
     "id": "T-015",

@@ -15,7 +15,7 @@ Web tự cập nhật sau ~1 phút.
 
 ## Trạng thái đổi trên web (có thể MỚI HƠN file trong repo)
 
-Trên web, thành viên tự chuyển task giữa các cột Kanban (kéo thả hoặc ô "Chuyển sang…"), tick xong cả task hoặc từng bước checklist, sửa tiến độ/hạn/tiêu đề/mô tả/checklist, tạo và xoá task, ghi nhật ký và lưu hỏi–đáp, **không cần token GitHub và không qua AI**. Những thay đổi này lưu ở trạm Apps Script (cùng chỗ với tick, không cần mã), web phủ lên `tasks.json` khi hiển thị, nên **web có thể đang cho thấy trạng thái mới hơn `data/tasks.json`**. Hai nơi được hợp nhất như sau:
+Trên web, thành viên tự chuyển task giữa các cột Kanban (kéo thả hoặc ô "Chuyển sang…"), tick xong cả task hoặc từng bước checklist, sửa tiến độ/hạn/tiêu đề/mô tả/checklist, tạo và xoá task, ghi nhật ký và lưu hỏi–đáp, **không cần token GitHub và không qua AI** (nếu Ben bật khoá nhóm `TEAM_KEY` thì web cần khoá nhóm, xem `proxy/README.md`; agent ghi qua git không cần). Không bao giờ ghi khoá nhóm vào repo, nhật ký hay câu hỏi Trợ lý. Những thay đổi này lưu ở trạm Apps Script (cùng chỗ với tick, không cần mã), web phủ lên `tasks.json` khi hiển thị, nên **web có thể đang cho thấy trạng thái mới hơn `data/tasks.json`**. Hai nơi được hợp nhất như sau:
 
 - `scripts/pull_web_state.py` kéo trạng thái web về `tasks.json` + `log.json` + `qa.json` (đã có lịch tự chạy mỗi 3 giờ ở `.github/workflows/sync-web-state.yml`). Luôn chạy nó sau `git pull` và trước khi sửa `status`/`progress`/`checklist` của task nào đó, kẻo bạn ghi đè lên thay đổi mới trên web.
 - Mỗi thay đổi trên web (trạng thái và từng trường sửa như `progress`, `due`) nhớ `base` = giá trị trong repo lúc đó. Nếu bạn commit một trạng thái **khác** `base` thì bản của bạn thắng và thay đổi web cũ bị bỏ qua; nếu bạn commit trạng thái giống web thì hai bên đã khớp.
@@ -30,7 +30,7 @@ Trên web, thành viên tự chuyển task giữa các cột Kanban (kéo thả 
 | id | Tên | Phụ trách chính |
 |----|-----|-----------------|
 | `ben` | Ben | trưởng nhóm: board RF (Butler 8×8, π-pad, SP8T, MCU STM32, firmware đổi beam), PoC srsRAN, tổng quan, ray tracing, thuyết minh, video |
-| `tv2` | Côsin | anten: mô phỏng HFSS phần tử + mảng 2×8 (patch v7, taper B) cho đạt spec, đưa kết quả lên tab Anten |
+| `tv2` | Côsin | anten: mô phỏng HFSS phần tử + mảng 2×8 (phần tử H-slot crossed dipole, taper B) cho đạt spec, đưa kết quả lên tab Anten |
 | `tv3` | Phúc Khang | app mô phỏng 3D kiểu Revit thu gọn (T-015): nhà kho (chính), phân xưởng, cảng; kệ, anten, 30 AGV, bản đồ SINR/throughput theo cách đặt anten; yêu cầu ở `docs/app-mo-phong-3D.md` |
 
 Khi người dùng nói "tôi", xác định họ là ai theo thứ tự: họ tự xưng tên → `git config user.name` → hỏi lại. Tên git đã biết: `BenBen-tech2006` → ben, `Do-Cosin Nguyen` → tv2, `PucKang` / `Phúc Khang` → tv3.

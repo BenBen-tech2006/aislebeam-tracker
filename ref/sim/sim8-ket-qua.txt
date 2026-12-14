@@ -1,0 +1,49 @@
+=== PATTERN (gain đỉnh, HPBW, SLL so với đỉnh) ===
+uniform  beam  -67.1: gain   8.7 dBi  HPBW  21.5°  SLL   -6.0 dB
+uniform  beam  -41.1: gain  14.2 dBi  HPBW  16.4°  SLL   -9.6 dB
+uniform  beam  -23.2: gain  16.8 dBi  HPBW  14.2°  SLL  -11.5 dB
+uniform  beam   -7.6: gain  17.9 dBi  HPBW  13.3°  SLL  -13.2 dB
+uniform  beam   +7.6: gain  17.9 dBi  HPBW  13.3°  SLL  -13.2 dB
+uniform  beam  +23.2: gain  16.8 dBi  HPBW  14.2°  SLL  -11.5 dB
+uniform  beam  +41.1: gain  14.2 dBi  HPBW  16.4°  SLL   -9.6 dB
+uniform  beam  +67.1: gain   8.7 dBi  HPBW  21.5°  SLL   -6.0 dB
+taper B  beam  -67.1: gain   7.9 dBi  HPBW  22.1°  SLL   -8.2 dB
+taper B  beam  -41.1: gain  13.3 dBi  HPBW  17.1°  SLL  -12.4 dB
+taper B  beam  -23.2: gain  15.9 dBi  HPBW  14.8°  SLL  -14.4 dB
+taper B  beam   -7.6: gain  17.0 dBi  HPBW  13.9°  SLL  -16.0 dB
+taper B  beam   +7.6: gain  17.0 dBi  HPBW  13.9°  SLL  -16.0 dB
+taper B  beam  +23.2: gain  15.9 dBi  HPBW  14.8°  SLL  -14.4 dB
+taper B  beam  +41.1: gain  13.3 dBi  HPBW  17.0°  SLL  -12.4 dB
+taper B  beam  +67.1: gain   7.9 dBi  HPBW  22.1°  SLL   -8.2 dB
+
+=== PHỦ SINR>10 dB (1 AGV/nút) ===
+LP 8 A3: cov10= 85.4% p5=  0.2 med= 25.0 t5=  46.8
+LP 8 A4: cov10= 64.8% p5=  9.3 med= 21.2 t5= 145.9
+LP 8 W3u: cov10= 90.1% p5=  7.4 med= 29.3 t5= 121.4
+LP 8 W3t: cov10= 90.4% p5=  7.6 med= 28.9 t5= 123.8
+LP12 A3: cov10= 85.4% p5=  0.2 med= 24.0 t5=  46.5
+LP12 A4: cov10=100.0% p5= 13.2 med= 19.9 t5= 199.7
+LP12 W3u: cov10= 91.1% p5=  7.6 med= 30.2 t5= 124.6
+LP12 W3t: cov10= 91.6% p5=  7.8 med= 30.0 t5= 126.7
+UL W3u: p5= 33.7 med= 48.9
+UL W3t: p5= 32.9 med= 48.1
+UL A3: p5= 32.0
+LP18 A3: cov10= 69.2% p5= -0.4 med= 26.3 t5=  42.1
+LP18 A4: cov10= 93.0% p5=  8.4 med= 18.9 t5= 134.7
+LP18 W3u: cov10= 87.3% p5=  6.0 med= 27.5 t5= 104.2
+LP18 W3t: cov10= 86.2% p5=  5.6 med= 26.8 t5=  99.5
+
+=== NHIỀU AGV: throughput/AGV 5% (Mbps) ===
+10 | A3 trần        | SINR p5   0.2 med  24.0 | tput p5   11.6 med   82.5 | >=5Mbps 100.0% >=10  96.4%
+10 | W3s đều (v7)   | SINR p5   8.8 med  32.1 | tput p5   37.9 med   95.1 | >=5Mbps 100.0% >=10  99.9%
+10 | W3s taper B    | SINR p5   8.8 med  31.7 | tput p5   38.5 med   95.1 | >=5Mbps 100.0% >=10  99.9%
+10 | A4 trần        | SINR p5  13.2 med  27.3 | tput p5   42.3 med  103.1 | >=5Mbps 100.0% >=10 100.0%
+20 | A3 trần        | SINR p5   0.2 med  24.4 | tput p5    6.0 med   45.8 | >=5Mbps  98.1% >=10  87.5%
+20 | W3s đều (v7)   | SINR p5   7.6 med  31.5 | tput p5   18.0 med   51.6 | >=5Mbps 100.0% >=10  99.2%
+20 | W3s taper B    | SINR p5   7.6 med  31.2 | tput p5   18.2 med   51.6 | >=5Mbps 100.0% >=10  99.2%
+20 | A4 trần        | SINR p5  13.2 med  20.4 | tput p5   25.7 med   51.6 | >=5Mbps 100.0% >=10 100.0%
+30 | A3 trần        | SINR p5   0.2 med  23.9 | tput p5    4.2 med   31.7 | >=5Mbps  91.6% >=10  85.2%
+30 | W3s đều (v7)   | SINR p5   7.2 med  30.6 | tput p5   11.8 med   34.4 | >=5Mbps  99.9% >=10  96.5%
+30 | W3s taper B    | SINR p5   7.3 med  30.5 | tput p5   11.8 med   34.4 | >=5Mbps  99.9% >=10  96.5%
+30 | A4 trần        | SINR p5  13.1 med  19.8 | tput p5   18.6 med   37.2 | >=5Mbps 100.0% >=10 100.0%
+LOSS 4.5 (tổng ≈ 5.4 dB)
