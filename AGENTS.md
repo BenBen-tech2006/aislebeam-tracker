@@ -116,6 +116,13 @@ Mục con thứ hai trong tab Anten (`#antenna?real`): kết quả HFSS thật c
 - Mô hình 3D của mục này dựng từ `geometry` trong `result.json`: đường dẫn tới `geometry.json` xuất bằng `tools/hfss/aedt_geometry.py` từ file `.aedt`, hoặc đối tượng kích thước đủ mọi trường (schema ở `tools/hfss/README.md`). Không có hoặc thiếu trường thì web chỉ hiện "Chờ dữ liệu từ HFSS", không dựng mô hình giả. Chỉ ghi kích thước lấy từ HFSS (Côsin cung cấp).
 - Không đưa dữ liệu mẫu giả lên repo. `"sample": true` (sinh bằng `tools/hfss/make_sample.py`) chỉ dùng để thử đường ống ở máy (`--upload none`), không commit vào `data/antenna/real/`.
 
+## Butler 8×8 (`data/butler/`, mục "Butler 8×8" trong tab Anten, `#antenna?butler`)
+
+Mục con thứ ba của tab Anten: kết quả **mô phỏng** mạch tạo beam Butler 8×8 trên FR4 (layout, bảng so sánh phiên bản, S-param 8 beam, ngân sách suy hao/EIRP). Code ở `assets/antenna-butler.js`.
+- `data/butler/butler.json`: viết tay từ file kết quả (bảng phiên bản `versions`, chỉ tiêu `spec`, ngân sách, hướng cân nhắc, nguồn). Phiên bản tốt nhất đang hiển thị là mục có `"current": true`. Chỉ ghi số lấy từ file metrics/HFSS thật, ghi nguồn ở `source`; không ghi số ước tính như số đo (số ước tính phải nói rõ "ước tính").
+- `data/butler/sparams.json` và `layout_v2c.json` **sinh tự động**: `python tools/butler/make_web_data.py --s16p <file .s16p đã sắp cổng B1..B8,A1..A8> --metrics <Butler_FW_*_metrics.json> --geom <geom_*.json>`. Không sửa tay.
+- Có bản full-wave mới (v2i…): chạy script trên file mới, thêm một dòng vào `versions` (đổi `current`), đổi cặp `?v=` của `antenna-butler.js` trong `assets/antenna.js`.
+
 ## Trợ lý dự án trên web (tab 🤖 Trợ lý)
 
 Chatbot riêng của nhóm, chạy bằng Gemini gói miễn phí qua trạm Google Apps Script của nhóm (`proxy/gemini-proxy.gs`, URL ở `data/team.json` → `assistant.proxy`). Khoá Gemini chỉ nằm trong trạm, không bao giờ ghi vào repo; không ai cần nhập khoá. Nó đã đọc task, nhật ký, `antenna.json`, report v7, `ref/README.md`, `AGENTS.md`, `HUONG_DAN.md`, `data/qa.json`.
