@@ -239,22 +239,24 @@ async function render() {
 // ---------------- khung tab: 2 mục con ----------------
 // "Thiết kế & spec" (lý thuyết + spec nhóm) và "Anten thiết kế thực tế" (kết quả HFSS của Côsin, tự chấm %).
 const SUB_KEY = "abt_ant_sub";
-let sub = location.hash.includes("real") ? "real" : sessionStorage.getItem(SUB_KEY) || "design";
+let sub = location.hash.includes("butler") ? "butler" : location.hash.includes("real") ? "real" : sessionStorage.getItem(SUB_KEY) || "design";
 const designHost = () => document.getElementById("antDesign");
 function frame() {
   root.innerHTML = `<div class="ant-sub seg" role="tablist" aria-label="Mục trong tab Anten">
       <button role="tab" data-sub="design">Thiết kế & spec</button>
-      <button role="tab" data-sub="real">Anten thiết kế thực tế</button></div>
-    <div id="antDesign"></div><div id="antReal" hidden></div>`;
+      <button role="tab" data-sub="real">Anten thiết kế thực tế</button>
+      <button role="tab" data-sub="butler">Butler 8×8</button></div>
+    <div id="antDesign"></div><div id="antReal" hidden></div><div id="antButler" hidden></div>`;
   root.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => setSub(b.dataset.sub)));
 }
-let designLoaded = false, realLoaded = false;
+let designLoaded = false, realLoaded = false, butlerLoaded = false;
 async function setSub(v) {
   sub = v; sessionStorage.setItem(SUB_KEY, v);
   root.querySelectorAll("[data-sub]").forEach((b) => { b.classList.toggle("on", b.dataset.sub === v); b.setAttribute("aria-selected", b.dataset.sub === v); });
   document.getElementById("antDesign").hidden = v !== "design";
   document.getElementById("antReal").hidden = v !== "real";
-  history.replaceState(null, "", v === "real" ? "#antenna?real" : "#antenna");
+  document.getElementById("antButler").hidden = v !== "butler";
+  history.replaceState(null, "", v === "real" ? "#antenna?real" : v === "butler" ? "#antenna?butler" : "#antenna");
   if (v === "design" && !designLoaded) {
     designLoaded = true;
     designHost().innerHTML = `<div class="card">Đang tải dữ liệu anten…</div>`;
@@ -268,6 +270,11 @@ async function setSub(v) {
     realLoaded = true;
     const m = await import("./antenna-real.js?v=20261213real");
     await m.renderReal(document.getElementById("antReal"));
+  }
+  if (v === "butler" && !butlerLoaded) {
+    butlerLoaded = true;
+    const m = await import("./antenna-butler.js?v=20261214butler");
+    await m.renderButler(document.getElementById("antButler"));
   }
 }
 let loaded = false;
