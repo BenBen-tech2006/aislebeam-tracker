@@ -8,7 +8,7 @@ Mốc: nộp vòng 1 **31/12/2026** · bán kết 27/02/2027 · chung kết 27/0
 ## Web có gì
 Thanh bên trái để chuyển trang, thanh trên để lọc theo người và thêm task/cập nhật; nút **Chỉ xem / Đã kết nối GitHub** ở góc dưới thanh bên.
 - **Tổng quan:** đếm ngược tới mốc tiếp theo, đường các mốc cuộc thi, lộ trình task của từng người theo hạn (rê chuột xem chi tiết, bấm để mở), thẻ từng thành viên, hạn 7 ngày tới, hoạt động gần đây.
-- **Kanban:** 5 cột Cần làm / Đang làm / Chờ duyệt / Bị chặn / Xong, kéo thả để đổi trạng thái.
+- **Kanban:** 5 cột Cần làm / Đang làm / Chờ duyệt / Bị chặn / Xong, kéo thả hoặc chọn ô "Chuyển sang…" để đổi trạng thái (không cần token, lưu ở trạm Apps Script; `scripts/pull_web_state.py` ghi vào repo).
 - **Thành viên:** task mở và cập nhật gần nhất của từng người.
 - **Lịch:** lịch tháng (điện thoại: danh sách theo ngày), task theo hạn và các mốc cuộc thi.
 - **Nhật ký:** cập nhật hằng ngày + commit, nhóm theo ngày, lọc Tất cả / Cập nhật / Commit.

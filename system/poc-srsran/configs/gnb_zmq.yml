@@ -37,15 +37,32 @@ cell_cfg:
     dedicated:
       ss2_type: common
       dci_format_0_1_and_1_1: false
+  scheduler:
+    policy:
+      rr_sched:
+  ta:
+    ta_cmd_offset_threshold: -1   # ZMQ: TA thật luôn 0; UE ở 7 dB làm ước lượng TA nhiễu, gNB gửi 300+ TA_CMD ngẫu nhiên làm UL UE trôi và bị bỏ đói
+  pucch:
+    max_consecutive_kos: 100000   # UE ở 7 dB hay hỏng PUCCH F2 (CSI) liên tiếp: mặc định 100 lần ~ 3 s thì gNB nhả UE (RLF)
   prach:
     prach_config_index: 1
     total_nof_ra_preambles: 64
   pdsch:
     mcs_table: qam64
+    # srsUE (NR) luôn báo CQI = 15 (csi_snri_db_to_cqi() là stub) nên gNB chỉ thích nghi MCS bằng OLLA từ HARQ.
+    # Mặc định OLLA chậm (0.001) và chặn offset 4 -> UE ở lối khó (SINR ~7 dB) kẹt ở MCS ~20, BLER 0.5-0.9, không attach nổi.
+    olla_cqi_inc_step: 0.05
+    olla_target_bler: 0.1
+    olla_max_cqi_offset: 20
+    max_consecutive_kos: 100000   # tắt RLF theo HARQ-ACK KO (UE lối khó có BLER cao lúc đầu, OLLA cần vài giây)
     # Beam analog: mỗi slot chỉ 1 beam -> chỉ 1 UE nhận PDSCH / 1 UE gửi PUSCH mỗi slot (TDMA theo beam)
     max_pdschs_per_slot: 1
   pusch:
     mcs_table: qam64
+    olla_snr_inc_step: 0.05
+    olla_target_bler: 0.1
+    olla_max_snr_offset: 10
+    max_consecutive_kos: 100000
     max_puschs_per_slot: 1
 
 log:

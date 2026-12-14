@@ -82,6 +82,41 @@ if ant_p.exists():
     except Exception as e:
         errs.append(f"antenna.json: JSON lỗi – {e}")
 
+# Mục "Anten thiết kế thực tế": spec + index + từng result.json (schema aislebeam-antenna-result/1)
+real = ROOT / "data" / "antenna" / "real"
+if (real / "spec.json").exists():
+    try:
+        rs = json.loads((real / "spec.json").read_text(encoding="utf-8"))
+        seen = set()
+        for c in rs.get("criteria", []):
+            w = f"real/spec.json {c.get('id')}"
+            for k in ("id", "kind", "key", "name", "dir", "limit", "unit", "tol", "weight", "hard"):
+                if k not in c: errs.append(f"{w}: thiếu '{k}'")
+            if c.get("id") in seen: errs.append(f"{w}: trùng id")
+            seen.add(c.get("id"))
+            if c.get("kind") not in ("element", "array"): errs.append(f"{w}: kind phải element|array")
+            if c.get("dir") not in ("min", "max", "range"): errs.append(f"{w}: dir phải min|max|range")
+            if c.get("dir") == "range" and not (isinstance(c.get("limit"), list) and len(c["limit"]) == 2): errs.append(f"{w}: range cần limit [thấp, cao]")
+            if not isinstance(c.get("tol"), (int, float)) or c.get("tol", 0) <= 0: errs.append(f"{w}: tol phải > 0")
+        idx = json.loads((real / "index.json").read_text(encoding="utf-8")) if (real / "index.json").exists() else {"results": []}
+        for e in idx.get("results", []):
+            w = f"real/index.json {e.get('id')}"
+            rp = ROOT / str(e.get("path", ""))
+            if not rp.exists(): errs.append(f"{w}: không thấy {e.get('path')}"); continue
+            r = json.loads(rp.read_text(encoding="utf-8"))
+            if r.get("schema") != "aislebeam-antenna-result/1": errs.append(f"{w}: schema sai")
+            if r.get("kind") != e.get("kind") or r.get("id") != e.get("id"): errs.append(f"{w}: id/kind lệch với result.json")
+            if r.get("member") not in members: errs.append(f"{w}: member '{r.get('member')}' không có trong team.json")
+            if not DATE.match(str(r.get("date", ""))): errs.append(f"{w}: date phải YYYY-MM-DD")
+            if not isinstance(r.get("metrics"), dict): errs.append(f"{w}: thiếu metrics")
+            for k, v in (r.get("metrics") or {}).items():
+                vals = v if isinstance(v, list) else [v]
+                if any(x is not None and not isinstance(x, (int, float)) for x in vals) and not isinstance(v, str): errs.append(f"{w}: metrics.{k} phải là số, [số, số] hoặc null")
+            for f in r.get("files", []):
+                if not (ROOT / f.get("path", "")).exists(): errs.append(f"{w}: không thấy file {f.get('path')}")
+    except Exception as e:
+        errs.append(f"data/antenna/real: JSON lỗi – {e}")
+
 qa_p = ROOT / "data" / "qa.json"
 if qa_p.exists():
     try:

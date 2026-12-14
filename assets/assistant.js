@@ -24,7 +24,13 @@ const params = new URLSearchParams(location.search);
 const FROM_AGENT = /^(agent|antigravity)$/i.test(params.get("from") || "");
 
 let conv = null;        // { started, system:[blocks], info, turns:[], notes:[] }
-let busy = false, stream = null, qaList = [], lastError = null;
+let busy = false, stream = null, qaList = [], qaFile = [], lastError = null;
+// Hỏi–đáp: data/qa.json + mục lưu trên web (ở trạm) chưa được sync về repo.
+function mergeQa(file) {
+  const web = (window.ABT && window.ABT.webQa ? window.ABT.webQa() : []) || [];
+  const have = new Set((file || []).map((x) => x.date + "|" + x.q));
+  return [...web.filter((x) => !have.has(x.date + "|" + x.q)).map(({ id, ...x }) => x), ...(file || [])];
+}
 
 // ---------- markdown (đủ dùng: tiêu đề, đậm/nghiêng, code, danh sách, bảng, link) ----------
 function inline(t) {
@@ -138,7 +144,8 @@ async function buildContext() {
     safe("AGENTS.md"), safe("HUONG_DAN.md"), safe("ref/README.md"), safe("data/antenna/antenna.json"),
     safe("ref/report-v7/report7.html").then((h) => (h ? htmlToText(h) : "")), safe("data/qa.json"),
   ]);
-  try { qaList = JSON.parse(qa || "[]"); } catch (_) { qaList = []; }
+  try { qaFile = JSON.parse(qa || "[]"); } catch (_) { qaFile = []; }
+  qaList = mergeQa(qaFile);
   const qaTxt = qaList.slice(0, 20).map((x) => `- [${x.date}, ${x.member || "?"}] H: ${x.q}\n  Đ: ${String(x.a).slice(0, 1200)}`).join("\n");
   const file = (path, body) => (body ? `<file path="${path}">\n${body}\n</file>\n` : "");
   const docs = "<tai_lieu>\n"
@@ -243,7 +250,9 @@ function noteFor(a, extra) {
 }
 async function applyAction(turn, idx) {
   const a = turn.actions[idx];
-  if (!window.ABT.token()) { window.ABT.settingsForm("Cần token GitHub để áp dụng thay đổi từ trợ lý."); return false; }
+  const A = window.ABT;
+  if (A.viaStation && A.viaStation()) { if (!A.me()) { A.askWho(() => applyAction(turn, idx).then(renderLog)); return false; } }
+  else if (!A.token()) { A.settingsForm("Cần token GitHub để áp dụng thay đổi từ trợ lý."); return false; }
   a._state = "busy"; renderLog();
   try {
     let extra = "";
@@ -252,7 +261,7 @@ async function applyAction(turn, idx) {
     else if (a.type === "create_task") extra = await window.ABT.createTask(a);
     a._state = "ok"; a._id = extra;
     conv.notes.push(noteFor(a, extra));
-    window.ABT.toast(extra ? `Đã tạo ${extra}` : "Đã áp dụng lên GitHub");
+    window.ABT.toast(extra ? `Đã tạo ${extra}` : "Đã áp dụng");
     return true;
   } catch (e) {
     a._state = "err"; a._err = e.message;
@@ -590,18 +599,21 @@ function mount() {
         if ((!a._state || a._state === "err") && !checkAction(a).length && !(await applyAction(t, i))) break;
       }
     } else if (e.target.closest("[data-saveqa]")) {
-      if (!window.ABT.token()) return window.ABT.settingsForm("Cần token GitHub để lưu hỏi–đáp vào repo.");
+      const A = window.ABT, st = A.viaStation && A.viaStation();
+      if (!st && !A.token()) return A.settingsForm("Cần token GitHub để lưu hỏi–đáp vào repo.");
       const q = conv.turns[conv.turns.indexOf(t) - 1];
       try {
-        qaList = await window.ABT.saveQA({ date: window.ABT.todayStr(), member: window.ABT.me() || "", from: FROM_AGENT ? "agent" : "web", q: q.text, a: t.text, model: t.model });
-        t.saved = true; saveConv(); renderLog(); renderQA(); window.ABT.toast("Đã lưu vào data/qa.json");
+        const r = await A.saveQA({ date: window.ABT.todayStr(), member: window.ABT.me() || "", from: FROM_AGENT ? "agent" : "web", q: q.text, a: t.text, model: t.model });
+        qaList = r || mergeQa(qaFile);
+        t.saved = true; saveConv(); renderLog(); renderQA(); A.toast(st ? "Đã lưu hỏi–đáp" : "Đã lưu vào data/qa.json");
       } catch (err) { window.ABT.toast(err.message, 5000); }
     }
   });
 
   conv = loadConv();
   renderInfo(); renderLog(); setStatus("Sẵn sàng");
-  fetchText("data/qa.json").then((t) => { qaList = JSON.parse(t); }).catch(() => { qaList = []; }).finally(renderQA);
+  fetchText("data/qa.json").then((t) => { qaFile = JSON.parse(t); }).catch(() => { qaFile = []; }).finally(() => { qaList = mergeQa(qaFile); renderQA(); });
+  window.addEventListener("abt:loaded", () => { qaList = mergeQa(qaFile); renderQA(); });
   const ask = params.get("ask");
   if (ask) $("#ask-input").value = ask;
   renderModelPill();

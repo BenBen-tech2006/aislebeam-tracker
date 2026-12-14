@@ -12,17 +12,32 @@
  *
  * Tick hoàn thành task trên web (op ticks_get / ticks_set): trạng thái tick lưu trong Script Properties
  * (khoá "tick:T-001" hoặc "tick:T-015#3" cho bước checklist), không đụng tới data/tasks.json.
- * Tuỳ chọn nhưng nên bật: thêm Script Property TEAM_CODE = <mã nhóm> → chỉ ai nhập đúng mã (web hỏi 1 lần) mới tick được.
- * Đọc trạng thái thì không cần mã. Không cần khoá gì khác, không tốn token Claude/Gemini.
+ * Không có mã nhóm: ai có link web đều tick/đổi cột được. Bảo vệ còn lại: chỉ nhận tên thành viên trong MEMBERS,
+ * khoá task hợp lệ, trạng thái hợp lệ, độ dài ghi chú, khoá rev chống ghi đè và trần lượt ghi mỗi ngày.
+ * Đổi cột Kanban từ web (op status_set): lưu "st:T-001" = {s: trạng thái mới, b: trạng thái trong data/tasks.json lúc đổi,
+ * by, at, r, n: lý do nếu chuyển sang Bị chặn}. Web phủ lên tasks.json; scripts/pull_web_state.py ghi vào repo.
+ * Sửa task từ web (op task_set): lưu "ed:T-004" = {f: các trường đã sửa (tiến độ, hạn, tiêu đề...), b: giá trị trong
+ * data/tasks.json lúc sửa, c: 1 nếu là task mới, x: 1 nếu xoá, by, at, r}. Web phủ lên tasks.json giống trạng thái.
+ * Ghi nhật ký (op log_add) và lưu hỏi–đáp (op qa_add): mỗi mục một khoá "lg:..." / "qa:...", tự dọn mục cũ khi quá trần.
+ * Không cần khoá gì khác cho mọi thao tác ghi từ web, không ai phải tạo token GitHub. Khoá Gemini vẫn chỉ nằm trong Script Properties.
  */
 const GEM = 'https://generativelanguage.googleapis.com/v1beta';
 const MAX_PER_DAY = 500;            // trần lượt hỏi/ngày cho cả nhóm, chặn người lạ xài hết hạn mức free
 const MAX_BODY = 600000;            // ký tự, đủ cho ngữ cảnh dự án + hội thoại dài
 const MODEL_RE = /^(gemini|gemma)-[a-z0-9.\-]+$/;
-const MAX_TICKS_PER_DAY = 3000;     // trần lượt ghi tick/ngày (chống người lạ spam)
+const MAX_TICKS_PER_DAY = 1000;     // trần lượt ghi tick/đổi cột mỗi ngày (chống người lạ spam)
+const MEMBERS = ['ben', 'tv2', 'tv3']; // id thành viên (data/team.json); thêm người mới thì thêm id vào đây rồi Deploy → New version
 const TICK_KEY_RE = /^T-\d{3,5}(#\d{1,3})?$/;
 const TICK_BY_RE = /^[a-z0-9_]{1,24}$/;
-const TICK_LOG_MAX = 60;            // số sự kiện tick giữ lại để hiện ở Nhật ký
+const TICK_LOG_MAX = 40;
+const STATUS_SET = { todo: 1, doing: 1, review: 1, blocked: 1, done: 1 };
+const TASK_KEY_RE = /^T-\d{3,5}$/;
+const NOTE_MAX = 200;            // độ dài tối đa lý do Bị chặn
+const PRIO_SET = { high: 1, medium: 1, low: 1 };
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const PROP_MAX = 8500;           // Script Property tối đa ~9 KB mỗi giá trị
+const LOG_KEEP = 150;            // số mục nhật ký web giữ ở trạm (repo đã có bản sync 3 giờ/lần)
+const QA_KEEP = 25;              // số hỏi–đáp web giữ ở trạm
 
 function doPost(e) {
   try {
@@ -30,6 +45,10 @@ function doPost(e) {
     if (req.app !== 'aislebeam-tracker') return out_({ error: { code: 403, message: 'Không đúng ứng dụng.' } });
     if (req.op === 'ticks_get') return ticksGet_();
     if (req.op === 'ticks_set') return ticksSet_(req);
+    if (req.op === 'status_set') return statusSet_(req);
+    if (req.op === 'task_set') return taskSet_(req);
+    if (req.op === 'log_add') return logAdd_(req);
+    if (req.op === 'qa_add') return qaAdd_(req);
     const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
     if (!key) return out_({ error: { code: 500, message: 'Trạm chưa có khoá: thêm GEMINI_API_KEY trong Project Settings → Script Properties.' } });
 
@@ -52,25 +71,27 @@ function doPost(e) {
 // Mỗi khoá một Script Property "tick:<key>" = {d:1|0, by, at, r}. r = số phiên bản, tăng mỗi lần ghi;
 // web gửi rev nó đã thấy, lệch rev (người khác vừa đổi) thì trả conflict thay vì ghi đè.
 function ticksGet_() {
-  const all = PropertiesService.getScriptProperties().getProperties(), ticks = {};
+  const all = PropertiesService.getScriptProperties().getProperties(), ticks = {}, status = {}, edits = {}, logs = [], qa = [];
   Object.keys(all).forEach(function (k) {
-    if (k.indexOf('tick:') !== 0) return;
-    const e = parseTick_(all[k]);
-    if (e) ticks[k.slice(5)] = e;
+    if (k.indexOf('tick:') === 0) { const e = parseTick_(all[k]); if (e) ticks[k.slice(5)] = e; }
+    else if (k.indexOf('st:') === 0) { const s = parseStatus_(all[k]); if (s) status[k.slice(3)] = s; }
+    else if (k.indexOf('ed:') === 0) { const d = parseEdit_(all[k]); if (d) edits[k.slice(3)] = d; }
+    else if (k.indexOf('lg:') === 0) { try { const o = JSON.parse(all[k]); o.id = k.slice(3); logs.push(o); } catch (_) {} }
+    else if (k.indexOf('qa:') === 0) { try { const o = JSON.parse(all[k]); o.id = k.slice(3); qa.push(o); } catch (_) {} }
   });
+  logs.sort(function (a, b) { return a.id < b.id ? 1 : -1; });
+  qa.sort(function (a, b) { return a.id < b.id ? 1 : -1; });
   let log = [];
   try { log = JSON.parse(all.tick_log || '[]'); } catch (_) {}
-  return out_({ ok: true, ticks: ticks, log: log, locked: !!all.TEAM_CODE });
+  return out_({ ok: true, ticks: ticks, status: status, edits: edits, logs: logs, qa: qa, log: log });
 }
 
 function ticksSet_(req) {
   const p = PropertiesService.getScriptProperties();
   const key = String(req.key || ''), by = String(req.by || '');
   if (!TICK_KEY_RE.test(key)) return out_({ error: { code: 400, message: 'Khoá task không hợp lệ.' } });
-  if (!TICK_BY_RE.test(by)) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
+  if (MEMBERS.indexOf(by) < 0 || !TICK_BY_RE.test(by)) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
   if (typeof req.done !== 'boolean') return out_({ error: { code: 400, message: 'Thiếu trạng thái tick.' } });
-  const team = p.getProperty('TEAM_CODE');
-  if (team && String(req.code || '') !== team) return out_({ error: { code: 401, message: 'Sai hoặc thiếu mã nhóm.', needCode: true } });
   const lock = LockService.getScriptLock();
   lock.waitLock(8000);
   try {
@@ -92,6 +113,151 @@ function ticksSet_(req) {
     });
     return out_({ ok: true, key: key, entry: entry });
   } finally { lock.releaseLock(); }
+}
+
+// Đổi trạng thái (cột Kanban) của một task. Cùng cơ chế rev/khoá như tick.
+function statusSet_(req) {
+  const p = PropertiesService.getScriptProperties();
+  const key = String(req.key || ''), by = String(req.by || ''), st = String(req.status || ''), base = String(req.base || '');
+  const note = String(req.note || '').replace(/[\r\n]+/g, ' ').slice(0, NOTE_MAX);
+  if (!TASK_KEY_RE.test(key)) return out_({ error: { code: 400, message: 'Khoá task không hợp lệ.' } });
+  if (MEMBERS.indexOf(by) < 0 || !TICK_BY_RE.test(by)) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
+  if (!STATUS_SET[st] || (base && !STATUS_SET[base])) return out_({ error: { code: 400, message: 'Trạng thái không hợp lệ.' } });
+  if (st === 'blocked' && !note) return out_({ error: { code: 400, message: 'Chuyển sang Bị chặn cần ghi lý do.' } });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(8000);
+  try {
+    const cur = parseStatus_(p.getProperty('st:' + key));
+    if (cur && cur.status === st) return out_({ ok: true, key: key, entry: cur, same: true });
+    if ((cur ? cur.rev : 0) !== (Number(req.rev) || 0)) return out_({ ok: false, conflict: true, key: key, entry: cur });
+    const day = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyyMMdd');
+    const n = p.getProperty('tick_day') === day ? Number(p.getProperty('tick_n') || 0) : 0;
+    if (n >= MAX_TICKS_PER_DAY) return out_({ error: { code: 429, message: 'Hôm nay đã ghi quá nhiều lượt, thử lại ngày mai.' } });
+    const at = new Date().toISOString();
+    const entry = { status: st, base: base, by: by, at: at, rev: (cur ? cur.rev : 0) + 1, note: note };
+    let log = [];
+    try { log = JSON.parse(p.getProperty('tick_log') || '[]'); } catch (_) {}
+    log.unshift([key, 2, by, at, st, note.slice(0, 60)]);
+    p.setProperties({
+      ['st:' + key]: JSON.stringify({ s: st, b: base, by: by, at: at, r: entry.rev, n: note }),
+      tick_log: JSON.stringify(log.slice(0, TICK_LOG_MAX)),
+      tick_day: day, tick_n: String(n + 1)
+    });
+    return out_({ ok: true, key: key, entry: entry });
+  } finally { lock.releaseLock(); }
+}
+
+// ---------- Sửa task từ web (tiến độ, hạn, tiêu đề, ...), tạo task mới, xoá task ----------
+// fields = các trường muốn đặt; base = giá trị các trường đó trong data/tasks.json lúc sửa (để biết repo có bị đổi sau đó không).
+// Web gửi gộp mọi trường đã sửa trước đó của cùng task, nên mỗi task chỉ có một khoá "ed:".
+function taskSet_(req) {
+  const p = PropertiesService.getScriptProperties();
+  const key = String(req.key || ''), by = String(req.by || '');
+  if (!TASK_KEY_RE.test(key)) return out_({ error: { code: 400, message: 'Khoá task không hợp lệ.' } });
+  if (MEMBERS.indexOf(by) < 0 || !TICK_BY_RE.test(by)) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
+  const create = !!req.create, del = !!req.deleted;
+  const f = cleanFields_(req.fields || {});
+  if (f.error) return out_({ error: { code: 400, message: f.error } });
+  if (create && (!f.v.title || !f.v.owner)) return out_({ error: { code: 400, message: 'Task mới cần tiêu đề và người phụ trách.' } });
+  if (create && req.status && !STATUS_SET[req.status]) return out_({ error: { code: 400, message: 'Trạng thái không hợp lệ.' } });
+  const b = {};
+  const base = req.base || {};
+  Object.keys(f.v).forEach(function (k) { if (k in base) b[k] = base[k]; });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(8000);
+  try {
+    const cur = parseEdit_(p.getProperty('ed:' + key));
+    if ((cur ? cur.rev : 0) !== (Number(req.rev) || 0)) return out_({ ok: false, conflict: true, key: key, entry: cur });
+    const day = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyyMMdd');
+    const n = p.getProperty('tick_day') === day ? Number(p.getProperty('tick_n') || 0) : 0;
+    if (n >= MAX_TICKS_PER_DAY) return out_({ error: { code: 429, message: 'Hôm nay đã ghi quá nhiều lượt, thử lại ngày mai.' } });
+    const at = new Date().toISOString();
+    const entry = { fields: f.v, base: b, create: create, status: create ? String(req.status || 'todo') : '', deleted: del, by: by, at: at, rev: (cur ? cur.rev : 0) + 1 };
+    const raw = JSON.stringify({ f: entry.fields, b: entry.base, c: create ? 1 : 0, s: entry.status, x: del ? 1 : 0, by: by, at: at, r: entry.rev });
+    if (raw.length > PROP_MAX) return out_({ error: { code: 413, message: 'Nội dung task quá dài để lưu trên web (mô tả hoặc checklist). Rút gọn hoặc nhờ AI agent sửa data/tasks.json.' } });
+    let log = [];
+    try { log = JSON.parse(p.getProperty('tick_log') || '[]'); } catch (_) {}
+    log.unshift([key, 3, by, at, String(req.summary || '').slice(0, 80)]);
+    p.setProperties({ ['ed:' + key]: raw, tick_log: JSON.stringify(log.slice(0, TICK_LOG_MAX)), tick_day: day, tick_n: String(n + 1) });
+    return out_({ ok: true, key: key, entry: entry });
+  } finally { lock.releaseLock(); }
+}
+
+function strList_(a, max, len) {
+  if (!Array.isArray(a) || a.length > max) return null;
+  const o = a.map(function (x) { return String(x).trim().slice(0, len); }).filter(function (x) { return x; });
+  return o;
+}
+function cleanFields_(f) {
+  const v = {};
+  for (const k in f) {
+    const x = f[k];
+    if (k === 'title') { const t = String(x).trim(); if (!t || t.length > 200) return { error: 'Tiêu đề trống hoặc quá dài.' }; v[k] = t; }
+    else if (k === 'description') { const t = String(x); if (t.length > 4000) return { error: 'Mô tả quá dài (tối đa 4000 ký tự).' }; v[k] = t; }
+    else if (k === 'owner') { if (MEMBERS.indexOf(String(x)) < 0) return { error: 'Người phụ trách không có trong nhóm.' }; v[k] = String(x); }
+    else if (k === 'priority') { if (!PRIO_SET[x]) return { error: 'Ưu tiên không hợp lệ.' }; v[k] = String(x); }
+    else if (k === 'due') { const t = String(x || ''); if (t && !DATE_RE.test(t)) return { error: 'Hạn phải dạng YYYY-MM-DD.' }; v[k] = t; }
+    else if (k === 'progress') { const n = Number(x); if (!isFinite(n) || n < 0 || n > 100) return { error: 'Tiến độ phải từ 0 đến 100.' }; v[k] = Math.round(n); }
+    else if (k === 'tags') { const l = strList_(x, 20, 40); if (!l) return { error: 'Tags không hợp lệ.' }; v[k] = l; }
+    else if (k === 'depends_on') { const l = strList_(x, 20, 12); if (!l || l.some(function (d) { return !TASK_KEY_RE.test(d); })) return { error: 'Phụ thuộc phải là ID dạng T-001.' }; v[k] = l; }
+    else if (k === 'checklist') {
+      if (!Array.isArray(x) || x.length > 60) return { error: 'Checklist không hợp lệ.' };
+      const l = x.map(function (c) { return { text: String((c && c.text) || '').trim().slice(0, 300), done: !!(c && c.done) }; });
+      if (l.some(function (c) { return !c.text; })) return { error: 'Bước checklist không được trống.' };
+      v[k] = l;
+    } else return { error: 'Trường "' + k + '" không sửa được từ web.' };
+  }
+  return { v: v };
+}
+
+function parseEdit_(raw) {
+  if (!raw) return null;
+  try { const o = JSON.parse(raw); return { fields: o.f || {}, base: o.b || {}, create: !!o.c, status: String(o.s || ''), deleted: !!o.x, by: String(o.by || ''), at: String(o.at || ''), rev: Number(o.r) || 0 }; }
+  catch (_) { return null; }
+}
+
+// ---------- Nhật ký và hỏi–đáp từ web ----------
+// Mỗi mục một khoá có dấu thời gian để không ai ghi đè ai; quá trần thì xoá mục cũ nhất (repo đã có bản sync).
+function addEntry_(prefix, keep, obj) {
+  const p = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(8000);
+  try {
+    const day = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyyMMdd');
+    const n = p.getProperty('tick_day') === day ? Number(p.getProperty('tick_n') || 0) : 0;
+    if (n >= MAX_TICKS_PER_DAY) return out_({ error: { code: 429, message: 'Hôm nay đã ghi quá nhiều lượt, thử lại ngày mai.' } });
+    const raw = JSON.stringify(obj);
+    if (raw.length > PROP_MAX) return out_({ error: { code: 413, message: 'Nội dung quá dài để lưu trên web.' } });
+    const id = new Date().toISOString().replace(/[-:.TZ]/g, '') + Utilities.getUuid().slice(0, 4);
+    p.setProperties({ [prefix + id]: raw, tick_day: day, tick_n: String(n + 1) });
+    const old = p.getKeys().filter(function (k) { return k.indexOf(prefix) === 0; }).sort();
+    old.slice(0, Math.max(0, old.length - keep)).forEach(function (k) { p.deleteProperty(k); });
+    obj.id = id;
+    return out_({ ok: true, entry: obj });
+  } finally { lock.releaseLock(); }
+}
+
+function logAdd_(req) {
+  const by = String(req.by || ''), task = String(req.task || ''), text = String(req.text || '').trim();
+  if (MEMBERS.indexOf(by) < 0) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
+  if (task && !TASK_KEY_RE.test(task)) return out_({ error: { code: 400, message: 'Task không hợp lệ.' } });
+  if (!text || text.length > 2000) return out_({ error: { code: 400, message: 'Nội dung trống hoặc quá dài (tối đa 2000 ký tự).' } });
+  const date = DATE_RE.test(String(req.date || '')) ? String(req.date) : Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  return addEntry_('lg:', LOG_KEEP, { date: date, member: by, task: task, text: text });
+}
+
+function qaAdd_(req) {
+  const by = String(req.by || ''), q = String(req.q || '').trim(), a = String(req.a || '').trim();
+  if (by && MEMBERS.indexOf(by) < 0) return out_({ error: { code: 400, message: 'Tên thành viên không hợp lệ.' } });
+  if (!q || !a) return out_({ error: { code: 400, message: 'Thiếu câu hỏi hoặc câu trả lời.' } });
+  const date = DATE_RE.test(String(req.date || '')) ? String(req.date) : Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  return addEntry_('qa:', QA_KEEP, { date: date, member: by, from: String(req.from || 'web').slice(0, 10), q: q.slice(0, 1500), a: a.slice(0, 6000), model: String(req.model || '').slice(0, 60) });
+}
+
+function parseStatus_(raw) {
+  if (!raw) return null;
+  try { const o = JSON.parse(raw); return STATUS_SET[o.s] ? { status: String(o.s), base: String(o.b || ''), by: String(o.by || ''), at: String(o.at || ''), rev: Number(o.r) || 0, note: String(o.n || '') } : null; }
+  catch (_) { return null; }
 }
 
 function parseTick_(raw) {

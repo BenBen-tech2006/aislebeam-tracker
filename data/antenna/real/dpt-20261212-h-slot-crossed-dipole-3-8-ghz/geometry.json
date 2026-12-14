@@ -1,0 +1,788 @@
+{
+  "schema": "aislebeam-antenna-geometry/1",
+  "source": "work.aedt",
+  "design": "SEED_3p8GHz",
+  "units": "mm",
+  "variables": {
+    "L_dir": 28.2,
+    "L_patch": 27.1,
+    "airbox_pad": 32.0,
+    "c_dir": 8.2,
+    "c_patch": 7.9,
+    "g_out": 2.6,
+    "h_air1": 4.9,
+    "h_air2": 2.4,
+    "h_sub_bot": 0.8,
+    "h_sub_mid": 0.4,
+    "h_sub_top": 0.8,
+    "keepout_c": 3.55,
+    "l_gam": 2.1,
+    "r_anti": 0.95,
+    "r_f": 7.4,
+    "r_pin": 0.45,
+    "r_port": 16.5,
+    "r_short": 0.65,
+    "r_tee": 10.85,
+    "rim_z": 4.35,
+    "sub_l": 37.5,
+    "sub_w": 37.5,
+    "t_rim": 0.4,
+    "w_br": 0.6,
+    "w_gam1": 3.8,
+    "w_gam2": 3.2,
+    "w_ms": 1.5,
+    "w_xfm": 1.25,
+    "y_dly": 4.35
+  },
+  "bbox": {
+    "min": [
+      -18.75,
+      -18.75,
+      -1.25
+    ],
+    "max": [
+      18.75,
+      18.75,
+      8.5
+    ]
+  },
+  "parts": [
+    {
+      "name": "Sub_Bot",
+      "role": "substrate",
+      "material": "FR4_epoxy",
+      "kind": "box",
+      "origin": [
+        -18.75,
+        -18.75,
+        -0.8
+      ],
+      "size": [
+        37.5,
+        37.5,
+        0.8
+      ],
+      "holes": [
+        {
+          "kind": "cylinder",
+          "cx": -7.4,
+          "cy": 0.0,
+          "radius": 0.45
+        },
+        {
+          "kind": "cylinder",
+          "cx": 7.4,
+          "cy": 0.0,
+          "radius": 0.45
+        },
+        {
+          "kind": "cylinder",
+          "cx": 0.0,
+          "cy": -7.4,
+          "radius": 0.45
+        },
+        {
+          "kind": "cylinder",
+          "cx": 0.0,
+          "cy": 7.4,
+          "radius": 0.45
+        }
+      ]
+    },
+    {
+      "name": "Ground_M3",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -18.75,
+          -18.75,
+          0.0
+        ],
+        [
+          18.75,
+          -18.75,
+          0.0
+        ],
+        [
+          18.75,
+          18.75,
+          0.0
+        ],
+        [
+          -18.75,
+          18.75,
+          0.0
+        ]
+      ],
+      "holes": []
+    },
+    {
+      "name": "BalP1_In",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -16.5,
+          -0.75,
+          -0.8
+        ],
+        [
+          -15.1,
+          -0.75,
+          -0.8
+        ],
+        [
+          -15.1,
+          0.75,
+          -0.8
+        ],
+        [
+          -16.5,
+          0.75,
+          -0.8
+        ]
+      ]
+    },
+    {
+      "name": "BalP2_In",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -0.75,
+          -16.5,
+          -0.8
+        ],
+        [
+          0.75,
+          -16.5,
+          -0.8
+        ],
+        [
+          0.75,
+          -15.1,
+          -0.8
+        ],
+        [
+          -0.75,
+          -15.1,
+          -0.8
+        ]
+      ]
+    },
+    {
+      "name": "BalP2_L2B",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -4.65,
+          5.15,
+          -0.8
+        ],
+        [
+          -4.05,
+          5.15,
+          -0.8
+        ],
+        [
+          -4.05,
+          7.7,
+          -0.8
+        ],
+        [
+          -4.65,
+          7.7,
+          -0.8
+        ]
+      ]
+    },
+    {
+      "name": "JmpP2_LegA",
+      "role": "conductor",
+      "material": "copper",
+      "kind": "box",
+      "origin": [
+        -4.65,
+        3.15,
+        -1.25
+      ],
+      "size": [
+        0.6,
+        0.4,
+        0.45
+      ]
+    },
+    {
+      "name": "FeedPin_P1M",
+      "role": "conductor",
+      "material": "copper",
+      "kind": "cylinder",
+      "center": [
+        -7.4,
+        0.0,
+        -0.8
+      ],
+      "radius": 0.45,
+      "height": 5.7,
+      "axis": "Z"
+    },
+    {
+      "name": "FeedPin_P1P",
+      "role": "conductor",
+      "material": "copper",
+      "kind": "cylinder",
+      "center": [
+        7.4,
+        0.0,
+        -0.8
+      ],
+      "radius": 0.45,
+      "height": 5.7,
+      "axis": "Z"
+    },
+    {
+      "name": "FeedPin_P2M",
+      "role": "conductor",
+      "material": "copper",
+      "kind": "cylinder",
+      "center": [
+        0.0,
+        -7.4,
+        -0.8
+      ],
+      "radius": 0.45,
+      "height": 5.7,
+      "axis": "Z"
+    },
+    {
+      "name": "FeedPin_P2P",
+      "role": "conductor",
+      "material": "copper",
+      "kind": "cylinder",
+      "center": [
+        0.0,
+        7.4,
+        -0.8
+      ],
+      "radius": 0.45,
+      "height": 5.7,
+      "axis": "Z"
+    },
+    {
+      "name": "Sub_Mid",
+      "role": "substrate",
+      "material": "FR4_epoxy",
+      "kind": "box",
+      "origin": [
+        -18.75,
+        -18.75,
+        4.9
+      ],
+      "size": [
+        37.5,
+        37.5,
+        0.4
+      ],
+      "holes": [
+        {
+          "kind": "cylinder",
+          "cx": 0.0,
+          "cy": 0.0,
+          "radius": 0.65
+        }
+      ]
+    },
+    {
+      "name": "ShortPin_Center",
+      "role": "conductor",
+      "material": "copper",
+      "kind": "cylinder",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "radius": 0.65,
+      "height": 5.3,
+      "axis": "Z"
+    },
+    {
+      "name": "Gamma_P1M",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -10.0,
+          -1.9,
+          4.9
+        ],
+        [
+          -10.0,
+          1.9,
+          4.9
+        ],
+        [
+          -5.3,
+          1.6,
+          4.9
+        ],
+        [
+          -5.3,
+          -1.6,
+          4.9
+        ]
+      ]
+    },
+    {
+      "name": "Gamma_P1P",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          10.0,
+          -1.9,
+          4.9
+        ],
+        [
+          5.3,
+          -1.6,
+          4.9
+        ],
+        [
+          5.3,
+          1.6,
+          4.9
+        ],
+        [
+          10.0,
+          1.9,
+          4.9
+        ]
+      ]
+    },
+    {
+      "name": "Gamma_P2M",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -1.9,
+          -10.0,
+          4.9
+        ],
+        [
+          1.9,
+          -10.0,
+          4.9
+        ],
+        [
+          1.6,
+          -5.3,
+          4.9
+        ],
+        [
+          -1.6,
+          -5.3,
+          4.9
+        ]
+      ]
+    },
+    {
+      "name": "Gamma_P2P",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -1.9,
+          10.0,
+          4.9
+        ],
+        [
+          -1.6,
+          5.3,
+          4.9
+        ],
+        [
+          1.6,
+          5.3,
+          4.9
+        ],
+        [
+          1.9,
+          10.0,
+          4.9
+        ]
+      ]
+    },
+    {
+      "name": "PortSheet_P1",
+      "role": "port",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -16.5,
+          -0.75,
+          0.0
+        ],
+        [
+          -16.5,
+          0.75,
+          0.0
+        ],
+        [
+          -16.5,
+          0.75,
+          -0.8
+        ],
+        [
+          -16.5,
+          -0.75,
+          -0.8
+        ]
+      ]
+    },
+    {
+      "name": "PortSheet_P2",
+      "role": "port",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -0.75,
+          -16.5,
+          0.0
+        ],
+        [
+          0.75,
+          -16.5,
+          0.0
+        ],
+        [
+          0.75,
+          -16.5,
+          -0.8
+        ],
+        [
+          -0.75,
+          -16.5,
+          -0.8
+        ]
+      ]
+    },
+    {
+      "name": "Driven_Patch",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          13.55,
+          5.65,
+          5.3
+        ],
+        [
+          5.65,
+          13.55,
+          5.3
+        ],
+        [
+          -5.65,
+          13.55,
+          5.3
+        ],
+        [
+          -13.55,
+          5.65,
+          5.3
+        ],
+        [
+          -13.55,
+          -5.65,
+          5.3
+        ],
+        [
+          -5.65,
+          -13.55,
+          5.3
+        ],
+        [
+          5.65,
+          -13.55,
+          5.3
+        ],
+        [
+          13.55,
+          -5.65,
+          5.3
+        ]
+      ]
+    },
+    {
+      "name": "Sub_Rim_XM",
+      "role": "substrate",
+      "material": "FR4_epoxy",
+      "kind": "box",
+      "origin": [
+        -18.75,
+        -18.75,
+        0.0
+      ],
+      "size": [
+        0.4,
+        37.5,
+        4.35
+      ]
+    },
+    {
+      "name": "Sub_Rim_XP",
+      "role": "substrate",
+      "material": "FR4_epoxy",
+      "kind": "box",
+      "origin": [
+        18.35,
+        -18.75,
+        0.0
+      ],
+      "size": [
+        0.4,
+        37.5,
+        4.35
+      ]
+    },
+    {
+      "name": "Sub_Rim_YM",
+      "role": "substrate",
+      "material": "FR4_epoxy",
+      "kind": "box",
+      "origin": [
+        -18.35,
+        -18.75,
+        0.0
+      ],
+      "size": [
+        36.7,
+        0.4,
+        4.35
+      ]
+    },
+    {
+      "name": "Sub_Rim_YP",
+      "role": "substrate",
+      "material": "FR4_epoxy",
+      "kind": "box",
+      "origin": [
+        -18.35,
+        18.35,
+        0.0
+      ],
+      "size": [
+        36.7,
+        0.4,
+        4.35
+      ]
+    },
+    {
+      "name": "Ground_Rim_XM",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -18.35,
+          -18.35,
+          0.0
+        ],
+        [
+          -18.35,
+          18.35,
+          0.0
+        ],
+        [
+          -18.35,
+          18.35,
+          4.35
+        ],
+        [
+          -18.35,
+          -18.35,
+          4.35
+        ]
+      ]
+    },
+    {
+      "name": "Ground_Rim_XP",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          18.35,
+          -18.35,
+          0.0
+        ],
+        [
+          18.35,
+          18.35,
+          0.0
+        ],
+        [
+          18.35,
+          18.35,
+          4.35
+        ],
+        [
+          18.35,
+          -18.35,
+          4.35
+        ]
+      ]
+    },
+    {
+      "name": "Ground_Rim_YM",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -18.35,
+          -18.35,
+          0.0
+        ],
+        [
+          18.35,
+          -18.35,
+          0.0
+        ],
+        [
+          18.35,
+          -18.35,
+          4.35
+        ],
+        [
+          -18.35,
+          -18.35,
+          4.35
+        ]
+      ]
+    },
+    {
+      "name": "Ground_Rim_YP",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          -18.35,
+          18.35,
+          0.0
+        ],
+        [
+          18.35,
+          18.35,
+          0.0
+        ],
+        [
+          18.35,
+          18.35,
+          4.35
+        ],
+        [
+          -18.35,
+          18.35,
+          4.35
+        ]
+      ]
+    },
+    {
+      "name": "Sub_Top",
+      "role": "substrate",
+      "material": "FR4_epoxy",
+      "kind": "box",
+      "origin": [
+        -18.75,
+        -18.75,
+        7.7
+      ],
+      "size": [
+        37.5,
+        37.5,
+        0.8
+      ]
+    },
+    {
+      "name": "Director_Patch",
+      "role": "conductor",
+      "material": "vacuum",
+      "kind": "polygon",
+      "points": [
+        [
+          14.1,
+          5.9,
+          8.5
+        ],
+        [
+          5.9,
+          14.1,
+          8.5
+        ],
+        [
+          -5.9,
+          14.1,
+          8.5
+        ],
+        [
+          -14.1,
+          5.9,
+          8.5
+        ],
+        [
+          -14.1,
+          -5.9,
+          8.5
+        ],
+        [
+          -5.9,
+          -14.1,
+          8.5
+        ],
+        [
+          5.9,
+          -14.1,
+          8.5
+        ],
+        [
+          14.1,
+          -5.9,
+          8.5
+        ]
+      ]
+    },
+    {
+      "name": "AirBox",
+      "role": "airbox",
+      "material": "vacuum",
+      "kind": "box",
+      "origin": [
+        -50.75,
+        -50.75,
+        -32.8
+      ],
+      "size": [
+        101.5,
+        101.5,
+        74.0
+      ]
+    }
+  ]
+}

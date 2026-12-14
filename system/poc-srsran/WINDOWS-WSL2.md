@@ -61,6 +61,10 @@ docker compose exec ue0 iperf3 -c 10.45.0.1 -t 10 -R     # đo DL; bỏ -R để
 ```
 Mặc định 2 UE (UE0 ở lối khó, UE1 ở lối dễ). UE vào cách nhau 20 giây, nên cần chờ khoảng 1 đến 2 phút sau khi gNB lên. Muốn 4 UE: `N_UE=4 docker compose --profile 4ue up -d` (cần RAM sát 12 GB, nên thử 2 UE trước).
 
+Lưu ý khi chạy trên Windows:
+- WSL2 tự tắt khi không còn cửa sổ Ubuntu nào mở, kéo theo mọi container. Giữ một cửa sổ Ubuntu mở (hoặc chạy `wsl -d Ubuntu-24.04 -- sleep infinity` trong một cửa sổ riêng) và không cho máy ngủ trong lúc chạy.
+- Broker chỉ kích hoạt UE khi gNB đã chạy ổn định khoảng 2 giây, nên UE0 có thể khởi động cùng lúc gNB; log broker in dòng `UE0 active from global sample ...` khi UE vào.
+
 ## 7. Máy chậm hơn thời gian thực thì sao
 
 Cả chuỗi chạy lockstep qua ZMQ, nên nếu CPU không đủ nhanh mô phỏng chỉ chạy chậm lại (log của `broker` ghi `rt_factor_dl`, 1.0 là đúng thời gian thực; trên 4 nhân mình đo 0.92). Số Mbps trong log tính theo giây thực nên sẽ thấp hơn thực tế đúng bằng hệ số đó. Số liệu dùng để so sánh các chế độ (đồng bộ bật/tắt) trên cùng một máy vẫn công bằng.

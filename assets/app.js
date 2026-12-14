@@ -12,9 +12,9 @@
   const STATUS_LABEL = Object.fromEntries(STATUSES);
   const PRIO_LABEL = { high: "Cao", medium: "Vừa", low: "Thấp" };
   const FILES = { team: "data/team.json", tasks: "data/tasks.json", log: "data/log.json" };
-  const LS_TOKEN = "abt_token", LS_ME = "abt_me", LS_CODE = "abt_code", LS_BMODE = "abt_bmode";
+  const LS_TOKEN = "abt_token", LS_ME = "abt_me", LS_BMODE = "abt_bmode";
 
-  const S = { team: null, tasks: [], raw: [], ticks: {}, tickLog: [], ticksOk: null, tickLocked: false, log: [], commits: [], filter: "", view: "overview" };
+  const S = { team: null, tasks: [], raw: [], ticks: {}, stat: {}, edits: {}, webLogs: [], webQa: [], tickLog: [], ticksOk: null, log: [], logRaw: [], commits: [], filter: "", view: "overview" };
   const $ = (q, el = document) => el.querySelector(q);
   // Đọc design token (design/tokens.css). Không viết mã màu hex trong JS.
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
@@ -51,6 +51,18 @@
   const b64enc = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
   const b64dec = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
 
+  // Báo lỗi GitHub bằng tiếng Việt, nói rõ nguyên nhân và cách sửa (nhất là lỗi token khi ghi).
+  function ghMessage(status, method, body) {
+    const write = method && method !== "GET";
+    const fix = ` Cách sửa: tạo lại token ở github.com/settings/personal-access-tokens/new, Resource owner = BenBen-tech2006, Repository access = chỉ repo ${repo()}, Permissions → Contents: Read and write, rồi dán lại ở nút góc dưới thanh bên. Lưu ý: tick, chuyển cột, sửa tiến độ/task và ghi nhật ký đều không cần token; chỉ "Lưu lên web" ở mục Anten thiết kế thực tế còn cần.`;
+    if (status === 401) return "GitHub từ chối vì token sai hoặc đã hết hạn." + fix;
+    if (status === 403 && /not accessible by personal access token|resource not accessible/i.test(body)) return "GitHub từ chối: token này chưa có quyền ghi vào repo." + fix;
+    if (status === 403 && /rate limit/i.test(body)) return "GitHub đang giới hạn số lần gọi (rate limit), đợi vài phút rồi thử lại.";
+    if (status === 404 && token() && write) return "GitHub không thấy repo hoặc token không được cấp repo này." + fix;
+    if (status === 403 || status === 404) return `GitHub ${status}: không đủ quyền.` + (token() ? fix : " Chưa kết nối GitHub (nút ở góc dưới thanh bên).");
+    return `GitHub ${status}: ${body.slice(0, 200)}`;
+  }
+
   async function gh(path, opts = {}) {
     const headers = { Accept: "application/vnd.github+json" };
     if (token()) headers.Authorization = `Bearer ${token()}`;
@@ -58,7 +70,7 @@
     const r = await fetch(`https://api.github.com/repos/${repo()}${path}`, { ...opts, headers });
     if (!r.ok) {
       const msg = await r.text().catch(() => "");
-      const e = new Error(`GitHub ${r.status}: ${msg.slice(0, 200)}`);
+      const e = new Error(ghMessage(r.status, opts.method, msg));
       e.status = r.status;
       throw e;
     }
@@ -90,6 +102,26 @@
     throw new Error("Xung đột khi lưu, thử lại sau vài giây.");
   }
 
+  // Commit nhiều file trong 1 lần (Git Data API), dùng cho mục Anten thiết kế thực tế (JSON + ảnh).
+  // files: [{ path, b64 }]. Thử lại khi main vừa có commit khác.
+  async function putFiles(files, message) {
+    if (!token()) throw new Error("Chưa kết nối GitHub (bấm nút Chỉ xem ở thanh bên).");
+    const blobs = [];
+    for (const f of files) {
+      const b = await gh(`/git/blobs`, { method: "POST", body: JSON.stringify({ content: f.b64, encoding: "base64" }) });
+      blobs.push({ path: f.path, mode: "100644", type: "blob", sha: b.sha });
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const ref = await gh(`/git/ref/heads/main?t=${Date.now()}`);
+      const head = await gh(`/git/commits/${ref.object.sha}`);
+      const tree = await gh(`/git/trees`, { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha, tree: blobs }) });
+      const c = await gh(`/git/commits`, { method: "POST", body: JSON.stringify({ message, tree: tree.sha, parents: [ref.object.sha] }) });
+      try { await gh(`/git/refs/heads/main`, { method: "PATCH", body: JSON.stringify({ sha: c.sha }) }); return c.sha; }
+      catch (e) { if (e.status !== 422 && e.status !== 409) throw e; }
+    }
+    throw new Error("Xung đột khi lưu, thử lại sau vài giây.");
+  }
+
   // ---------- load ----------
   async function loadJson(file) {
     // Prefer the live file from the GitHub API (fresher than Pages cache); fall back to the static copy.
@@ -105,12 +137,12 @@
 
   async function load() {
     S.team = await (await fetch(`${FILES.team}?t=${Date.now()}`)).json();
-    [S.team, S.raw, S.log] = await Promise.all([loadJson(FILES.team), loadJson(FILES.tasks), loadJson(FILES.log)]);
+    [S.team, S.raw, S.logRaw] = await Promise.all([loadJson(FILES.team), loadJson(FILES.tasks), loadJson(FILES.log)]);
     await Promise.all([
       loadTicks(),
       (async () => { try { S.commits = repo() ? await gh(`/commits?per_page=15`) : []; } catch (_) { S.commits = []; } })(),
     ]);
-    S.tasks = overlay(S.raw);
+    S.tasks = overlay(S.raw); S.log = mergeLogs();
     renderAll();
     window.ABT_LOADED = true; window.dispatchEvent(new Event("abt:loaded"));
   }
@@ -127,45 +159,88 @@
     try {
       const j = await tickCall({ op: "ticks_get" });
       if (!j.ok) throw new Error("bad");
-      const changed = JSON.stringify([j.ticks, j.log]) !== JSON.stringify([S.ticks, S.tickLog]);
-      S.ticks = j.ticks || {}; S.tickLog = j.log || []; S.tickLocked = !!j.locked; S.ticksOk = true;
+      const changed = JSON.stringify([j.ticks, j.status, j.log, j.edits, j.logs, j.qa]) !== JSON.stringify([S.ticks, S.stat, S.tickLog, S.edits, S.webLogs, S.webQa]);
+      S.ticks = j.ticks || {}; S.stat = j.status || {}; S.tickLog = j.log || []; S.ticksOk = true;
+      S.edits = j.edits || {}; S.webLogs = j.logs || []; S.webQa = j.qa || []; // trạm bản cũ không có 3 mục này
       return changed;
-    } catch (_) { S.ticksOk = false; return false; }
+    } catch (_) { if (S.ticksOk !== true) S.ticksOk = false; return false; } // lỗi mạng thoáng qua không làm mất kết nối đã có
+  }
+  // Sửa task trên web (tiến độ, hạn, tiêu đề, task mới, xoá) lưu ở trạm dạng {fields, base}.
+  // Một trường chỉ được phủ khi tasks.json vẫn còn giá trị base (hoặc đã bằng giá trị mới); nếu AI/người khác đã
+  // commit giá trị khác thì bản trong repo thắng. Cùng quy tắc với scripts/pull_web_state.py.
+  const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+  const EDIT_FIELDS = ["title", "description", "owner", "priority", "due", "progress", "tags", "depends_on", "checklist"];
+  function applyEdits(raw) {
+    const out = [], seen = new Set();
+    for (const t of raw) {
+      seen.add(t.id);
+      const ed = S.edits[t.id];
+      if (!ed) { out.push(t); continue; }
+      if (ed.deleted) continue;
+      const n = { ...t }, used = {};
+      for (const k of Object.keys(ed.fields || {})) {
+        if (same(t[k], ed.fields[k])) continue;
+        if (!ed.create && !(k in (ed.base || {}) && same(t[k], ed.base[k]))) continue;
+        n[k] = ed.fields[k]; used[k] = 1;
+      }
+      out.push(Object.keys(used).length ? Object.assign(n, { _edit: { by: ed.by, at: ed.at, fields: used } }) : t);
+    }
+    for (const [id, ed] of Object.entries(S.edits)) {
+      if (seen.has(id) || !ed.create || ed.deleted) continue;
+      out.push({ id, title: "", description: "", owner: "", status: ed.status || "todo", priority: "medium", due: "", progress: 0, tags: [], depends_on: [], ...ed.fields, updated: (ed.at || "").slice(0, 10), _edit: { by: ed.by, at: ed.at, fields: ed.fields, create: true } });
+    }
+    return out;
+  }
+  // Nhật ký: bản trong repo + mục ghi trên web chưa được sync về repo.
+  const logKey = (l) => [l.date, l.member, l.task || "", String(l.text || "").trim()].join("|");
+  function mergeLogs() {
+    const have = new Set(S.logRaw.map(logKey));
+    const extra = S.webLogs.filter((l) => !have.has(logKey(l))).map(({ id, ...l }) => ({ ...l, _web: true }));
+    return [...extra, ...S.logRaw];
   }
   // Áp lớp tick lên danh sách task gốc. Không sửa bản gốc; _tick = ai/lúc nào, dùng để hiển thị.
-  function overlay(raw) {
+  function overlay(raw0) {
+    const raw = applyEdits(raw0);
     return raw.map((t) => {
-      const e = S.ticks[t.id], cl = t.checklist || [];
+      const st = S.stat[t.id], cl = t.checklist || [];
+      // Trạng thái web chỉ có hiệu lực khi tasks.json chưa bị ai đổi sang giá trị khác kể từ lúc đó
+      // (raw = đích hoặc raw = trạng thái gốc lúc đổi); nếu AI đã commit trạng thái khác thì bản trong repo thắng.
+      const se = st && (!st.base || t.status === st.status || t.status === st.base) ? st : null;
+      const stale = !!st && !se;
+      const e = st ? null : S.ticks[t.id];
       const items = {};
       cl.forEach((_, i) => { const x = S.ticks[`${t.id}#${i}`]; if (x) items[i] = x; });
-      if (!e && !Object.keys(items).length) return t;
+      if (!se && !e && !stale && !Object.keys(items).length) return t;
       const n = { ...t };
+      const pct = () => (n.checklist && n.checklist.length ? Math.round((100 * n.checklist.filter((c) => c.done).length) / n.checklist.length) : 0);
       if (Object.keys(items).length) {
         n.checklist = cl.map((c, i) => (items[i] ? { ...c, done: items[i].done } : c));
-        const k = n.checklist.filter((c) => c.done).length;
-        if (!e) {
-          n.progress = Math.round((100 * k) / n.checklist.length);
-          if (n.status === "todo" && k) n.status = "doing";
+        // Tiến độ nhập tay trên web thắng phần trăm checklist, trừ khi có bước được tick sau lần nhập đó.
+        const handAt = t._edit && t._edit.fields.progress ? t._edit.at : "";
+        if (!se && !e && (!handAt || Object.values(items).some((x) => (x.at || "") > handAt))) {
+          n.progress = pct();
+          if (n.status === "todo" && n.checklist.some((c) => c.done)) n.status = "doing";
         }
       }
-      if (e) {
+      if (se) {
+        n.status = se.status;
+        if (se.status === "done") n.progress = 100;
+        else if (t.status === "done") n.progress = +t.progress < 100 ? +t.progress : pct();
+      } else if (e) {
         if (e.done) { n.status = "done"; n.progress = 100; }
-        else if (t.status === "done") {
-          n.status = "doing";
-          n.progress = n.checklist && n.checklist.length ? Math.round((100 * n.checklist.filter((c) => c.done).length) / n.checklist.length) : 0;
-        }
+        else if (t.status === "done") { n.status = "doing"; n.progress = pct(); }
       }
-      n._tick = { task: e || null, items };
+      n._tick = { task: e || null, st: se, stale, items };
       return n;
     });
   }
-  const unTick = ({ _tick, ...t }) => t;
+  const unTick = ({ _tick, _edit, ...t }) => t;
   async function commitTasks(mutate, msg) {
     S.raw = await commitJson(FILES.tasks, mutate, msg);
     S.tasks = overlay(S.raw);
     return S.raw;
   }
-  function refresh() { S.tasks = overlay(S.raw); renderAll(); if ($("#tickBox")) syncTickBox(); }
+  function refresh() { S.tasks = overlay(S.raw); S.log = mergeLogs(); renderAll(); if ($("#tickBox")) syncTickBox(); }
   const tickWhen = (at) => {
     const d = new Date(at);
     return isNaN(d) ? "" : `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -173,33 +248,49 @@
   const tickLabel = (e) => (e && e.done ? `${member(e.by).name} · ${tickWhen(e.at)}` : "");
   const tickBusy = new Set();
   function tickBtn(t) {
-    const on = t.status === "done", e = t._tick && t._tick.task;
-    const by = e && e.done ? ` (${tickLabel(e)})` : "";
-    return `<button type="button" class="tk${on ? " on" : ""}${S.ticks[t.id] && S.ticks[t.id].pending ? " wait" : ""}" data-tick="${esc(t.id)}" aria-pressed="${on}" aria-label="${on ? "Bỏ đánh dấu hoàn thành" : "Đánh dấu hoàn thành"} ${esc(t.id)}" title="${on ? "Đã hoàn thành" + esc(by) + ". Bấm để bỏ tick" : "Tick hoàn thành"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button>`;
+    const on = t.status === "done", e = t._tick && (t._tick.st || t._tick.task);
+    const by = e && (e.status === "done" || e.done) ? ` (${tickLabel({ ...e, done: true })})` : "";
+    return `<button type="button" class="tk${on ? " on" : ""}${(S.stat[t.id] || S.ticks[t.id] || {}).pending ? " wait" : ""}" data-tick="${esc(t.id)}" aria-pressed="${on}" aria-label="${on ? "Bỏ đánh dấu hoàn thành" : "Đánh dấu hoàn thành"} ${esc(t.id)}" title="${on ? "Đã hoàn thành" + esc(by) + ". Bấm để bỏ tick" : "Tick hoàn thành"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></button>`;
   }
-  const tickBy = (t) => (t._tick && t._tick.task && t._tick.task.done ? `<span class="tkby" title="Tick hoàn thành">✓ ${esc(member(t._tick.task.by).name)} · ${esc(tickWhen(t._tick.task.at))}</span>` : "");
+  const tickBy = (t) => {
+    const k = t._tick; if (!k) return "";
+    if (k.st) return `<span class="tkby${k.st.status === "done" ? "" : " neutral"}" title="${esc(k.st.note || "Đổi trạng thái trên web")}">${k.st.status === "done" ? "✓ " : ""}${esc(member(k.st.by).name)} · ${esc(tickWhen(k.st.at))}${k.st.note ? " · " + esc(k.st.note) : ""}</span>`;
+    return k.task && k.task.done ? `<span class="tkby" title="Tick hoàn thành">✓ ${esc(member(k.task.by).name)} · ${esc(tickWhen(k.task.at))}</span>` : "";
+  };
+  // Tick và chuyển cột chỉ đi qua trạm Apps Script, không bao giờ ghi lên GitHub bằng token.
+  const canMove = () => !!tickProxy();
+  const NO_STATION = "Chưa kết nối được trạm lưu trạng thái (lỗi mạng hoặc trạm đang bận). Thử lại sau vài giây; nếu vẫn lỗi thì báo Ben.";
+  async function ensureTicks() { if (S.ticksOk !== true) await loadTicks(); return S.ticksOk === true; }
+  function moveSel(t, cur) {
+    if (!canMove()) return cur ? `<span class="status st-${esc(t.status)}"><span class="sdot"></span>${STATUS_LABEL[t.status]}</span>` : "";
+    const opts = (cur ? STATUSES : STATUSES.filter(([s]) => s !== t.status)).map(([s, l]) => `<option value="${s}" ${cur && s === t.status ? "selected" : ""}>${l}</option>`).join("");
+    return `<select class="mv${cur ? " cur st-" + esc(t.status) : ""}" data-mv="${esc(t.id)}" aria-label="Chuyển trạng thái ${esc(t.id)}">${cur ? "" : '<option value="" selected>Chuyển sang…</option>'}${opts}</select>`;
+  }
   const tickWho = () => (me() ? member(me()).name : "");
 
-  function tickIdentityForm(key, want) {
+  function tickIdentityForm(then) {
     openModal(`<h2>Bạn là ai?</h2>
-      <p class="hint">Để ghi lại ai tick hoàn thành và lúc nào. Chỉ lưu trong trình duyệt này, không cần tài khoản hay token.</p>
+      <p class="hint">Để ghi lại ai tick hoặc chuyển cột và lúc nào. Chỉ lưu trong trình duyệt này, không cần tài khoản, token hay mã.</p>
       <form class="form" id="whoForm">
         <label class="full">Tôi là<select name="me">${memberOptions(me())}</select></label>
-        ${S.tickLocked ? `<label class="full">Mã nhóm (Ben gửi trong nhóm chat)<input name="code" type="password" autocomplete="off" value="${esc(localStorage.getItem(LS_CODE) || "")}" placeholder="mã nhóm"></label>` : ""}
       </form>
-      <div class="row"><button data-close>Huỷ</button><button class="primary" id="btnWho">Lưu${key ? " và tick" : ""}</button></div>`);
+      <div class="row"><button data-close>Huỷ</button><button class="primary" id="btnWho">Lưu${then ? " và tiếp tục" : ""}</button></div>`);
     $("#btnWho").onclick = () => {
       const f = Object.fromEntries(new FormData($("#whoForm")));
       localStorage.setItem(LS_ME, f.me);
-      if (S.tickLocked) localStorage.setItem(LS_CODE, (f.code || "").trim());
       closeModal(); renderChrome();
-      if (key) toggleTick(key, want);
+      if (then) then();
     };
   }
 
   function toggleTick(key, want) {
-    if (!tickProxy() || S.ticksOk === false) return toast("Chưa kết nối được trạm lưu tick. Thử tải lại trang, hoặc báo Ben.", 5000);
-    if (!me() || (S.tickLocked && !localStorage.getItem(LS_CODE))) return tickIdentityForm(key, want);
+    if (!tickProxy()) return toast("Web chưa cấu hình trạm lưu tick (assistant.proxy trong data/team.json).", 5000);
+    if (S.ticksOk !== true) return ensureTicks().then((ok) => (ok ? toggleTick(key, want) : toast(NO_STATION, 5000)));
+    if (!me()) return tickIdentityForm(() => toggleTick(key, want));
+    if (key.indexOf("#") < 0) { // tick cả task = chuyển trạng thái sang Xong; bỏ tick = về trạng thái trước đó
+      const e = S.stat[key], raw = S.raw.find((x) => x.id === key);
+      return setStatus(key, want ? "done" : e && e.base && e.base !== "done" ? e.base : raw && raw.status !== "done" ? raw.status : "doing");
+    }
     if (tickBusy.has(key)) return;
     tickBusy.add(key);
     const prev = S.ticks[key], who = me();
@@ -207,15 +298,14 @@
     refresh();
     (async () => {
       try {
-        const j = await tickCall({ op: "ticks_set", key, done: want, by: who, rev: prev ? prev.rev : 0, code: localStorage.getItem(LS_CODE) || "" });
+        const j = await tickCall({ op: "ticks_set", key, done: want, by: who, rev: prev ? prev.rev : 0 });
         if (j.ok) { if (j.entry) S.ticks[key] = j.entry; else delete S.ticks[key]; toast(want ? `Đã tick hoàn thành ${key}` : `Đã bỏ tick ${key}`, 1800); }
         else if (j.conflict) {
           if (j.entry) S.ticks[key] = j.entry; else delete S.ticks[key];
           toast(`${j.entry ? member(j.entry.by).name : "Ai đó"} vừa đổi ${key}${j.entry ? " lúc " + tickWhen(j.entry.at) : ""}. Đã cập nhật lại, bấm lần nữa nếu vẫn muốn đổi.`, 6000);
         } else {
           if (prev) S.ticks[key] = prev; else delete S.ticks[key];
-          if (j.error && j.error.needCode) { localStorage.removeItem(LS_CODE); tickBusy.delete(key); refresh(); return tickIdentityForm(key, want); }
-          toast((j.error && j.error.message) || "Không lưu được tick.", 5000);
+                    toast((j.error && j.error.message) || "Không lưu được tick.", 5000);
         }
       } catch (_) {
         if (prev) S.ticks[key] = prev; else delete S.ticks[key];
@@ -224,6 +314,98 @@
       tickBusy.delete(key);
       refresh();
     })();
+  }
+
+  // Chuyển task sang cột khác (Đang làm, Chờ duyệt, ...) ngay trên web; lưu ở trạm cùng chỗ với tick.
+  function setStatus(id, status, note) {
+    if (!tickProxy()) return toast("Web chưa cấu hình trạm lưu trạng thái (assistant.proxy trong data/team.json).", 5000);
+    if (S.ticksOk !== true) return ensureTicks().then((ok) => (ok ? setStatus(id, status, note) : (toast(NO_STATION, 5000), refresh())));
+    if (!me()) return tickIdentityForm(() => setStatus(id, status, note));
+    const raw = S.raw.find((x) => x.id === id), shown = S.tasks.find((x) => x.id === id);
+    if (!raw || !shown || shown.status === status) return refresh();
+    if (status === "blocked" && !note) return blockedForm(id);
+    const bk = "s:" + id;
+    if (tickBusy.has(bk)) return;
+    tickBusy.add(bk);
+    const prev = S.stat[id], who = me();
+    S.stat[id] = { status, base: raw.status, by: who, at: new Date().toISOString(), rev: prev ? prev.rev : 0, note: note || "", pending: true };
+    refresh();
+    (async () => {
+      try {
+        const j = await tickCall({ op: "status_set", key: id, status, base: raw.status, note: note || "", by: who, rev: prev ? prev.rev : 0 });
+        if (j.ok) { if (j.entry) S.stat[id] = j.entry; toast(`${id} → ${STATUS_LABEL[status]}`, 1800); }
+        else if (j.conflict) {
+          if (j.entry) S.stat[id] = j.entry; else delete S.stat[id];
+          toast(`${j.entry ? member(j.entry.by).name : "Ai đó"} vừa chuyển ${id}${j.entry ? " sang " + STATUS_LABEL[j.entry.status] + " lúc " + tickWhen(j.entry.at) : ""}. Đã cập nhật lại, kéo lần nữa nếu vẫn muốn đổi.`, 6500);
+        } else {
+          if (prev) S.stat[id] = prev; else delete S.stat[id];
+                    toast((j.error && j.error.message) || "Không lưu được trạng thái.", 5000);
+        }
+      } catch (_) {
+        if (prev) S.stat[id] = prev; else delete S.stat[id];
+        toast("Không kết nối được trạm, trạng thái chưa được lưu.", 5000);
+      }
+      tickBusy.delete(bk);
+      refresh();
+    })();
+  }
+  // ---------- Ghi qua trạm (không cần token GitHub) ----------
+  // Sửa task: gộp với lần sửa trước của cùng task, base = giá trị trong tasks.json. Throw khi lỗi để nơi gọi báo.
+  async function stationTask(nt, summary, opts = {}) {
+    const id = nt.id, rawT = S.raw.find((x) => x.id === id), prevEd = S.edits[id];
+    const create = !rawT && (opts.create || (prevEd && prevEd.create));
+    const shown = S.tasks.find((x) => x.id === id) || {}; // giá trị đang hiện (đã phủ tick), để chỉ gửi trường người dùng thật sự đổi
+    const fields = opts.deleted ? {} : { ...((prevEd && !prevEd.deleted && prevEd.fields) || {}) };
+    if (!opts.deleted) for (const k of EDIT_FIELDS) if (k in nt && (create || !same(nt[k], shown[k]))) fields[k] = nt[k];
+    const base = {};
+    if (rawT) for (const k of Object.keys(fields)) { if (same(rawT[k], fields[k])) delete fields[k]; else base[k] = rawT[k] === undefined ? null : rawT[k]; }
+    if (!opts.deleted && !create && same(fields, (prevEd && prevEd.fields) || {})) return null; // không có gì đổi
+    const j = await tickCall({ op: "task_set", key: id, fields, base, create: !!create, status: create ? nt.status || "todo" : "", deleted: !!opts.deleted, by: me(), rev: prevEd ? prevEd.rev : 0, summary });
+    if (j.ok) { S.edits[id] = j.entry; refresh(); return j.entry; }
+    if (j.conflict) {
+      if (j.entry) S.edits[id] = j.entry; else delete S.edits[id];
+      refresh();
+      throw new Error(`${j.entry ? member(j.entry.by).name : "Ai đó"} vừa sửa ${id}. Đã tải lại, mở task và lưu lần nữa nếu vẫn muốn đổi.`);
+    }
+    if (j.error && /op không hợp lệ/.test(j.error.message || "")) throw new Error("Trạm lưu chưa được cập nhật bản mới (gemini-proxy.gs). Báo Ben deploy bản mới của trạm.");
+    throw new Error((j.error && j.error.message) || "Không lưu được.");
+  }
+  async function stationStatus(id, status, note) {
+    const raw = S.raw.find((x) => x.id === id), prev = S.stat[id];
+    const j = await tickCall({ op: "status_set", key: id, status, base: raw ? raw.status : "", note: note || "", by: me(), rev: prev ? prev.rev : 0 });
+    if (j.ok) { if (j.entry) S.stat[id] = j.entry; refresh(); return; }
+    if (j.conflict && j.entry) { S.stat[id] = j.entry; refresh(); }
+    throw new Error((j.error && j.error.message) || `Không đổi được trạng thái ${id}.`);
+  }
+  async function stationTick(key, done) {
+    const prev = S.ticks[key];
+    const j = await tickCall({ op: "ticks_set", key, done, by: me(), rev: prev ? prev.rev : 0 });
+    if (j.ok) { if (j.entry) S.ticks[key] = j.entry; refresh(); return; }
+    throw new Error((j.error && j.error.message) || `Không tick được ${key}.`);
+  }
+  async function stationLog(entry) {
+    const j = await tickCall({ op: "log_add", by: entry.member, task: entry.task || "", text: entry.text, date: entry.date });
+    if (!j.ok) throw new Error(j.error && /op không hợp lệ/.test(j.error.message || "") ? "Trạm lưu chưa được cập nhật bản mới (gemini-proxy.gs). Báo Ben deploy bản mới của trạm." : (j.error && j.error.message) || "Không ghi được nhật ký.");
+    S.webLogs = [j.entry, ...S.webLogs]; refresh();
+  }
+  // Mọi thao tác ghi đều cần biết bạn là ai và trạm đã sẵn sàng.
+  async function needStation(then) {
+    if (!(await ensureTicks())) { toast(NO_STATION, 5000); return false; }
+    if (!me()) { tickIdentityForm(then); return false; }
+    return true;
+  }
+  const canEdit = () => !!tickProxy() || !!token();
+
+  function blockedForm(id) {
+    const t = S.tasks.find((x) => x.id === id);
+    openModal(`<h2>Chuyển ${esc(id)} sang Bị chặn</h2><p class="hint">${esc(t ? t.title : "")}</p>
+      <form class="form" id="blkForm"><label class="full">Lý do bị chặn (bắt buộc, hiện trên thẻ và trong Nhật ký)<textarea name="note" rows="3" maxlength="200" required></textarea></label></form>
+      <div class="row"><button data-close>Huỷ</button><button class="primary" id="btnBlk">Chuyển</button></div>`);
+    $("#btnBlk").onclick = () => {
+      const note = new FormData($("#blkForm")).get("note").trim();
+      if (!note) return toast("Ghi lý do đã");
+      closeModal(); setStatus(id, "blocked", note);
+    };
   }
 
   // ---------- helpers ----------
@@ -257,7 +439,7 @@
     return `<div class="task" data-task="${esc(t.id)}" ${opts.drag ? 'draggable="true"' : ""}>
       <div class="top">${tickBtn(t)}<div class="t">${esc(t.title)}</div></div>
       <div class="meta"><span class="id">${esc(t.id)}</span>${t.priority === "high" ? '<span class="prio" title="Ưu tiên cao">▲</span>' : ""}${opts.status ? `<span class="status st-${esc(t.status)}">${STATUS_LABEL[t.status] || ""}</span>` : ""}${dueBadge(t)}<span class="sp"></span>${ckCount(t)}${avatar(t.owner)}</div>
-      ${tickBy(t)}
+      ${tickBy(t)}${opts.drag ? moveSel(t) : ""}
       ${t.status !== "done" && p > 0 ? `<div class="bar-p" style="--c:${esc(m.color)}" title="${p}%"><i style="width:${p}%"></i></div>` : ""}
     </div>`;
   }
@@ -374,21 +556,21 @@
   function renderBoardList(ts) {
     const order = { blocked: 0, doing: 1, review: 2, todo: 3, done: 4 };
     const rows = ts.slice().sort((a, b) => order[a.status] - order[b.status] || sortTasks(a, b));
-    return `<div class="card tlist"><div class="tl-h"><span></span><span>Mã</span><span>Việc</span><span>Người làm</span><span>Trạng thái</span><span>Hạn</span></div>${rows.map((t) => `<div class="tl-r${t.status === "done" ? " done" : ""}" data-task="${esc(t.id)}">${tickBtn(t)}<span class="id">${esc(t.id)}</span><span class="tt">${esc(t.title)}${ckCount(t)}${tickBy(t)}</span><span class="own">${avatar(t.owner)}</span><span class="status st-${esc(t.status)}"><span class="sdot"></span>${STATUS_LABEL[t.status]}</span><span>${dueBadge(t) || "—"}</span></div>`).join("") || '<div class="empty">Không có task.</div>'}</div>`;
+    return `<div class="card tlist"><div class="tl-h"><span></span><span>Mã</span><span>Việc</span><span>Người làm</span><span>Trạng thái</span><span>Hạn</span></div>${rows.map((t) => `<div class="tl-r${t.status === "done" ? " done" : ""}" data-task="${esc(t.id)}">${tickBtn(t)}<span class="id">${esc(t.id)}</span><span class="tt">${esc(t.title)}${ckCount(t)}${tickBy(t)}</span><span class="own">${avatar(t.owner)}</span><span>${moveSel(t, true)}</span><span>${dueBadge(t) || "—"}</span></div>`).join("") || '<div class="empty">Không có task.</div>'}</div>`;
   }
   function boardBar() {
     const m = localStorage.getItem(LS_BMODE) || "kanban";
     return `<div class="board-bar"><div class="seg" role="group" aria-label="Kiểu hiển thị">${[["kanban", "Bảng"], ["list", "Danh sách"]].map(([v, l]) => `<button data-bmode="${v}" class="${v === m ? "on" : ""}">${l}</button>`).join("")}</div>
-      <span class="hint">${tickProxy() ? `Tick ô vuông để đánh dấu xong, ai trong nhóm cũng tick được. ${me() ? `Đang tick với tên <b>${esc(tickWho())}</b> · <a href="#" data-who>đổi</a>` : `<a href="#" data-who>Chọn tên của bạn</a>`}` : ""}</span></div>`;
+      <span class="hint">${tickProxy() ? `Kéo thẻ sang cột khác hoặc chọn ô “Chuyển sang…” (dùng được trên điện thoại); tick ô vuông để đánh dấu xong. Ai trong nhóm cũng làm được. ${me() ? `Đang tick với tên <b>${esc(tickWho())}</b> · <a href="#" data-who>đổi</a>` : `<a href="#" data-who>Chọn tên của bạn</a>`}` : ""}</span></div>`;
   }
   function renderBoard() {
     const ts = visibleTasks().sort(sortTasks);
     if ((localStorage.getItem(LS_BMODE) || "kanban") === "list") { $("#view-board").innerHTML = boardBar() + renderBoardList(ts); return; }
     $("#view-board").innerHTML = boardBar() + `<div class="board">${STATUSES.map(([s, label]) => {
       const list = ts.filter((t) => t.status === s);
-      return `<div class="col st-${s}" data-status="${s}"><h3><span class="sdot"></span>${label}<span class="n">${list.length}</span></h3>${list.map((t) => taskCard(t, { drag: true })).join("") || `<div class="ph">${token() ? "Kéo thẻ vào đây" : "Trống"}</div>`}</div>`;
+      return `<div class="col st-${s}" data-status="${s}"><h3><span class="sdot"></span>${label}<span class="n">${list.length}</span></h3>${list.map((t) => taskCard(t, { drag: true })).join("") || `<div class="ph">${token() || canMove() ? "Kéo thẻ vào đây" : "Trống"}</div>`}</div>`;
     }).join("")}</div>
-    ${token() ? "" : '<p class="hint">Muốn kéo thả để đổi trạng thái thì kết nối GitHub ở góc dưới thanh bên.</p>'}`;
+    ${token() || canMove() ? "" : '<p class="hint">Muốn kéo thả để đổi trạng thái thì kết nối GitHub ở góc dưới thanh bên.</p>'}`;
     $("#view-board").querySelectorAll(".task").forEach((el) => el.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", el.dataset.task)));
     $("#view-board").querySelectorAll(".col").forEach((col) => {
       col.addEventListener("dragover", (e) => { e.preventDefault(); col.classList.add("drop"); });
@@ -397,7 +579,10 @@
         e.preventDefault(); col.classList.remove("drop");
         const id = e.dataTransfer.getData("text/plain"), st = col.dataset.status;
         const t = S.tasks.find((x) => x.id === id);
-        if (t && t.status !== st) saveTask({ ...t, status: st, progress: st === "done" ? 100 : t.progress }, `${id}: ${STATUS_LABEL[t.status]} → ${STATUS_LABEL[st]}`);
+        if (!t || t.status === st) return;
+        if (canMove()) setStatus(id, st);
+        else if (token()) saveTask({ ...t, status: st, progress: st === "done" ? 100 : t.progress }, `${id}: ${STATUS_LABEL[t.status]} → ${STATUS_LABEL[st]}`);
+        else toast("Web chưa cấu hình trạm lưu trạng thái.", 4000);
       });
     });
   }
@@ -468,9 +653,10 @@
       const dt = new Date(c.commit.author.date);
       return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `<span class="avatar" style="--c:var(--ab-neutral-mute)" title="commit">⎇</span><div><div class="commit">${esc(c.commit.message.split("\n")[0])}</div><div class="when">${esc(c.commit.author.name)}, ${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))} · <a href="${esc(c.html_url)}" target="_blank" rel="noopener">${esc(c.sha.slice(0, 7))}</a></div></div>` };
     });
-    const ticks = kind === "commit" ? [] : S.tickLog.filter((x) => !S.filter || x[2] === S.filter).map(([key, done, by, at]) => {
+    const ticks = kind === "commit" ? [] : S.tickLog.filter((x) => !S.filter || x[2] === S.filter).map(([key, done, by, at, ...extra]) => {
       const dt = new Date(at), [tid, step] = key.split("#"), tk = S.tasks.find((x) => x.id === tid);
-      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `${avatar(by)}<div><b>${esc(member(by).name)}</b> ${done ? "tick xong" : "bỏ tick"} ${step !== undefined ? `bước ${+step + 1} của ` : ""}<span class="id">${esc(tid)}</span><div class="txt">${esc(tk ? tk.title : "")}</div><div class="when">${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))}</div></div>` };
+      const what = done === 3 ? `sửa <span class="id">${esc(tid)}</span>${extra[0] ? `: ${esc(extra[0])}` : ""}` : done === 2 ? `chuyển <span class="id">${esc(tid)}</span> sang <b>${esc(STATUS_LABEL[extra[0]] || extra[0])}</b>` : `${done ? "tick xong" : "bỏ tick"} ${step !== undefined ? `bước ${+step + 1} của ` : ""}<span class="id">${esc(tid)}</span>`;
+      return { day: ymd(dt), t: ymd(dt) + "T" + pad(dt.getHours()) + pad(dt.getMinutes()), html: `${avatar(by)}<div><b>${esc(member(by).name)}</b> ${what}<div class="txt">${esc(tk ? tk.title : "")}${done === 2 && extra[1] ? ` · Lý do: ${esc(extra[1])}` : ""}</div><div class="when">${pad(dt.getHours())}:${pad(dt.getMinutes())} ${rel(ymd(dt))}</div></div>` };
     });
     return [...logs, ...commits, ...ticks].sort((a, b) => b.t.localeCompare(a.t));
   }
@@ -491,7 +677,8 @@
     const today = todayStr(), nm = S.team.milestones.slice().sort((a, b) => a.date.localeCompare(b.date)).find((m) => m.date >= today);
     $("#nextMilestone").innerHTML = nm ? `<b>${dayDiff(nm.date, today)}</b><span>ngày tới ${esc(lc1(shortMs(nm.title)))}</span><small>${fmtFull(nm.date)}</small>` : "";
     $("#filterChips").innerHTML = `<button class="fchip ${S.filter ? "" : "on"}" data-filter="">Cả nhóm</button>` + S.team.members.map((m) => `<button class="fchip ${S.filter === m.id ? "on" : ""}" data-filter="${esc(m.id)}">${avatar(m.id)}${esc(m.name)}</button>`).join("");
-    $("#btnSettings").innerHTML = token() ? `<i class="on"></i><span>Đã kết nối GitHub<small>${me() ? esc(member(me()).name) : "chưa chọn tên"}</small></span>` : `<i></i><span>Chỉ xem<small>Bấm để kết nối GitHub</small></span>`;
+    $("#btnSettings").innerHTML = tickProxy() ? `<i class="on"></i><span>${me() ? esc(member(me()).name) : "Chưa chọn tên"}<small>${me() ? "Sửa trực tiếp, không cần token" : "Bấm để chọn bạn là ai"}</small></span>`
+      : token() ? `<i class="on"></i><span>Đã kết nối GitHub<small>${me() ? esc(member(me()).name) : "chưa chọn tên"}</small></span>` : `<i></i><span>Chỉ xem<small>Bấm để kết nối GitHub</small></span>`;
     $("#repoLink").innerHTML = repo() ? `<a href="https://github.com/${esc(repo())}" target="_blank" rel="noopener">${esc(repo())}</a>` : "";
   }
   function renderAll() {
@@ -512,8 +699,8 @@
   function syncTickBox() {
     const box = $("#tickBox"); if (!box) return;
     const t = S.tasks.find((x) => x.id === box.dataset.tid); if (!t) return;
-    const e = t._tick && t._tick.task, done = t.status === "done";
-    box.innerHTML = `${tickBtn(t)}<div><b>${done ? "Đã hoàn thành" : "Chưa hoàn thành"}</b><div class="hint">${done && e && e.done ? `Tick bởi ${esc(member(e.by).name)} lúc ${esc(tickWhen(e.at))}` : done ? "Đánh dấu trong dữ liệu task" : tickProxy() ? "Bấm ô vuông để tick xong, mọi người thấy ngay khi tải lại" : "Chưa cấu hình trạm lưu tick"}${tickProxy() ? ` · <a href="#" data-who>${me() ? "tick với tên " + esc(tickWho()) + " (đổi)" : "chọn tên"}</a>` : ""}</div></div>`;
+    const e = t._tick && (t._tick.st ? { done: t._tick.st.status === "done", by: t._tick.st.by, at: t._tick.st.at } : t._tick.task), done = t.status === "done";
+    box.innerHTML = `${tickBtn(t)}<div><b>${done ? "Đã hoàn thành" : "Chưa hoàn thành"}</b><div class="hint">${done && e && e.done ? `Tick bởi ${esc(member(e.by).name)} lúc ${esc(tickWhen(e.at))}` : done ? "Đánh dấu trong dữ liệu task" : tickProxy() ? "Bấm ô vuông để tick xong, mọi người thấy ngay khi tải lại" : "Chưa cấu hình trạm lưu tick"}${tickProxy() ? ` · <a href="#" data-who>${me() ? "tick với tên " + esc(tickWho()) + " (đổi)" : "chọn tên"}</a>` : ""}</div></div>${canMove() ? `<label class="mvl">Chuyển cột${moveSel(t, true)}</label>` : ""}`;
     if (t.checklist && t.checklist.length) {
       t.checklist.forEach((c, i) => { const b = $(`#modalBox input[data-ci="${i}"]`); if (b) b.checked = !!c.done; });
       const h = $("#modalBox .checklist .hint b"); if (h) h.textContent = `Các bước (${t.checklist.filter((c) => c.done).length}/${t.checklist.length})`;
@@ -532,7 +719,7 @@
         ${isNew ? "" : `<div class="full tickbox" id="tickBox" data-tid="${esc(t.id)}"></div>`}
         ${cl.length ? `<div class="full checklist"><div class="hint"><b>Các bước (${cl.filter((c) => c.done).length}/${cl.length})</b>${tickProxy() || token() ? " · tick là lưu ngay" : " · kết nối GitHub (nút Chỉ xem ở thanh bên) để tick"}</div>${cl.map((c, i) => `<label class="ck"><input type="checkbox" data-ci="${i}" ${c.done ? "checked" : ""} ${tickProxy() || token() ? "" : "disabled"}><span>${i + 1}. ${linkify(c.text)}</span></label>`).join("")}</div>` : ""}
         <label>Người phụ trách<select name="owner">${memberOptions(t.owner)}</select></label>
-        <label>Trạng thái<select name="status">${STATUSES.map(([s, l]) => `<option value="${s}" ${s === t.status ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label>Trạng thái<select name="status" ${canMove() ? 'disabled title="Đổi ở ô Chuyển cột phía trên"' : ""}>${STATUSES.map(([s, l]) => `<option value="${s}" ${s === t.status ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>Ưu tiên<select name="priority">${Object.entries(PRIO_LABEL).map(([k, l]) => `<option value="${k}" ${k === t.priority ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>Hạn<input type="date" name="due" value="${esc(t.due)}"></label>
         <label>Tiến độ (%)<input type="number" min="0" max="100" step="5" name="progress" value="${+t.progress || 0}"></label>
@@ -540,8 +727,8 @@
         <label class="full">Tags (cách nhau dấu phẩy)<input name="tags" value="${esc((t.tags || []).join(", "))}"></label>
       </form>
       ${logs.length ? `<h2 style="margin-top:14px">Cập nhật của task</h2><div class="feed">${logs.map((l) => `<div class="item">${avatar(l.member)}<div>${esc(l.text)}<div class="when">${fmtFull(l.date)}</div></div></div>`).join("")}</div>` : ""}
-      ${token() ? "" : `<p class="hint">Chế độ chỉ xem. Bấm nút "Chỉ xem" ở thanh bên để kết nối GitHub nếu muốn lưu trực tiếp, hoặc nhờ AI agent sửa <code>data/tasks.json</code>.</p>`}
-      <div class="row">${!isNew && token() ? `<button class="danger" id="btnDel">Xoá</button><span style="flex:1"></span>` : ""}<button data-close>Đóng</button>${token() ? `<button class="primary" id="btnSave">Lưu</button>` : ""}</div>`);
+      ${canEdit() ? (tickProxy() ? `<p class="hint">Lưu là cả nhóm thấy ngay, không cần token GitHub${me() ? ` · lưu với tên <b>${esc(tickWho())}</b>` : ""}.</p>` : "") : `<p class="hint">Chế độ chỉ xem. Nhờ AI agent sửa <code>data/tasks.json</code>.</p>`}
+      <div class="row">${!isNew && canEdit() ? `<button class="danger" id="btnDel">Xoá</button><span style="flex:1"></span>` : ""}<button data-close>Đóng</button>${canEdit() ? `<button class="primary" id="btnSave">Lưu</button>` : ""}</div>`);
     const save = $("#btnSave");
     if (save) save.onclick = () => {
       const f = Object.fromEntries(new FormData($("#taskForm")));
@@ -550,12 +737,17 @@
       const nt = { ...t, ...f, title: f.title.trim(), progress: Math.max(0, Math.min(100, +f.progress || 0)), tags: list(f.tags), depends_on: list(f.depends_on) };
       if (cl.length) nt.checklist = cl;
       if (nt.status === "done") nt.progress = 100;
-      saveTask(nt, isNew ? `${nt.id}: tạo task "${nt.title}"` : `${nt.id}: cập nhật`);
+      const msg = isNew ? `${nt.id}: tạo task "${nt.title}"` : `${nt.id}: cập nhật`;
+      if (tickProxy()) {
+        const go = async () => { if (await needStation(go)) { closeModal(); saveViaStation(nt, isNew, t); } };
+        return go();
+      }
+      saveTask(nt, msg);
       closeModal();
     };
     if (!isNew) syncTickBox();
     $("#modalBox").querySelectorAll("input[data-ci]").forEach((box) => box.addEventListener("change", () => {
-      if (tickProxy() && S.ticksOk !== false) { box.checked = !box.checked; return toggleTick(`${t.id}#${box.dataset.ci}`, !box.checked); }
+      if (tickProxy()) { box.checked = !box.checked; return toggleTick(`${t.id}#${box.dataset.ci}`, !box.checked); }
       cl[+box.dataset.ci].done = box.checked;
       const n = cl.filter((c) => c.done).length;
       const pf = $("#taskForm [name=progress]");
@@ -572,12 +764,36 @@
     const del = $("#btnDel");
     if (del) del.onclick = async () => {
       if (!confirm(`Xoá ${t.id}?`)) return;
+      if (tickProxy()) {
+        const go = async () => {
+          if (!(await needStation(go))) return;
+          closeModal();
+          try { await stationTask(t, "xoá task", { deleted: true }); toast(`Đã xoá ${t.id}`); } catch (e) { toast(e.message, 6000); }
+        };
+        return go();
+      }
       closeModal();
       try {
         await commitTasks((arr) => arr.filter((x) => x.id !== t.id), `${t.id}: xoá task (web)`);
         renderAll(); toast("Đã xoá");
       } catch (e) { toast(e.message, 5000); }
     };
+  }
+
+  // Tóm tắt ngắn những gì đổi, hiện trong Nhật ký (vd "tiến độ 40% → 60%, hạn 22/12").
+  const FIELD_LABEL = { title: "tiêu đề", description: "mô tả", owner: "người phụ trách", priority: "ưu tiên", due: "hạn", progress: "tiến độ", tags: "tags", depends_on: "phụ thuộc", checklist: "checklist" };
+  function editSummary(nt, old) {
+    if (!old) return `tạo task "${nt.title}"`;
+    const parts = EDIT_FIELDS.filter((k) => k in nt && !same(nt[k], old[k])).map((k) =>
+      k === "progress" ? `tiến độ ${+old.progress || 0}% → ${nt.progress}%` : k === "due" ? `hạn ${nt.due ? fmtFull(nt.due) : "bỏ"}` : k === "owner" ? `giao ${member(nt.owner).name}` : FIELD_LABEL[k]);
+    return parts.join(", ");
+  }
+  async function saveViaStation(nt, isNew, old) {
+    nt = unTick(nt);
+    try {
+      const r = await stationTask(nt, editSummary(nt, isNew ? null : old), { create: isNew });
+      toast(r ? (isNew ? `Đã tạo ${nt.id}` : `Đã lưu ${nt.id}`) : "Không có gì thay đổi", 2200);
+    } catch (e) { toast(e.message, 6000); }
   }
 
   async function saveTask(nt, msg, quiet) {
@@ -598,7 +814,7 @@
   }
 
   function logForm() {
-    if (!token()) return settingsForm("Cần kết nối GitHub để ghi cập nhật từ web.");
+    if (!canEdit()) return toast("Web chưa cấu hình trạm lưu (assistant.proxy trong data/team.json).", 5000);
     const open = S.tasks.filter((t) => t.status !== "done").sort(sortTasks);
     openModal(`<h2>Cập nhật hôm nay</h2>
       <form class="form" id="logForm">
@@ -612,16 +828,23 @@
       if (!f.text.trim()) return toast("Viết gì đó đã");
       const entry = { date: todayStr(), member: f.member, task: f.task, text: f.text.trim() };
       closeModal();
+      if (tickProxy()) {
+        if (!me()) localStorage.setItem(LS_ME, f.member);
+        try { await stationLog(entry); toast("Đã đăng cập nhật"); } catch (e) { toast(e.message, 6000); }
+        return;
+      }
       try {
-        S.log = await commitJson(FILES.log, (arr) => [entry, ...arr], `log: ${member(f.member).name}${f.task ? " · " + f.task : ""} (web)`);
-        renderAll(); toast("Đã đăng cập nhật");
+        S.logRaw = await commitJson(FILES.log, (arr) => [entry, ...arr], `log: ${member(f.member).name}${f.task ? " · " + f.task : ""} (web)`);
+        refresh(); toast("Đã đăng cập nhật");
       } catch (e) { toast(e.message, 5000); }
     };
   }
 
   function settingsForm(note) {
-    openModal(`<h2>Kết nối GitHub</h2>
+    openModal(`<h2>${tickProxy() ? "Bạn là ai?" : "Kết nối GitHub"}</h2>
       ${note ? `<p class="hint"><b>${esc(note)}</b></p>` : ""}
+      ${tickProxy() ? `<p class="hint">Tick, chuyển cột, sửa tiến độ/task, tạo task và ghi nhật ký đều lưu qua trạm của nhóm, <b>không cần token</b>. Chỉ cần chọn tên bên dưới.
+      Token GitHub (tuỳ chọn) chỉ dùng cho nút "Lưu lên web" ở mục Anten thiết kế thực tế.</p>` : ""}
       <p class="hint">Token chỉ lưu trong trình duyệt của bạn (localStorage), không gửi đi đâu ngoài api.github.com.
       Tạo <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">fine-grained token</a>:
       Repository access → chỉ chọn <code>${esc(repo())}</code>; Permissions → <b>Contents: Read and write</b>. Đặt hạn ~4 tháng (hết chung kết).</p>
@@ -634,7 +857,8 @@
       const f = Object.fromEntries(new FormData($("#setForm")));
       localStorage.setItem(LS_TOKEN, f.token.trim());
       localStorage.setItem(LS_ME, f.me);
-      try { await gh(""); toast("Đã kết nối"); } catch (e) { toast("Token chưa dùng được: " + e.message, 6000); }
+      if (f.token.trim()) { try { await gh(""); toast("Đã kết nối"); } catch (e) { toast("Token chưa dùng được: " + e.message, 6000); } }
+      else toast(f.me ? `Đã lưu tên ${member(f.me).name}` : "Đã lưu");
       closeModal(); renderAll();
     };
     const lo = $("#btnLogout");
@@ -652,7 +876,8 @@
     S.view = view;
   }
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
-    go(b.dataset.view); location.hash = b.dataset.view;
+    go(b.dataset.view);
+    if (location.hash.slice(1).split("?")[0] !== b.dataset.view) location.hash = b.dataset.view; // giữ "#antenna?real"
     if (matchMedia("(max-width:760px)").matches) b.scrollIntoView({ inline: "center", block: "nearest" });
     window.scrollTo({ top: 0 });
   }));
@@ -661,6 +886,7 @@
     if (tk) { e.preventDefault(); e.stopPropagation(); toggleTick(tk.dataset.tick, tk.getAttribute("aria-pressed") !== "true"); return; }
     const wh = e.target.closest("[data-who]");
     if (wh) { e.preventDefault(); tickIdentityForm(null); return; }
+    if (e.target.closest("[data-mv]")) return;
     const bm = e.target.closest("[data-bmode]");
     if (bm) { localStorage.setItem(LS_BMODE, bm.dataset.bmode); renderBoard(); return; }
     const g = e.target.closest("[data-goto]");
@@ -671,6 +897,13 @@
     if (k) { S.logKind = k.dataset.kind; renderLog(); return; }
     const el = e.target.closest("[data-task]");
     if (el && !modal.contains(el)) { hideTip(); taskForm(S.tasks.find((t) => t.id === el.dataset.task)); }
+  });
+  document.addEventListener("change", (e) => {
+    const sel = e.target.closest && e.target.closest("select[data-mv]");
+    if (!sel || !sel.value) return;
+    const v = sel.value, cur = sel.classList.contains("cur");
+    setStatus(sel.dataset.mv, v);
+    if (!cur) sel.value = "";
   });
   // Tooltip for roadmap stops and calendar chips
   const tip = $("#tip");
@@ -688,7 +921,7 @@
     tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; tip.style.top = y + "px";
   });
   window.addEventListener("scroll", hideTip, { passive: true });
-  $("#btnNewTask").onclick = () => (token() ? taskForm(null) : settingsForm("Cần kết nối GitHub để tạo task từ web."));
+  $("#btnNewTask").onclick = () => (canEdit() ? taskForm(null) : toast("Web chưa cấu hình trạm lưu (assistant.proxy trong data/team.json).", 5000));
   $("#btnNewLog").onclick = logForm;
   $("#btnSettings").onclick = () => settingsForm();
   if (location.hash) { const b = document.querySelector(`.tabs button[data-view="${location.hash.slice(1).split("?")[0]}"]`); if (b) b.click(); }
@@ -712,8 +945,23 @@
   const who = () => (me() ? ", " + member(me()).name : "");
   window.ABT = {
     state: () => S, me, token, member, toast, todayStr, renderAll, settingsForm,
+    gh, repo, putFiles, b64enc, b64dec,
     statuses: STATUS_LABEL, prios: PRIO_LABEL,
+    canWrite: canEdit, askWho: (then) => tickIdentityForm(then), viaStation: () => !!tickProxy(),
+    webQa: () => S.webQa,
     async updateTask(a) {
+      if (tickProxy()) {
+        if (!me()) throw new Error("Chọn tên của bạn trước (nút góc dưới thanh bên).");
+        const cur = S.tasks.find((x) => x.id === a.id);
+        if (!cur) throw new Error(`Không thấy ${a.id}`);
+        const set = a.set || {}, nt = unTick({ ...cur });
+        for (const k of EDIT_FIELDS) if (k in set) nt[k] = set[k];
+        if (Array.isArray(a.checklist_add)) nt.checklist = [...(cur.checklist || []).map((c) => ({ ...c })), ...a.checklist_add.map((x) => ({ text: String(x), done: false }))];
+        await stationTask(nt, a.summary || "cập nhật (trợ lý)");
+        for (const i of Array.isArray(a.checklist_done) ? a.checklist_done : []) if (cur.checklist && cur.checklist[i] && !cur.checklist[i].done) await stationTick(`${a.id}#${i}`, true);
+        if (set.status && set.status !== (S.tasks.find((x) => x.id === a.id) || {}).status) await stationStatus(a.id, set.status, set.status === "blocked" ? a.summary || "trợ lý đề xuất" : "");
+        return;
+      }
       await commitTasks((arr) => {
         const t = arr.find((x) => x.id === a.id);
         if (!t) throw new Error(`Không thấy ${a.id}`);
@@ -724,11 +972,21 @@
     },
     async addLog(a) {
       const entry = { date: todayStr(), member: a.member, task: a.task || "", text: String(a.text).trim() };
-      S.log = await commitJson(FILES.log, (arr) => [entry, ...arr], `log: ${member(a.member).name}${entry.task ? " · " + entry.task : ""} (trợ lý)`);
-      renderAll();
+      if (tickProxy()) return stationLog(entry);
+      S.logRaw = await commitJson(FILES.log, (arr) => [entry, ...arr], `log: ${member(a.member).name}${entry.task ? " · " + entry.task : ""} (trợ lý)`);
+      refresh();
     },
     async createTask(a) {
       let id = "";
+      if (tickProxy()) {
+        if (!me()) throw new Error("Chọn tên của bạn trước (nút góc dưới thanh bên).");
+        const x = a.task || {};
+        id = nextId();
+        const nt = { id, title: x.title, description: x.description || "", owner: x.owner, status: x.status || "todo", priority: x.priority || "medium", due: x.due || "", progress: x.progress || 0, tags: x.tags || [], depends_on: x.depends_on || [],
+          ...(Array.isArray(x.checklist) && x.checklist.length ? { checklist: x.checklist.map((c) => ({ text: String(c.text ?? c), done: !!c.done })) } : {}) };
+        await stationTask(nt, `tạo task "${nt.title}" (trợ lý)`, { create: true });
+        return id;
+      }
       await commitTasks((arr) => {
         id = "T-" + String(Math.max(0, ...arr.map((t) => parseInt(t.id.slice(2)) || 0)) + 1).padStart(3, "0");
         const x = a.task || {};
@@ -744,6 +1002,12 @@
       return id;
     },
     async saveQA(entry) {
+      if (tickProxy()) {
+        const j = await tickCall({ op: "qa_add", by: entry.member, date: entry.date, from: entry.from, q: entry.q, a: entry.a, model: entry.model || "" });
+        if (!j.ok) throw new Error((j.error && j.error.message) || "Không lưu được hỏi–đáp.");
+        S.webQa = [j.entry, ...S.webQa];
+        return null; // trợ lý tự gộp với data/qa.json
+      }
       return commitJson("data/qa.json", (arr) => [entry, ...(Array.isArray(arr) ? arr : [])].slice(0, 200), `hỏi–đáp: ${entry.q.slice(0, 50)} (trợ lý${who()})`);
     },
   };

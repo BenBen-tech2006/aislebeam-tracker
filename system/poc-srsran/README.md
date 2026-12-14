@@ -42,11 +42,28 @@ Throughput: `docker compose exec ue0 iperf3 -c 10.45.0.1 -R` (server iperf3 đã
 - Tap scheduler: ~920 gói/s về ncr_ctrl (thời gian thực 0.92x ở 4 nhân, 15 kHz = 1000 slot/s), trễ p99 < 0.6 ms.
 - Bản đồ beam: SINR 5% trong lối đi 7.6 dB (khớp v7, vì bị giới hạn bởi nhiễu nên suy hao 6 dB FR4 không đổi con số này; trung vị 29.5 dB).
 
-## Chưa kiểm chứng (cần máy có SCTP, tức máy của Ben sau khi làm theo WINDOWS-WSL2.md)
+## Đã kiểm chứng trên máy Windows của Ben (WSL2, 12 luồng; số sim, Mbps theo giây thực, broker chạy 0.2 đến 0.6x thời gian thực)
 
-- Open5GS + ping/iperf: kernel container cloud không có SCTP nên NGAP không chạy được. Compose đã viết, chưa chạy được ở đây (image Open5GS build xong, 5GC khởi động đến lúc bind SCTP).
-- Throughput theo beam đồng bộ bật/tắt (tiêu chí nghiệm thu W3): cần đường dữ liệu. Chưa có số liệu.
-- Metrics gNB (CQI/MCS/BLER) qua remote control websocket: code có (`--gnb-ws`) nhưng chưa thử với dữ liệu thật; schema MQTT là tạm, chờ W0.
+Cả chuỗi Open5GS, gNB, broker, ncr_ctrl và 2 srsUE chạy được: NG Setup, RRC Connected, PDU Session, ping, iperf3. Kết quả sync so với nosync (đổi chế độ lúc chạy bằng `ABCM`), UE0 ở lối khó (SINR 7 dB, beam 2), UE1 ở lối dễ (30 dB):
+
+| Đo | UE0 sync | UE0 nosync | UE1 sync | UE1 nosync |
+|---|---|---|---|---|
+| DL riêng 30 s | 3.4 Mbps | mất kết nối | 8.4 | 9.5 |
+| UL 15 s | 4.0 Mbps | mất kết nối | 5.4 | 10.8 |
+| beam_match | 1.0 | không có | 1.0 | 0.52 |
+
+Ở nosync (round-robin 100 ms) beam không theo UE0, RLC hết retx, gNB báo RLF và nhả UE0; srsUE không tự attach lại. Khi UE0 vào đúng beam (sync) thì sống và có data. UE1 ở nosync nhỉnh hơn vì beam dồn cho UE dễ. Các số này là sim, chưa phải đo RF.
+
+Điều chỉnh cấu hình gNB để UE lối khó sống được (đã nằm trong `configs/gnb_zmq.yml`):
+- srsUE (NR) luôn báo CQI 15 (`csi_snri_db_to_cqi()` là stub) nên gNB chỉ thích nghi MCS bằng OLLA. OLLA mặc định quá chậm: nới `olla_cqi_inc_step`, `olla_target_bler`, `olla_max_cqi_offset`.
+- Tắt RLF theo KO liên tiếp (`max_consecutive_kos`, 3 chỗ) và tắt lệnh TA (`ta_cmd_offset_threshold: -1`; ZMQ không có trễ truyền, UE ở 7 dB làm ước lượng TA nhiễu nên gNB gửi hàng trăm TA_CMD ngẫu nhiên làm UL trôi).
+- Broker: UE chỉ được kích hoạt khi gNB đã chạy >= 2 s, `ul_ref` là đường bao có hồi phục.
+
+## Chưa làm / còn hạn chế
+
+- Tải đồng thời cả 2 UE (cả hai iperf cùng lúc) chưa ổn định trên máy 12 luồng: UL của UE0 (7 dB) sụp (pusch_snr −9 đến −25 dB) và chuỗi lockstep ZMQ có lúc đứng hoặc bò ở ~0.05x thời gian thực. Đã thử và loại trừ: scheduler round-robin (`rr_sched`, vẫn giữ trong cấu hình), giới hạn SNR UL của UE gần (`--ul-snr-cap`, near-far không phải nguyên nhân chính), bỏ ràng buộc UL của UE chậm theo thời gian (`--ul-relax s`, mặc định tắt vì làm hệ bò hơn). Nghi nguyên nhân nằm ở đệm UL của srsUE bị mất "một khối đi trước" khi UE tụt dưới DL. `ue_dbg` trong stats broker dùng để bắt lúc đứng. Cách đo hiện dùng: tải từng UE trong cửa sổ riêng (luân phiên) hoặc một UE tải còn UE kia chỉ giữ kết nối.
+- UE0 ổn định khoảng 5/6 lần khởi động (1 lần link yếu, dl_mcs 2). Từng gặp RRC Release sau ~3.4 s (khoảng 1/5 lần trước khi tắt TA), chưa xác định hết nguyên nhân.
+- Một nút (x=29.35 m); 3 nút = 3 bộ gNB, chưa làm. Metrics gNB qua websocket (`--gnb-ws`) đã chạy; schema MQTT là tạm, chờ W0.
 
 ## Giới hạn đã biết
 

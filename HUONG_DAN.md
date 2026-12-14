@@ -70,6 +70,12 @@ Tôi là tv3. Tạo task mới: "Thêm chế độ quay video cho app mô phỏn
 Tôi là Côsin (tv2). Tôi vừa bỏ elem_v2_sparam.csv vào data/antenna. Theo AGENTS.md: thêm đồ thị S11, S22, S21 vào trang Anten, gắn vào spec S1 và S2 để tự chấm, ghi gain 7.6 dBi tại 3.8 GHz cho S3, đổi thông số patch thành 32.5 mm và khe khí 6.5 mm, thêm log anten, T-003 lên 60%. Commit và push.
 ```
 
+**6b. Đưa kết quả anten thật từ file .aedt lên mục "Anten thiết kế thực tế"** (web tự chấm % so với spec; đóng project trong HFSS trước)
+```
+/upanten Tôi là Côsin (tv2). File D:/HFSS/Patch_v2.aedt, design Single_Element, đơn phần tử, tên "Patch v2 khe 6 mm". Chạy thử trước, cho tôi xem bảng chấm rồi mới đẩy lên.
+```
+Mảng thì đổi thành: `design Array_2x8, mảng 2×8, tên "Mảng 2×8 taper B"`. Chi tiết: `tools/hfss/README.md`.
+
 **7. Chỉ xem, không sửa**
 ```
 Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào trễ hạn hoặc bị chặn, còn bao nhiêu ngày tới hạn nộp vòng 1. Không sửa file nào.
@@ -87,17 +93,22 @@ Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào 
 
 ## E. Sửa trực tiếp trên web (không cần Antigravity)
 
-Bấm nút **Chỉ xem** ở góc dưới thanh bên trái (trên điện thoại ở góc trên bên phải) → tạo fine-grained token tại https://github.com/settings/personal-access-tokens/new
-(Resource owner: **BenBen-tech2006**, chỉ chọn repo `aislebeam-tracker`, Permissions → Contents: *Read and write*) → dán vào, chọn tên mình.
-Sau đó kéo thả Kanban, sửa task, bấm **+ Cập nhật** để ghi nhật ký. Mỗi thao tác là 1 commit.
+Mở web, bấm nút ở góc dưới thanh bên trái (trên điện thoại ở góc trên bên phải) → chọn tên mình. **Không cần token GitHub.**
+Sau đó kéo thả Kanban, tick, mở task để sửa tiến độ/hạn/tiêu đề/mô tả, tạo task mới (+ Task), xoá task, bấm **+ Cập nhật** để ghi nhật ký. Mọi thay đổi lưu ở trạm của nhóm (Apps Script), cả nhóm thấy ngay; mỗi 3 giờ workflow `sync-web-state` ghi chúng vào repo thành commit.
+
+Token GitHub (tuỳ chọn, dán cùng chỗ chọn tên) giờ chỉ cần cho nút **Lưu lên web** ở mục Anten thiết kế thực tế (đẩy ảnh + result.json), hoặc dùng `tools/hfss/upload_aedt.py` thay thế. Gặp lỗi `GitHub 403 ... personal access token` ở đó nghĩa là token chưa có quyền ghi: tạo lại tại https://github.com/settings/personal-access-tokens/new với Resource owner **BenBen-tech2006**, chỉ repo `aislebeam-tracker`, Contents: *Read and write*.
 
 ### Tick hoàn thành (không cần token, không cần agent)
 
-Ở **Kanban** và **Danh sách** (nút chuyển ở đầu trang Kanban), bấm ô vuông bên trái mỗi task để tick hoàn thành; bấm lại để bỏ tick. Lần đầu web hỏi bạn là ai (và mã nhóm nếu Ben đã bật). Ai tick, lúc nào đều hiện ngay trên thẻ và trong **Nhật ký**; tiến độ tổng quan cập nhật theo, mọi người thấy khi tải lại (web tự lấy tick mới mỗi 60 giây). Từng bước checklist trong hộp task cũng tick được theo cách này.
+Ở **Kanban** và **Danh sách** (nút chuyển ở đầu trang Kanban), bấm ô vuông bên trái mỗi task để tick hoàn thành; bấm lại để bỏ tick. Lần đầu web hỏi bạn là ai (chỉ chọn tên, không cần mã hay token). Ai tick, lúc nào đều hiện ngay trên thẻ và trong **Nhật ký**; tiến độ tổng quan cập nhật theo, mọi người thấy khi tải lại (web tự lấy tick mới mỗi 60 giây). Từng bước checklist trong hộp task cũng tick được theo cách này.
+
+### Chuyển cột Kanban (không cần token, không cần agent)
+
+Kéo thẻ sang cột khác, hoặc (nhất là trên điện thoại) bấm ô **Chuyển sang…** dưới mỗi thẻ rồi chọn cột: Đang làm, Chờ duyệt, Bị chặn (phải ghi lý do), Xong, Cần làm. Trong **Danh sách** và trong hộp task cũng có ô chọn trạng thái. Thẻ ghi ai chuyển và lúc nào, Nhật ký có dòng tương ứng. Thay đổi lưu ngay trên trạm và cả nhóm thấy sau tối đa 60 giây. Cứ 3 giờ một bot tự ghi chúng vào `data/tasks.json`; AI agent thì chạy `python scripts/pull_web_state.py` sau `git pull` để có bản mới nhất.
 
 ## F. Hỏi Trợ lý dự án (tab 🤖 Trợ lý)
 
-Trợ lý đã đọc toàn bộ task, nhật ký, tab Anten, report v7 và hướng dẫn trong repo, nên hỏi số liệu hay cách làm của dự án đều được. Nhờ cập nhật tiến độ thì nó đề xuất, bấm **Áp dụng** mới lưu (cần token GitHub ở ⚙︎ góc trên, như mục E).
+Trợ lý đã đọc toàn bộ task, nhật ký, tab Anten, report v7 và hướng dẫn trong repo, nên hỏi số liệu hay cách làm của dự án đều được. Nhờ cập nhật tiến độ thì nó đề xuất, bấm **Áp dụng** mới lưu (không cần token, như mục E).
 
 - **Không cần khoá, không tốn tiền:** trợ lý chạy bằng Gemini gói miễn phí qua khoá chung của nhóm (Ben giữ). Mở tab, hỏi là được.
 - **Antigravity:** gõ `/hoi <câu hỏi>`, agent tự mở web, hỏi, đọc câu trả lời rồi làm tiếp.
