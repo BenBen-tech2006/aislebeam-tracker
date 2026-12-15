@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AisleBeam PoC – xem trực tiếp</title>
+<style>
+:root{--bg:#00463c;--card:#00352d;--ink:#e9f5f1;--mut:#9cc3ba;--ok:#7be0a8;--bad:#ff8a7a;--b0:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:10px 16px;background:#002a23}
+header h1{font-size:16px;margin:0}#st{padding:2px 10px;border-radius:10px;background:#555;font-size:12px}
+#st.on{background:#1f8f5f}#st.off{background:#b5483a}
+main{display:grid;grid-template-columns:minmax(420px,1fr) 380px;gap:12px;padding:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:10px;padding:12px}
+canvas{width:100%;display:block;background:#012b25;border-radius:8px}
+h2{font-size:13px;margin:0 0 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ue{margin-bottom:12px}.ue .t{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+table{width:100%;border-collapse:collapse;margin-top:6px}td{padding:2px 0}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{color:var(--mut)}.stale{opacity:.45}
+.help{color:var(--mut);font-size:12px;line-height:1.5}code{background:#012b25;padding:1px 5px;border-radius:4px}
+</style></head><body>
+<header><h1>AisleBeam PoC – xem trực tiếp</h1><span id="st">chưa kết nối</span>
+<span id="node" style="color:var(--mut)"></span>
+<span style="margin-left:auto;color:var(--mut)">broker <input id="url" size="22" style="background:#012b25;color:var(--ink);border:1px solid #1d6b5d;border-radius:5px;padding:2px 6px"></span></header>
+<main>
+<div class="card"><h2>Mặt bằng kho 60 × 40 m, nút x = 29.35 m</h2><canvas id="cv" width="900" height="600"></canvas>
+<p class="help">Hình quạt vàng là beam đang chọn cho mỗi UE (8 beam Butler, ±7.6/±23.2/±41.1/±67.1°). Chấm là vị trí UE trong kịch bản. Dữ liệu cập nhật 1 Hz từ <code>ctrl</code> qua MQTT, nên đây là số đo trong sim, không phải RF thật.</p></div>
+<div><div class="card" id="ues"><h2>UE</h2><div class="help">Chờ dữ liệu… Kiểm tra <code>docker compose ps</code> thấy <code>ctrl</code> và <code>mqtt</code> đang chạy.</div></div>
+<div class="card" style="margin-top:12px"><h2>gNB / bộ điều khiển beam</h2><table id="nd"></table></div></div>
+</main>
+<script src="mqtt.min.js"></script>
+<script>
+const BEAM_SIN=[0.13157895,-0.13157895,0.39473684,-0.39473684,0.65789474,-0.65789474,0.92105263,-0.92105263];
+const NODE={x:29.35,y:0.3},W=60,D=40,COL=['#7be0a8','#ffd166','#7fb8ff','#ff9ec4'];
+const S={ues:{},node:null,hist:{}};
+const q=new URLSearchParams(location.search);
+const url=q.get('broker')||'ws://'+(location.hostname||'localhost')+':9001';
+document.getElementById('url').value=url;
+const st=document.getElementById('st');
+function set(c,t){st.className=c;st.textContent=t}
+let cli;
+function connect(u){
+  if(cli)cli.end(true);
+  set('','đang kết nối…');
+  cli=mqtt.connect(u,{reconnectPeriod:2000});
+  cli.on('connect',()=>{set('on','đã kết nối');cli.subscribe(['wh1/ran/+/ue','wh1/node/+/status'])});
+  cli.on('close',()=>set('off','mất kết nối'));
+  cli.on('message',(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}
+    m._rx=Date.now();
+    if(t.includes('/ue')){S.ues[m.ue]=m;(S.hist[m.ue]=S.hist[m.ue]||[]).push(m.dl_mbps||0);if(S.hist[m.ue].length>60)S.hist[m.ue].shift()}
+    else S.node=m;
+    draw();});
+}
+document.getElementById('url').addEventListener('change',e=>connect(e.target.value));
+const f=(v,d=1,u='')=>v==null?'–':Number(v).toFixed(d)+u;
+function spark(h){const w=300,hh=34,mx=Math.max(1,...h);
+  const pts=h.map((v,i)=>`${(i/(Math.max(h.length-1,1))*w).toFixed(1)},${(hh-v/mx*(hh-4)-2).toFixed(1)}`).join(' ');
+  return `<svg width="100%" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none"><polyline fill="none" stroke="#7be0a8" stroke-width="1.5" points="${pts}"/></svg>`}
+function draw(){
+  const now=Date.now(),box=document.getElementById('ues'),ids=Object.keys(S.ues).sort();
+  if(ids.length){box.innerHTML='<h2>UE</h2>'+ids.map(i=>{const u=S.ues[i],old=now-u._rx>3500;
+    const ok=u.attached;return `<div class="ue ${old?'stale':''}"><div class="t"><span><span class="dot" style="background:${COL[i%4]}"></span>UE${u.ue} · ${u.agv_id||''}</span><span style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'đã attach':'chưa attach'}</span></div>
+    <table><tr><td>Vị trí (x, y) m</td><td>${u.pos?u.pos.join(', '):'–'}</td></tr>
+    <tr><td>Beam đang chọn / khớp cấp phát</td><td>${u.best_beam} (${f(Math.asin(BEAM_SIN[u.best_beam])*57.2958*-1,1,'°')}) / ${u.beam_match==null?'–':(u.beam_match*100).toFixed(0)+'%'}</td></tr>
+    <tr><td>SINR tốt nhất / thực dùng</td><td>${f(u.sinr_best_db,1,' dB')} / ${f(u.sinr_used_db,1,' dB')}</td></tr>
+    <tr><td>DL / UL (Mbps, 1 s)</td><td>${f(u.dl_mbps,2)} / ${f(u.ul_mbps,2)}</td></tr>
+    <tr><td>MCS DL / UL, CQI</td><td>${u.dl_mcs??'–'} / ${u.ul_mcs??'–'}, ${u.cqi??'–'}</td></tr>
+    <tr><td>BLER DL / UL, PUSCH SNR</td><td>${f(u.dl_bler,2)} / ${f(u.ul_bler,2)}, ${f(u.pusch_snr_db,1,' dB')}</td></tr>
+    <tr><td>IP, RNTI</td><td>${u.ip||'–'}, ${u.rnti??'–'}</td></tr></table>${spark(S.hist[i]||[])}</div>`}).join('')}
+  const n=S.node,nd=document.getElementById('nd');
+  if(n){document.getElementById('node').textContent=`${n.node} · chế độ ${n.mode}`;
+    nd.innerHTML=`<tr><td>Chế độ beam</td><td>${n.mode}</td></tr><tr><td>Gói lịch/giây (≈ slot/s)</td><td>${n.sched_pkts_per_s}</td></tr>
+    <tr><td>Slot bị hở lịch</td><td>${n.sched_gap_slots}</td></tr><tr><td>Trễ lịch p50 / p99</td><td>${f(n.sched_lat_ms_p50,2)} / ${f(n.sched_lat_ms_p99,2)} ms</td></tr>
+    <tr><td>Grant của RNTI lạ</td><td>${n.unknown_rnti_grants}</td></tr><tr><td>Cập nhật cuối</td><td>${((now-n._rx)/1000).toFixed(1)} s trước</td></tr>`}
+  plan();
+}
+function plan(){
+  const c=document.getElementById('cv'),g=c.getContext('2d'),sx=c.width/W,sy=c.height/D,X=x=>x*sx,Y=y=>y*sy;
+  g.clearRect(0,0,c.width,c.height);
+  g.strokeStyle='#1d6b5d';g.lineWidth=1;g.fillStyle='#2a5f55';
+  for(let x=0;x<=W;x+=10){g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),c.height);g.stroke()}
+  for(let y=0;y<=D;y+=10){g.beginPath();g.moveTo(0,Y(y));g.lineTo(c.width,Y(y));g.stroke()}
+  g.fillStyle='#9cc3ba';g.font='11px sans-serif';g.fillText('x (m)',c.width-36,c.height-4);g.fillText('y',4,12);
+  for(const k of Object.keys(S.ues)){const u=S.ues[k];if(!u.pos)continue;
+    const s=BEAM_SIN[u.best_beam],dir=Math.atan2(Math.sqrt(1-s*s),-s),hw=0.13,R=Math.max(10,Math.hypot(u.pos[0]-NODE.x,u.pos[1]-NODE.y)+6);
+    g.fillStyle='rgba(255,209,102,0.22)';g.beginPath();g.moveTo(X(NODE.x),Y(NODE.y));
+    g.arc(X(NODE.x),Y(NODE.y),R*sx,dir-hw,dir+hw);g.closePath();g.fill();
+    g.strokeStyle='rgba(255,209,102,.7)';g.stroke();}
+  g.fillStyle='#fff';g.beginPath();g.arc(X(NODE.x),Y(NODE.y),7,0,7);g.fill();g.fillText('N2',X(NODE.x)+10,Y(NODE.y)+14);
+  for(const k of Object.keys(S.ues)){const u=S.ues[k];if(!u.pos)continue;
+    g.fillStyle=COL[k%4];g.globalAlpha=Date.now()-u._rx>3500?.4:1;g.beginPath();g.arc(X(u.pos[0]),Y(u.pos[1]),8,0,7);g.fill();g.globalAlpha=1;
+    g.fillStyle='#fff';g.fillText(`UE${u.ue} ${f(u.sinr_best_db,0,' dB')} ${f(u.dl_mbps,1)} Mbps`,X(u.pos[0])+11,Y(u.pos[1])+4);}
+}
+setInterval(draw,1000);connect(url);
+</script></body></html>

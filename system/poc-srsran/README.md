@@ -29,6 +29,11 @@ Máy Windows 16 GB: làm theo [WINDOWS-WSL2.md](WINDOWS-WSL2.md) (cấu hình RA
 cd system/poc-srsran
 docker compose up -d --build                 # 2 UE; N_UE=4 docker compose --profile 4ue up -d cho 4 UE. Lần đầu build 40-90 phút
 docker compose logs -f ctrl                  # JSON 1 Hz: sched_pkts_per_s, beam_match, dl_mbps...
+```
+
+**Xem trực quan khi PoC đang chạy:** mở `viewer/index.html` bằng trình duyệt (Windows: `\\wsl$\<tên distro>\...\system\poc-srsran\viewer\index.html`, hoặc `python3 -m http.server 8000` trong thư mục `viewer` rồi vào `http://localhost:8000`). Trang nối `ws://localhost:9001` (mosquitto trong compose), vẽ mặt bằng kho, beam đang chọn, SINR, Mbps, MCS, BLER và trạng thái ctrl của từng UE, cập nhật 1 Hz; đổi broker bằng `?broker=ws://host:9001`. Dữ liệu là số đo trong sim.
+
+```bash
 docker compose exec ue0 ping -c 5 10.45.0.1                 # cần UE đã có IP (xem log ue0)
 BEAM_MODE=nosync docker compose up -d ctrl   # so sánh: beam đổi chậm thay vì theo slot
 docker compose exec ctrl bash -c 'echo -n "ABCM sync" > /dev/udp/127.0.0.1/5500'   # đổi chế độ lúc chạy
