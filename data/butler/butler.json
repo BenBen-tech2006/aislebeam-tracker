@@ -1,302 +1,394 @@
 {
- "updated": "2026-12-14",
- "stage": "Mô hình đường truyền và HFSS Circuit đạt, nhưng full-wave cả board (v2c) chưa đạt.",
- "assumptions": {
-  "substrate": "FR4 εr 4.4, tanδ 0.02, h 1.6 mm, Cu 35 µm",
-  "band_ghz": [
-   3.7,
-   3.9
+  "updated": "2026-12-17",
+  "stage": "v4e (full-wave, ghép 3 miền con): board trần đạt cả 5 chỉ tiêu; thêm 16 đầu nối SMA thì còn vượt chút ít ở suy hao, lệch biên độ và S11.",
+  "assumptions": {
+    "substrate": "FR4 εr 4.4, tanδ 0.02, h 1.6 mm, Cu 35 µm",
+    "band_ghz": [
+      3.7,
+      3.9
+    ],
+    "f0_ghz": 3.8,
+    "note": "εr và h của tấm FR4 lab chưa đo, đang là giả định; v4e chưa chạy góc dung sai εr/h. (Với mô hình đường truyền cũ, εr thật 4.2 làm lệch biên độ tăng từ 0.80 lên 1.73 dB, nên đây là rủi ro thật.)"
+  },
+  "spec": {
+    "il": 3.5,
+    "il_plan": 2.0,
+    "amp": 1.0,
+    "phase": 8.0,
+    "s11": -15.0,
+    "iso": -15.0,
+    "note": "Chỉ tiêu theo file kết quả v4e: suy hao ≤ 3.5 dB, lệch biên độ ≤ 1 dB, sai pha ≤ 8°, S11 và cách ly ≤ −15 dB (trước v4e S11 chỉ cần ≤ −10 dB; các dòng cũ trong bảng được chấm lại theo ngưỡng mới). Kế hoạch v7 dùng 2.0 dB cho Butler."
+  },
+  "current": "v4e_sma",
+  "versions": [
+    {
+      "id": "plan",
+      "label": "Kế hoạch v7 (chỉ tiêu)",
+      "kind": "plan",
+      "il": 2.0,
+      "amp": 1.0,
+      "phase": 8.0,
+      "s11": -10.0,
+      "iso": null,
+      "board": null,
+      "note": "Không phải kết quả: Butler 2.0 dB trong ngân sách 4.5 dB của report v7",
+      "source": "ref/report-v7/report7.html, mục 4.1"
+    },
+    {
+      "id": "tl",
+      "label": "Mô hình đường truyền (skrf)",
+      "kind": "tl",
+      "il": 2.81,
+      "amp": 0.8,
+      "phase": 4.06,
+      "s11": -21.2,
+      "iso": -20.2,
+      "board": null,
+      "note": "Chưa gồm T-junction, bend, ghép giữa các đường",
+      "source": "system/rf/butler/out/metrics.json"
+    },
+    {
+      "id": "circuit",
+      "label": "HFSS Circuit, kL = 1.026",
+      "kind": "circuit",
+      "il": 2.69,
+      "amp": 0.51,
+      "phase": 3.4,
+      "s11": -19.9,
+      "iso": -21.0,
+      "board": null,
+      "note": "Mạch dời ~100 MHz so với skrf nên nhân mọi đoạn với 1.026; vẫn là mô hình đường truyền, chưa full-wave",
+      "source": "system/rf/butler/README.md, mục HFSS Circuit"
+    },
+    {
+      "id": "l1tl",
+      "label": "Layout v1, mô hình TL",
+      "kind": "layout",
+      "il": 4.02,
+      "amp": 1.72,
+      "phase": 10.82,
+      "s11": -19.0,
+      "iso": -17.2,
+      "board": "151.6 × 92.8",
+      "note": "Bố cục một chiều, 8 crossover, chưa có bend và T-junction",
+      "source": "system/rf/butler/layout/layout_metrics.json"
+    },
+    {
+      "id": "l1fw",
+      "label": "Layout v1, full-wave",
+      "kind": "fullwave",
+      "il": 8.77,
+      "amp": 30.42,
+      "phase": 179.64,
+      "s11": -6.1,
+      "iso": -8.7,
+      "board": "172 × 93",
+      "note": "Hỏng: nối T làm nhánh 35 Ω ngắn điện, serpentine khe chỉ ~1.6 mm; mạch dời trên 4.1 GHz",
+      "source": "Butler_FW_v1_metrics.json (HFSS 2018)"
+    },
+    {
+      "id": "v2a",
+      "label": "v2a full-wave",
+      "kind": "fullwave",
+      "il": 4.12,
+      "amp": 5.89,
+      "phase": 76.92,
+      "s11": -14.3,
+      "iso": -17.8,
+      "board": "287 × 88",
+      "note": "Bố cục gập, khối hiệu chỉnh full-wave",
+      "source": "Butler_FW_v2a_metrics.json"
+    },
+    {
+      "id": "v2b",
+      "label": "v2b full-wave",
+      "kind": "fullwave",
+      "il": 4.2,
+      "amp": 5.97,
+      "phase": 13.38,
+      "s11": -15.3,
+      "iso": -17.5,
+      "board": "291 × 88",
+      "note": "+ fit pha 12 đường",
+      "source": "Butler_FW_v2b_metrics.json"
+    },
+    {
+      "id": "v2c",
+      "label": "v2c full-wave",
+      "kind": "fullwave",
+      "il": 3.88,
+      "amp": 4.33,
+      "phase": 17.21,
+      "s11": -15.7,
+      "iso": -19.3,
+      "board": "292 × 93",
+      "note": "+ hybrid tầng 3 hẹp nhánh 50 Ω. Bản tốt nhất trước v4e",
+      "source": "Butler_FW_v2c_metrics.json"
+    },
+    {
+      "id": "v2d",
+      "label": "v2d full-wave",
+      "kind": "fullwave",
+      "il": 3.94,
+      "amp": 4.6,
+      "phase": 19.2,
+      "s11": -17.5,
+      "iso": -18.4,
+      "board": "292 × 93",
+      "note": "+ hybrid tầng 1/2 nhánh 50 Ω ×1.08",
+      "source": "Butler_FW_v2d_metrics.json"
+    },
+    {
+      "id": "v2e",
+      "label": "v2e full-wave",
+      "kind": "fullwave",
+      "il": 4.04,
+      "amp": 4.48,
+      "phase": 16.57,
+      "s11": -15.4,
+      "iso": -20.6,
+      "board": "313 × 93",
+      "note": "Crossover 4 nhánh",
+      "source": "Butler_FW_v2e_metrics.json"
+    },
+    {
+      "id": "v2f",
+      "label": "v2f full-wave",
+      "kind": "fullwave",
+      "il": 4.17,
+      "amp": 5.92,
+      "phase": 13.87,
+      "s11": -13.6,
+      "iso": -21.8,
+      "board": "313 × 93",
+      "note": "v2e + fit pha + cân hybrid",
+      "source": "Butler_FW_v2f_metrics.json"
+    },
+    {
+      "id": "v2g",
+      "label": "v2g full-wave",
+      "kind": "fullwave",
+      "il": 3.99,
+      "amp": 3.92,
+      "phase": 17.9,
+      "s11": -15.7,
+      "iso": -19.1,
+      "board": null,
+      "note": "Biến thể sau v2c",
+      "source": "Butler_FW_v2g_metrics.json"
+    },
+    {
+      "id": "v2h",
+      "label": "v2h full-wave",
+      "kind": "fullwave",
+      "il": 3.97,
+      "amp": 3.86,
+      "phase": 17.29,
+      "s11": -15.6,
+      "iso": -19.4,
+      "board": null,
+      "note": "Biến thể sau v2g",
+      "source": "Butler_FW_v2h_metrics.json"
+    },
+    {
+      "id": "v4c",
+      "label": "v4c board trần",
+      "kind": "fullwave",
+      "il": 3.42,
+      "amp": 1.31,
+      "phase": 6.2,
+      "s11": -15.5,
+      "iso": -18.6,
+      "board": null,
+      "note": "Bản trung gian, board trần (chưa SMA)",
+      "source": "KET_QUA_V4E.md"
+    },
+    {
+      "id": "v4d",
+      "label": "v4d board trần",
+      "kind": "fullwave",
+      "il": 3.39,
+      "amp": 1.01,
+      "phase": 8.2,
+      "s11": -17.5,
+      "iso": -18.9,
+      "board": null,
+      "note": "Bản trung gian, board trần (chưa SMA)",
+      "source": "KET_QUA_V4E.md"
+    },
+    {
+      "id": "v4e_bare",
+      "label": "v4e board trần",
+      "kind": "fullwave",
+      "il": 3.4,
+      "amp": 0.9,
+      "phase": 3.8,
+      "s11": -17.3,
+      "iso": -18.9,
+      "board": "177.8 × 135.7",
+      "note": "Ghép 3 miền con lưới mịn, chưa có SMA. Đạt cả 5 chỉ tiêu",
+      "source": "metrics.json (bare), butler_v4e_bare.s16p"
+    },
+    {
+      "id": "v4e_sma",
+      "label": "v4e + 16 SMA",
+      "kind": "fullwave",
+      "il": 3.55,
+      "amp": 1.06,
+      "phase": 5.7,
+      "s11": -14.3,
+      "iso": -19.3,
+      "board": "177.8 × 135.7",
+      "note": "Bản gia công được: có pad và via 16 SMA. Vượt suy hao 0.05 dB, lệch biên độ 0.06 dB, S11 chưa tới −15",
+      "source": "metrics.json (withSMA), butler_v4e_withSMA.s16p",
+      "current": true
+    }
   ],
-  "f0_ghz": 3.8,
-  "note": "εr và h của tấm FR4 lab chưa đo, đang là giả định. εr thật 4.2 làm lệch biên độ mô hình tăng từ 0.80 lên 1.73 dB."
- },
- "spec": {
-  "il": 3.5,
-  "il_plan": 2.0,
-  "amp": 1.0,
-  "phase": 8.0,
-  "s11": -10.0,
-  "note": "Suy hao ≤ 3.5 dB là ngưỡng nghiệm thu mạch Butler của W1; kế hoạch v7 dùng 2.0 dB cho Butler (spec B1 trên tab Thiết kế & spec). Lệch biên độ ≤ 1 dB, sai pha ≤ 8°, S11 ≤ −10 dB."
- },
- "current": "v2c",
- "versions": [
-  {
-   "id": "plan",
-   "label": "Kế hoạch v7 (chỉ tiêu)",
-   "kind": "plan",
-   "il": 2.0,
-   "amp": 1.0,
-   "phase": 8.0,
-   "s11": -10.0,
-   "iso": null,
-   "board": null,
-   "note": "Không phải kết quả: Butler 2.0 dB trong ngân sách 4.5 dB của report v7",
-   "source": "ref/report-v7/report7.html, mục 4.1"
+  "budget": {
+    "p_radio_dbm": 20,
+    "cable_db": 1.0,
+    "sp8t_db": 1.0,
+    "feed_db": 0.5,
+    "butler_plan_db": 2.0,
+    "gain_dbi": {
+      "b7_6": 17.0,
+      "b41_1": 13.3
+    },
+    "small_cell_eirp_dbm": 25,
+    "note": "Gain là mảng 2×8 có taper B (π-pad −1.9 dB ở cột 1, 2, 7, 8, đã nằm trong gain), phần tử lý tưởng 8 dBi; lệch biên độ và sai pha của Butler chưa đưa vào gain.",
+    "source": "ref/report-v7/report7.html mục 4.1 (cáp, SP8T, feed); ref/README.md (gain taper B); suy hao Butler v4e + SMA: metrics.json (trung bình il_f0 của 8 beam và lớn nhất trong băng)",
+    "butler_avg_db": 3.28,
+    "butler_max_db": 3.55
   },
-  {
-   "id": "tl",
-   "label": "Mô hình đường truyền (skrf)",
-   "kind": "tl",
-   "il": 2.81,
-   "amp": 0.8,
-   "phase": 4.06,
-   "s11": -21.2,
-   "iso": -20.2,
-   "board": null,
-   "note": "Chưa gồm T-junction, bend, ghép giữa các đường",
-   "source": "system/rf/butler/out/metrics.json"
+  "system": {
+    "rows": [
+      {
+        "label": "Phủ SINR > 10 dB, xuyên kệ 12 dB",
+        "a": "91.6%",
+        "b": "91.5%"
+      },
+      {
+        "label": "SINR 5% xấu nhất, xuyên kệ 12 dB",
+        "a": "7.8 dB",
+        "b": "7.7 dB"
+      },
+      {
+        "label": "Phủ SINR > 10 dB, xuyên kệ 18 dB",
+        "a": "86.2%",
+        "b": "80.4%"
+      },
+      {
+        "label": "30 AGV, DL 5% mỗi AGV",
+        "a": "11.8 Mbps",
+        "b": "11.7 Mbps"
+      },
+      {
+        "label": "SNR UL 5%, 1 AGV mỗi nút",
+        "a": "32.9 dB",
+        "b": "31.0 dB"
+      }
+    ],
+    "head_a": "Kế hoạch (tổng ≈ 5.4 dB)",
+    "head_b": "Butler v2c (tổng ≈ 7.3 dB)",
+    "note": "Ray tracing + Monte Carlo sim8 (T-014, taper B), trọng số lý tưởng. Chưa chạy lại với Butler v4e: v4e suy hao thấp hơn v2c khoảng 0.3 dB nên kỳ vọng kết quả tốt hơn cột v2c, nhưng đó là suy luận, chưa mô phỏng.",
+    "source": "ref/README.md, ref/sim/sim8-ket-qua.txt, sim8-ket-qua-loss6.4.txt"
   },
-  {
-   "id": "circuit",
-   "label": "HFSS Circuit, kL = 1.026",
-   "kind": "circuit",
-   "il": 2.69,
-   "amp": 0.51,
-   "phase": 3.4,
-   "s11": -19.9,
-   "iso": -21.0,
-   "board": null,
-   "note": "Mạch dời ~100 MHz so với skrf nên nhân mọi đoạn với 1.026; vẫn là mô hình đường truyền, chưa full-wave",
-   "source": "system/rf/butler/README.md, mục HFSS Circuit"
-  },
-  {
-   "id": "l1tl",
-   "label": "Layout v1, mô hình TL",
-   "kind": "layout",
-   "il": 4.02,
-   "amp": 1.72,
-   "phase": 10.82,
-   "s11": -19.0,
-   "iso": -17.2,
-   "board": "151.6 × 92.8",
-   "note": "Bố cục một chiều, 8 crossover, chưa có bend và T-junction",
-   "source": "system/rf/butler/layout/layout_metrics.json"
-  },
-  {
-   "id": "l1fw",
-   "label": "Layout v1, full-wave",
-   "kind": "fullwave",
-   "il": 8.77,
-   "amp": 30.42,
-   "phase": 179.64,
-   "s11": -6.1,
-   "iso": -8.7,
-   "board": "172 × 93",
-   "note": "Hỏng: nối T làm nhánh 35 Ω ngắn điện, serpentine khe chỉ ~1.6 mm; mạch dời trên 4.1 GHz",
-   "source": "Butler_FW_v1_metrics.json (HFSS 2018)"
-  },
-  {
-   "id": "v2a",
-   "label": "v2a full-wave",
-   "kind": "fullwave",
-   "il": 4.12,
-   "amp": 5.89,
-   "phase": 76.92,
-   "s11": -14.3,
-   "iso": -17.8,
-   "board": "287 × 88",
-   "note": "Bố cục gập, khối hiệu chỉnh full-wave",
-   "source": "Butler_FW_v2a_metrics.json"
-  },
-  {
-   "id": "v2b",
-   "label": "v2b full-wave",
-   "kind": "fullwave",
-   "il": 4.2,
-   "amp": 5.97,
-   "phase": 13.38,
-   "s11": -15.3,
-   "iso": -17.5,
-   "board": "291 × 88",
-   "note": "+ fit pha 12 đường",
-   "source": "Butler_FW_v2b_metrics.json"
-  },
-  {
-   "id": "v2c",
-   "label": "v2c full-wave",
-   "kind": "fullwave",
-   "il": 3.88,
-   "amp": 4.33,
-   "phase": 17.21,
-   "s11": -15.7,
-   "iso": -19.3,
-   "board": "292 × 93",
-   "note": "+ hybrid tầng 3 hẹp nhánh 50 Ω. Tốt nhất tổng thể: suy hao trung bình 3.6 dB",
-   "source": "Butler_FW_v2c_metrics.json",
-   "current": true
-  },
-  {
-   "id": "v2d",
-   "label": "v2d full-wave",
-   "kind": "fullwave",
-   "il": 3.94,
-   "amp": 4.6,
-   "phase": 19.2,
-   "s11": -17.5,
-   "iso": -18.4,
-   "board": "292 × 93",
-   "note": "+ hybrid tầng 1/2 nhánh 50 Ω ×1.08",
-   "source": "Butler_FW_v2d_metrics.json"
-  },
-  {
-   "id": "v2e",
-   "label": "v2e full-wave",
-   "kind": "fullwave",
-   "il": 4.04,
-   "amp": 4.48,
-   "phase": 16.57,
-   "s11": -15.4,
-   "iso": -20.6,
-   "board": "313 × 93",
-   "note": "Crossover 4 nhánh",
-   "source": "Butler_FW_v2e_metrics.json"
-  },
-  {
-   "id": "v2f",
-   "label": "v2f full-wave",
-   "kind": "fullwave",
-   "il": 4.17,
-   "amp": 5.92,
-   "phase": 13.87,
-   "s11": -13.6,
-   "iso": -21.8,
-   "board": "313 × 93",
-   "note": "v2e + fit pha + cân hybrid",
-   "source": "Butler_FW_v2f_metrics.json"
-  },
-  {
-   "id": "v2g",
-   "label": "v2g full-wave",
-   "kind": "fullwave",
-   "il": 3.99,
-   "amp": 3.92,
-   "phase": 17.9,
-   "s11": -15.7,
-   "iso": -19.1,
-   "board": null,
-   "note": "Biến thể sau v2c",
-   "source": "Butler_FW_v2g_metrics.json"
-  },
-  {
-   "id": "v2h",
-   "label": "v2h full-wave",
-   "kind": "fullwave",
-   "il": 3.97,
-   "amp": 3.86,
-   "phase": 17.29,
-   "s11": -15.6,
-   "iso": -19.4,
-   "board": null,
-   "note": "Biến thể sau v2g",
-   "source": "Butler_FW_v2h_metrics.json"
-  }
- ],
- "budget": {
-  "p_radio_dbm": 20,
-  "cable_db": 1.0,
-  "sp8t_db": 1.0,
-  "feed_db": 0.5,
-  "butler_plan_db": 2.0,
-  "butler_v2c_avg_db": 3.62,
-  "butler_v2c_max_db": 3.88,
-  "gain_dbi": {
-   "b7_6": 17.0,
-   "b41_1": 13.3
-  },
-  "small_cell_eirp_dbm": 25,
-  "note": "Gain là mảng 2×8 có taper B (π-pad −1.9 dB ở cột 1, 2, 7, 8, đã nằm trong gain), phần tử lý tưởng 8 dBi; lệch biên độ và sai pha của Butler chưa đưa vào gain.",
-  "source": "ref/report-v7/report7.html mục 4.1 (cáp, SP8T, feed); ref/README.md (gain taper B); suy hao v2c: Butler_FW_v2c_metrics.json (trung bình il_f0 và lớn nhất trong băng)"
- },
- "system": {
-  "rows": [
-   {
-    "label": "Phủ SINR > 10 dB, xuyên kệ 12 dB",
-    "a": "91.6%",
-    "b": "91.5%"
-   },
-   {
-    "label": "SINR 5% xấu nhất, xuyên kệ 12 dB",
-    "a": "7.8 dB",
-    "b": "7.7 dB"
-   },
-   {
-    "label": "Phủ SINR > 10 dB, xuyên kệ 18 dB",
-    "a": "86.2%",
-    "b": "80.4%"
-   },
-   {
-    "label": "30 AGV, DL 5% mỗi AGV",
-    "a": "11.8 Mbps",
-    "b": "11.7 Mbps"
-   },
-   {
-    "label": "SNR UL 5%, 1 AGV mỗi nút",
-    "a": "32.9 dB",
-    "b": "31.0 dB"
-   }
+  "options": [
+    {
+      "title": "Chốt v4e + SMA trên FR4 để gia công",
+      "text": "Giữ FR4 (rẻ, làm được ở lab). Trong mô phỏng chỉ còn vượt 0.05 dB suy hao, 0.06 dB lệch biên độ và 0.7 dB S11. Rủi ro lớn nhất là εr/h thật của tấm lab chưa đo và chưa có dung sai.",
+      "status": "Cần Ben quyết"
+    },
+    {
+      "title": "Chỉnh tiếp để đạt đủ chỉ tiêu khi có SMA",
+      "text": "Tinh chỉnh pad/via SMA hoặc đường vào, chạy lại full-wave, kèm góc dung sai εr/h. Chưa làm.",
+      "status": "Chưa mô phỏng"
+    }
   ],
-  "head_a": "Kế hoạch (tổng ≈ 5.4 dB)",
-  "head_b": "Butler v2c (tổng ≈ 7.3 dB)",
-  "note": "Ray tracing + Monte Carlo sim8 (T-014, taper B), trọng số lý tưởng nên chưa tính lệch biên độ/sai pha của Butler.",
-  "source": "ref/README.md, ref/sim/sim8-ket-qua.txt, sim8-ket-qua-loss6.4.txt"
- },
- "options": [
-  {
-   "title": "Nới spec Butler trên FR4",
-   "text": "Giữ FR4 (rẻ, làm được ở lab), chấp nhận suy hao ≈ 3.9 dB; lệch biên độ 1.8–4.3 dB và sai pha 8–17° cần được đưa vào mô hình mảng để xem SLL và gain thật.",
-   "status": "Cần Ben quyết"
-  },
-  {
-   "title": "Đổi sang RO4003C",
-   "text": "Ước suy hao Butler 1–1.5 dB, tổng trước anten 4.4–4.9 dB. Đây là ƯỚC TÍNH, chưa mô phỏng; cần chạy lại full-wave với chất nền mới.",
-   "status": "Chưa mô phỏng"
-  }
- ],
- "todo": [
-  "Đo εr, tanδ và h của tấm FR4 lab (ring resonator hoặc hai đường dài khác nhau trên VNA)",
-  "Đưa lệch biên độ và sai pha full-wave vào mô hình mảng (sim8 đang dùng trọng số lý tưởng)",
-  "Ghép π-pad và SP8T vào chuỗi để tính ngân sách tổng",
-  "Bộ file v2c (layout gia công, S-param, script HFSS) sẽ được đưa vào system/rf/butler/"
- ],
- "ports": {
-  "order": [
-   "B2",
-   "B6",
-   "B4",
-   "B8",
-   "B1",
-   "B5",
-   "B3",
-   "B7"
+  "todo": [
+    "Đo εr, tanδ và h của tấm FR4 lab (ring resonator hoặc hai đường dài khác nhau trên VNA)",
+    "Chạy góc dung sai εr/h cho v4e; kiểm tra hội tụ hai miền con c4e_top và c4e_bot",
+    "Chạy far-field mảng 2×8 ở 4.0 GHz (S-param Butler đã có đến 4.0 GHz)",
+    "Chạy lại sim8 (ray tracing, 30 AGV) với Butler v4e; trọng số hiện vẫn lý tưởng",
+    "Ghép π-pad thật (điện trở 0402) và SP8T vào chuỗi để tính ngân sách tổng; SLL hiện dùng pad lý tưởng −1.9 dB"
   ],
-  "note": "Thứ tự theo beam_idx 0..7 của contract W0 (góc tăng dần); màu theo quy ước beam của design system."
- },
- "theta_v2c": {
-  "B1": 7.62,
-  "B2": -66.08,
-  "B3": 41.15,
-  "B4": -22.97,
-  "B5": 23.19,
-  "B6": -40.78,
-  "B7": 66.9,
-  "B8": -7.28
- },
- "files": [
-  {
-   "path": "system/rf/butler/",
-   "text": "Mô hình, netlist, layout v1, kết quả mô hình TL (đã có trong repo)"
+  "ports": {
+    "order": [
+      "B2",
+      "B6",
+      "B4",
+      "B8",
+      "B1",
+      "B5",
+      "B3",
+      "B7"
+    ],
+    "note": "Thứ tự theo beam_idx 0..7 của contract W0 (góc tăng dần); màu theo quy ước beam của design system."
   },
-  {
-   "path": "data/butler/sparams.json",
-   "text": "S-param v2c rút gọn (0.01 GHz) cho các đồ thị trên trang này"
+  "files": [
+    {
+      "path": "system/rf/butler/v4e/",
+      "text": "Gói v4e: Gerber, DXF, drill, netlist, S-param .s16p (board trần và có SMA), metrics.json, SLL"
+    },
+    {
+      "path": "system/rf/butler/",
+      "text": "Mô hình đường truyền, netlist, layout v1 (đã có trong repo)"
+    },
+    {
+      "path": "data/butler/sparams.json, sparams_bare.json",
+      "text": "S-param v4e có SMA và board trần, 0.01 GHz, cho các đồ thị trên trang này"
+    },
+    {
+      "path": "data/butler/layout_v4e.json",
+      "text": "Hình học đồng mặt trên v4e (từ Gerber), lỗ khoan và cổng"
+    },
+    {
+      "path": "data/butler/sll_v4e.json",
+      "text": "SLL và gain 8 beam theo tần số (S-param v4e × far-field HFSS của mảng 2×8 A4)"
+    },
+    {
+      "path": "tools/butler/",
+      "text": "make_web_data.py (S-param, layout) và make_sll_data.py (SLL) sinh các file data ở trên"
+    }
+  ],
+  "gaps": [
+    {
+      "t": "Với 16 SMA, 3 chỉ tiêu chưa đạt",
+      "x": "Suy hao 3.55 dB (ngưỡng 3.5), lệch biên độ 1.06 dB (ngưỡng 1), S11 −14.3 dB (ngưỡng −15). Board trần đạt hết; phần dư do pad, via và đường vào của SMA."
+    },
+    {
+      "t": "SLL B3/B6 hụt khoảng 1 dB",
+      "x": "Taper B cho B3/B6 (±39–41°) −11.7/−12.1 dB, spec −13 dB. Butler lý tưởng với cùng taper chỉ −12.2/−12.6 dB, nên đây là giới hạn của taper B và đồ thị phần tử, không phải lỗi mạch v4e."
+    },
+    {
+      "t": "Chưa có 4.0 GHz và dung sai",
+      "x": "Far-field mảng chỉ có 3.6–3.9 GHz; S-param Butler đến 4.0 GHz. Chưa chạy góc dung sai εr/h cho v4e. Hai miền con (c4e_top, c4e_bot) báo \"Adaptive Passes did not converge\"."
+    }
+  ],
+  "theta": {
+    "B1": 7.63,
+    "B2": -66.7,
+    "B3": 41.35,
+    "B4": -23.0,
+    "B5": 23.01,
+    "B6": -41.37,
+    "B7": 66.84,
+    "B8": -7.59
   },
-  {
-   "path": "data/butler/layout_v2c.json",
-   "text": "Hình học layout v2c đã chạy HFSS (đa giác đồng, cổng)"
-  },
-  {
-   "path": "tools/butler/make_web_data.py",
-   "text": "Sinh hai file trên từ file .s16p, metrics và geom_v2c.json"
+  "sll_spec": {
+    "main": -13.0,
+    "main_beams": [
+      "B1",
+      "B8",
+      "B4",
+      "B5",
+      "B3",
+      "B6"
+    ],
+    "edge": -8.0,
+    "edge_beams": [
+      "B2",
+      "B7"
+    ]
   }
- ]
 }

@@ -119,9 +119,9 @@ Mục con thứ hai trong tab Anten (`#antenna?real`): kết quả HFSS thật c
 ## Butler 8×8 (`data/butler/`, mục "Butler 8×8" trong tab Anten, `#antenna?butler`)
 
 Mục con thứ ba của tab Anten: kết quả **mô phỏng** mạch tạo beam Butler 8×8 trên FR4 (layout, bảng so sánh phiên bản, S-param 8 beam, ngân sách suy hao/EIRP). Code ở `assets/antenna-butler.js`.
-- `data/butler/butler.json`: viết tay từ file kết quả (bảng phiên bản `versions`, chỉ tiêu `spec`, ngân sách, hướng cân nhắc, nguồn). Phiên bản tốt nhất đang hiển thị là mục có `"current": true`. Chỉ ghi số lấy từ file metrics/HFSS thật, ghi nguồn ở `source`; không ghi số ước tính như số đo (số ước tính phải nói rõ "ước tính").
-- `data/butler/sparams.json` và `layout_v2c.json` **sinh tự động**: `python tools/butler/make_web_data.py --s16p <file .s16p đã sắp cổng B1..B8,A1..A8> --metrics <Butler_FW_*_metrics.json> --geom <geom_*.json>`. Không sửa tay.
-- Có bản full-wave mới (v2i…): chạy script trên file mới, thêm một dòng vào `versions` (đổi `current`), đổi cặp `?v=` của `antenna-butler.js` trong `assets/antenna.js`.
+- `data/butler/butler.json`: viết tay từ file kết quả (bảng phiên bản `versions`, chỉ tiêu `spec`, ngân sách, hướng cân nhắc, nguồn). Bản đang hiển thị là mục có `"current": true` (các chỉ tiêu `spec` gồm cả S11 và cách ly ≤ −15 dB; nút "Có 16 SMA / Board trần" ở đầu trang chọn giữa hai id `v4e_sma` và `v4e_bare`). Chỉ ghi số lấy từ file metrics/HFSS thật, ghi nguồn ở `source`; không ghi số ước tính như số đo (số ước tính phải nói rõ "ước tính").
+- `data/butler/sparams.json`, `sparams_bare.json`, `layout_v4e.json`, `sll_v4e.json` **sinh tự động** (không sửa tay). Lệnh đầy đủ nằm ở docstring của `tools/butler/make_web_data.py` (S-param từ `.s16p` + `metrics.json` có khoá `bare`/`withSMA`, layout từ Gerber) và `tools/butler/make_sll_data.py` (SLL từ `sll_v4e.json`). Bộ file nguồn v4e nằm ở `system/rf/butler/v4e/`.
+- Có bản full-wave mới (v4f…): chạy script trên file mới, thêm một dòng vào `versions` (đổi `current`), đổi cặp `?v=` của `antenna-butler.js` trong `assets/antenna.js`.
 
 ## Trợ lý dự án trên web (tab 🤖 Trợ lý)
 
