@@ -109,3 +109,14 @@ File trong `layout/`: `butler_layout.dxf` (đồng mặt trên, viền, nhãn), 
 2. Đo εr/h của tấm FR4 lab (ring resonator hoặc 2 đường dài khác nhau trên VNA) rồi sửa `SUB` và chạy lại.
 3. Chọn phương án cho khe B (xem thread), rồi chạy full-wave layout trong HFSS 3D Layout (có bend, T-junction) và chỉnh chiều dài.
 4. Ghép π-pad −1.9 dB (cột 1, 2, 7, 8) và SP8T vào chuỗi để tính ngân sách tổng.
+
+## Bản v4e (17/12/2026, full-wave, mô phỏng)
+Gói file ở `v4e/`: Gerber (`butler_v4e_top.gbr`, `_bottom.gbr`, `_outline.gbr`), `butler_v4e.dxf`, `butler_v4e_PTH.drl`, netlist, S-param `.s16p` (board trần và có 16 SMA), `metrics.json`, `KET_QUA_V4E.md`, `SLL_v4e.md`, `sll_v4e.{csv,json,py}`. Board 177.8 × 135.7 mm, FR4 εr 4.4, tanδ 0.02, h 1.6 mm (giả định, chưa đo), HFSS 2018.2 ghép 3 miền con lưới mịn.
+
+| Bản | Suy hao max (dB) | Lệch biên độ (dB) | Sai pha (°) | S11 (dB) | Cách ly (dB) |
+|---|---|---|---|---|---|
+| v4e board trần | 3.40 | 0.90 | 3.8 | −17.3 | −18.9 |
+| v4e + 16 SMA | 3.55 | 1.06 | 5.7 | −14.3 | −19.3 |
+| Chỉ tiêu | ≤ 3.5 | ≤ 1 | ≤ 8 | ≤ −15 | ≤ −15 |
+
+Chưa có góc dung sai εr/h cho v4e; hai miền con c4e_top, c4e_bot báo "Adaptive Passes did not converge"; far-field mảng chỉ đến 3.9 GHz. SLL (taper B, xấu nhất 3.7–3.9 GHz): B1/B8 −15.4/−15.0, B4/B5 −14.3/−13.7, B3/B6 −11.7/−12.1, B2/B7 −8.2/−8.1. Hiển thị trên tab Anten → Butler 8×8 (xem AGENTS.md để sinh lại dữ liệu web).

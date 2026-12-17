@@ -30,7 +30,7 @@ So sánh cùng mô hình: 3 cell trần 85.4% / 0.2 dB / 4.2 Mbps; 4 cell trần
 
 Hai cột trên giả định suy hao mạch 4.5 dB (+ ~0.9 dB do π-pad, đã nằm trong AF). Butler hiện chưa đạt giả định đó:
 
-- **Butler 8×8 trên FR4** (thiết kế lại crossover, full-wave v2c): suy hao 3.5–3.9 dB, lệch biên độ 1.8–4.3 dB, sai pha 8–17°, **chưa đạt** spec ≤ 1 dB và ≤ 8°. Tổng suy hao trước anten theo hướng này **6.9–7.3 dB**.
+- **Butler 8×8 trên FR4, v4e (17/12, full-wave, mô phỏng)**: board trần suy hao 3.40 dB, lệch biên độ 0.90 dB, sai pha 3.8°, S11 −17.3 dB, đạt cả 5 chỉ tiêu; thêm 16 SMA: 3.55 dB, 1.06 dB, 5.7°, −14.3 dB, còn vượt chút ít ở suy hao, lệch biên độ và S11. SLL taper B xấu nhất 3.7–3.9 GHz: B3/B6 −11.7/−12.1 dB (hụt ~1 dB so −13), các beam khác đạt. Chưa có 4.0 GHz và dung sai εr/h. Số trong đoạn dưới đây là của bản v2c cũ (suy hao 3.5–3.9 dB, lệch biên độ 1.8–4.3 dB, sai pha 8–17°, tổng trước anten **6.9–7.3 dB**); sim8 chưa chạy lại với v4e.
 - **RO4003C**: ước tính tổng 4.4–4.9 dB, **chưa mô phỏng**.
 
 Chạy lại sim8 ở trường hợp xấu nhất `python sim8.py --loss 6.4 --tag _l64` (tổng ≈ 7.3 dB, kết quả [`sim/sim8-ket-qua-loss6.4.txt`](sim/sim8-ket-qua-loss6.4.txt)), taper B:

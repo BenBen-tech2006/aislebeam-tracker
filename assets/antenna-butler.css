@@ -67,3 +67,11 @@ table.bt-tab.bt-nomin{min-width:0}.bt-sys td:first-child{width:auto;color:var(--
   table.bt-ver tr.cur td{background:none}table.bt-ver tr.cur{background:var(--ab-neutral-tint-drop);margin:0 -8px;padding:12px 8px;border-radius:8px}
   .bt-c{padding:2px 6px;font-size:13px}
 }
+
+/* v4e: hộp chỉ số có nút chọn bản mạch, khối "chỗ chưa đạt" */
+.bt-headr{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bt-gaps h3{margin:0 0 8px;font-size:15px}
+.bt-gap{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--ab-feedback-warn-bg);color:var(--ab-feedback-warn-ink);margin-top:8px;font-size:14px;line-height:1.45}
+.bt-gap b{font-weight:700}
+.bt-gap span{opacity:.92}
+@media (max-width:760px){.bt-headr{width:100%;justify-content:space-between}}

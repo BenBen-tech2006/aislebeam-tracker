@@ -273,7 +273,7 @@ async function setSub(v) {
   }
   if (v === "butler" && !butlerLoaded) {
     butlerLoaded = true;
-    const m = await import("./antenna-butler.js?v=20261214b3");
+    const m = await import("./antenna-butler.js?v=20261217v4e");
     await m.renderButler(document.getElementById("antButler"));
   }
 }
