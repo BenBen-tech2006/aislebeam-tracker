@@ -558,7 +558,7 @@
         <div class="rs-head">
           <div>
             <h2>AisleBeam là lớp <em>cứu sóng</em> khi robot mất tín hiệu</h2>
-            <p>Mạng 5G hiện có phủ kho như bình thường. Khi một robot đi vào chỗ kệ che và mất sóng, hệ thống tracker có sẵn báo vị trí cuối của nó cho MCU của AisleBeam. MCU tra bảng, bật beam đúng vào chỗ đó để robot chạy lại, rồi nhả beam khi robot đã ra khỏi vùng mất sóng.</p>
+            <p>Mạng 5G hiện có phủ kho như bình thường. Khi một robot đi vào dải mất sóng giữa hai cell, hệ thống tracker có sẵn báo vị trí cuối của nó cho MCU của AisleBeam. MCU tra bảng, bật beam đúng vào chỗ đó để robot chạy lại, rồi nhả beam khi robot đã ra khỏi vùng mất sóng.</p>
             <div class="rs-flow"><span>Robot mất sóng</span><i>→</i><span>Tracker báo (x, y)</span><i>→</i><span>MCU chọn nút + cổng</span><i>→</i><span>Beam bật, robot nối lại</span></div>
           </div>
           <div class="rs-video"><video controls preload="metadata" poster="assets/video/aislebeam-cuu-song.jpg" aria-label="Video nguyên lý AisleBeam cứu sóng"><source src="assets/video/aislebeam-cuu-song.mp4" type="video/mp4"></video><small>Video nguyên lý, có lồng tiếng. Số liệu trong video là mô phỏng.</small></div>

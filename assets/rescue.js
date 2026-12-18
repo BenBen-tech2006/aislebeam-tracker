@@ -7,7 +7,7 @@
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const f1 = (x, n = 1) => (x == null || Number.isNaN(x) ? "—" : Number(x).toFixed(n).replace(".", ",").replace("-", "−"));
-  const VER = "20261218b";
+  const VER = "20261218c";
 
   let D = null, loading = null;
   const load = () => (loading ||= fetch("data/rescue/rescue.json?v=" + VER).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (D = j)));
@@ -25,7 +25,8 @@
   const isLost = (k) => k >= 0 && G().before[k] != null && G().before[k] < thr();
   const sb = (k, n, b) => (G().sb && G().sb[k] ? G().sb[k][n * D.geometry.beams.length + b] : null);
   const nodeOf = (n) => D.geometry.nodes[n];
-  const beamName = (n, b) => `N${n + 1} · beam ${b + 1}`;
+  const sgn0 = (x) => (x > 0 ? "+" : x < 0 ? "−" : "");
+  const beamName = (n, b) => `N${n + 1} · beam ${sgn0(D.geometry.beams[b].label_deg)}${Math.abs(D.geometry.beams[b].label_deg)}°`;
 
   /* ---- dựng sự kiện cho một vị trí mất sóng ---- */
   function buildEvent(k) {
@@ -188,7 +189,7 @@
     if (!ev) { el.innerHTML = `<p class="rs-hint">Bấm vào một ô <b class="rs-lost">đỏ</b> trên bản đồ, hoặc chọn một sự kiện mẫu, để xem hệ thống cứu như thế nào.</p>`; return; }
     const g = G(), nd = nodeOf(ev.n), bm = D.geometry.beams[ev.b];
     const row = (a, b) => `<div class="rs-kv"><span>${a}</span><b>${b}</b></div>`;
-    const beamTxt = `${beamName(ev.n, ev.b)} (${bm.angle_deg > 0 ? "+" : ""}${f1(bm.angle_deg)}°)`;
+    const beamTxt = `${beamName(ev.n, ev.b)} (${bm.hpbw_deg ? "HPBW " + f1(bm.hpbw_deg) + "°" : ""})`;
     if (ev.sample != null) {
       const a = [], b = []; for (let t = ev.t3; t <= ev.t5; t += 0.5) { a.push(ev.sin(t)); b.push(ev.sinNo(t)); }
       const mc = med(a), mn = med(b), ok = mc != null && mc >= okDb();

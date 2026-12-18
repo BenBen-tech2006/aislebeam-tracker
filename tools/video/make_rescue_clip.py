@@ -117,8 +117,9 @@ def clip_seg(x0, y0, x1, y1, r):
 
 # ================= clip cứu sóng: cảnh mới =================
 BETA8_ = [-157.5, -112.5, -67.5, -22.5, 22.5, 67.5, 112.5, 157.5]
-BEAMS8 = [-67.1, -41.1, -23.2, -7.6, 7.6, 23.2, 41.1, 67.1]
-PAT8 = [pattern(b) for b in BETA8_]
+BEAMS8 = [-47.5, -30.0, -14.6, 0.0, 14.6, 30.0, 47.5]   # 7 beam phương án B (đỉnh thực trên pattern, mô phỏng cứu sóng)
+NOMLAB = [-49, -30, -15, 0, 15, 30, 49]                # nhãn danh định Ben chốt
+PAT8 = [pattern(b) for b in BETA7]
 NUMS = json.load(open('numbers.json', encoding='utf-8')) if os.path.exists('numbers.json') else {}
 def NV(k, d='[chờ số]'): return NUMS.get(k, d)
 EX = NUMS.get('ex', {'x': 20.35, 'y': 24.0, 'node': 1, 'port': 'B5', 'angle': 15, 'before': None, 'after': None})
@@ -180,7 +181,7 @@ def sinr_bar(d, x, y, w, h, frac, k, col):
     d.rounded_rectangle([x, y, x + w, y + h], 8, fill=fade(LGREY, k))
     d.rounded_rectangle([x, y, x + max(8, w * frac), y + h], 8, fill=fade(col, k))
 ROBOT_Y0, ROBOT_Y1 = 8.0, 34.0
-if 'angle' not in EX:
+if 'angle' not in EX and False:
     _g = math.degrees(math.atan2(EX['x'] - NODES[EX['node']], max(1.0, EX['y'] - 0.3)))
     EX['angle'] = min(BEAMS8, key=lambda a: abs(a - _g)) 
 
@@ -264,23 +265,23 @@ def s_lookup(d, t):
     xs, ys = f"{EX['x']:.1f}".replace('.', ','), f"{EX['y']:.1f}".replace('.', ',')
     text(d, (810, 205), f'(x, y) = ({xs}; {ys})', fS, INK, 'lm', kc)
     nodeS = EX['node'] + 1
-    text(d, (810, 240), f"→ Nút {nodeS}, beam {EX['port']}", fB, GREEN, 'lm', ramp(t, t1, 0.5))
+    text(d, (810, 240), f"→ Nút {nodeS}, beam {sgn(NOMLAB[EX['idx']])}°", fB, GREEN, 'lm', ramp(t, t1, 0.5))
     # SP8T: 8 cổng
     ks = ramp(t, t2 - 0.3, 0.6)
-    text(d, (790, 300), 'SP8T chuyển sang cổng của beam:', fS, GREEN, 'lm', ks)
+    text(d, (790, 300), 'SP8T chuyển sang cổng của beam (góc, độ):', fS, GREEN, 'lm', ks)
     for p in range(8):
-        xx = 796 + p * 54; on = (p + 1 == EX['port'])
-        d.rounded_rectangle([xx, 322, xx + 46, 372], 8, fill=fade(OK if on else WHITE, ks), outline=fade(GREY if on else LGREY, ks), width=2)
-        text(d, (xx + 23, 347), f'{p+1}', fX, WHITE if on else GREY, k=ks)
+        xx = 796 + p * 54; on = (p == EX['idx']); load = (p == 7)
+        d.rounded_rectangle([xx, 322, xx + 46, 372], 8, fill=fade(OK if on else (240, 240, 240) if load else WHITE, ks), outline=fade(GREY if on else LGREY, ks), width=2)
+        text(d, (xx + 23, 347), 'tải' if load else f'{NOMLAB[p]}', fX, WHITE if on else GREY, k=ks)
     # giản đồ beam được chọn
     kb = ramp(t, t2 + 0.5, 0.8)
     if kb > 0.02:
         cx, cy, R = 1010, 540, 110
         polar_grid(d, cx, cy, R, kb * 0.6, ticks=False)
-        j = min(range(8), key=lambda m: abs(BEAMS8[m] - EX['angle']))
+        j = EX['idx']
         pts = polar_pts(PAT8[j], cx, cy, R)
         d.polygon(pts + [(cx, cy)], fill=mix(BG, OK, 0.3 * kb)); d.line(pts, fill=fade(OK, kb), width=4)
-        text(d, (1010, 410), f"beam {sgn(EX['angle'])}° so với trục nút", fS, INK, k=kb)
+        text(d, (1010, 410), f"beam {sgn(NOMLAB[EX['idx']])}° so với trục nút", fS, INK, k=kb)
 
 def s_beam(d, t):
     t0, t1, t2 = K(4, 0), K(4, 1), K(4, 2)
@@ -404,10 +405,10 @@ SCENES = [
                       'Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. Còn lúc chưa ai mất sóng, mô phỏng cho thấy tốt nhất là không bật búp sóng mặc định.')]),
     (16, s_multi, [(0.3, 'Nếu nhiều robot mất sóng cùng lúc, mỗi phân cực chỉ chiếu một beam, nên phải xếp hàng. Với ba mươi robot, trung bình khoảng bốn robot mất sóng cùng lúc.',
                     'Nếu nhiều robot mất sóng cùng lúc, mỗi phân cực chỉ chiếu một búp sóng, nên phải xếp hàng. Với ba mươi robot, trung bình khoảng bốn robot mất sóng cùng lúc.'),
-                   (8, 'Ba cách giảm hạn chế: hai beam mỗi nút, gộp tới bốn robot một beam, và dự phòng sang nút khác. Chờ gần bằng không tới bốn robot, năm giây ở mười robot.',
-                    'Ba cách giảm hạn chế: hai búp sóng mỗi nút, gộp tới bốn robot một búp sóng, và dự phòng sang nút khác. Chờ gần bằng không tới bốn robot, năm giây ở mười robot.')]),
-    (14, s_result, [(0.3, 'Kết quả mô phỏng: một beam đưa tám mươi hai phần trăm vị trí mất sóng lên trên ba đê-xi-ben, bốn mươi hai phần trăm lên trên sáu đê-xi-ben. Hiệu quả vừa phải.',
-                     'Kết quả mô phỏng: một búp sóng đưa tám mươi hai phần trăm vị trí mất sóng lên trên ba đê-xi-ben, bốn mươi hai phần trăm lên trên sáu đê-xi-ben. Hiệu quả vừa phải.'),
+                   (8, 'Ba cách giảm hạn chế: hai beam mỗi nút, gộp tới bốn robot một beam, và dự phòng sang nút khác. Chờ gần bằng không tới ba robot, khoảng sáu giây ở mười robot.',
+                    'Ba cách giảm hạn chế: hai búp sóng mỗi nút, gộp tới bốn robot một búp sóng, và dự phòng sang nút khác. Chờ gần bằng không tới ba robot, khoảng sáu giây ở mười robot.')]),
+    (14, s_result, [(0.3, 'Kết quả mô phỏng: một beam đưa chín mươi hai phần trăm vị trí mất sóng lên trên ba đê-xi-ben, năm mươi tám phần trăm lên trên sáu đê-xi-ben. Hiệu quả vừa phải.',
+                     'Kết quả mô phỏng: một búp sóng đưa chín mươi hai phần trăm vị trí mất sóng lên trên ba đê-xi-ben, năm mươi tám phần trăm lên trên sáu đê-xi-ben. Hiệu quả vừa phải.'),
                     (7, 'Vì nhiễu từ cell kề vẫn còn. Giảm nhiễu giữa các cell mười đê-xi-ben, hoặc tăng công suất nút sáu đê-xi-ben, sẽ cứu được nhiều hơn.',
                      'Vì nhiễu từ cell kề vẫn còn. Giảm nhiễu giữa các cell mười đê-xi-ben, hoặc tăng công suất nút sáu đê-xi-ben, sẽ cứu được nhiều hơn.'),
                     (7, 'Lưu ý: đây là mô phỏng với mạng nền giả định, chưa đo trên hệ thống thật.',

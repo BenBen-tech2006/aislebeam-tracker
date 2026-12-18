@@ -1,4 +1,1 @@
-{"thr":3,"ex":{"x":20.0,"y":11.0,"node":1,"port":2,"angle":-41.1,"before":0.1,"after":11.7},
-"recover_txt":"≈ 1,0 s","timeout_txt":"60 s","dwell_txt":"33 s","policy_txt":"không bật",
-"queue_points":["2 beam mỗi nút (hai phân cực)","Gộp tới 4 robot cùng một beam","Dự phòng sang nút hoặc beam khác"],
-"rescued_txt":"82% | 42%","sinr_txt":"96% → 54%"}
+{"thr": 3, "ex": {"x": 20.0, "y": 14.0, "node": 1, "idx": 1, "angle": -30.0, "before": 0.1, "after": 12.9}, "recover_txt": "≈ 1,0 s", "timeout_txt": "60 s", "dwell_txt": "33 s", "policy_txt": "không bật", "queue_points": ["2 beam mỗi nút (hai phân cực)", "Gộp tới 4 robot cùng một beam", "Dự phòng sang nút hoặc beam khác"], "rescued_txt": "92% | 58%", "sinr_txt": "96% → 49%"}

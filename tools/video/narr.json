@@ -13,8 +13,8 @@
  "5_0": "Khi robot ra khỏi vùng mất sóng, vi điều khiển nhả búp sóng, để không giữ búp sóng mãi.",
  "5_1": "Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. Còn lúc chưa ai mất sóng, mô phỏng cho thấy tốt nhất là không bật búp sóng mặc định.",
  "6_0": "Nếu nhiều robot mất sóng cùng lúc, mỗi phân cực chỉ chiếu một búp sóng, nên phải xếp hàng. Với ba mươi robot, trung bình khoảng bốn robot mất sóng cùng lúc.",
- "6_1": "Ba cách giảm hạn chế: hai búp sóng mỗi nút, gộp tới bốn robot một búp sóng, và dự phòng sang nút khác. Chờ gần bằng không tới bốn robot, năm giây ở mười robot.",
- "7_0": "Kết quả mô phỏng: một búp sóng đưa tám mươi hai phần trăm vị trí mất sóng lên trên ba đê-xi-ben, bốn mươi hai phần trăm lên trên sáu đê-xi-ben. Hiệu quả vừa phải.",
+ "6_1": "Ba cách giảm hạn chế: hai búp sóng mỗi nút, gộp tới bốn robot một búp sóng, và dự phòng sang nút khác. Chờ gần bằng không tới ba robot, khoảng sáu giây ở mười robot.",
+ "7_0": "Kết quả mô phỏng: một búp sóng đưa chín mươi hai phần trăm vị trí mất sóng lên trên ba đê-xi-ben, năm mươi tám phần trăm lên trên sáu đê-xi-ben. Hiệu quả vừa phải.",
  "7_1": "Vì nhiễu từ cell kề vẫn còn. Giảm nhiễu giữa các cell mười đê-xi-ben, hoặc tăng công suất nút sáu đê-xi-ben, sẽ cứu được nhiều hơn.",
  "7_2": "Lưu ý: đây là mô phỏng với mạng nền giả định, chưa đo trên hệ thống thật."
 }

@@ -5,8 +5,8 @@ Không tự bịa số: thứ gì không có trong file nguồn thì bỏ trốn
 import argparse, json, math
 from pathlib import Path
 
-# HPBW theo beam: bảng pattern taper B của T-014 (rev-wic/sim/T-014-ket-qua-raw.txt), 2×8 cột, cắt ngang
-HPBW_BY_ABS = {7.6: 13.9, 23.2: 14.8, 41.1: 17.1, 67.1: 22.1}
+# Nhãn góc danh định của 7 beam phương án B (Ben chốt 17/12): 0, ±15, ±30, ±49° tại 3,8 GHz; góc vẽ dùng đỉnh thực trên pattern
+NOMINAL = [-49, -30, -15, 0, 15, 30, 49]
 
 def flat(rows, nd=1):
     out = []
@@ -74,7 +74,8 @@ def main():
     before = flat(g["sinr_truoc"]); after = flat(g["sinr_sau"])
     node = [(-1 if b is None else n) for row_b, row_n in zip(g["sinr_truoc"], g["best_node"]) for b, n in zip(row_b, row_n)]
     beam = [(-1 if b is None else n) for row_b, row_n in zip(g["sinr_truoc"], g["best_beam"]) for b, n in zip(row_b, row_n)]
-    beams = [{"idx": i, "angle_deg": ang, "hpbw_deg": HPBW_BY_ABS.get(round(abs(ang), 1)), "port": i + 1} for i, ang in enumerate(g["beam_deg"])]
+    beams = [{"idx": b["beam_idx"], "angle_deg": b["dinh_thuc_deg"], "geom_deg": b["huong_hinh_hoc_deg"], "hpbw_deg": b["hpbw_deg"], "gain_dbi": b.get("gain_ngang_dbi_xap_xi"),
+              "label_deg": NOMINAL[b["beam_idx"]]} for b in g["beams"]]
     out = {
         "status": g.get("status", ""), "source": "rev-wic/sim/rescue (" + Path(a.grid).name + ")",
         "note": g.get("note", ""), "threshold_db": th["mat_song_db"], "thresholds": th,
