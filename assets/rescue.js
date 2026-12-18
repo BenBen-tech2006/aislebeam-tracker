@@ -7,7 +7,7 @@
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const f1 = (x, n = 1) => (x == null || Number.isNaN(x) ? "—" : Number(x).toFixed(n).replace(".", ",").replace("-", "−"));
-  const VER = "20261218c";
+  const VER = "20261218d";
 
   let D = null, loading = null;
   const load = () => (loading ||= fetch("data/rescue/rescue.json?v=" + VER).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (D = j)));
@@ -26,7 +26,7 @@
   const sb = (k, n, b) => (G().sb && G().sb[k] ? G().sb[k][n * D.geometry.beams.length + b] : null);
   const nodeOf = (n) => D.geometry.nodes[n];
   const sgn0 = (x) => (x > 0 ? "+" : x < 0 ? "−" : "");
-  const beamName = (n, b) => `N${n + 1} · beam ${sgn0(D.geometry.beams[b].label_deg)}${Math.abs(D.geometry.beams[b].label_deg)}°`;
+  const beamName = (n, b) => `N${n + 1} · beam ${sgn0(D.geometry.beams[b].label_deg)}${Math.abs(D.geometry.beams[b].label_deg)}°${D.geometry.beams[b].butler ? " (cổng Butler " + D.geometry.beams[b].butler + ")" : ""}`;
 
   /* ---- dựng sự kiện cho một vị trí mất sóng ---- */
   function buildEvent(k) {

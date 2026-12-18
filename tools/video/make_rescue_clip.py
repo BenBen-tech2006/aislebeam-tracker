@@ -118,7 +118,8 @@ def clip_seg(x0, y0, x1, y1, r):
 # ================= clip cứu sóng: cảnh mới =================
 BETA8_ = [-157.5, -112.5, -67.5, -22.5, 22.5, 67.5, 112.5, 157.5]
 BEAMS8 = [-47.5, -30.0, -14.6, 0.0, 14.6, 30.0, 47.5]   # 7 beam phương án B (đỉnh thực trên pattern, mô phỏng cứu sóng)
-NOMLAB = [-49, -30, -15, 0, 15, 30, 49]                # nhãn danh định Ben chốt
+NOMLAB = [-49, -30, -15, 0, 15, 30, 49]
+BPORT = ['B6', 'B2', 'B4', 'B8', 'B1', 'B5', 'B3']      # cổng Butler v4e, B7 nối tải                # nhãn danh định Ben chốt
 PAT8 = [pattern(b) for b in BETA7]
 NUMS = json.load(open('numbers.json', encoding='utf-8')) if os.path.exists('numbers.json') else {}
 def NV(k, d='[chờ số]'): return NUMS.get(k, d)
@@ -265,7 +266,7 @@ def s_lookup(d, t):
     xs, ys = f"{EX['x']:.1f}".replace('.', ','), f"{EX['y']:.1f}".replace('.', ',')
     text(d, (810, 205), f'(x, y) = ({xs}; {ys})', fS, INK, 'lm', kc)
     nodeS = EX['node'] + 1
-    text(d, (810, 240), f"→ Nút {nodeS}, beam {sgn(NOMLAB[EX['idx']])}°", fB, GREEN, 'lm', ramp(t, t1, 0.5))
+    text(d, (810, 240), f"→ Nút {nodeS}, beam {sgn(NOMLAB[EX['idx']])}° (Butler {BPORT[EX['idx']]})", fB, GREEN, 'lm', ramp(t, t1, 0.5))
     # SP8T: 8 cổng
     ks = ramp(t, t2 - 0.3, 0.6)
     text(d, (790, 300), 'SP8T chuyển sang cổng của beam (góc, độ):', fS, GREEN, 'lm', ks)
