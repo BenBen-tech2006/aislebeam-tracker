@@ -21,10 +21,11 @@
   const cellAt = (x, y) => { const g = G(), i = Math.floor((x - g.x0) / g.step), j = Math.floor((y - g.y0) / g.step); return i < 0 || j < 0 || i >= g.nx || j >= g.ny ? -1 : idx(i, j); };
   const cxy = (k) => { const g = G(), i = k % g.nx, j = (k / g.nx) | 0; return [g.x0 + (i + 0.5) * g.step, g.y0 + (j + 0.5) * g.step]; };
   const thr = () => D.threshold_db;
+  const okDb = () => (D.thresholds && D.thresholds.cuu_duoc_db) ?? D.threshold_db; // ngưỡng "cứu được"
   const isLost = (k) => k >= 0 && G().before[k] != null && G().before[k] < thr();
   const sb = (k, n, b) => (G().sb && G().sb[k] ? G().sb[k][n * D.geometry.beams.length + b] : null);
   const nodeOf = (n) => D.geometry.nodes[n];
-  const beamName = (n, b) => `N${n + 1}·B${D.geometry.beams[b].port ?? b + 1}`;
+  const beamName = (n, b) => `N${n + 1} · beam ${b + 1}`;
 
   /* ---- dựng sự kiện cho một vị trí mất sóng ---- */
   function buildEvent(k) {
@@ -53,7 +54,9 @@
     const base = G().before[kk];
     if (t < ev.t3 || t > ev.t5) return base;
     const a = sb(kk, ev.n, ev.b);
-    return a != null ? a : kk === ev.k ? G().after[ev.k] : base;
+    if (a != null) return a;
+    const same = G().node[kk] === ev.n && G().beam[kk] === ev.b; // không có SINR theo từng beam: chỉ tính ô mà beam đã chọn cũng là beam tốt nhất
+    return same && G().after[kk] != null ? G().after[kk] : base;
   };
 
   /* ---- vẽ bản đồ ---- */
@@ -78,7 +81,7 @@
       const lost = g.before[k] < thr();
       let col = null;
       if (st.layer === "loss") { if (lost) col = alpha(tok("viz-status-critical"), 0.32); }
-      else { if (lost) col = alpha(g.after[k] != null && g.after[k] >= thr() ? tok("scene-beam-active") : tok("viz-status-critical"), 0.38); }
+      else { if (lost) col = alpha(g.after[k] != null && g.after[k] >= okDb() ? tok("scene-beam-active") : tok("viz-status-critical"), 0.38); }
       if (!col) continue;
       const [x, y] = cxy(k); c.fillStyle = col; c.fillRect(X(x - g.step / 2), Y(y + g.step / 2), g.step * s + 0.6, g.step * s + 0.6);
     }
@@ -173,12 +176,13 @@
     const g = G(), k = ev.k, after = sb(k, ev.n, ev.b) ?? g.after[k], T = D.timing || {};
     const nd = nodeOf(ev.n), bm = D.geometry.beams[ev.b];
     const row = (a, b) => `<div class="rs-kv"><span>${a}</span><b>${b}</b></div>`;
-    const ok = after != null && after >= thr();
+    const ok = after != null && after >= okDb();
     el.innerHTML = `
       ${row("Vị trí cuối", `x ${f1(ev.x)} m, y ${f1(ev.y)} m`)}
       ${row("SINR trước khi beam", `${f1(g.before[k])} dB`)}
       ${row("MCU chọn", `${beamName(ev.n, ev.b)} (${bm.angle_deg > 0 ? "+" : ""}${f1(bm.angle_deg, 0)}° từ nút ${nd.name || "N" + (ev.n + 1)})`)}
       ${row("SINR sau khi beam", `<span class="${ok ? "rs-ok" : "rs-bad"}">${f1(after)} dB ${ok ? "✓ cứu được" : "✗ chưa đủ"}</span>`)}
+      ${row("Ngưỡng mất sóng / cứu được", `${f1(thr(), 0)} dB / ${f1(okDb(), 0)} dB`)}
       ${row("Thời gian phục hồi", T.detect_s != null ? `≈ ${f1(ev.t4 - ev.t1)} s` : "chờ số liệu")}`;
   }
 
