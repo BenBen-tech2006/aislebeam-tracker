@@ -81,6 +81,15 @@ Mảng thì đổi thành: `design Array_2x8, mảng 2×8, tên "Mảng 2×8 tap
 Pull bản mới nhất rồi tóm tắt: hôm nay ai đang làm gì, task nào trễ hạn hoặc bị chặn, còn bao nhiêu ngày tới hạn nộp vòng 1. Không sửa file nào.
 ```
 
+**8. Bắt đầu task T-016 (MCU + SP8T cứu sóng, lưu đồ)** (đọc `data/rescue/rescue.json` và `rev-wic/sim/rescue/README.md` trong project nhóm nếu chưa có trong repo)
+```
+Tôi là Phúc Khang (tv3). Pull bản mới rồi đọc T-016 trong data/tasks.json, data/rescue/rescue.json (grid.node, grid.beam, geometry.beams) và system/contracts/README.md. Việc 1: vẽ lưu đồ giải thuật cho MCU cứu sóng bằng Mermaid, xuất PNG + SVG vào system/rf/mcu-rescue/, gồm đủ các nhánh ghi trong mô tả T-016 (nhận cảnh báo, tra bảng, hàng đợi, bật SP8T, kiểm tra SINR sau beam, nhả beam, mất tracker). Chưa viết code. Cho tôi xem lưu đồ, rồi tick bước 1, ghi log, commit và push.
+```
+Sau khi Ben nhận lưu đồ, dán tiếp:
+```
+Tôi là tv3, tiếp T-016 bước 3–6. Sinh rescue_table.h từ data/rescue/rescue.json bằng script Python, viết lõi C/C++ không phụ thuộc phần cứng theo lưu đồ đã chốt (máy trạng thái, hàng đợi, HAL sp8t_set), thêm test chạy trên máy tính. Không tự đặt ngưỡng khác với T-016. Mã 3 bit SP8T để hằng có chú thích "chờ Ben chốt". Tick bước đã xong, ghi log, commit và push.
+```
+
 ## D. Lỗi thường gặp
 
 | Lỗi | Cách xử lý |
