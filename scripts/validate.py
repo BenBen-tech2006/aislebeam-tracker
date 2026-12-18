@@ -105,6 +105,7 @@ if (real / "spec.json").exists():
             if not rp.exists(): errs.append(f"{w}: không thấy {e.get('path')}"); continue
             r = json.loads(rp.read_text(encoding="utf-8"))
             if r.get("schema") != "aislebeam-antenna-result/1": errs.append(f"{w}: schema sai")
+            if r.get("spec") and not (real / str(r["spec"])).exists(): errs.append(f"{w}: không thấy spec {r['spec']}")
             if r.get("kind") != e.get("kind") or r.get("id") != e.get("id"): errs.append(f"{w}: id/kind lệch với result.json")
             if r.get("member") not in members: errs.append(f"{w}: member '{r.get('member')}' không có trong team.json")
             if not DATE.match(str(r.get("date", ""))): errs.append(f"{w}: date phải YYYY-MM-DD")
