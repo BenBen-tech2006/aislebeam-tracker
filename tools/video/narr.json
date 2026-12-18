@@ -1,0 +1,20 @@
+{
+ "0_0": "AisleBeam là lớp cứu sóng: chỉ bật búp sóng khi một robot trong kho mất tín hiệu.",
+ "1_0": "Mạng năm-gờ có sẵn phủ phần lớn kho. Nhưng giữa hai cell kề nhau có những dải hẹp, nơi hai tín hiệu lẫn vào nhau.",
+ "1_1": "Robot đi vào dải đó thì tỉ số tín hiệu trên nhiễu rơi dưới ngưỡng, robot mất kết nối và dừng lại.",
+ "2_0": "Hệ thống theo dõi robot có sẵn của kho, nhóm không làm, biết vị trí cuối cùng robot báo trước khi mất sóng.",
+ "2_1": "Nó gửi tọa độ ích, ngờ cho vi điều khiển của AisleBeam.",
+ "3_0": "Vi điều khiển nhận vị trí rồi tra một bảng đã tính sẵn từ mô phỏng kênh truyền.",
+ "3_1": "Ô này ứng với một nút và một cổng búp sóng cụ thể.",
+ "3_2": "Vi điều khiển đổi công tắc ét-pê-tám-tê sang cổng đó, và búp sóng chĩa vào đúng chỗ robot.",
+ "4_0": "Búp sóng sáng lên đúng vị trí cuối của robot.",
+ "4_1": "Tỉ số tín hiệu trên nhiễu hồi phục từ dưới ngưỡng lên mức dùng được.",
+ "4_2": "Từ lúc mất sóng đến lúc bật búp sóng mất khoảng một giây. Robot vẫn di chuyển, nên búp sóng phải đủ rộng để bao được phần lệch vị trí.",
+ "5_0": "Khi robot ra khỏi vùng mất sóng, vi điều khiển nhả búp sóng, để không giữ búp sóng mãi.",
+ "5_1": "Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. Còn lúc chưa ai mất sóng, mô phỏng cho thấy tốt nhất là không bật búp sóng mặc định.",
+ "6_0": "Nếu nhiều robot mất sóng cùng lúc, mỗi phân cực chỉ chiếu một búp sóng, nên phải xếp hàng. Với ba mươi robot, trung bình khoảng bốn robot mất sóng cùng lúc.",
+ "6_1": "Ba cách giảm hạn chế: hai búp sóng mỗi nút, gộp tới bốn robot một búp sóng, và dự phòng sang nút khác. Chờ gần bằng không tới bốn robot, năm giây ở mười robot.",
+ "7_0": "Kết quả mô phỏng: một búp sóng đưa tám mươi hai phần trăm vị trí mất sóng lên trên ba đê-xi-ben, bốn mươi hai phần trăm lên trên sáu đê-xi-ben. Hiệu quả vừa phải.",
+ "7_1": "Vì nhiễu từ cell kề vẫn còn. Giảm nhiễu giữa các cell mười đê-xi-ben, hoặc tăng công suất nút sáu đê-xi-ben, sẽ cứu được nhiều hơn.",
+ "7_2": "Lưu ý: đây là mô phỏng với mạng nền giả định, chưa đo trên hệ thống thật."
+}

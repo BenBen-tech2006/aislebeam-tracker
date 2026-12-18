@@ -32,7 +32,7 @@ def from_summary(s, events_path):
     out["kpis"] = [
         {"v": pct(r12["o_mat_song_pct"]), "l": "ô trong dãy kệ mất sóng (SINR < 3 dB), gom thành 2 dải giữa các cell"},
         {"v": pct(r12["cuu_duoc_3dB_pct_cua_o_mat_song"]), "l": f"ô mất sóng lên ≥ 3 dB sau khi beam (≥ 6 dB: {pct(r12['cuu_duoc_6dB_pct_cua_o_mat_song'])})"},
-        {"v": f"{pct(s['do_nhay_so_robot']['30_AGV | khong_cuu']['trong_day_mat_song_pct'])} → {pct(s['do_nhay_so_robot']['30_AGV | co_cuu']['trong_day_mat_song_pct'])}", "l": "thời gian robot trong dãy ở trạng thái mất sóng, 30 AGV, không cứu → có cứu"},
+        {"v": f"{pct(s['do_nhay_so_robot']['30_AGV | khong_cuu']['trong_day_mat_song_pct'])} → {pct(s['do_nhay_so_robot']['30_AGV | co_cuu']['trong_day_mat_song_pct'])}", "l": "thời gian SINR < 3 dB trong dãy kệ (30 AGV), không cứu → có cứu"},
         {"v": f"{num(z1['thoi_gian_roi_vung_s']['p50'], 0)} s", "l": f"robot ở lại vùng mất sóng trong dãy (trung vị; p95 {num(z1['thoi_gian_roi_vung_s']['p95'], 0)} s)"},
     ]
     t = []

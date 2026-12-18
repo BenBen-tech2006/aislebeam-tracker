@@ -1,0 +1,4 @@
+{"thr":3,"ex":{"x":20.0,"y":11.0,"node":1,"port":2,"angle":-41.1,"before":0.1,"after":11.7},
+"recover_txt":"≈ 1,0 s","timeout_txt":"60 s","dwell_txt":"33 s","policy_txt":"không bật",
+"queue_points":["2 beam mỗi nút (hai phân cực)","Gộp tới 4 robot cùng một beam","Dự phòng sang nút hoặc beam khác"],
+"rescued_txt":"82% | 42%","sinr_txt":"96% → 54%"}
