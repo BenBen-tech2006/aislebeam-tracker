@@ -268,7 +268,7 @@ async function setSub(v) {
   }
   if (v === "real" && !realLoaded) {
     realLoaded = true;
-    const m = await import("./antenna-real.js?v=20261213real");
+    const m = await import("./antenna-real.js?v=20261218a9");
     await m.renderReal(document.getElementById("antReal"));
   }
   if (v === "butler" && !butlerLoaded) {

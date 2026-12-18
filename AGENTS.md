@@ -114,6 +114,7 @@ Mục con thứ hai trong tab Anten (`#antenna?real`): kết quả HFSS thật c
 - Mỗi kết quả là `data/antenna/real/<id>/result.json` (schema `aislebeam-antenna-result/1`) + ảnh, liệt kê ở `data/antenna/real/index.json` (mới nhất ở đầu). Không sửa tay số trong `metrics`; chỉ lấy từ HFSS qua script.
 - `spec.json` là spec chấm điểm (mục tiêu, `tol`, trọng số, `hard`, ngưỡng kết luận). Chỉ sửa khi người dùng yêu cầu rõ. Tiêu chí `"assumed": true` là giả định chưa chốt.
 - Mô hình 3D của mục này dựng từ `geometry` trong `result.json`: đường dẫn tới `geometry.json` xuất bằng `tools/hfss/aedt_geometry.py` từ file `.aedt`, hoặc đối tượng kích thước đủ mọi trường (schema ở `tools/hfss/README.md`). Không có hoặc thiếu trường thì web chỉ hiện "Chờ dữ liệu từ HFSS", không dựng mô hình giả. Chỉ ghi kích thước lấy từ HFSS (Côsin cung cấp).
+- Mảng 7 beam B (bộ A9 trở đi, 32 cổng) đưa lên bằng `tools/hfss/import_dualpol_array.py` (xem `tools/hfss/README.md`); kết quả đó dùng `data/antenna/real/spec-b7.json` qua trường `"spec"` trong `result.json`, `spec.json` (8 beam Butler cũ) giữ nguyên.
 - Không đưa dữ liệu mẫu giả lên repo. `"sample": true` (sinh bằng `tools/hfss/make_sample.py`) chỉ dùng để thử đường ống ở máy (`--upload none`), không commit vào `data/antenna/real/`.
 
 ## Butler 8×8 (`data/butler/`, mục "Butler 8×8" trong tab Anten, `#antenna?butler`)

@@ -124,3 +124,20 @@ Không có `geometry` hoặc thiếu trường thì web **không dựng mô hìn
 Mỗi tiêu chí trong `spec.json`: đạt → 100%; chưa đạt → `100·(1 − lệch/tol)`, tối thiểu 0. Tổng = trung bình có trọng số các tiêu chí
 có dữ liệu. Khả thi: tổng ≥ 85%, mọi tiêu chí `hard` đạt, độ phủ trọng số ≥ 80%. Cần chỉnh: tổng ≥ 60% và mọi `hard` ≥ 50%.
 Thiếu tiêu chí `hard` thì không kết luận Khả thi. Tiêu chí `"assumed": true` là số Claude suy ra/đề xuất, chưa có trong spec nhóm chốt.
+
+## Mảng 2×8 dual-pol giải thẳng 32 cổng (bộ A9 trở đi): `import_dualpol_array.py`
+
+`upload_aedt.py` giả định Butler 8 beam và 16 cổng. Thread tối ưu mảng giải thẳng 2×8 dual-pol (32 cổng) ở 5 tần số
+và để sẵn `S_3p6.s32p … S_4p0.s32p` + `ff_<f>_Port1…32_1.csv` (far field cắt φ = 0° khi kích từng cổng) trong
+`E:\Antenna Papers\_array_opt\results\array\test_<bộ>_2x8`. Script này tổ hợp far field theo dốc pha β (biên độ đều),
+tính metric cho bộ 7 beam B (β = 0, ±45°, ±90°, ±135°), chấm theo `data/antenna/real/spec-b7.json`, ghi `result.json`, ảnh
+và dòng `index.json` (cần numpy; `--figure` cần thêm matplotlib):
+
+```bat
+py tools\hfss\import_dualpol_array.py --dir "E:/Antenna Papers/_array_opt/results/array/test_a9_2x8" --id mang-20261218-a9-2x8-7beam ^
+   --title "Mảng 2×8 A9, 7 beam B" --figure 01-pattern-7beam.png --caveat "..." --notes "..."
+```
+
+`result.json` của bộ này có `"spec": "spec-b7.json"` (spec riêng, web chấm theo đó; không ghi thì dùng `spec.json`), `"geometry": null`
+(không mượn hình học phần tử cho 3D), `caveats` (lưu ý hiện thành khung vàng ở thẻ kết quả) và `curves.gain_vs_f` (gain đỉnh từng beam và gain nhỏ nhất ±58° theo tần số).
+Tiêu chí mới so với `spec.json`: `gain_min_58_dbi` (M11), `gain_outer_dbi`, `iso_2pol_max_db` (M12), `array_design.gain_scope` (beam nào chấm tiêu chí gain nào).

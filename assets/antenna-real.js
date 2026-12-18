@@ -14,7 +14,7 @@ const SYS = {
   chua_dat: "Chưa đạt, chưa đưa vào hệ thống được",
   thieu: "Chưa đủ dữ liệu để kết luận",
 };
-const R = { spec: null, index: [], cache: {}, drafts: [], kind: "element", sel: {}, host: null };
+const R = { spec: null, specs: {}, index: [], cache: {}, drafts: [], kind: "element", sel: {}, host: null };
 const fmtD = (d) => (d ? d.split("-").reverse().join("/") : "");
 const num = (v) => typeof v === "number" && Number.isFinite(v);
 const f2 = (v) => (Array.isArray(v) ? v.map(f2).join("–") : num(v) ? (+v).toFixed(2) : "—");
@@ -178,6 +178,14 @@ async function getJson(path) {
   const r = await fetch(`${path}?t=${Date.now()}`); if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return (R.cache[path] = await r.json());
 }
+// Kết quả có thể chỉ định spec riêng ("spec": "spec-b7.json" trong result.json), mặc định spec.json.
+async function specOf(res) {
+  const f = res && res.spec;
+  if (!f) return R.spec;
+  if (!R.specs[f]) R.specs[f] = await getJson(`${BASE}/${f}`);
+  return R.specs[f];
+}
+const specNow = (res) => (res && res.spec && R.specs[res.spec]) || R.spec;
 const loadDrafts = () => { try { return JSON.parse(localStorage.getItem(LS_DRAFT) || "[]"); } catch (_) { return []; } };
 const saveDrafts = () => { try { localStorage.setItem(LS_DRAFT, JSON.stringify(R.drafts.map((d) => ({ ...d, _images: undefined, _imageFiles: undefined })))); } catch (_) { /* đầy bộ nhớ: bỏ qua */ } };
 async function entries(kind) {
@@ -209,11 +217,11 @@ async function draw() {
   const host = R.host, spec = R.spec;
   const latest = { element: pickLatest(await entries("element")), array: pickLatest(await entries("array")) };
   const repr = { element: await resultOf(latest.element), array: await resultOf(latest.array) };
-  const sc = { element: repr.element && score(repr.element, spec), array: repr.array && score(repr.array, spec) };
+  const sc = { element: repr.element && score(repr.element, await specOf(repr.element)), array: repr.array && score(repr.array, await specOf(repr.array)) };
   const list = await entries(R.kind);
   if (!R.sel[R.kind] || !list.some((e) => key(e) === R.sel[R.kind])) R.sel[R.kind] = list.length ? key(list[0]) : null;
   const cur = list.find((e) => key(e) === R.sel[R.kind]) || null;
-  const res = await resultOf(cur), s = res && score(res, spec);
+  const res = await resultOf(cur), sp = res ? await specOf(res) : spec, s = res && score(res, sp);
   const sampleOnly = (repr.array && repr.array.sample) || (!repr.array && repr.element && repr.element.sample);
 
   host.innerHTML = `
@@ -226,12 +234,12 @@ async function draw() {
     <div class="seg" role="tablist" aria-label="Loại kết quả">${Object.entries(KIND).map(([k, l]) => `<button role="tab" data-kind="${k}" class="${R.kind === k ? "on" : ""}" aria-selected="${R.kind === k}">${l}</button>`).join("")}</div>
     ${list.length ? `<label class="real-ver">Phiên bản <select id="realSel">${list.map((e) => `<option value="${esc(key(e))}" ${key(e) === R.sel[R.kind] ? "selected" : ""}>${e._draft ? "[Bản nháp, chưa lưu] " : ""}${e.sample ? "[MẪU GIẢ] " : ""}${esc(e.title || e.id)} · ${fmtD(e.date)}${e._draft ? "" : ` · ${num(e.total_pct) ? e.total_pct.toFixed(0) + "%" : "—"}`}</option>`).join("")}</select></label>` : ""}
   </div>
-  ${res ? resultView(res, s, cur) : `<div class="card"><div class="empty">Chưa có kết quả ${KIND[R.kind].toLowerCase()} nào. Thả file vào ô bên trên, hoặc chạy <code>py tools/hfss/upload_aedt.py --aedt … --kind ${R.kind}</code> (xem hướng dẫn bên dưới).</div></div>`}
-  ${specCard()}
+  ${res ? resultView(res, s, cur, sp) : `<div class="card"><div class="empty">Chưa có kết quả ${KIND[R.kind].toLowerCase()} nào. Thả file vào ô bên trên, hoặc chạy <code>py tools/hfss/upload_aedt.py --aedt … --kind ${R.kind}</code> (xem hướng dẫn bên dưới).</div></div>`}
+  ${specCard(sp, res)}
   ${howCard()}`;
   wire(res, s, cur);
   // nạp động: three.js chỉ tải khi mở mục này (và test node import file này không cần three)
-  if (res) import("./antenna-3d.js?v=20261213real").then((m) => m.mountAntenna3D(document.getElementById("real3d"), { kind: R.kind, element: R.kind === "element" ? res : repr.element, array: R.kind === "array" ? res : repr.array }))
+  if (res) import("./antenna-3d.js?v=20261218a9").then((m) => m.mountAntenna3D(document.getElementById("real3d"), { kind: R.kind, element: R.kind === "element" ? res : repr.element, array: R.kind === "array" ? res : repr.array }))
     .catch((e) => { const c = document.getElementById("real3d"); if (c) c.innerHTML = `<h2>Mô hình 3D</h2><div class="empty">Không dựng được 3D: ${esc(e.message)}</div>`; });
 }
 const key = (e) => (e._draft ? "draft:" : "") + e.id;
@@ -244,7 +252,8 @@ function systemCard(repr, sc) {
   let head, body;
   if (a) {
     head = `<div class="real-sys ${VCLS[a.verdict]}"><div class="real-big">${num(a.total_pct) ? a.total_pct.toFixed(0) : "—"}<small>%</small></div><div><div class="real-v">${esc(SYS[a.verdict])}</div><div class="hint">Mảng 2×8 "${esc(repr.array.title)}" (${fmtD(repr.array.date)}) đạt ${num(a.total_pct) ? a.total_pct.toFixed(1) : "—"}% so với spec, độ phủ dữ liệu ${a.coverage_pct.toFixed(0)}%${repr.array.sample ? " · MẪU GIẢ" : ""}</div></div></div>`;
-    body = `<ul class="real-why">${a.reasons.slice(0, 4).map((r) => `<li>${esc(r)}</li>`).join("")}${a.reasons.length > 4 ? `<li class="hint">… và ${a.reasons.length - 4} ý khác ở bảng bên dưới</li>` : ""}</ul>`;
+    body = `<ul class="real-why">${a.reasons.slice(0, 4).map((r) => `<li>${esc(r)}</li>`).join("")}${a.reasons.length > 4 ? `<li class="hint">… và ${a.reasons.length - 4} ý khác ở bảng bên dưới</li>` : ""}</ul>`
+    if (repr.array.caveats && repr.array.caveats.length) body += `<p class="real-caveat">Số liệu mảng là mô phỏng, trước suy hao Butler/SMA, còn ${repr.array.caveats.length} lưu ý (cách ly 2 pol, sát ngưỡng, chưa taper). Xem thẻ kết quả bên dưới.</p>`;
   } else if (e) {
     head = `<div class="real-sys"><div class="real-big">—</div><div><div class="real-v">Chưa kết luận được cho hệ thống</div><div class="hint">Mới có đơn phần tử: ${num(e.total_pct) ? e.total_pct.toFixed(0) : "—"}%, ${esc(e.verdict_label.toLowerCase())}. Cần kết quả mảng 2×8 (active S11, gain 8 beam, SLL) để kết luận.</div></div></div>`;
     body = `<ul class="real-why">${e.reasons.slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
@@ -270,8 +279,8 @@ function uploadCard() {
     <p class="hint">${tokOk ? "Đã kết nối GitHub: bấm <b>Lưu lên web</b> ở bản nháp để mọi người cùng thấy." : "Chưa kết nối GitHub: file thả vào chỉ xem trước trên máy này (bản nháp). Muốn lưu thì kết nối GitHub ở góc dưới thanh bên, hoặc dùng script <code>upload_aedt.py</code> (tự push)."}</p></div>`;
 }
 
-function resultView(res, s, entry) {
-  const spec = R.spec, crit = spec.criteria.filter((c) => c.kind === res.kind);
+function resultView(res, s, entry, spec) {
+  const crit = spec.criteria.filter((c) => c.kind === res.kind);
   const rows = s.rows.map((r) => {
     const c = r.crit;
     const st = r.pass === null ? `<span class="pill">Chưa có dữ liệu</span>` : r.pass ? `<span class="pill ok">✓ Đạt</span>` : `<span class="pill bad">✗ Chưa đạt</span>`;
@@ -293,6 +302,7 @@ function resultView(res, s, entry) {
         ${entry && entry._draft ? draftForm(res) : ""}</div>
     </div>
     <ul class="real-why">${s.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+    ${res.caveats && res.caveats.length ? `<div class="real-caveat"><b>Lưu ý khi đọc kết quả này</b><ul>${res.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
   </div>
   <div class="card a3-card" id="real3d" style="margin-top:16px"><h2>Mô hình 3D</h2><div class="empty">Đang dựng mô hình 3D…</div></div>
   <div class="card" style="margin-top:16px"><h2>So sánh với spec · ${KIND[res.kind]}</h2>
@@ -301,7 +311,7 @@ function resultView(res, s, entry) {
     ${res.notes ? `<p class="hint">${esc(res.notes)}</p>` : ""}
   </div>
   <div class="grid g2" style="margin-top:16px">${res.kind === "element" ? elementCharts(res) : arrayCharts(res)}</div>
-  ${res.kind === "array" && res.beams ? beamTable(res) : ""}
+  ${res.kind === "array" && res.beams ? beamTable(res, spec) : ""}
   ${filesCard(res, entry)}`;
 }
 const memberName = (id) => (ABT().member ? ABT().member(id).name : id) || id;
@@ -320,18 +330,26 @@ function elementCharts(res) {
     <div class="card"><h2>Đồ thị bức xạ tại ${res.band.f0_ghz} GHz</h2><div id="rcP" class="chart">${c.pattern && (c.pattern.scan || c.pattern.elev) ? "" : '<div class="empty">Chưa có dữ liệu far field</div>'}</div></div>`;
 }
 function arrayCharts(res) {
-  const c = res.curves || {};
-  return `<div class="card"><h2>8 beam, mặt cắt ngang (đã trừ taper)</h2><div id="rcB" class="chart">${c.beams_scan && c.beams_scan.length ? "" : '<div class="empty">Chưa có far field của beam nào</div>'}</div></div>
-    <div class="card"><h2>Active S11 xấu nhất từng beam</h2><div id="rcA" class="chart">${c.active_s11 ? "" : '<div class="empty">Chưa có S-parameter của mảng</div>'}</div></div>`;
+  const c = res.curves || {}, nb = c.beams_scan ? c.beams_scan.length : (res.beams || []).length || 8;
+  const taper = res.metrics && res.metrics.taper_loss_db > 0 ? " (đã trừ taper)" : "";
+  return `<div class="card"><h2>${nb} beam, mặt cắt ngang tại ${res.band.f0_ghz} GHz${taper}</h2><div id="rcB" class="chart">${c.beams_scan && c.beams_scan.length ? "" : '<div class="empty">Chưa có far field của beam nào</div>'}</div></div>
+    <div class="card"><h2>Active S11 xấu nhất từng beam</h2><div id="rcA" class="chart">${c.active_s11 ? "" : '<div class="empty">Chưa có S-parameter của mảng</div>'}</div></div>${c.gain_vs_f ? `<div class="card"><h2>Gain đỉnh từng beam theo tần số</h2><div id="rcG" class="chart"></div><p class="hint">Đường nét đứt: gain nhỏ nhất của đường bao các beam trong |θ| ≤ 58°.</p></div>` : ""}`;
 }
-function beamTable(res) {
-  const k = R.spec.array_design.inner_beams, n = res.beams.length, s0 = (n - k) / 2;
-  const lim = Object.fromEntries(R.spec.criteria.filter((c) => c.kind === "array").map((c) => [c.key, c]));
+function beamTable(res, spec) {
+  const ad = spec.array_design, k = ad.inner_beams, n = res.beams.length, s0 = (n - k) / 2;
+  const lim = Object.fromEntries(spec.criteria.filter((c) => c.kind === "array").map((c) => [c.key, c]));
   const bad = (v, c) => num(v) && c && !scoreCriterion(c, c.key === "pointing_err_max_deg" ? Math.abs(v) : v).pass;
   const td = (v, c, unit = "") => `<td class="${bad(v, c) ? "bad" : ""}">${num(v) ? v.toFixed(2) + unit : "—"}</td>`;
-  return `<div class="card" style="margin-top:16px"><h2>Bảng beam</h2><div style="overflow-x:auto"><table class="spec real-beams"><thead><tr><th>Beam</th><th>Hướng thiết kế</th><th>Đỉnh đo</th><th>Lệch</th><th>Gain (dBi)</th><th>HPBW ngang</th><th>SLL (dB)</th><th>Active S11 (dB)</th><th>HPBW đứng</th></tr></thead><tbody>
-    ${res.beams.map((b, i) => { const inner = i >= s0 && i < s0 + k; return `<tr${inner ? "" : ' class="muted"'}><td><i class="bdot" style="background:${tok("viz-beam-" + (b.idx % 8))}"></i>${b.idx + 1}${inner ? "" : " (ngoài)"}</td><td>${num(b.design_deg) ? (b.design_deg > 0 ? "+" : "") + b.design_deg.toFixed(1) + "°" : "—"}</td>${td(b.peak_deg, null, "°")}${td(b.pointing_err_deg, inner ? lim.pointing_err_max_deg : null, "°")}${td(b.gain_dbi, inner && Math.abs(b.design_deg) < 10 ? lim.gain_inner_dbi : inner && Math.abs(Math.abs(b.design_deg) - 41.1) < 3 ? lim.gain_41_dbi : null)}${td(b.hpbw_az_deg, inner ? lim.hpbw_inner_deg : null, "°")}${td(b.sll_db, inner ? lim.sll_inner_max_db : null)}${td(b.active_s11_max_db, lim.active_s11_max_db)}${td(b.hpbw_el_deg, null, "°")}</tr>`; }).join("")}
-  </tbody></table></div><p class="hint">Ô tô đỏ là chưa đạt spec. Beam ngoài (±67°) chỉ để xem, không chấm HPBW/SLL/lệch hướng. Gain = realized gain HFSS − tổn hao taper.</p></div>`;
+  // gain của beam nào chấm theo tiêu chí nào: spec nêu gain_scope theo |β| (bộ 7 beam), không nêu thì theo góc thiết kế (bộ 8 beam Butler cũ)
+  const gainLim = (b, inner) => {
+    const gs = ad.gain_scope;
+    if (gs && num(b.beta_deg)) { const a = Math.abs(b.beta_deg); for (const [key, r] of Object.entries(gs)) if ((r.max_abs_beta === undefined || a <= r.max_abs_beta) && (r.min_abs_beta === undefined || a >= r.min_abs_beta)) return lim[key]; return null; }
+    return inner && Math.abs(b.design_deg) < 10 ? lim.gain_inner_dbi : inner && Math.abs(Math.abs(b.design_deg) - 41.1) < 3 ? lim.gain_41_dbi : null;
+  };
+  const hasIso = res.beams.some((b) => num(b.iso_2pol_db));
+  return `<div class="card" style="margin-top:16px"><h2>Bảng beam tại ${res.band.f0_ghz} GHz</h2><div style="overflow-x:auto"><table class="spec real-beams"><thead><tr><th>Beam</th><th>Hướng thiết kế</th><th>Đỉnh đo</th><th>Lệch</th><th>Gain (dBi)</th><th>HPBW ngang</th><th>SLL (dB)</th><th>Active S11 (dB)</th>${hasIso ? "<th>Cách ly 2 pol (dB)</th>" : ""}<th>HPBW đứng</th></tr></thead><tbody>
+    ${res.beams.map((b, i) => { const inner = i >= s0 && i < s0 + k; return `<tr${inner ? "" : ' class="muted"'}><td><i class="bdot" style="background:${tok("viz-beam-" + (b.idx % 8))}"></i>${b.idx + 1}${inner ? "" : " (ngoài)"}</td><td>${num(b.design_deg) ? (b.design_deg > 0 ? "+" : "") + b.design_deg.toFixed(1) + "°" : "—"}</td>${td(b.peak_deg, null, "°")}${td(b.pointing_err_deg, inner ? lim.pointing_err_max_deg : null, "°")}${td(b.gain_dbi, gainLim(b, inner))}${td(b.hpbw_az_deg, inner ? lim.hpbw_inner_deg : null, "°")}${td(b.sll_db, inner ? lim.sll_inner_max_db : null)}${td(b.active_s11_max_db, lim.active_s11_max_db)}${hasIso ? td(b.iso_2pol_db, lim.iso_2pol_max_db) : ""}${td(b.hpbw_el_deg, null, "°")}</tr>`; }).join("")}
+  </tbody></table></div><p class="hint">Ô tô đỏ là chưa đạt spec. Beam ngoài (mờ) không chấm HPBW, SLL, lệch hướng. Gain = realized gain HFSS${res.metrics && res.metrics.taper_loss_db > 0 ? " − tổn hao taper" : ", biên độ đều (không taper)"}. Hướng thiết kế tính theo asin(β·λ/(2π·dx)); đỉnh đo lệch vào trong vì búp phần tử.</p></div>`;
 }
 function filesCard(res, entry) {
   const imgs = (res.files || []).filter((f) => f.kind === "image"), data = (res.files || []).filter((f) => f.kind !== "image");
@@ -342,14 +360,14 @@ function filesCard(res, entry) {
     ${drafts.map((im) => `<figure class="fig"><img src="${esc(im.url)}" alt="${esc(im.name)}"><figcaption>${esc(im.name)} (chưa lưu)</figcaption></figure>`).join("")}
   </div>${data.length ? `<p>${data.map((f) => `<a href="${esc(f.path)}" target="_blank">${esc(f.caption || f.path)}</a>`).join(" · ")}</p>` : ""}</div>`;
 }
-function specCard() {
-  const v = R.spec.scoring.verdicts;
+function specCard(spec, res) {
+  const v = spec.scoring.verdicts, file = res && res.spec ? res.spec : "spec.json";
   return `<details class="card real-how" style="margin-top:16px"><summary><h2>Cách chấm điểm</h2></summary>
     <p>Mỗi tiêu chí: đạt spec → 100%; chưa đạt → % giảm tuyến tính theo độ lệch, về 0% khi lệch bằng <code>tol</code> (vd S11 −7.5 dB với spec −10, tol 5 dB → 50%). Tổng % là trung bình có trọng số của các tiêu chí có dữ liệu.</p>
     <ul><li><b>${esc(v.kha_thi.label)}</b>: tổng ≥ ${v.kha_thi.min_total}%, mọi tiêu chí <span class="tag-hard">bắt buộc</span> đạt, độ phủ dữ liệu ≥ ${v.kha_thi.min_coverage}%.</li>
     <li><b>${esc(v.can_chinh.label)}</b>: tổng ≥ ${v.can_chinh.min_total}% và mọi tiêu chí bắt buộc ≥ ${v.can_chinh.min_hard_pct}%.</li>
     <li><b>${esc(v.chua_dat.label)}</b>: còn lại. <b>${esc(v.thieu.label)}</b>: điểm cao nhưng thiếu tiêu chí bắt buộc hoặc thiếu dữ liệu.</li></ul>
-    <p class="hint">Spec, trọng số, tol và các ngưỡng nằm ở <a href="${BASE}/spec.json" target="_blank"><code>${BASE}/spec.json</code></a>. Tiêu chí <span class="tag-assumed">giả định</span> là số chưa có trong spec nhóm đã chốt (Claude suy ra hoặc đề xuất); Ben/Côsin chốt thì sửa ở file đó, web và script tự chấm lại.</p></details>`;
+    <p class="hint">Spec, trọng số, tol và các ngưỡng của kết quả đang xem nằm ở <a href="${BASE}/${file}" target="_blank"><code>${BASE}/${file}</code></a>. Tiêu chí <span class="tag-assumed">giả định</span> là số chưa có trong spec nhóm đã chốt (Claude suy ra hoặc đề xuất); Ben/Côsin chốt thì sửa ở file đó, web và script tự chấm lại.</p></details>`;
 }
 function howCard() {
   return `<details class="card real-how" style="margin-top:16px"><summary><h2>Đưa kết quả từ file .aedt lên (Côsin / Antigravity)</h2></summary>
@@ -377,10 +395,17 @@ function charts(res) {
     if (c.beams_scan && c.beams_scan.length && el("rcB")) {
       const top = Math.max(...c.beams_scan.flatMap((b) => b.gain_db));
       const bmap = Object.fromEntries((res.beams || []).map((b) => [b.idx, b]));
-      lineChart(el("rcB"), { series: c.beams_scan.map((b) => ({ name: `${bmap[b.idx] && num(bmap[b.idx].design_deg) ? (bmap[b.idx].design_deg > 0 ? "+" : "") + bmap[b.idx].design_deg.toFixed(1) + "°" : "Beam " + (b.idx + 1)}`, x: b.theta_deg, y: b.gain_db, color: tok("viz-beam-" + (b.idx % 8)) })), xLabel: "θ (độ)", yLabel: "Gain (dBi)", yMin: Math.floor(top - 30), yMax: Math.ceil(top + 2) });
+      lineChart(el("rcB"), { series: c.beams_scan.map((b) => ({ name: `${bmap[b.idx] && num(bmap[b.idx].peak_deg) && res.spec ? (Math.abs(bmap[b.idx].peak_deg) < 0.5 ? "0" : (bmap[b.idx].peak_deg > 0 ? "+" : "") + Math.round(bmap[b.idx].peak_deg)) + "°" : bmap[b.idx] && num(bmap[b.idx].design_deg) ? (bmap[b.idx].design_deg > 0 ? "+" : "") + bmap[b.idx].design_deg.toFixed(1) + "°" : "Beam " + (b.idx + 1)}`, x: b.theta_deg, y: b.gain_db, color: tok("viz-beam-" + (b.idx % 8)) })), xLabel: "θ (độ)", yLabel: "Gain (dBi)", yMin: Math.floor(top - 30), yMax: Math.ceil(top + 2) });
+    }
+    if (c.gain_vs_f && el("rcG")) {
+      const g = c.gain_vs_f, bm = res.beams || [];
+      const names = (i) => (bm[i] && num(bm[i].peak_deg) ? `${bm[i].peak_deg > 0.5 ? "+" : ""}${Math.abs(bm[i].peak_deg) < 0.5 ? 0 : Math.round(bm[i].peak_deg)}°` : `Beam ${i + 1}`);
+      const ser = g.beams.map((y, i) => ({ name: names(i), x: g.f_ghz, y, color: tok("viz-beam-" + (i % 8)) }));
+      if (g.min_58) ser.push({ name: "Min ±58°", x: g.f_ghz, y: g.min_58, color: tok("neutral-ink"), dash: true });
+      lineChart(el("rcG"), { series: ser, xLabel: "Tần số (GHz)", yLabel: "dBi", limit: { y: 10, label: "10 dBi" } });
     }
     if (c.active_s11 && el("rcA")) {
-      lineChart(el("rcA"), { series: c.active_s11.beams.map((y, i) => ({ name: `Beam ${i + 1}`, x: c.active_s11.f_ghz, y, color: tok("viz-beam-" + (i % 8)) })), xLabel: "Tần số (GHz)", yLabel: "dB", band: [band.f_low_ghz, band.f_high_ghz], limit: { y: -10, label: "−10 dB" } });
+      lineChart(el("rcA"), { series: c.active_s11.beams.map((y, i) => ({ name: res.beams && res.beams[i] && num(res.beams[i].peak_deg) ? `${Math.abs(res.beams[i].peak_deg) < 0.5 ? 0 : (res.beams[i].peak_deg > 0 ? "+" : "") + Math.round(res.beams[i].peak_deg)}°` : `Beam ${i + 1}`, x: c.active_s11.f_ghz, y, color: tok("viz-beam-" + (i % 8)) })), xLabel: "Tần số (GHz)", yLabel: "dB", band: [band.f_low_ghz, band.f_high_ghz], limit: { y: -10, label: "−10 dB" } });
     }
   }
 }
@@ -393,7 +418,7 @@ async function onFiles(fileList) {
     msg("Đang đọc file…");
     const { res, images } = await analyzeFiles(files);
     res.id = res.id || "";
-    const d = { ...res, _draftId: `d${Date.now()}`, total_pct: score(res, R.spec).total_pct };
+    const d = { ...res, _draftId: `d${Date.now()}`, total_pct: score(res, await specOf(res)).total_pct };
     d.id = d.id || d._draftId;
     if (images.length) { d._images = images; d._imageFiles = images.map((i) => i.file); }
     R.drafts = [d, ...R.drafts.filter((x) => x.id !== d.id)];
@@ -419,7 +444,7 @@ async function saveDraft(d) {
   const dir = `${BASE}/${res.id}`, files = [];
   (d._imageFiles || []).forEach((f, i) => { const ext = f.name.split(".").pop().toLowerCase(); res.files.push({ path: `${dir}/${String(i + 1).padStart(2, "0")}-${slug(f.name.replace(/\.[^.]+$/, ""))}.${ext}`, kind: "image", caption: f.name }); });
   for (let i = 0; i < (d._imageFiles || []).length; i++) files.push({ path: res.files[res.files.length - d._imageFiles.length + i].path, b64: await fileB64(d._imageFiles[i]) });
-  res.score = score(res, R.spec); delete res.score.rows; // web luôn chấm lại theo spec hiện tại
+  res.score = score(res, specNow(res)); delete res.score.rows; // web luôn chấm lại theo spec hiện tại
   files.push({ path: `${dir}/result.json`, b64: A.b64enc(JSON.stringify(res, null, 1) + "\n") });
   let idx = { results: [] };
   try { const cur = await A.gh(`/contents/${BASE}/index.json?ref=main&t=${Date.now()}`); idx = JSON.parse(A.b64dec(cur.content)); } catch (_) { /* chưa có index */ }
@@ -449,7 +474,7 @@ function wire(res, s, entry) {
     document.getElementById("dDel").addEventListener("click", () => { R.drafts = R.drafts.filter((x) => x.id !== d.id); saveDrafts(); R.sel[R.kind] = null; draw(); });
     document.getElementById("dDl").addEventListener("click", () => {
       const out = Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith("_") && k !== "total_pct"));
-      out.title = document.getElementById("dTitle").value || out.title; out.score = score(out, R.spec); delete out.score.rows;
+      out.title = document.getElementById("dTitle").value || out.title; out.score = score(out, specNow(out)); delete out.score.rows;
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" })); a.download = `result-${slug(out.title)}.json`; a.click();
     });
     const sv = document.getElementById("dSave");

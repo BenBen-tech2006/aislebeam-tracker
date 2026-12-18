@@ -434,7 +434,9 @@ function waitHtml(kind, own, missing) {
     ? `Chưa có kết quả ${what} từ HFSS nên chưa có mô hình 3D. Khi Côsin đưa kết quả ${what} kèm file hình học lên, mô hình tự dựng ở đây.`
     : missing && missing.length
       ? `Kích thước trong result.json của "${esc(own.title || own.id)}" còn thiếu: ${missing.map((k) => `<code>${esc(k)}</code>`).join(", ")}. Mô hình chỉ dựng khi đủ số từ HFSS.`
-      : `Kết quả "${esc(own.title || own.id)}" chưa có file hình học. Mô hình tự dựng khi result.json có <code>geometry</code>.`;
+      : own.geometry === null
+        ? `Kết quả "${esc(own.title || own.id)}" chưa có hình học: file .aedt của mảng dùng lệnh nhân bản thân (DuplicateBodyAlongLine) mà <code>aedt_geometry.py</code> chưa đọc được, và kích thước khác phần tử đang có nên không mượn mô hình của phần tử.`
+        : `Kết quả "${esc(own.title || own.id)}" chưa có file hình học. Mô hình tự dựng khi result.json có <code>geometry</code>.`;
   return `<div class="a3-head"><h2>Mô hình 3D</h2>${kindSeg(kind)}</div>
     <div class="a3-src"><span class="pill a3-demo">Chờ dữ liệu từ HFSS</span></div>
     <div class="empty a3-wait">${msg}<br>Xuất hình học từ file .aedt: <code>py tools/hfss/aedt_geometry.py --aedt work.aedt --out data/antenna/real/&lt;id&gt;/geometry.json</code>, rồi ghi đường dẫn đó vào trường <code>geometry</code> của result.json và index.json.</div>`;
@@ -448,7 +450,7 @@ export async function mountAntenna3D(card, src) {
   const own = kind === "array" ? src.array : src.element;
   let exactGeom = own && typeof own.geometry === "string" ? await loadGeomFile(own.geometry) : null;
   let tiling = null;
-  if (!exactGeom && kind === "array" && src.element && typeof src.element.geometry === "string") {
+  if (!exactGeom && kind === "array" && src.element && typeof src.element.geometry === "string" && !(own && own.geometry === null)) { // geometry: null = mảng này khác phần tử đại diện, không mượn hình học của phần tử
     exactGeom = await loadGeomFile(src.element.geometry);
     if (exactGeom) tiling = await loadArrayDefaults();
   }
