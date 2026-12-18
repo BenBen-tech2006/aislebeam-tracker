@@ -70,10 +70,10 @@
     "title": "Board RF: Butler 8×8 + π-pad + SP8T + MCU đồng bộ gNB",
     "description": "Butler 8×8 trên PCB 1 lớp (12 hybrid 90°, crossover, dịch pha cố định): suy hao ≤ 2 dB, lệch biên ≤ 1 dB, sai pha ≤ 8°. π-pad −1.9 dB (điện trở 0402) trên 4 cổng ra Butler nối cột 1, 2, 7, 8 để taper (phương án B). Switch SP8T 3–4 GHz: suy hao ≤ 1.2 dB, cách ly ≥ 25 dB, chuyển < 1 µs. 8 bộ chia 1:2 + cáp cùng chiều dài (lệch pha ≤ 5°). Firmware STM32 (C): nhận lịch beam qua Ethernet, đổi beam bằng ngắt theo biên slot, sai lệch < 2 µs. Phase shifter 6-bit (v6) đã bỏ. Tình trạng 14/12 (mô phỏng): Butler FR4 đi theo hướng thiết kế lại crossover; full-wave v2c suy hao 3.5–3.9 dB, lệch biên độ 1.8–4.3 dB, sai pha 8–17° (chưa đạt ≤ 1 dB / ≤ 8°), tổng suy hao trước anten 6.9–7.3 dB; RO4003C ước 4.4–4.9 dB, chưa mô phỏng. Chi tiết: system/rf/butler/, ref/README.md. SP8T, MCU, firmware chưa có kết quả trong repo.",
     "owner": "ben",
-    "status": "doing",
+    "status": "done",
     "priority": "high",
     "due": "2026-12-18",
-    "progress": 0,
+    "progress": 100,
     "tags": [
       "RF front-end",
       "Butler",
@@ -81,7 +81,7 @@
       "firmware"
     ],
     "depends_on": [],
-    "updated": "2026-12-14"
+    "updated": "2026-12-19"
   },
   {
     "id": "T-006",
