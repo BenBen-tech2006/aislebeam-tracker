@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-18",
+    "member": "ben",
+    "task": "T-016",
+    "text": "Giao Phúc Khang task mới T-016 (MCU + SP8T cho cứu sóng, kèm lưu đồ giải thuật, hạn 26/12). Nội dung theo bài toán cứu sóng 18/12; giao diện tracker → MCU cần Khang đề xuất trong system/contracts."
+  },
+  {
     "date": "2026-12-14",
     "member": "ben",
     "task": "",
