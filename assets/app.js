@@ -554,7 +554,18 @@
     const sub = nm ? `${need} task${who} cần xong trước ${fmtFull(nm.date)}${late.length ? `, ${late.length} task đang trễ hạn` : ""}.` : "";
     const soon = open.filter((t) => t.due && dayDiff(t.due, today) <= 7).sort(sortTasks);
     $("#view-overview").innerHTML = `
-      <section class="hero">
+      <section class="rescue" id="rescue">
+        <div class="rs-head">
+          <div>
+            <h2>AisleBeam là lớp <em>cứu sóng</em> khi robot mất tín hiệu</h2>
+            <p>Mạng 5G hiện có phủ kho như bình thường. Khi một robot đi vào chỗ kệ che và mất sóng, hệ thống tracker có sẵn báo vị trí cuối của nó cho MCU của AisleBeam. MCU tra bảng, bật beam đúng vào chỗ đó để robot chạy lại, rồi nhả beam khi robot đã ra khỏi vùng mất sóng.</p>
+            <div class="rs-flow"><span>Robot mất sóng</span><i>→</i><span>Tracker báo (x, y)</span><i>→</i><span>MCU chọn nút + cổng</span><i>→</i><span>Beam bật, robot nối lại</span></div>
+          </div>
+          <div class="rs-video"><video controls preload="metadata" poster="assets/video/aislebeam-cuu-song.jpg" aria-label="Video nguyên lý AisleBeam cứu sóng"><source src="assets/video/aislebeam-cuu-song.mp4" type="video/mp4"></video><small>Video nguyên lý, có lồng tiếng. Số liệu trong video là mô phỏng.</small></div>
+        </div>
+        <div class="rs-body" id="rescueMount"></div>
+      </section>
+      <section class="hero hero-after">
         <div class="hero-top">
           <div><h2>${title}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
           <div class="kpis">
@@ -573,6 +584,7 @@
         <div class="card"><div class="card-h"><h2>Hạn trong 7 ngày tới</h2><span class="hint">${soon.length} task</span></div><div class="rows">${soon.map(rowTask).join("") || '<div class="empty">Không có task nào sắp đến hạn.</div>'}</div></div>
         <div class="card"><div class="card-h"><h2>Hoạt động gần đây</h2><a href="#log" data-goto="log" class="hint">Xem tất cả</a></div><div class="feed ov-feed">${feedItems(5).join("") || '<div class="empty">Chưa có hoạt động.</div>'}</div></div>
       </div>`;
+    if (window.ABRescue) window.ABRescue.mount($("#rescueMount"));
   }
 
   // ---------- board ----------
