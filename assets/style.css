@@ -474,6 +474,12 @@ details.real-how[open] summary{margin-bottom:10px}
 @media (max-width:760px){.real-sc{grid-template-columns:auto 1fr}.real-meta{grid-column:1/-1}.real-line{grid-template-columns:90px 1fr 40px}.real-line .pill{display:none}.real-draft{grid-template-columns:1fr}}
 .real-kv td:first-child{white-space:nowrap;width:1%;padding-right:24px}
 table.real-tab{min-width:680px}table.real-beams{min-width:760px}
+.il-card h3{font-size:15px;margin:18px 0 6px}
+.il-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:6px 0 10px}
+.il-kpi>div{background:var(--tint);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+.il-kpi b{font-size:24px;font-weight:700}.il-kpi small{color:var(--mute)}.il-kpi span{flex-basis:100%;font-size:12.5px;color:var(--mute);line-height:1.4}
+.il-kpi>div:first-child b{color:var(--ab-feedback-danger-ink)}
+table.il-tab{min-width:620px}table.il-tab td.bad{color:var(--ab-feedback-danger-ink);font-weight:600}table.il-tab tr.il-key td{background:var(--tint)}
 /* ---------- chuyển cột bằng chọn (điện thoại) ---------- */
 .mv{appearance:none;-webkit-appearance:none;font:600 13px/1 var(--ab-font-body);color:var(--ab-neutral-ink-2);background:var(--tint2) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%2363726d' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 9px center;border:1px solid var(--line);border-radius:8px;padding:6px 26px 6px 10px;min-height:32px;max-width:100%;cursor:pointer}
 .mv:hover{border-color:var(--ab-neutral-line-strong)}

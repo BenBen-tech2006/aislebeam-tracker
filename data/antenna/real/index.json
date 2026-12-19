@@ -9,8 +9,8 @@
    "sample": false,
    "path": "data/antenna/real/mang-20261218-a9-2x8-7beam/result.json",
    "geometry": null,
-   "total_pct": 91.7,
-   "verdict": "kha_thi"
+   "total_pct": 80.9,
+   "verdict": "can_chinh"
   },
   {
    "id": "dpt-20261212-h-slot-crossed-dipole-3-8-ghz",

@@ -252,8 +252,10 @@ function systemCard(repr, sc) {
   let head, body;
   if (a) {
     head = `<div class="real-sys ${VCLS[a.verdict]}"><div class="real-big">${num(a.total_pct) ? a.total_pct.toFixed(0) : "—"}<small>%</small></div><div><div class="real-v">${esc(SYS[a.verdict])}</div><div class="hint">Mảng 2×8 "${esc(repr.array.title)}" (${fmtD(repr.array.date)}) đạt ${num(a.total_pct) ? a.total_pct.toFixed(1) : "—"}% so với spec, độ phủ dữ liệu ${a.coverage_pct.toFixed(0)}%${repr.array.sample ? " · MẪU GIẢ" : ""}</div></div></div>`;
-    body = `<ul class="real-why">${a.reasons.slice(0, 4).map((r) => `<li>${esc(r)}</li>`).join("")}${a.reasons.length > 4 ? `<li class="hint">… và ${a.reasons.length - 4} ý khác ở bảng bên dưới</li>` : ""}</ul>`
-    if (repr.array.caveats && repr.array.caveats.length) body += `<p class="real-caveat">Số liệu mảng là mô phỏng, trước suy hao Butler/SMA, còn ${repr.array.caveats.length} lưu ý (cách ly 2 pol, sát ngưỡng, chưa taper). Xem thẻ kết quả bên dưới.</p>`;
+    body = `<ul class="real-why">${a.reasons.slice(0, 6).map((r) => `<li>${esc(r)}</li>`).join("")}${a.reasons.length > 6 ? `<li class="hint">… và ${a.reasons.length - 6} ý khác ở bảng bên dưới</li>` : ""}</ul>`
+    const il = ilStrip(repr.array);
+    if (il) body += il;
+    else if (repr.array.caveats && repr.array.caveats.length) body += `<p class="real-caveat">Số liệu mảng là mô phỏng, trước suy hao Butler/SMA, còn ${repr.array.caveats.length} lưu ý (cách ly 2 pol, sát ngưỡng, chưa taper). Xem thẻ kết quả bên dưới.</p>`;
   } else if (e) {
     head = `<div class="real-sys"><div class="real-big">—</div><div><div class="real-v">Chưa kết luận được cho hệ thống</div><div class="hint">Mới có đơn phần tử: ${num(e.total_pct) ? e.total_pct.toFixed(0) : "—"}%, ${esc(e.verdict_label.toLowerCase())}. Cần kết quả mảng 2×8 (active S11, gain 8 beam, SLL) để kết luận.</div></div></div>`;
     body = `<ul class="real-why">${e.reasons.slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
@@ -304,6 +306,7 @@ function resultView(res, s, entry, spec) {
     <ul class="real-why">${s.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
     ${res.caveats && res.caveats.length ? `<div class="real-caveat"><b>Lưu ý khi đọc kết quả này</b><ul>${res.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
   </div>
+  ${ilCard(res, spec)}
   <div class="card a3-card" id="real3d" style="margin-top:16px"><h2>Mô hình 3D</h2><div class="empty">Đang dựng mô hình 3D…</div></div>
   <div class="card" style="margin-top:16px"><h2>So sánh với spec · ${KIND[res.kind]}</h2>
     <div style="overflow-x:auto"><table class="spec real-tab"><thead><tr><th>Tiêu chí</th><th>Spec</th><th>Kết quả</th><th>% đạt</th><th>Trọng số</th><th>Trạng thái</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -329,6 +332,40 @@ function elementCharts(res) {
   return `<div class="card"><h2>S-parameter</h2><div id="rcS" class="chart">${c.sparam ? "" : '<div class="empty">Chưa có dữ liệu S-parameter</div>'}</div></div>
     <div class="card"><h2>Đồ thị bức xạ tại ${res.band.f0_ghz} GHz</h2><div id="rcP" class="chart">${c.pattern && (c.pattern.scan || c.pattern.elev) ? "" : '<div class="empty">Chưa có dữ liệu far field</div>'}</div></div>`;
 }
+const dbs = (v, d = 1) => (num(v) ? (+v).toFixed(d).replace(".", ",") : "—");
+// Dải tóm tắt SAU IL trong thẻ kết luận hệ thống: nêu thẳng số sau IL cạnh mục tiêu 10 dBi, không để số trước IL đứng một mình.
+function ilStrip(res) {
+  const m = res.metrics || {};
+  if (!res.il || !num(m.gain_min_58_il_dbi)) return "";
+  const bad = m.gain_min_58_il_dbi < 10;
+  return `<div class="real-caveat"><b>Sau IL Butler + SMA: ${bad ? "chưa đạt 10 dBi trong ±58°" : "đạt 10 dBi trong ±58°"}.</b> Đường bao nhỏ nhất ${dbs(m.gain_min_58_il_dbi)} dBi (trước IL: ${dbs(m.gain_min_58_dbi)} dBi theo bộ A9 gốc, ${dbs(Math.min(...res.il.envelope_58.rows.filter((r) => /không IL/.test(r.label)).flatMap((r) => r.values)))} dBi theo bảng ghép Butler); gain đỉnh nhỏ nhất ${dbs(m.gain_peak_min_il_dbi)} dBi. Số trước IL ở các tiêu chí M2, M3, M11 không gồm tổn hao Butler; tiêu chí M13 chấm lại trên số sau IL. Chi tiết ở thẻ "Trước và sau IL" bên dưới.</div>`;
+}
+function ilCard(res, spec) {
+  const il = res.il, m = res.metrics || {};
+  if (!il || res.kind !== "array" || !(res.beams || []).some((b) => num(b.gain_il_dbi))) return "";
+  const lim = Object.fromEntries(spec.criteria.map((c) => [c.key, c]));
+  const cls = (v, c) => (num(v) && c && !scoreCriterion(c, v).pass ? "bad" : "");
+  const signed = (v) => (num(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)) + "°" : "—");
+  const body = res.beams.map((b) => `<tr><td><i class="bdot" style="background:${tok("viz-beam-" + (b.idx % 8))}"></i><b>${esc(b.port || "")}</b></td><td>${signed(b.peak_il_deg)}</td><td>${dbs(b.gain_noil_dbi)}</td><td><b>${dbs(b.gain_il_dbi)}</b></td><td>${dbs(b.loss_il_db)}</td><td class="${cls(b.gain_il_band_dbi[0], { dir: "min", limit: 10, tol: 3 })}">${dbs(b.gain_il_band_dbi[0])}–${dbs(b.gain_il_band_dbi[1])}</td><td class="${cls(b.s11_port_il_db, lim.s11_port_il_max_db)}">${dbs(b.s11_port_il_db)}</td><td>${dbs(b.iso_port_il_db)}</td></tr>`).join("");
+  const env = il.envelope_58, fh = env.f_ghz.map((f) => `<th>${dbs(f)} GHz</th>`).join("");
+  const erow = env.rows.map((r) => `<tr${/SMA/.test(r.label) ? ' class="il-key"' : ""}><td>${esc(r.label)}, pol ${r.pol}</td>${r.values.map((v) => `<td class="${v < 10 ? "bad" : ""}">${dbs(v)}</td>`).join("")}</tr>`).join("");
+  const [l0, l1] = il.mean_loss_range_db || [];
+  return `<div class="card il-card" style="margin-top:16px"><h2>Trước và sau IL (Butler v4e + 16 SMA)</h2>
+    <div class="il-kpi">
+      <div><b>${dbs(m.gain_min_58_il_dbi)}</b><small>dBi</small><span>đường bao nhỏ nhất ±58° sau IL, mục tiêu ≥ 10</span></div>
+      <div><b>${dbs(m.gain_peak_min_il_dbi)}–${dbs(Math.max(...res.beams.map((b) => b.gain_il_band_dbi[1])))}</b><small>dBi</small><span>gain đỉnh 7 beam sau IL trong băng 3,6–4,0 GHz</span></div>
+      <div><b>${dbs(m.s11_port_il_max_db)}</b><small>dB</small><span>S11 cổng beam xấu nhất (ngưỡng −10)</span></div>
+      <div><b>${dbs(m.iso_port_il_max_db)}</b><small>dB</small><span>cách ly giữa các cổng beam xấu nhất</span></div>
+    </div>
+    <p class="hint">${esc(il.note)}</p>
+    <div style="overflow-x:auto"><table class="spec il-tab"><thead><tr><th>Cổng</th><th>Đỉnh thật 3,8 GHz</th><th>Gain không IL (dBi)</th><th>Gain sau IL (dBi)</th><th>Mất (dB)</th><th>Sau IL, cả băng (dBi)</th><th>S11 cổng, xấu nhất (dB)</th><th>Cách ly cổng (dB)</th></tr></thead><tbody>${body}</tbody></table></div>
+    <p class="hint">Gain 3,8 GHz ở pol 1; cột "cả băng" là min–max hai pol trong 3,6–4,0 GHz (đỏ: dưới 10 dBi). Mất ${dbs(l0)}–${dbs(l1)} dB so với lý tưởng, chủ yếu do tổn hao điện môi FR4 của Butler. B7 nối tải 50 Ω, không dùng làm beam.</p>
+    <h3>Gain nhỏ nhất của đường bao 7 beam trong ±58° (dBi)</h3>
+    <div style="overflow-x:auto"><table class="spec il-tab"><thead><tr><th></th>${fh}</tr></thead><tbody>${erow}</tbody></table></div>
+    <p class="hint">Đỏ là dưới 10 dBi. Chỗ thấp nhất nằm ở giao điểm hai beam kề nhau quanh ±41–43° và ở mép ±58° khi tần số 3,9–4,0 GHz. Không chỉnh được bằng cáp: quét hệ số cáp chung chỉ đổi đường bao tệ nhất từ 4,5 đến 6,7 dBi, tối ưu 7 độ dài riêng chỉ thêm 0,2 dB. Muốn đạt 10 dBi phải giảm IL của Butler (đế ít suy hao hơn hoặc đường ngắn hơn).</p>
+    ${res.curves && res.curves.gain_vs_f_il ? `<h3>Gain đỉnh từng beam sau IL theo tần số</h3><div id="rcGi" class="chart"></div><p class="hint">Trung bình hai phân cực; nét đứt là đường bao nhỏ nhất ±58° (pol xấu hơn).</p>` : ""}
+  </div>`;
+}
 function arrayCharts(res) {
   const c = res.curves || {}, nb = c.beams_scan ? c.beams_scan.length : (res.beams || []).length || 8;
   const taper = res.metrics && res.metrics.taper_loss_db > 0 ? " (đã trừ taper)" : "";
@@ -348,7 +385,7 @@ function beamTable(res, spec) {
   };
   const hasIso = res.beams.some((b) => num(b.iso_2pol_db));
   return `<div class="card" style="margin-top:16px"><h2>Bảng beam tại ${res.band.f0_ghz} GHz</h2><div style="overflow-x:auto"><table class="spec real-beams"><thead><tr><th>Beam</th><th>Hướng thiết kế</th><th>Đỉnh đo</th><th>Lệch</th><th>Gain (dBi)</th><th>HPBW ngang</th><th>SLL (dB)</th><th>Active S11 (dB)</th>${hasIso ? "<th>Cách ly 2 pol (dB)</th>" : ""}<th>HPBW đứng</th></tr></thead><tbody>
-    ${res.beams.map((b, i) => { const inner = i >= s0 && i < s0 + k; return `<tr${inner ? "" : ' class="muted"'}><td><i class="bdot" style="background:${tok("viz-beam-" + (b.idx % 8))}"></i>${b.idx + 1}${inner ? "" : " (ngoài)"}</td><td>${num(b.design_deg) ? (b.design_deg > 0 ? "+" : "") + b.design_deg.toFixed(1) + "°" : "—"}</td>${td(b.peak_deg, null, "°")}${td(b.pointing_err_deg, inner ? lim.pointing_err_max_deg : null, "°")}${td(b.gain_dbi, gainLim(b, inner))}${td(b.hpbw_az_deg, inner ? lim.hpbw_inner_deg : null, "°")}${td(b.sll_db, inner ? lim.sll_inner_max_db : null)}${td(b.active_s11_max_db, lim.active_s11_max_db)}${hasIso ? td(b.iso_2pol_db, lim.iso_2pol_max_db) : ""}${td(b.hpbw_el_deg, null, "°")}</tr>`; }).join("")}
+    ${res.beams.map((b, i) => { const inner = i >= s0 && i < s0 + k; return `<tr${inner ? "" : ' class="muted"'}><td><i class="bdot" style="background:${tok("viz-beam-" + (b.idx % 8))}"></i>${b.idx + 1}${b.port ? ` · ${esc(b.port)}` : ""}${inner ? "" : " (ngoài)"}</td><td>${num(b.design_deg) ? (b.design_deg > 0 ? "+" : "") + b.design_deg.toFixed(1) + "°" : "—"}</td>${td(b.peak_deg, null, "°")}${td(b.pointing_err_deg, inner ? lim.pointing_err_max_deg : null, "°")}${td(b.gain_dbi, gainLim(b, inner))}${td(b.hpbw_az_deg, inner ? lim.hpbw_inner_deg : null, "°")}${td(b.sll_db, inner ? lim.sll_inner_max_db : null)}${td(b.active_s11_max_db, lim.active_s11_max_db)}${hasIso ? td(b.iso_2pol_db, lim.iso_2pol_max_db) : ""}${td(b.hpbw_el_deg, null, "°")}</tr>`; }).join("")}
   </tbody></table></div><p class="hint">Ô tô đỏ là chưa đạt spec. Beam ngoài (mờ) không chấm HPBW, SLL, lệch hướng. Gain = realized gain HFSS${res.metrics && res.metrics.taper_loss_db > 0 ? " − tổn hao taper" : ", biên độ đều (không taper)"}. Hướng thiết kế tính theo asin(β·λ/(2π·dx)); đỉnh đo lệch vào trong vì búp phần tử.</p></div>`;
 }
 function filesCard(res, entry) {
@@ -403,6 +440,12 @@ function charts(res) {
       const ser = g.beams.map((y, i) => ({ name: names(i), x: g.f_ghz, y, color: tok("viz-beam-" + (i % 8)) }));
       if (g.min_58) ser.push({ name: "Min ±58°", x: g.f_ghz, y: g.min_58, color: tok("neutral-ink"), dash: true });
       lineChart(el("rcG"), { series: ser, xLabel: "Tần số (GHz)", yLabel: "dBi", limit: { y: 10, label: "10 dBi" } });
+    }
+    if (c.gain_vs_f_il && el("rcGi")) {
+      const g = c.gain_vs_f_il, bm = res.beams || [];
+      const ser = g.beams.map((y, i) => ({ name: `${bm[i] && bm[i].port ? bm[i].port + " " : ""}${bm[i] && num(bm[i].peak_il_deg) ? (bm[i].peak_il_deg > 0 ? "+" : "") + Math.round(bm[i].peak_il_deg) + "°" : ""}`.trim() || `Beam ${i + 1}`, x: g.f_ghz, y, color: tok("viz-beam-" + (i % 8)) }));
+      if (g.min_58) ser.push({ name: "Min ±58° sau IL", x: g.f_ghz, y: g.min_58, color: tok("neutral-ink"), dash: true });
+      lineChart(el("rcGi"), { series: ser, xLabel: "Tần số (GHz)", yLabel: "dBi", yMin: 4, yMax: 19, limit: { y: 10, label: "10 dBi" } });
     }
     if (c.active_s11 && el("rcA")) {
       lineChart(el("rcA"), { series: c.active_s11.beams.map((y, i) => ({ name: res.beams && res.beams[i] && num(res.beams[i].peak_deg) ? `${Math.abs(res.beams[i].peak_deg) < 0.5 ? 0 : (res.beams[i].peak_deg > 0 ? "+" : "") + Math.round(res.beams[i].peak_deg)}°` : `Beam ${i + 1}`, x: c.active_s11.f_ghz, y, color: tok("viz-beam-" + (i % 8)) })), xLabel: "Tần số (GHz)", yLabel: "dB", band: [band.f_low_ghz, band.f_high_ghz], limit: { y: -10, label: "−10 dB" } });
