@@ -40,7 +40,11 @@
   "hpbw_el_deg": null,
   "iso_2pol_max_db": -6.76,
   "coupling_max_db": -12.07,
-  "taper_loss_db": 0.0
+  "taper_loss_db": 0.0,
+  "gain_min_58_il_dbi": 6.4,
+  "gain_peak_min_il_dbi": 9.21,
+  "s11_port_il_max_db": -12.01,
+  "iso_port_il_max_db": -13.9
  },
  "curves": {
   "beams_scan": [
@@ -2754,6 +2758,73 @@
     11.14,
     10.1
    ]
+  },
+  "gain_vs_f_il": {
+   "f_ghz": [
+    3.6,
+    3.7,
+    3.8,
+    3.9,
+    4.0
+   ],
+   "beams": [
+    [
+     9.97,
+     10.58,
+     11.07,
+     11.27,
+     11.35
+    ],
+    [
+     12.68,
+     13.34,
+     13.7,
+     13.91,
+     13.88
+    ],
+    [
+     13.96,
+     14.25,
+     14.23,
+     14.17,
+     14.0
+    ],
+    [
+     14.21,
+     14.57,
+     14.73,
+     14.71,
+     14.59
+    ],
+    [
+     14.07,
+     14.35,
+     14.4,
+     14.35,
+     14.19
+    ],
+    [
+     12.95,
+     13.5,
+     13.77,
+     13.86,
+     13.77
+    ],
+    [
+     9.35,
+     10.12,
+     10.67,
+     10.88,
+     10.79
+    ]
+   ],
+   "min_58": [
+    7.0,
+    7.7,
+    8.2,
+    7.8,
+    6.4
+   ]
   }
  },
  "beams": [
@@ -2768,7 +2839,19 @@
    "active_s11_max_db": -10.17,
    "pointing_err_deg": 3.47,
    "hpbw_el_deg": null,
-   "iso_2pol_db": -6.8
+   "iso_2pol_db": -6.8,
+   "port": "B2",
+   "peak_il_deg": -48.0,
+   "gain_noil_dbi": 14.31,
+   "gain_il_dbi": 11.06,
+   "loss_il_db": 3.25,
+   "gain_il_band_dbi": [
+    9.94,
+    11.41
+   ],
+   "sll_il_db": -10.0,
+   "s11_port_il_db": -12.01,
+   "iso_port_il_db": -13.9
   },
   {
    "idx": 1,
@@ -2781,7 +2864,19 @@
    "active_s11_max_db": -10.16,
    "pointing_err_deg": 1.33,
    "hpbw_el_deg": null,
-   "iso_2pol_db": -14.96
+   "iso_2pol_db": -14.96,
+   "port": "B6",
+   "peak_il_deg": -31.0,
+   "gain_noil_dbi": 16.96,
+   "gain_il_dbi": 13.68,
+   "loss_il_db": 3.28,
+   "gain_il_band_dbi": [
+    12.62,
+    13.93
+   ],
+   "sll_il_db": -11.08,
+   "s11_port_il_db": -13.22,
+   "iso_port_il_db": -19.37
   },
   {
    "idx": 2,
@@ -2794,7 +2889,19 @@
    "active_s11_max_db": -10.98,
    "pointing_err_deg": 0.43,
    "hpbw_el_deg": null,
-   "iso_2pol_db": -16.15
+   "iso_2pol_db": -16.15,
+   "port": "B4",
+   "peak_il_deg": -15.0,
+   "gain_noil_dbi": 17.7,
+   "gain_il_dbi": 14.18,
+   "loss_il_db": 3.52,
+   "gain_il_band_dbi": [
+    13.94,
+    14.29
+   ],
+   "sll_il_db": -12.34,
+   "s11_port_il_db": -18.7,
+   "iso_port_il_db": -15.92
   },
   {
    "idx": 3,
@@ -2807,7 +2914,19 @@
    "active_s11_max_db": -10.56,
    "pointing_err_deg": -0.01,
    "hpbw_el_deg": null,
-   "iso_2pol_db": -14.89
+   "iso_2pol_db": -14.89,
+   "port": "B8",
+   "peak_il_deg": 0.0,
+   "gain_noil_dbi": 17.83,
+   "gain_il_dbi": 14.69,
+   "loss_il_db": 3.14,
+   "gain_il_band_dbi": [
+    14.17,
+    14.78
+   ],
+   "sll_il_db": -13.0,
+   "s11_port_il_db": -14.46,
+   "iso_port_il_db": -17.84
   },
   {
    "idx": 4,
@@ -2820,7 +2939,19 @@
    "active_s11_max_db": -10.74,
    "pointing_err_deg": -0.45,
    "hpbw_el_deg": null,
-   "iso_2pol_db": -16.19
+   "iso_2pol_db": -16.19,
+   "port": "B1",
+   "peak_il_deg": 15.0,
+   "gain_noil_dbi": 17.66,
+   "gain_il_dbi": 14.34,
+   "loss_il_db": 3.32,
+   "gain_il_band_dbi": [
+    14.07,
+    14.46
+   ],
+   "sll_il_db": -12.55,
+   "s11_port_il_db": -17.19,
+   "iso_port_il_db": -15.92
   },
   {
    "idx": 5,
@@ -2833,7 +2964,19 @@
    "active_s11_max_db": -11.22,
    "pointing_err_deg": -1.38,
    "hpbw_el_deg": null,
-   "iso_2pol_db": -14.96
+   "iso_2pol_db": -14.96,
+   "port": "B5",
+   "peak_il_deg": 30.0,
+   "gain_noil_dbi": 16.89,
+   "gain_il_dbi": 13.78,
+   "loss_il_db": 3.11,
+   "gain_il_band_dbi": [
+    12.95,
+    13.86
+   ],
+   "sll_il_db": -10.79,
+   "s11_port_il_db": -19.03,
+   "iso_port_il_db": -17.95
   },
   {
    "idx": 6,
@@ -2846,7 +2989,19 @@
    "active_s11_max_db": -10.32,
    "pointing_err_deg": -3.56,
    "hpbw_el_deg": null,
-   "iso_2pol_db": -6.76
+   "iso_2pol_db": -6.76,
+   "port": "B3",
+   "peak_il_deg": 49.0,
+   "gain_noil_dbi": 14.18,
+   "gain_il_dbi": 10.68,
+   "loss_il_db": 3.5,
+   "gain_il_band_dbi": [
+    9.21,
+    10.9
+   ],
+   "sll_il_db": -9.31,
+   "s11_port_il_db": -13.92,
+   "iso_port_il_db": -13.9
   }
  ],
  "crossovers": [
@@ -2910,28 +3065,124 @@
    "path": "data/antenna/real/mang-20261218-a9-2x8-7beam/01-pattern-7beam.png",
    "kind": "image",
    "caption": "Pattern mặt phẳng quét (φ = 0°) của 7 beam ở 3,8 GHz và đường bao ở 3,6 / 3,8 / 4,0 GHz, so với ngưỡng 10 dBi trong ±58° (HFSS, biên độ đều, trước IL)"
+  },
+  {
+   "path": "data/antenna/real/mang-20261218-a9-2x8-7beam/02-pattern-sau-il.png",
+   "kind": "image",
+   "caption": "Pattern 7 beam ở 3,8 GHz, pol 1: lý tưởng (không IL) so với Butler v4e + SMA. Đường đỏ nét đứt là 10 dBi, vùng nền vàng là ±58° (sim)."
+  },
+  {
+   "path": "data/antenna/real/mang-20261218-a9-2x8-7beam/a9_v4e_beams.csv",
+   "kind": "data",
+   "caption": "a9_v4e_beams.csv: gain, SLL, XPD, S11, cách ly từng beam × tần số × pol (không IL / Butler trần / có SMA)"
   }
  ],
  "caveats": [
-  "Số liệu là MÔ PHỎNG HFSS 2018.2 (mảng 2×8 giải thẳng 32 cổng, 5 tần số 3,6–4,0 GHz), biên độ đều, gain là realized gain TRƯỚC suy hao Butler (≈3,4–3,55 dB theo v4e) và SMA; chưa kiểm Butler full-wave nối với mảng.",
-  "Cách ly 2 phân cực của beam ±49° (β ±135°) là −6,8 / −7,8 / −9,1 dB ở 3,6 / 3,7 / 3,8 GHz, chưa đạt ≤ −10 dB (đạt ở 3,9–4,0 GHz); các beam khác ≤ −14,9 dB. Chờ Ben xác nhận −10 dB có phải spec hay không.",
-  "Gain nhỏ nhất trong ±58° là 10,1 dBi ở 4,0 GHz (tại 58°) và active S11 xấu nhất −10,05 dB: cả hai sát ngưỡng, không còn dư địa.",
-  "Chưa có π-pad taper nên sidelobe 5 beam trong là −11,0 dB (spec −13 dB). Far field chỉ có cắt φ = 0° nên chưa có HPBW đứng; chưa có mô hình 3D của mảng A9."
+  "Số liệu là MÔ PHỎNG HFSS 2018.2 (mảng 2×8 giải thẳng 32 cổng, 5 tần số 3,6–4,0 GHz), biên độ đều. Số gain, M2, M3 và M11 trong bảng chấm là TRƯỚC IL Butler/SMA; số SAU IL lấy từ ghép full-wave Butler v4e + 16 SMA (mục \"Sau IL\" bên dưới) và chấm riêng ở M13–M15.",
+  "SAU IL: đường bao 7 beam trong ±58° chỉ còn 6,4–8,2 dBi tùy tần số (nhỏ nhất 6,4 dBi ở 4,0 GHz), CHƯA ĐẠT mục tiêu 10 dBi; gain đỉnh 7 beam ở 3,8 GHz là 14,7 / 14,3 / 14,2 / 13,8 / 13,7 / 10,7 / 11,1 dBi (hai beam ngoài ±49° tụt xuống 9,2–9,9 dBi ở mép băng). Mất 3,1–3,5 dB so với lý tưởng, chủ yếu do tổn hao điện môi của chính Butler trên FR4; SMA chỉ thêm 0,0–0,4 dB. Ben đã chốt giữ Butler v4e trên FR4, nên đây là số thật của phương án đang chọn. Muốn kéo lên cần giảm IL Butler (đế ít suy hao hơn hoặc đường ngắn hơn), không phải chỉnh cáp.",
+  "Hai bộ số trước IL lệch nhau 0,3 dB ở đường bao 4,0 GHz: bộ A9 gốc (trung bình 2 pol, M11) cho 10,1 dBi, còn bảng ghép Butler (cùng quy trình với bản sau IL, pol xấu hơn) cho 9,8 dBi. Chưa kiểm nguyên nhân; khi so trước/sau IL, dùng bảng ghép Butler trong mục \"Sau IL\" cho cùng cơ sở.",
+  "Cách ly 2 phân cực của beam ±49° (β ±135°) là −6,8 / −7,8 / −9,1 dB ở 3,6 / 3,7 / 3,8 GHz, chưa đạt ≤ −10 dB (đạt ở 3,9–4,0 GHz); các beam khác ≤ −14,9 dB. Chờ Ben xác nhận −10 dB có phải spec hay không. Đây là cách ly giữa hai phân cực, khác với cách ly giữa các cổng beam (−13,9 dB xấu nhất).",
+  "Chưa có π-pad taper nên sidelobe 5 beam trong là −11,0 dB (spec −13 dB). Far field chỉ có cắt φ = 0° nên chưa có HPBW đứng; chưa có mô hình 3D của mảng A9. Chưa gồm suy hao cáp, bộ chia và đầu nối ngoài Butler, chưa chạy dung sai εr/h của FR4."
  ],
- "notes": "Bộ A9 = A4 (patch 30,2 mm; director 27,3 mm; dy 48 mm; h_air2 1,9 mm) chỉnh phần feed: w_xfm 1,05 (A4: 1,25), w_gam2 2,825 (3,2), g_out 2,05 (2,6), w_gam1 3,5 (3,8), l_gam 1,975 (2,1), r_f 7,375 (7,4), t_rim 0,475 (0,4) mm. 7 beam B: β = 0, ±45°, ±90°, ±135° (Butler trực giao, dốc pha đều theo cột), đỉnh thật 0 / ±15 / ±30 / ±49° ở 3,8 GHz. Gain = trung bình hai phân cực.",
+ "notes": "Bộ A9 = A4 (patch 30,2 mm; director 27,3 mm; dy 48 mm; h_air2 1,9 mm) chỉnh phần feed: w_xfm 1,05 (A4: 1,25), w_gam2 2,825 (3,2), g_out 2,05 (2,6), w_gam1 3,5 (3,8), l_gam 1,975 (2,1), r_f 7,375 (7,4), t_rim 0,475 (0,4) mm. 7 beam B: β = 0, ±45°, ±90°, ±135° (Butler trực giao, dốc pha đều theo cột), đỉnh thật 0 / ±15 / ±30 / ±49° ở 3,8 GHz. Gain = trung bình hai phân cực. Nhãn góc đo thật của cổng Butler: B8 0°, B1 +15°, B4 −15°, B5 +30°, B6 −31°, B3 +49°, B2 −48° (B2 và B6 trong nhãn cũ bị đổi chỗ); B7 nối tải 50 Ω.",
  "score": {
-  "total_pct": 91.7,
-  "coverage_pct": 95.2,
-  "verdict": "kha_thi",
-  "verdict_label": "Khả thi",
-  "n_pass": 6,
-  "n_fail": 5,
+  "total_pct": 80.9,
+  "coverage_pct": 96.1,
+  "verdict": "can_chinh",
+  "verdict_label": "Cần chỉnh",
+  "n_pass": 8,
+  "n_fail": 6,
   "n_missing": 1,
   "reasons": [
    "M4 chưa đạt: 12.90–15.06 ° (spec 13–16), đạt 98%",
    "M5 chưa đạt: -4.09 dB (spec ≥ -4), đạt 97%",
    "M6 chưa đạt: -10.99 dB (spec ≤ -13), đạt 60%",
-   "M12 chưa đạt: -6.76 dB (spec ≤ -10), đạt 35%"
+   "M12 chưa đạt: -6.76 dB (spec ≤ -10), đạt 35%",
+   "M13 chưa đạt: 6.40 dBi (spec ≥ 10), đạt 0%"
+  ]
+ },
+ "il": {
+  "note": "Butler v4e (full-wave, 16 SMA) ghép với mảng A9; cáp TTD cột n dài thêm n·3,405 mm (vf 0,69), chia 1→2 lý tưởng, B7 tải 50 Ω. Gain tính cho 1 W vào cổng beam, đã gồm IL Butler + SMA; chưa gồm suy hao cáp/chia/đầu nối ngoài Butler. Nguồn: KET_QUA_A9_V4E.md, a9_v4e_beams.csv. FR4 tanδ 0,02: IL chủ yếu là tổn hao điện môi.",
+  "envelope_58": {
+   "f_ghz": [
+    3.6,
+    3.7,
+    3.8,
+    3.9,
+    4.0
+   ],
+   "rows": [
+    {
+     "label": "Lý tưởng, không IL",
+     "pol": 1,
+     "values": [
+      10.9,
+      11.4,
+      11.8,
+      11.2,
+      9.8
+     ]
+    },
+    {
+     "label": "Lý tưởng, không IL",
+     "pol": 2,
+     "values": [
+      10.9,
+      11.4,
+      11.6,
+      11.2,
+      9.9
+     ]
+    },
+    {
+     "label": "Butler trần",
+     "pol": 1,
+     "values": [
+      7.4,
+      7.9,
+      8.3,
+      7.9,
+      6.4
+     ]
+    },
+    {
+     "label": "Butler trần",
+     "pol": 2,
+     "values": [
+      7.4,
+      8.0,
+      8.3,
+      7.9,
+      6.5
+     ]
+    },
+    {
+     "label": "Butler + SMA",
+     "pol": 1,
+     "values": [
+      7.0,
+      7.7,
+      8.2,
+      7.8,
+      6.4
+     ]
+    },
+    {
+     "label": "Butler + SMA",
+     "pol": 2,
+     "values": [
+      7.2,
+      7.8,
+      8.2,
+      7.8,
+      6.5
+     ]
+    }
+   ]
+  },
+  "mean_loss_range_db": [
+   3.11,
+   3.52
   ]
  }
 }
