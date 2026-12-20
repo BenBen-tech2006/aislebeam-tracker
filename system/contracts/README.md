@@ -45,6 +45,7 @@ Beam dùng **chỉ số logic** `beam_idx` 0..7 xếp theo góc tăng dần. V�
 | `{site}/agv/{agv_id}/fused` | ingest → web, app 3D | 2 Hz | 0 | `agv-fused` |
 | `{site}/alarm` | ingest → web | khi bật/tắt | 1 | `alarm` |
 | `{site}/kpi` | ingest → web | 1 Hz | 0, retain | `kpi` |
+| `{site}/rescue/alert` | tracker → MCU cứu sóng *(đề xuất T-016)* | khi `LOST` / `RECOVERED` | 1 | `rescue-alert` |
 
 Phần `{agv_id}`, `{cell}`, `{node_id}` trong topic phải trùng trường `agv`, `cell`, `node` trong payload; validator kiểm cả điều này. So với phác thảo trong PDF end-to-end có ba điểm khác: topic RAN đặt theo `{cell}` vì một gNB phục vụ cả ba nút (nút nào phục vụ UE nằm trong trường `node` của từng UE); thêm `ue_map` để có nguồn cho khoá rnti → imsi; thêm `kpi` để dashboard không phải tự tính phân vị 5% của cả đội. Trong `fused`, beam là `beam_idx` + `beam_deg` dạng số thay cho chuỗi `"+23.2°"`.
 

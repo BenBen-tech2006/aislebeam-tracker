@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1180" viewBox="0 0 1480 1180" style="font-family: 'Segoe UI', Inter, Arial, sans-serif;">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2d3d39"/></marker>
+  <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker>
+  <marker id="arr-err" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c8331f"/></marker>
+</defs>
+<rect x="0" y="0" width="1480" height="1180" fill="#ffffff"/>
+<rect x="24" y="18" width="1432" height="68" rx="12" fill="#00463c"/>
+<text x="48" y="48" font-size="20" font-weight="700" fill="#ffffff">AisleBeam5G · Lưu đồ giải thuật MCU + SP8T cứu sóng (T-016)</text>
+<text x="48" y="71" font-size="13" fill="#cfe3dc">Mặc định KHÔNG phát beam · Lưới tra 1 m (60×40) · 7 beam Butler B6/B2/B4/B8/B1/B5/B3 (B7 nối tải 50 Ω) · Dual-pol K = 2, ≤ 4 robot/beam</text>
+<rect x="310" y="108" width="420" height="62" rx="28" fill="#00463c" stroke="#00362e" stroke-width="2"/>
+<text x="520.0" y="134.0" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">NGHỈ · Mặc định KHÔNG phát beam</text>
+<text x="520.0" y="153.0" text-anchor="middle" font-size="12.5" fill="#cfe3dc">SP8T tắt (cổng tải B7) · Chờ bản tin tracker → MCU</text>
+<polygon points="155,181 270,225 155,269 40,225" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="155" y="221.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">(8) Watchdog tracker:</text>
+<text x="155" y="238.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">Mất tin &gt; 5 s?</text>
+<rect x="30" y="310" width="250" height="74" rx="10" fill="#fde7e3" stroke="#c8331f" stroke-width="2"/>
+<text x="155.0" y="332.5" text-anchor="middle" font-size="14" font-weight="700" fill="#9b2414">Mất tracker (&gt; 5 s)</text>
+<text x="155.0" y="351.5" text-anchor="middle" font-size="12.5" fill="#9b2414">Nhả toàn bộ beam · Tắt SP8T</text>
+<text x="155.0" y="370.5" text-anchor="middle" font-size="12.5" fill="#9b2414">Xoá hàng đợi · Ghi TRACKER_LOST</text>
+<rect x="330" y="195" width="380" height="62" rx="10" fill="#f3f7f5" stroke="#0b5c4f" stroke-width="2"/>
+<text x="520.0" y="221.0" text-anchor="middle" font-size="14" font-weight="700" fill="#10201c">(1) Nhận bản tin tracker → MCU</text>
+<text x="520.0" y="240.0" text-anchor="middle" font-size="12.5" fill="#10201c">agv, (x, y), t, LOST / RECOVERED, pos_age_ms, eta_exit_s</text>
+<polygon points="520,277 635,315 520,353 405,315" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="520" y="311.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">Loại sự kiện?</text>
+<text x="520" y="328.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">LOST hay RECOVERED</text>
+<polygon points="520,379 685,425 520,471 355,425" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="520" y="413.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">(2) Lọc bỏ qua:</text>
+<text x="520" y="430.0" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">eta_exit_s &lt; 3 s HOẶC</text>
+<text x="520" y="447.0" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">pos_age &gt; 3 s (chờ Ben chốt)?</text>
+<rect x="760" y="392" width="265" height="66" rx="10" fill="#fde7e3" stroke="#c8331f" stroke-width="2"/>
+<text x="892.5" y="410.5" text-anchor="middle" font-size="14" font-weight="700" fill="#9b2414">Bỏ qua yêu cầu</text>
+<text x="892.5" y="429.5" text-anchor="middle" font-size="12.5" fill="#9b2414">Robot sắp tự ra khỏi vùng mất sóng</text>
+<text x="892.5" y="448.5" text-anchor="middle" font-size="12.5" fill="#9b2414">hoặc vị trí quá cũ → về NGHỈ</text>
+<rect x="320" y="505" width="400" height="66" rx="10" fill="#f3f7f5" stroke="#0b5c4f" stroke-width="2"/>
+<text x="520.0" y="523.5" text-anchor="middle" font-size="14" font-weight="700" fill="#10201c">(3) Tra bảng rescue_table.h (lưới 1 m)</text>
+<text x="520.0" y="542.5" text-anchor="middle" font-size="12.5" fill="#10201c">(x, y) → (nút 0..2, beam 0..6 tốt nhất)</text>
+<text x="520.0" y="561.5" text-anchor="middle" font-size="12.5" fill="#10201c">Ánh xạ beam → cổng Butler B6/B2/B4/B8/B1/B5/B3</text>
+<polygon points="520,585 665,625 520,665 375,625" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="520" y="621.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">Ô (x, y) hợp lệ?</text>
+<text x="520" y="638.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">(không nằm trong kệ / null)</text>
+<rect x="760" y="594" width="265" height="62" rx="10" fill="#fde7e3" stroke="#c8331f" stroke-width="2"/>
+<text x="892.5" y="610.5" text-anchor="middle" font-size="14" font-weight="700" fill="#9b2414">Lỗi INVALID_CELL</text>
+<text x="892.5" y="629.5" text-anchor="middle" font-size="12.5" fill="#9b2414">Toạ độ rơi vào ô kệ (null)</text>
+<text x="892.5" y="648.5" text-anchor="middle" font-size="12.5" fill="#9b2414">Ghi log lỗi · Không phát beam</text>
+<polygon points="520,691 685,735 520,779 355,735" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="520" y="731.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">(4) Beam đích đang bật</text>
+<text x="520" y="748.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">và số robot &lt; 4 (≤ 4/beam)?</text>
+<rect x="760" y="702" width="275" height="66" rx="10" fill="#dcf3e4" stroke="#15803d" stroke-width="2"/>
+<text x="897.5" y="720.5" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">Gộp vào beam đang bật</text>
+<text x="897.5" y="739.5" text-anchor="middle" font-size="12.5" fill="#14532d">Tăng đếm robot trên beam (≤ 4)</text>
+<text x="897.5" y="758.5" text-anchor="middle" font-size="12.5" fill="#14532d">Không cần chuyển SP8T</text>
+<polygon points="520,804 685,848 520,892 355,848" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="520" y="844.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">Nút đích còn khe beam?</text>
+<text x="520" y="861.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">(active &lt; K = 2 dual-pol)</text>
+<polygon points="195,804 305,848 195,892 85,848" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="195" y="844.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">Nút / beam dự phòng</text>
+<text x="195" y="861.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">còn khe rảnh?</text>
+<rect x="30" y="940" width="260" height="64" rx="10" fill="#f3f7f5" stroke="#0b5c4f" stroke-width="2"/>
+<text x="160.0" y="957.5" text-anchor="middle" font-size="14" font-weight="700" fill="#10201c">Xếp hàng đợi FIFO</text>
+<text x="160.0" y="976.5" text-anchor="middle" font-size="12.5" fill="#10201c">Hết khe ở mọi nút khả dụng</text>
+<text x="160.0" y="995.5" text-anchor="middle" font-size="12.5" fill="#10201c">Chờ đến khi có beam được nhả</text>
+<rect x="335" y="940" width="370" height="64" rx="10" fill="#f3f7f5" stroke="#0b5c4f" stroke-width="2"/>
+<text x="520.0" y="957.5" text-anchor="middle" font-size="14" font-weight="700" fill="#10201c">(5) Bật SP8T chọn cổng Butler</text>
+<text x="520.0" y="976.5" text-anchor="middle" font-size="12.5" fill="#10201c">HAL: sp8t_set(node, pol, code_3bit)</text>
+<text x="520.0" y="995.5" text-anchor="middle" font-size="12.5" fill="#10201c">Mã 3-bit để bảng hằng (chờ Ben đo VNA)</text>
+<polygon points="520,1028 645,1068 520,1108 395,1068" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="520" y="1073.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">SP8T phản hồi OK?</text>
+<rect x="30" y="1038" width="260" height="62" rx="10" fill="#fde7e3" stroke="#c8331f" stroke-width="2"/>
+<text x="160.0" y="1054.5" text-anchor="middle" font-size="14" font-weight="700" fill="#9b2414">Lỗi SP8T_FAULT</text>
+<text x="160.0" y="1073.5" text-anchor="middle" font-size="12.5" fill="#9b2414">Ghi lỗi phần cứng SP8T</text>
+<text x="160.0" y="1092.5" text-anchor="middle" font-size="12.5" fill="#9b2414">Thử nút dự phòng / báo cảnh báo</text>
+<rect x="1080" y="940" width="365" height="64" rx="10" fill="#f3f7f5" stroke="#0b5c4f" stroke-width="2"/>
+<text x="1262.5" y="957.5" text-anchor="middle" font-size="14" font-weight="700" fill="#10201c">(6) Kiểm tra SINR sau khi bật beam</text>
+<text x="1262.5" y="976.5" text-anchor="middle" font-size="12.5" fill="#10201c">Mục tiêu cứu: ≥ 3 dB (tốt ≥ 6 dB)</text>
+<text x="1262.5" y="995.5" text-anchor="middle" font-size="12.5" fill="#10201c">Đọc từ bản tin tracker / phản hồi</text>
+<polygon points="1262,783 1407,825 1262,867 1117,825" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="1262" y="830.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">SINR cải thiện đạt?</text>
+<polygon points="1262,667 1392,705 1262,743 1132,705" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="1262" y="710.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">Đã thử beam hạng 2?</text>
+<rect x="1080" y="588" width="365" height="58" rx="10" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="1262.5" y="602.5" text-anchor="middle" font-size="14" font-weight="700" fill="#6b3d00">Thử beam hạng 2 (dự phòng)</text>
+<text x="1262.5" y="621.5" text-anchor="middle" font-size="12.5" fill="#6b3d00">Chọn beam liền kề / nút dự phòng</text>
+<text x="1262.5" y="640.5" text-anchor="middle" font-size="12.5" fill="#6b3d00">Quay lại (5) bật SP8T</text>
+<polygon points="1262,412 1437,468 1262,524 1087,468" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="1262" y="456.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">(7) Điều kiện nhả beam?</text>
+<text x="1262" y="473.0" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">• SINR ≥ 6 dB giữ liên tục 1 s</text>
+<text x="1262" y="490.0" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">• Nhận RECOVERED · Hết 60 s</text>
+<rect x="1080" y="300" width="365" height="68" rx="10" fill="#dcf3e4" stroke="#15803d" stroke-width="2"/>
+<text x="1262.5" y="319.5" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">(7) Nhả beam &amp; cập nhật đếm</text>
+<text x="1262.5" y="338.5" text-anchor="middle" font-size="12.5" fill="#14532d">Giảm số robot trên beam; nếu = 0:</text>
+<text x="1262.5" y="357.5" text-anchor="middle" font-size="12.5" fill="#14532d">Tắt SP8T (về không phát · cổng tải B7)</text>
+<polygon points="1262,145 1407,185 1262,225 1117,185" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
+<text x="1262" y="190.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">Hàng đợi FIFO còn robot?</text>
+<rect x="780" y="152" width="260" height="64" rx="10" fill="#f3f7f5" stroke="#0b5c4f" stroke-width="2"/>
+<text x="910.0" y="169.5" text-anchor="middle" font-size="14" font-weight="700" fill="#10201c">Rút robot đầu FIFO</text>
+<text x="910.0" y="188.5" text-anchor="middle" font-size="12.5" fill="#10201c">Cấp phát lại beam cho robot</text>
+<text x="910.0" y="207.5" text-anchor="middle" font-size="12.5" fill="#10201c">đang chờ lâu nhất → về (3)</text>
+<path d="M 520,170 L 520,195" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 310,139 L 155,139 L 155,181" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="194.1" y="120" width="61.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="225" y="133" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3d39">Định kỳ</text>
+<path d="M 155,269 L 155,310" fill="none" stroke="#c8331f" stroke-width="2" marker-end="url(#arr-err)"/>
+<rect x="153.7" y="281" width="76.6" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="192" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8331f">Có (&gt;5 s)</text>
+<path d="M 30,347 L 14,347 L 14,125 L 310,125" fill="none" stroke="#c8331f" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr-err)"/>
+<rect x="39.1" y="105" width="61.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="70" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8331f">Về NGHỈ</text>
+<path d="M 520,257 L 520,277" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 520,353 L 520,379" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="525.2" y="356" width="39.6" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="545" y="369" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3d39">LOST</text>
+<path d="M 635,315 L 1080,315" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="806.7" y="296" width="76.6" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="845" y="309" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">RECOVERED</text>
+<path d="M 685,425 L 760,425" fill="none" stroke="#c8331f" stroke-width="2" marker-end="url(#arr-err)"/>
+<rect x="705.6" y="405" width="24.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="718" y="418" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8331f">Có</text>
+<path d="M 520,471 L 520,505" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="524.5" y="479" width="47.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="548" y="492" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3d39">Không</text>
+<path d="M 520,571 L 520,585" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 665,625 L 760,625" fill="none" stroke="#c8331f" stroke-width="2" marker-end="url(#arr-err)"/>
+<rect x="684.5" y="605" width="47.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="708" y="618" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8331f">Không</text>
+<path d="M 520,665 L 520,691" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="527.6" y="669" width="24.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="540" y="682" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Có</text>
+<path d="M 685,735 L 760,735" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="705.6" y="715" width="24.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="718" y="728" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Có</text>
+<path d="M 1035,735 L 1058,735 L 1058,468 L 1087,468" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="1005.4" y="527" width="69.2" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1040" y="540" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Giữ beam</text>
+<path d="M 520,779 L 520,804" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="524.5" y="782" width="47.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="548" y="795" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3d39">Không</text>
+<path d="M 520,892 L 520,940" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="518.6" y="907" width="98.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="568" y="920" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Có (còn khe)</text>
+<path d="M 355,848 L 305,848" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="315.9" y="827" width="32.2" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="332" y="840" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3d39">Hết</text>
+<path d="M 195,892 L 195,916 L 400,916 L 400,940" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="285.6" y="897" width="24.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="298" y="910" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Có</text>
+<path d="M 85,848 L 65,848 L 65,940" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="18.5" y="883" width="47.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="42" y="896" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3d39">Không</text>
+<path d="M 520,1004 L 520,1028" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 395,1068 L 290,1068" fill="none" stroke="#c8331f" stroke-width="2" marker-end="url(#arr-err)"/>
+<rect x="325.9" y="1048" width="32.2" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="342" y="1061" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8331f">Lỗi</text>
+<path d="M 645,1068 L 1262,1068 L 1262,1004" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="917.6" y="1048" width="24.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="930" y="1061" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">OK</text>
+<path d="M 1262,940 L 1262,867" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 1262,783 L 1262,743" fill="none" stroke="#c8331f" stroke-width="2" marker-end="url(#arr-err)"/>
+<rect x="1271.5" y="753" width="47.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1295" y="766" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c8331f">Không</text>
+<path d="M 1407,825 L 1458,825 L 1458,468 L 1437,468" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="1443.6" y="637" width="24.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1456" y="650" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Có</text>
+<path d="M 1262,667 L 1262,646" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1270.2" y="645" width="39.6" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1290" y="658" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3d39">Chưa</text>
+<path d="M 1132,705 L 1070,705 L 1070,488 L 1087,488" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1055.9" y="595" width="32.2" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1072" y="608" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3d39">Rồi</text>
+<path d="M 1080,617 L 1048,617 L 1048,972 L 705,972" fill="none" stroke="#e6a100" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<rect x="854.1" y="952" width="61.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="885" y="965" text-anchor="middle" font-size="11.5" font-weight="700" fill="#e6a100">Bật lại</text>
+<path d="M 1262,412 L 1262,368" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="1262.0" y="379" width="84.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1304" y="392" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Đạt / 60 s</text>
+<path d="M 1262,300 L 1262,225" fill="none" stroke="#2d3d39" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M 1117,185 L 1040,185" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arr-ok)"/>
+<rect x="1065.6" y="165" width="24.8" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1078" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Có</text>
+<path d="M 780,185 L 736,185 L 736,538 L 720,538" fill="none" stroke="#0b5c4f" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+<rect x="720.4" y="347" width="69.2" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="755" y="360" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b5c4f">Tra bảng</text>
+<path d="M 1262,145 L 1262,118 L 730,118" fill="none" stroke="#0b5c4f" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="949.5" y="98" width="121.0" height="18" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="1010" y="111" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b5c4f">Không → về NGHỈ</text>
+<text x="32" y="1162" font-size="11.5" fill="#5a6a66">Nguồn ngưỡng: data/rescue/rescue.json &amp; T-016 (mất sóng &lt;3 dB, cứu được ≥6 dB giữ 1 s, bỏ qua &lt;3 s, timeout 60 s, mất tracker &gt;5 s; MAX_POS_AGE_S = 3 s chờ Ben xác nhận).</text>
+</svg>

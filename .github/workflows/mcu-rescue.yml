@@ -1,0 +1,26 @@
+name: mcu-rescue
+
+on:
+  push:
+    paths:
+      - 'system/rf/mcu-rescue/**'
+      - 'data/rescue/rescue.json'
+      - '.github/workflows/mcu-rescue.yml'
+  pull_request:
+    paths:
+      - 'system/rf/mcu-rescue/**'
+      - 'data/rescue/rescue.json'
+
+jobs:
+  test-c99:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify rescue_table.h & run C99 tests
+        run: |
+          python system/rf/mcu-rescue/gen_rescue_table.py
+          python system/rf/mcu-rescue/verify_sim.py
+          make -C system/rf/mcu-rescue test

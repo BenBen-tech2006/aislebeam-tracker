@@ -36,6 +36,7 @@ TOPICS: list[tuple[re.Pattern, str, str | None]] = [
     (re.compile(r"^(?P<site>[a-z0-9][a-z0-9-]{0,15})/node/(?P<id>[^/]+)/status$"), "node-status", "node"),
     (re.compile(r"^(?P<site>[a-z0-9][a-z0-9-]{0,15})/alarm$"), "alarm", None),
     (re.compile(r"^(?P<site>[a-z0-9][a-z0-9-]{0,15})/kpi$"), "kpi", None),
+    (re.compile(r"^(?P<site>[a-z0-9][a-z0-9-]{0,15})/rescue/alert$"), "rescue-alert", None),
 ]
 FILE_KINDS = {"registry", "alarm-rules", "beam-schedule"}
 

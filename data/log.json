@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-20",
+    "member": "tv3",
+    "task": "T-016",
+    "text": "Hoàn thành T-016 (88%, 7/8 bước) tại system/rf/mcu-rescue/ và system/contracts/: lưu đồ giải thuật (Mermaid + SVG + PNG), đề xuất schema {site}/rescue/alert (contract.py OK), gen_rescue_table.py + rescue_table.h (khớp 2400/2400 ô), lõi C99 rescue_core.c/.h + HAL rescue_hal.h (mã 3-bit SP8T chờ Ben chốt VNA), bộ test_rescue.c + Makefile + CI mcu-rescue.yml + README.md · Chờ Ben duyệt lưu đồ, schema và ngưỡng MAX_POS_AGE_MS=3000 ms · Tiếp theo: chốt mã SP8T khi đo VNA và hoàn tất bước quay video T-015 trước 24/12."
+  },
+  {
     "date": "2026-12-19",
     "member": "ben",
     "task": "T-005",

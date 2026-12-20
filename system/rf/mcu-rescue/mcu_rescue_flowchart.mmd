@@ -1,0 +1,99 @@
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#00463c",
+    "primaryTextColor": "#ffffff",
+    "primaryBorderColor": "#0b5c4f",
+    "lineColor": "#2d3d39",
+    "secondaryColor": "#f3f7f5",
+    "tertiaryColor": "#fdf0d5",
+    "fontFamily": "Segoe UI, Inter, sans-serif",
+    "fontSize": "14px"
+  }
+}}%%
+flowchart TD
+    IDLE(["NGHỈ · Mặc định KHÔNG phát beam<br/>(SP8T tắt / tải 50 Ω B7 · chờ cảnh báo)"])
+
+    WD{"Watchdog tracker:<br/>Mất tin > 5 s?"}
+    WD_RST["Nhả toàn bộ beam đang bật<br/>Tắt SP8T · Xoá hàng đợi · Ghi lỗi TRACKER_LOST"]
+
+    RX["(1) Nhận bản tin tracker → MCU<br/>(agv, x, y, t, LOST / RECOVERED, pos_age_ms, eta_exit_s)"]
+    EV{"Loại sự kiện?"}
+
+    REC_REL["(7) Xử lý RECOVERED:<br/>Gỡ robot khỏi beam / hàng đợi"]
+
+    FILT{"(2) Lọc đầu vào:<br/>eta_exit_s < 3 s HOẶC<br/>pos_age > 3 s (chờ chốt)?"}
+    SKIP["Bỏ qua yêu cầu<br/>(robot sắp tự ra vùng / vị trí quá cũ)"]
+
+    LUT["(3) Tra bảng rescue_table.h (lưới 1 m, 60×40)<br/>(x, y) → (nút 0..2, beam 0..6)<br/>B6/B2/B4/B8/B1/B5/B3 (B7 nối tải)"]
+    IN_RACK{"Ô hợp lệ?<br/>(không nằm trong kệ / null)"}
+    ERR_RACK["Ghi lỗi INVALID_CELL<br/>(ô trong kệ) · Bỏ qua"]
+
+    Q_SHARE{"(4) Beam đích đang bật<br/>và số robot < 4 (≤4/beam)?"}
+    JOIN["Gộp robot vào beam đang bật<br/>Tăng biến đếm robot trên beam"]
+
+    Q_SLOT{"Nút đích còn khe beam?<br/>(active < K = 2 dual-pol)"}
+    Q_ALT{"Có nút / beam dự phòng<br/>còn khe rảnh?"}
+    FIFO["Xếp vào hàng đợi FIFO<br/>Chờ đến khi có beam nhả"]
+
+    SP8T["(5) Bật SP8T chọn cổng Butler<br/>sp8t_set(node, pol, code_3bit)"]
+    SP8T_OK{"SP8T phản hồi OK?"}
+    ERR_SP8T["Ghi lỗi SP8T_FAULT<br/>Thử nút/beam dự phòng hoặc cảnh báo"]
+
+    MON["(6) Giám sát SINR sau khi bật beam<br/>(ngưỡng cứu: ≥ 3 dB; tốt: ≥ 6 dB)"]
+    IMPROVE{"SINR cải thiện đạt mục tiêu?"}
+    BEAM2{"Đã thử beam hạng 2?"}
+    TRY2["Chuyển sang beam hạng 2<br/>(beam dự phòng liền kề)"]
+
+    HOLD{"(7) Điều kiện nhả beam?<br/>• SINR ≥ 6 dB giữ liên tục 1 s<br/>• Nhận RECOVERED<br/>• Hết timeout dự phòng 60 s"}
+
+    REL["Giảm số robot trên beam<br/>Nếu = 0 → Tắt SP8T (về không phát)"]
+    POP{"Hàng đợi FIFO còn robot?"}
+    POP_NEXT["Lấy robot đầu hàng đợi FIFO<br/>Quay lại cấp phát beam"]
+
+    IDLE --> WD
+    WD -- "Có (>5 s)" --> WD_RST --> IDLE
+    WD -- "Không" --> RX --> EV
+
+    EV -- "RECOVERED" --> REC_REL --> REL
+    EV -- "LOST" --> FILT
+
+    FILT -- "Có" --> SKIP --> IDLE
+    FILT -- "Không" --> LUT --> IN_RACK
+
+    IN_RACK -- "Không (ô kệ)" --> ERR_RACK --> IDLE
+    IN_RACK -- "Có" --> Q_SHARE
+
+    Q_SHARE -- "Có" --> JOIN --> HOLD
+    Q_SHARE -- "Không" --> Q_SLOT
+
+    Q_SLOT -- "Có (còn khe)" --> SP8T
+    Q_SLOT -- "Hết chỗ (2/2)" --> Q_ALT
+    Q_ALT -- "Có" --> SP8T
+    Q_ALT -- "Không" --> FIFO --> HOLD
+
+    SP8T --> SP8T_OK
+    SP8T_OK -- "Lỗi" --> ERR_SP8T --> IDLE
+    SP8T_OK -- "OK" --> MON --> IMPROVE
+
+    IMPROVE -- "Không" --> BEAM2
+    BEAM2 -- "Chưa" --> TRY2 --> SP8T
+    BEAM2 -- "Rồi" --> HOLD
+    IMPROVE -- "Có" --> HOLD
+
+    HOLD -- "Chưa" --> WD
+    HOLD -- "Đạt / 60 s" --> REL --> POP
+    POP -- "Có" --> POP_NEXT --> LUT
+    POP -- "Không" --> IDLE
+
+    classDef idle fill:#00463c,stroke:#00362e,color:#ffffff,stroke-width:2px
+    classDef proc fill:#f3f7f5,stroke:#0b5c4f,color:#10201c,stroke-width:1.5px
+    classDef dec fill:#fdf0d5,stroke:#e6a100,color:#6b3d00,stroke-width:1.5px
+    classDef ok fill:#dcf3e4,stroke:#15803d,color:#14532d,stroke-width:1.5px
+    classDef err fill:#fde7e3,stroke:#c8331f,color:#9b2414,stroke-width:1.5px
+
+    class IDLE idle
+    class RX,LUT,SP8T,MON,TRY2,REL,REC_REL,POP_NEXT,FIFO proc
+    class WD,EV,FILT,IN_RACK,Q_SHARE,Q_SLOT,Q_ALT,SP8T_OK,IMPROVE,BEAM2,HOLD,POP dec
+    class JOIN ok
+    class WD_RST,SKIP,ERR_RACK,ERR_SP8T err

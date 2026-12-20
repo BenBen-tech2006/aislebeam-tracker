@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://benben-tech2006.github.io/aislebeam-tracker/system/contracts/schemas/rescue-alert.schema.json",
+  "title": "{site}/rescue/alert",
+  "description": "Đề xuất (T-016, chờ Ben duyệt): bản tin tracker → MCU cứu sóng khi một robot mất sóng (LOST) hoặc đã hồi phục/ra khỏi vùng mất sóng (RECOVERED). QoS 1, không retain.",
+  "type": "object",
+  "required": ["v", "t", "agv", "event", "pos"],
+  "properties": {
+    "v": { "$ref": "common.schema.json#/$defs/v" },
+    "t": { "$ref": "common.schema.json#/$defs/t" },
+    "sim": { "$ref": "common.schema.json#/$defs/sim" },
+    "agv": { "$ref": "common.schema.json#/$defs/agv_id" },
+    "event": {
+      "enum": ["LOST", "RECOVERED"],
+      "description": "LOST = robot mất sóng cần cứu; RECOVERED = robot đã phục hồi hoặc rời khỏi vùng mất sóng, MCU nhả beam."
+    },
+    "pos": {
+      "$ref": "common.schema.json#/$defs/pos",
+      "description": "Vị trí cuối cùng đo được của robot trong hệ toạ độ kho (x, y đơn vị m)."
+    },
+    "pos_age_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tuổi vị trí đo tính đến lúc gửi (ms). MCU bỏ qua nếu vượt ngưỡng MAX_POS_AGE_S (tạm 3000 ms, chờ Ben chốt)."
+    },
+    "eta_exit_s": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Thời gian ước tính robot tự ra khỏi vùng mất sóng (s). MCU bỏ qua nếu < 3 s."
+    },
+    "sinr_db": {
+      "$ref": "common.schema.json#/$defs/db",
+      "description": "SINR đo được (dB) nếu có, dùng cho nhánh kiểm tra sau khi bật beam và điều kiện nhả (≥ 6 dB giữ 1 s)."
+    }
+  },
+  "additionalProperties": false
+}

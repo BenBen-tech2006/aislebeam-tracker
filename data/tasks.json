@@ -402,10 +402,10 @@
     "title": "Viết MCU + SP8T cho cứu sóng: bảng tra, hàng đợi beam và lưu đồ giải thuật",
     "description": "Bài toán 18/12: AisleBeam chỉ hỗ trợ cứu sóng, mặc định KHÔNG phát beam. Tracker có sẵn (không làm) báo vị trí cuối (x, y) của robot mất sóng; MCU tra bảng (x, y) → (nút, beam), điều khiển SP8T chọn cổng Butler, giữ beam cho tới khi robot ra khỏi vùng mất sóng (timeout dự phòng 60 s), rồi nhả. Phúc Khang làm LƯU ĐỒ GIẢI THUẬT (bước 1, hình dùng cho thuyết minh/video) và code C/C++ mô phỏng chạy được trên máy tính, có lớp HAL để Ben nạp vào STM32 sau. Ben giữ board RF và firmware đồng bộ gNB (T-005).\n\nDữ liệu có sẵn: bảng tra = lưới 1 m trong data/rescue/rescue.json (grid.node 0..2, grid.beam 0..6, null = trong kệ; mô tả ở rev-wic/sim/rescue/README.md, kết quả/giả định ở PR #29). 7 beam B và cổng Butler: beam 0..6 = −47.5° (B6), −30° (B2), −14.6° (B4), 0° (B8), +14.6° (B1), +30° (B5), +47.5° (B3); cổng B7 nối tải, không dùng. Mã 3 bit SP8T → cổng Butler để thành bảng hằng riêng, Ben chốt khi đo VNA (xem system/contracts/README.md, mục 1).\n\nLưu đồ phải có đủ: (1) nhận cảnh báo mất sóng (x, y, tuổi vị trí); (2) bỏ qua nếu robot sắp ra khỏi vùng (<3 s) hoặc vị trí quá cũ; (3) tra bảng → (nút, beam) tốt nhất còn rảnh; (4) kiểm tra hàng đợi: mỗi nút K beam đồng thời (K=2 dual-pol), ≤4 robot dùng chung 1 beam, hết chỗ thì sang nút/beam dự phòng, nếu không thì xếp hàng FIFO; (5) bật SP8T; (6) kiểm tra SINR sau beam, không cải thiện thì thử beam hạng 2; (7) nhả beam khi robot ra vùng mất sóng (≥6 dB giữ 1 s) hoặc hết 60 s; (8) lỗi: mất tracker (không tin >5 s thì nhả hết, về trạng thái không phát), SP8T không phản hồi, robot không có trong bảng (ô trong kệ). Mọi ngưỡng lấy từ README rescue, không tự đặt số khác.\n\nGiao diện tracker → MCU chưa có trong system/contracts: đề xuất bản tin (agv_id, x, y, thời điểm đo, LOST/RECOVERED), thêm schema + ví dụ valid/invalid, chạy `python contract.py` ra OK, rồi báo Ben duyệt trước khi code theo. Xong khi: lưu đồ được Ben nhận, chạy lại 3 sự kiện mẫu + ca 10 robot + ca mất tracker trên máy tính đúng với lưu đồ, có README ngắn.\n\nGợi ý prompt cho Antigravity: HUONG_DAN.md, mục C.8.",
     "owner": "tv3",
-    "status": "todo",
+    "status": "doing",
     "priority": "high",
     "due": "2026-12-26",
-    "progress": 0,
+    "progress": 88,
     "tags": [
       "MCU",
       "SP8T",
@@ -414,11 +414,11 @@
       "cứu sóng"
     ],
     "depends_on": [],
-    "updated": "2026-12-18",
+    "updated": "2026-12-20",
     "checklist": [
       {
         "text": "Vẽ lưu đồ giải thuật (Mermaid hoặc draw.io → PNG + SVG, bỏ vào system/rf/mcu-rescue/): nhận cảnh báo, tra bảng, hàng đợi, bật SP8T, kiểm tra SINR/beam hạng 2, nhả beam, lỗi/mất tracker; gửi Ben trước 23/12",
-        "done": false
+        "done": true
       },
       {
         "text": "Đề xuất bản tin tracker → MCU (agv_id, x, y, thời điểm đo, LOST/RECOVERED) vào system/contracts: schema + ví dụ valid/invalid, `python contract.py` ra OK, Ben duyệt",
@@ -426,27 +426,27 @@
       },
       {
         "text": "Script sinh bảng tra (x, y) → (nút, beam) từ data/rescue/rescue.json ra mảng const C (rescue_table.h), ô trong kệ = không hợp lệ; test tra đúng mọi ô",
-        "done": false
+        "done": true
       },
       {
         "text": "Code C/C++ lõi không phụ thuộc phần cứng (máy trạng thái: nghỉ → cứu → nhả) + HAL: sp8t_set(code 3 bit), thời gian; bảng hằng beam → cổng Butler B1…B8 → mã SP8T (mã chờ Ben chốt)",
-        "done": false
+        "done": true
       },
       {
         "text": "Hàng đợi nhiều robot: K beam đồng thời mỗi nút (dual-pol K=2), ≤4 robot/beam, FIFO, nút/beam dự phòng, bỏ qua robot sắp ra vùng",
-        "done": false
+        "done": true
       },
       {
         "text": "Kiểm tra SINR sau beam (beam hạng 2 nếu không cải thiện), nhả beam khi robot ra vùng hoặc timeout 60 s, xử lý mất tracker/lỗi SP8T",
-        "done": false
+        "done": true
       },
       {
         "text": "Test trên máy tính: 3 sự kiện mẫu, ca 10 robot cùng mất sóng, ca mất tracker; kết quả khớp lưu đồ",
-        "done": false
+        "done": true
       },
       {
         "text": "README ngắn (cách build, cách nối vào STM32, bảng cổng/mã SP8T), ghi log, báo Ben",
-        "done": false
+        "done": true
       }
     ]
   }
