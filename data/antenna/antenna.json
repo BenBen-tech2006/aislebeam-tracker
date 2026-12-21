@@ -338,6 +338,11 @@
   "images": [],
   "log": [
     {
+      "date": "2026-12-21",
+      "member": "tv2",
+      "text": "Mảng 2×8 A9 + mạch C1 ở cổng phần tử (sim HFSS, ghép S-param): ở 7 beam của Butler, active S11 ≤ −10,4 dB và XPD ≥ 10,3 dB trên 3,6–4,0 GHz (A9 không mạch: XPD beam ±49° chỉ 3,5 dB). Góc quét 54–58° S11 còn −9,3 và −8,1 dB. Mạch phải nối thẳng cổng anten. Sau IL Butler v4e vẫn chưa đạt 10 dBi trong ±58°. Số liệu ở tab Anten thực tế."
+    },
+    {
       "date": "2026-12-18",
       "member": "tv2",
       "text": "Mảng 2×8 bộ A9 (giữ patch/director/dy 48 mm như A4, chỉnh feed) giải thẳng 32 cổng, 7 beam B (β 0/±45/±90/±135°, đỉnh 0/±15/±30/±49°): active S11 xấu nhất −10,05 dB, gain nhỏ nhất > 10 dBi trong ±58° (10,1 dBi ở 4,0 GHz), gain đỉnh 17,9/17,7/16,9/14,1 dBi, SLL −13,5/−12,3/−11,0/−9,2 dB, cách ly 2 pol beam ±49° −6,8…−9,1 dB ở 3,6–3,8 GHz (chưa ≤ −10 dB). Mô phỏng, trước IL Butler/SMA, chưa kiểm Butler full-wave. Bảng beam và đồ thị ở Anten thiết kế thực tế (spec-b7.json); mô hình lý thuyết ở trang Thiết kế & spec chưa đổi."

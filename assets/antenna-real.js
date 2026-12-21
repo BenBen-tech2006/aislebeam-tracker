@@ -306,6 +306,7 @@ function resultView(res, s, entry, spec) {
     <ul class="real-why">${s.reasons.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
     ${res.caveats && res.caveats.length ? `<div class="real-caveat"><b>Lưu ý khi đọc kết quả này</b><ul>${res.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
   </div>
+  ${feedCard(res)}
   ${ilCard(res, spec)}
   <div class="card a3-card" id="real3d" style="margin-top:16px"><h2>Mô hình 3D</h2><div class="empty">Đang dựng mô hình 3D…</div></div>
   <div class="card" style="margin-top:16px"><h2>So sánh với spec · ${KIND[res.kind]}</h2>
@@ -338,7 +339,18 @@ function ilStrip(res) {
   const m = res.metrics || {};
   if (!res.il || !num(m.gain_min_58_il_dbi)) return "";
   const bad = m.gain_min_58_il_dbi < 10;
-  return `<div class="real-caveat"><b>Sau IL Butler + SMA: ${bad ? "chưa đạt 10 dBi trong ±58°" : "đạt 10 dBi trong ±58°"}.</b> Đường bao nhỏ nhất ${dbs(m.gain_min_58_il_dbi)} dBi (trước IL: ${dbs(m.gain_min_58_dbi)} dBi theo bộ A9 gốc, ${dbs(Math.min(...res.il.envelope_58.rows.filter((r) => /không IL/.test(r.label)).flatMap((r) => r.values)))} dBi theo bảng ghép Butler); gain đỉnh nhỏ nhất ${dbs(m.gain_peak_min_il_dbi)} dBi. Số trước IL ở các tiêu chí M2, M3, M11 không gồm tổn hao Butler; tiêu chí M13 chấm lại trên số sau IL. Chi tiết ở thẻ "Trước và sau IL" bên dưới.</div>`;
+  return `<div class="real-caveat"><b>Sau IL Butler + SMA: ${bad ? "chưa đạt 10 dBi trong ±58°" : "đạt 10 dBi trong ±58°"}.</b> Đường bao nhỏ nhất ${dbs(m.gain_min_58_il_dbi)} dBi (trước IL: ${dbs(m.gain_min_58_dbi)} dBi theo ${esc(res.il.base_label || "bộ A9 gốc")}, ${dbs(Math.min(...res.il.envelope_58.rows.filter((r) => /không IL/.test(r.label)).flatMap((r) => r.values)))} dBi theo bảng ghép Butler); gain đỉnh nhỏ nhất ${dbs(m.gain_peak_min_il_dbi)} dBi. Số trước IL ở các tiêu chí M2, M3, M11 không gồm tổn hao Butler; tiêu chí M13 chấm lại trên số sau IL. Chi tiết ở thẻ "Trước và sau IL" bên dưới.</div>`;
+}
+// Mạch ở cổng phần tử (res.feed): số chính, bảng theo beam / góc quét, kích thước và điều kiện dùng.
+function feedCard(res) {
+  const f = res.feed;
+  if (!f) return "";
+  const table = (t) => `<h3>${esc(t.title)}</h3><div style="overflow-x:auto"><table class="spec il-tab"><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${t.hint ? `<p class="hint">${esc(t.hint)}</p>` : ""}`;
+  return `<div class="card il-card" style="margin-top:16px"><h2>${esc(f.title)}</h2>
+    <div class="il-kpi">${f.kpi.map((k) => `<div><b>${esc(k.v)}</b><small>${esc(k.u)}</small><span>${esc(k.t)}</span></div>`).join("")}</div>
+    <div class="real-caveat"><b>Điều kiện dùng</b><ul>${f.conditions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>
+    ${f.tables.map(table).join("")}
+  </div>`;
 }
 function ilCard(res, spec) {
   const il = res.il, m = res.metrics || {};
@@ -362,7 +374,7 @@ function ilCard(res, spec) {
     <p class="hint">Gain 3,8 GHz ở pol 1; cột "cả băng" là min–max hai pol trong 3,6–4,0 GHz (đỏ: dưới 10 dBi). Mất ${dbs(l0)}–${dbs(l1)} dB so với lý tưởng, chủ yếu do tổn hao điện môi FR4 của Butler. B7 nối tải 50 Ω, không dùng làm beam.</p>
     <h3>Gain nhỏ nhất của đường bao 7 beam trong ±58° (dBi)</h3>
     <div style="overflow-x:auto"><table class="spec il-tab"><thead><tr><th></th>${fh}</tr></thead><tbody>${erow}</tbody></table></div>
-    <p class="hint">Đỏ là dưới 10 dBi. Chỗ thấp nhất nằm ở giao điểm hai beam kề nhau quanh ±41–43° và ở mép ±58° khi tần số 3,9–4,0 GHz. Không chỉnh được bằng cáp: quét hệ số cáp chung chỉ đổi đường bao tệ nhất từ 4,5 đến 6,7 dBi, tối ưu 7 độ dài riêng chỉ thêm 0,2 dB. Muốn đạt 10 dBi phải giảm IL của Butler (đế ít suy hao hơn hoặc đường ngắn hơn).</p>
+    <p class="hint">${esc(il.env_hint || "Đỏ là dưới 10 dBi. Chỗ thấp nhất nằm ở giao điểm hai beam kề nhau quanh ±41–43° và ở mép ±58° khi tần số 3,9–4,0 GHz. Không chỉnh được bằng cáp: quét hệ số cáp chung chỉ đổi đường bao tệ nhất từ 4,5 đến 6,7 dBi, tối ưu 7 độ dài riêng chỉ thêm 0,2 dB. Muốn đạt 10 dBi phải giảm IL của Butler (đế ít suy hao hơn hoặc đường ngắn hơn).")}</p>
     ${res.curves && res.curves.gain_vs_f_il ? `<h3>Gain đỉnh từng beam sau IL theo tần số</h3><div id="rcGi" class="chart"></div><p class="hint">Trung bình hai phân cực; nét đứt là đường bao nhỏ nhất ±58° (pol xấu hơn).</p>` : ""}
   </div>`;
 }

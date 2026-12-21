@@ -141,3 +141,15 @@ py tools\hfss\import_dualpol_array.py --dir "E:/Antenna Papers/_array_opt/result
 `result.json` của bộ này có `"spec": "spec-b7.json"` (spec riêng, web chấm theo đó; không ghi thì dùng `spec.json`), `"geometry": null`
 (không mượn hình học phần tử cho 3D), `caveats` (lưu ý hiện thành khung vàng ở thẻ kết quả) và `curves.gain_vs_f` (gain đỉnh từng beam và gain nhỏ nhất ±58° theo tần số).
 Tiêu chí mới so với `spec.json`: `gain_min_58_dbi` (M11), `gain_outer_dbi`, `iso_2pol_max_db` (M12), `array_design.gain_scope` (beam nào chấm tiêu chí gain nào).
+
+## Mảng + mạch ở cổng phần tử (A9 + C1): `cascade_feed.py`, `add_feed_circuit.py`
+
+Mạch nhỏ 4 cổng ở mỗi phần tử được giải HFSS riêng (4 biến thể `C_<tag>v0..3.s4p`), rồi ghép S-parameter với mảng 32 cổng:
+
+```bat
+py tools\hfss\cascade_feed.py --array <thư mục A9> --mod <thư mục mạch> --tag c3 --out <thư mục hiệu dụng>
+py tools\hfss\import_dualpol_array.py --dir <thư mục hiệu dụng> --id <id> --title "..." --figure 01-pattern-7beam.png
+py tools\hfss\add_feed_circuit.py --dir data\antenna\real\<id> --array <thư mục A9> --eff <thư mục hiệu dụng> --mod <thư mục mạch> --tag c3 --il <thư mục ghép Butler>
+```
+
+`--il` chứa `a9_v4e_beams.csv` và `env58.json` (ghép Butler v4e của thư mục hiệu dụng, sinh bằng script `system_a9/run_feed.py` trên máy HFSS).
