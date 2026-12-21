@@ -1,0 +1,47 @@
+/* Tab Ngân sách (assets/budget.js) – chỉ dùng token --ab-* */
+#view-budget{display:flex;flex-direction:column;gap:16px}
+.bg-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:22px 32px;align-items:center;background:var(--g);color:var(--ab-on-brand-text);border-radius:14px;padding:22px 26px}
+.bg-hero h2{font:700 clamp(24px,2.6vw,34px)/1.1 var(--display);letter-spacing:-.02em;margin:0 0 8px;color:var(--ab-on-brand-text)}
+.bg-hero h2 em{font-style:normal;color:var(--lime)}
+.bg-hero p{margin:0 0 6px;color:var(--ab-on-brand-soft);font-size:15px;line-height:1.5}
+.bg-hero .bg-sub{font-size:13px;color:var(--ab-on-brand-muted)}.bg-hero a{color:var(--lime)}
+.bg-meter{background:var(--g3);border-radius:12px;padding:16px 18px;display:grid;gap:6px}
+.bg-meter b{font:700 clamp(26px,3vw,36px)/1.05 var(--display);color:var(--lime);font-variant-numeric:tabular-nums}
+.bg-meter span{font-size:13.5px;color:var(--ab-on-brand-soft)}
+.bg-meter small{font-size:13px;color:var(--ab-on-brand-muted)}
+.bg-track{display:block;height:10px;border-radius:99px;background:var(--ab-on-brand-track);overflow:hidden;margin:4px 0}
+.bg-track u{display:block;height:100%;background:var(--lime);border-radius:99px;text-decoration:none}
+.bg-meter.over .bg-track u{background:var(--coral)}.bg-meter.over b{color:var(--coral)}
+.bg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.bg-lab{font-size:12.5px;color:var(--mute)}
+.bg-bars{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.bg-bars li{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(70px,2fr) 82px 50px;gap:10px;align-items:center;font-size:13.5px}
+.bg-bars .bn{color:var(--ink)}.bg-bars b{text-align:right;font-variant-numeric:tabular-nums}.bg-bars em{font-style:normal;color:var(--mute);text-align:right;font-size:12.5px}
+.bg-bars .bt{display:block;height:10px;border-radius:99px;background:var(--tint2)}
+.bg-bars .bt u{display:block;height:100%;border-radius:99px;background:var(--g);text-decoration:none}
+.bg-bars li:nth-last-child(-n+2) .bt u{background:var(--ab-neutral-faint)}
+.bg-params{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bg-params label{display:grid;gap:4px;font-size:12.5px;color:var(--mute)}
+.bg-params input{font-variant-numeric:tabular-nums}
+.bg-note{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.bg-leg{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px}.bg-leg i{font-style:normal;border-radius:99px;padding:1px 9px}
+.bg-leg .ok,.bg-pill.ok{background:var(--ab-feedback-ok-bg);color:var(--ab-feedback-ok-ink)}
+.bg-leg .est,.bg-pill.est{background:var(--ab-feedback-warn-bg);color:var(--ab-feedback-warn-ink)}
+.bg-pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;line-height:1.5}
+.bg-scroll{overflow-x:auto}
+.bg-table table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+.bg-table th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--ab-neutral-line-strong)}
+.bg-table td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.bg-table .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bg-table td.u{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bg-table small{display:block;color:var(--mute);font-size:12px;line-height:1.35;margin-top:2px}.bg-table small.nt{color:var(--ab-neutral-faint)}
+.bg-table tr.grp td{background:var(--tint);color:var(--g);font-weight:700;border-bottom:1px solid var(--ab-neutral-line-strong)}
+.bg-table tr.sum td{color:var(--mute)}
+.bg-table tr.tot td{background:var(--lime);color:var(--g);font:700 14.5px var(--display);border-bottom:0}
+.bg-list{margin:0;padding-left:18px;display:grid;gap:7px;font-size:13.5px;line-height:1.45}
+.bg-todo{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bg-todo li{border:1px solid var(--line);border-radius:10px;padding:8px 11px;display:grid;gap:2px;font-size:13.5px}
+.bg-todo li small{color:var(--mute);font-size:12px}
+.bg-empty{display:flex;flex-direction:column;gap:4px;color:var(--mute)}.bg-empty b{color:var(--ink)}
+@media(max-width:900px){.bg-hero{grid-template-columns:1fr}}
+@media(max-width:760px){.bg-hero{padding:16px}.bg-bars li{grid-template-columns:1fr 70px 46px}.bg-bars .bt{grid-column:1 / -1;order:5}}

@@ -124,6 +124,10 @@ Mục con thứ ba của tab Anten: kết quả **mô phỏng** mạch tạo bea
 - `data/butler/sparams.json`, `sparams_bare.json`, `layout_v4e.json`, `sll_v4e.json` **sinh tự động** (không sửa tay). Lệnh đầy đủ nằm ở docstring của `tools/butler/make_web_data.py` (S-param từ `.s16p` + `metrics.json` có khoá `bare`/`withSMA`, layout từ Gerber) và `tools/butler/make_sll_data.py` (SLL từ `sll_v4e.json`). Bộ file nguồn v4e nằm ở `system/rf/butler/v4e/`.
 - Có bản full-wave mới (v4f…): chạy script trên file mới, thêm một dòng vào `versions` (đổi `current`), đổi cặp `?v=` của `antenna-butler.js` trong `assets/antenna.js`.
 
+## Ngân sách (`data/budget/`, tab "Ngân sách")
+
+Dự toán chế tạo gói B (Butler FR4 + SP8T + MCU + mảng 2×8 FR4). Nguồn là file Excel `data/budget/du-toan-ngan-sach.xlsx`; `data/budget/budget.json` **sinh tự động** (không sửa tay) bằng `python tools/budget/make_web_data.py` sau khi sửa xlsx (cần giá trị đã tính sẵn: mở và lưu bằng Excel). Code ở `assets/budget.js` + `assets/budget.css`; tỷ giá, thuế, dự phòng chỉnh được trên web nhưng chỉ tính lại ở máy, không lưu. Giá PCB là báo giá JLCPCB 21/12/2026; các giá còn lại ghi "Ước tính" cho tới khi có báo giá thật. Không ghi giá ước tính như giá thật.
+
 ## Trợ lý dự án trên web (tab 🤖 Trợ lý)
 
 Chatbot riêng của nhóm, chạy bằng Gemini gói miễn phí qua trạm Google Apps Script của nhóm (`proxy/gemini-proxy.gs`, URL ở `data/team.json` → `assistant.proxy`). Khoá Gemini chỉ nằm trong trạm, không bao giờ ghi vào repo; không ai cần nhập khoá. Nó đã đọc task, nhật ký, `antenna.json`, report v7, `ref/README.md`, `AGENTS.md`, `HUONG_DAN.md`, `data/qa.json`.
