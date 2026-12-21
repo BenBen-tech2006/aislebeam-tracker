@@ -21,3 +21,10 @@ python3 tools/hfss/add_rescue_metrics.py      # thêm gain_min_40_il_dbi vào re
 - `sim_core/` là bản sao động cơ cứu sóng (engine.py, rc.py, exp2.py, patch7.py, gen_traj.py) từ `rev-wic/sim/rescue/code`, chỉ đổi đường dẫn. Kênh lấy từ `system/sim-agv` và `ref/sim/rt.py`.
 - Pattern 7 beam lấy từ `data/antenna/real/mang-20261221-a9-c1-2x8-7beam/result.json` (cắt φ = 0°, 3,8 GHz, trước IL) cộng hệ số đứng của mô hình gốc; hao chuỗi = IL Butler từng beam + 2,5 dB (SP8T, cáp, chia: GIẢ ĐỊNH, chưa đo).
 - Mốc đối chiếu: mô hình gốc (AF lý tưởng, hao 6 dB) cho 49,1% thời gian mất sóng; một thông số "đạt" khi kết quả không tệ hơn mốc này. Hai lần chạy cùng cấu hình lệch ~1–3 điểm %, nên chỉ kết luận khi chênh > 3 điểm.
+
+Kiểm đầu-cuối spec (thêm 21/12 chiều):
+```bash
+python3 tools/rescue-spec/dyn_spec_check.py       # 10 ca anten × xuyên kệ 6/12/18 × nhiễu cell kề ×2 × giảm nhiễu 10 dB × 12 seed (~8 phút)
+python3 tools/rescue-spec/dyn_sidelobe_fleet.py   # bức xạ ngoài búp chính → robot không được cứu
+python3 tools/rescue-spec/dyn_shape_fleet.py      # HPBW, lệch hướng → robot không được cứu
+```

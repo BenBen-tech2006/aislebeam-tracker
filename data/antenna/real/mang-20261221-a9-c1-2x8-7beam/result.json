@@ -47,7 +47,8 @@
   "iso_port_il_max_db": -13.61,
   "xpd_min_db": 10.28,
   "gain_min_40_il_f0_dbi": 9.51,
-  "gain_min_40_il_dbi": 8.31
+  "gain_min_40_il_dbi": 8.31,
+  "gain_peak_inner_il_dbi": 12.63
  },
  "curves": {
   "beams_scan": [
@@ -3110,19 +3111,21 @@
   "Đầu A2 của mạch nối THẲNG vào cổng anten. Thêm đoạn đường, via hay connector ở giữa thì phải tối ưu lại mạch.",
   "Ở 7 beam, biên so với ngưỡng nhỏ (S11 0,4 dB, XPD 0,3 dB), nên sai số chế tạo có thể làm mất.",
   "Ngoài 7 beam: nếu quét góc bất kỳ, active S11 vượt −10 dB ở 54° (−9,3 dB), 58° (−8,1 dB).",
-  "Theo spec-rescue.json (spec giảm cho bài toán cứu sóng): M11 đo đường bao ±40° SAU IL Butler + SMA = 8.3 dBi cả băng (ước tính), 9.5 dBi tại f0, spec ≥ 8,1 dBi. Trong ±58° đường bao còn 7.3 dBi (mục tiêu 10 dBi của spec cũ chưa đạt), nhưng mô phỏng cứu sóng cho thấy góc 40–58° và hai beam ±49° không đổi kết quả. M2, M3 chỉ còn tham khảo.",
-  "Cách ly 2 phân cực (M12) và sidelobe (M6) vẫn chưa đạt; ghép cổng (M10) là −10,3 dB, cao hơn bộ A9 gốc."
+  "Theo spec-rescue.json (spec giảm cho bài toán cứu sóng): M11 đo đường bao ±40° SAU IL Butler + SMA = 8.3 dBi cả băng (ước tính), 9.5 dBi tại f0, spec ≥ 8,1 dBi. Trong ±58° đường bao còn 7.3 dBi (mục tiêu 10 dBi của spec cũ chưa đạt), nhưng mô phỏng cứu sóng cho thấy góc 40–58° và hai beam ±49° không đổi kết quả. M2 (đỉnh 5 beam trong sau IL) = 12.6 dBi, spec ≥ 12,6; M3 chỉ còn tham khảo.",
+  "Cách ly 2 phân cực (M12) và sidelobe (M6) vẫn chưa đạt; ghép cổng (M10) là −10,3 dB, cao hơn bộ A9 gốc.",
+  "Kiểm đầu-cuối spec (30 AGV, 12 seed, hao ngoài Butler 2,7 dB, spec-rescue-basis.json): A9 + C1 sát spec ở mép băng đạt mốc cứu sóng với biên ~2–3 dB ở xuyên kệ 6 và 12 dB, gần như không biên ở 18 dB, và trượt 2,1 điểm khi xuyên kệ 18 dB kèm giảm nhiễu 10 dB. Thông lượng 5% xấu nhất của CẢ đội xe không đạt 5 Mbps kể cả mô hình gốc (4,0 Mbps ở 12 dB); với pattern A9 + C1 còn tệ hơn (1,9 Mbps, dưới 5 Mbps 10,4% thời gian so với 7,1% khi không cứu) vì bức xạ ngoài búp chính làm nhiễu robot không được cứu."
  ],
  "notes": "Anten A9 giữ nguyên; thêm 16 mạch nhỏ (mỗi phần tử một mạch 4 cổng trên RO4350B 1,524 mm, 4 biến thể đối xứng theo cột) giữa đầu ra Butler và cổng anten để đạt active S11 và XPD. 7 beam B: β = 0, ±45°, ±90°, ±135°. Gain = trung bình hai phân cực.",
  "score": {
-  "total_pct": 92.9,
-  "coverage_pct": 93.8,
+  "total_pct": 91.4,
+  "coverage_pct": 94.9,
   "verdict": "kha_thi",
   "verdict_label": "Khả thi",
-  "n_pass": 11,
-  "n_fail": 2,
+  "n_pass": 10,
+  "n_fail": 3,
   "n_missing": 2,
   "reasons": [
+   "M6 chưa đạt: -11.23 dB (spec ≤ -13), đạt 65%",
    "M12 chưa đạt: -6.47 dB (spec ≤ -10), đạt 29%"
   ]
  },

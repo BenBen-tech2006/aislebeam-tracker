@@ -46,6 +46,7 @@ def main():
     i0 = min(range(len(f_list)), key=lambda i: abs(f_list[i] - res["band"]["f0_ghz"]))
     env_band = min(env_f0 + (v - mf[i0]) for v in mf)
     m = res["metrics"]
+    m["gain_peak_inner_il_dbi"] = min(b["gain_il_band_dbi"][0] for b in res["beams"] if 1 <= b["idx"] <= 5)   # 5 beam trong, xấu nhất cả băng (min hai pol)
     m["gain_min_40_il_f0_dbi"] = round(env_f0, 2)
     m["gain_min_40_il_dbi"] = round(env_band, 2)
     res["spec"] = SPEC
@@ -54,7 +55,10 @@ def main():
         "(= số f0 trừ chênh đường bao ±58° theo tần số, vì result.json chỉ lưu pattern ở f0). Giữ %s." % (env_f0, res["band"]["f0_ghz"], env_band, SPEC)
     )
     new_cav = ("Theo spec-rescue.json (spec giảm cho bài toán cứu sóng): M11 đo đường bao ±40° SAU IL Butler + SMA = %.1f dBi cả băng (ước tính), %.1f dBi tại f0, spec ≥ 8,1 dBi. "
-               "Trong ±58° đường bao còn %.1f dBi (mục tiêu 10 dBi của spec cũ chưa đạt), nhưng mô phỏng cứu sóng cho thấy góc 40–58° và hai beam ±49° không đổi kết quả. M2, M3 chỉ còn tham khảo." % (env_band, env_f0, m["gain_min_58_il_dbi"]))
+               "Trong ±58° đường bao còn %.1f dBi (mục tiêu 10 dBi của spec cũ chưa đạt), nhưng mô phỏng cứu sóng cho thấy góc 40–58° và hai beam ±49° không đổi kết quả. M2 (đỉnh 5 beam trong sau IL) = %.1f dBi, spec ≥ 12,6; M3 chỉ còn tham khảo." % (env_band, env_f0, m["gain_min_58_il_dbi"], m["gain_peak_inner_il_dbi"]))
+    e2e = ("Kiểm đầu-cuối spec (30 AGV, 12 seed, hao ngoài Butler 2,7 dB, spec-rescue-basis.json): A9 + C1 sát spec ở mép băng đạt mốc cứu sóng với biên ~2–3 dB ở xuyên kệ 6 và 12 dB, gần như không biên ở 18 dB, và trượt 2,1 điểm khi xuyên kệ 18 dB kèm giảm nhiễu 10 dB. "
+           "Thông lượng 5% xấu nhất của CẢ đội xe không đạt 5 Mbps kể cả mô hình gốc (4,0 Mbps ở 12 dB); với pattern A9 + C1 còn tệ hơn (1,9 Mbps, dưới 5 Mbps 10,4% thời gian so với 7,1% khi không cứu) vì bức xạ ngoài búp chính làm nhiễu robot không được cứu.")
+    res["caveats"] = [c for c in res["caveats"] if not c.startswith("Kiểm đầu-cuối spec")] + [e2e]
     res["caveats"] = [new_cav if c.startswith("M2, M3, M11 là số TRƯỚC IL") or c.startswith("Theo spec-rescue.json") else c for c in res["caveats"]]
     spec = json.load(open(os.path.join(REAL, SPEC), encoding="utf-8"))
     sc = ab.score(res, spec)

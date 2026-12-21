@@ -946,6 +946,1345 @@
    "duoi6": 62.2
   }
  },
+ "kiem_dau_cuoi_spec_12seed": {
+  "xuyen_ke_6dB_nhieu_x1_giamnhieu_0dB": {
+   "ideal": {
+    "nen": 97.1,
+    "mat_song": 63.1,
+    "duoi6": 82.7,
+    "ss": [
+     64.6,
+     61.6
+    ],
+    "tp_p5": 4.62,
+    "tp_p5_nen": 4.24,
+    "duoi5mbps_pct": 6.2,
+    "duoi5mbps_nen_pct": 8.4
+   },
+   "A9C1_f0": {
+    "nen": 97.2,
+    "mat_song": 49.5,
+    "duoi6": 71.8,
+    "ss": [
+     48.7,
+     50.3
+    ],
+    "tp_p5": 3.14,
+    "tp_p5_nen": 4.19,
+    "duoi5mbps_pct": 10.3,
+    "duoi5mbps_nen_pct": 8.6
+   },
+   "A9C1_mep_bang": {
+    "nen": 97.2,
+    "mat_song": 54.0,
+    "duoi6": 76.7,
+    "ss": [
+     54.3,
+     53.8
+    ],
+    "tp_p5": 3.43,
+    "tp_p5_nen": 4.19,
+    "duoi5mbps_pct": 9.4,
+    "duoi5mbps_nen_pct": 8.6
+   },
+   "sat_spec+0": {
+    "nen": 97.2,
+    "mat_song": 54.4,
+    "duoi6": 77.3,
+    "ss": [
+     55.2,
+     53.6
+    ],
+    "tp_p5": 3.44,
+    "tp_p5_nen": 4.2,
+    "duoi5mbps_pct": 9.4,
+    "duoi5mbps_nen_pct": 8.5
+   },
+   "beam_phang+0": {
+    "nen": 97.1,
+    "mat_song": 70.4,
+    "duoi6": 83.5,
+    "ss": [
+     70.9,
+     70.0
+    ],
+    "tp_p5": 3.95,
+    "tp_p5_nen": 4.22,
+    "duoi5mbps_pct": 8.0,
+    "duoi5mbps_nen_pct": 8.5
+   },
+   "sat_spec+1": {
+    "nen": 97.2,
+    "mat_song": 57.5,
+    "duoi6": 78.9,
+    "ss": [
+     58.4,
+     56.7
+    ],
+    "tp_p5": 3.6,
+    "tp_p5_nen": 4.2,
+    "duoi5mbps_pct": 8.9,
+    "duoi5mbps_nen_pct": 8.5
+   },
+   "sat_spec+2": {
+    "nen": 97.2,
+    "mat_song": 61.7,
+    "duoi6": 80.2,
+    "ss": [
+     62.0,
+     61.4
+    ],
+    "tp_p5": 3.82,
+    "tp_p5_nen": 4.21,
+    "duoi5mbps_pct": 8.4,
+    "duoi5mbps_nen_pct": 8.5
+   },
+   "sat_spec+3": {
+    "nen": 97.2,
+    "mat_song": 66.4,
+    "duoi6": 81.5,
+    "ss": [
+     67.1,
+     65.7
+    ],
+    "tp_p5": 3.98,
+    "tp_p5_nen": 4.22,
+    "duoi5mbps_pct": 8.2,
+    "duoi5mbps_nen_pct": 8.4
+   },
+   "sat_spec+4": {
+    "nen": 97.1,
+    "mat_song": 71.4,
+    "duoi6": 84.3,
+    "ss": [
+     72.2,
+     70.6
+    ],
+    "tp_p5": 4.13,
+    "tp_p5_nen": 4.23,
+    "duoi5mbps_pct": 8.0,
+    "duoi5mbps_nen_pct": 8.4
+   },
+   "sat_spec+5": {
+    "nen": 97.1,
+    "mat_song": 74.5,
+    "duoi6": 88.6,
+    "ss": [
+     74.8,
+     74.3
+    ],
+    "tp_p5": 4.27,
+    "tp_p5_nen": 4.24,
+    "duoi5mbps_pct": 7.7,
+    "duoi5mbps_nen_pct": 8.4
+   }
+  },
+  "xuyen_ke_12dB_nhieu_x1_giamnhieu_0dB": {
+   "ideal": {
+    "nen": 96.9,
+    "mat_song": 49.3,
+    "duoi6": 65.6,
+    "ss": [
+     49.7,
+     49.0
+    ],
+    "tp_p5": 4.03,
+    "tp_p5_nen": 4.44,
+    "duoi5mbps_pct": 7.0,
+    "duoi5mbps_nen_pct": 7.1
+   },
+   "A9C1_f0": {
+    "nen": 96.8,
+    "mat_song": 37.7,
+    "duoi6": 56.6,
+    "ss": [
+     37.8,
+     37.7
+    ],
+    "tp_p5": 1.58,
+    "tp_p5_nen": 4.43,
+    "duoi5mbps_pct": 11.3,
+    "duoi5mbps_nen_pct": 7.1
+   },
+   "A9C1_mep_bang": {
+    "nen": 96.9,
+    "mat_song": 39.9,
+    "duoi6": 59.5,
+    "ss": [
+     40.2,
+     39.6
+    ],
+    "tp_p5": 1.89,
+    "tp_p5_nen": 4.43,
+    "duoi5mbps_pct": 10.5,
+    "duoi5mbps_nen_pct": 7.1
+   },
+   "sat_spec+0": {
+    "nen": 96.9,
+    "mat_song": 40.8,
+    "duoi6": 59.8,
+    "ss": [
+     40.8,
+     40.8
+    ],
+    "tp_p5": 1.94,
+    "tp_p5_nen": 4.44,
+    "duoi5mbps_pct": 10.4,
+    "duoi5mbps_nen_pct": 7.1
+   },
+   "beam_phang+0": {
+    "nen": 96.8,
+    "mat_song": 58.9,
+    "duoi6": 71.7,
+    "ss": [
+     58.7,
+     59.1
+    ],
+    "tp_p5": 3.85,
+    "tp_p5_nen": 4.45,
+    "duoi5mbps_pct": 7.6,
+    "duoi5mbps_nen_pct": 7.1
+   },
+   "sat_spec+1": {
+    "nen": 96.9,
+    "mat_song": 44.0,
+    "duoi6": 61.6,
+    "ss": [
+     45.5,
+     42.5
+    ],
+    "tp_p5": 2.14,
+    "tp_p5_nen": 4.43,
+    "duoi5mbps_pct": 10.2,
+    "duoi5mbps_nen_pct": 7.1
+   },
+   "sat_spec+2": {
+    "nen": 96.9,
+    "mat_song": 47.3,
+    "duoi6": 62.8,
+    "ss": [
+     48.3,
+     46.3
+    ],
+    "tp_p5": 2.4,
+    "tp_p5_nen": 4.44,
+    "duoi5mbps_pct": 10.0,
+    "duoi5mbps_nen_pct": 7.1
+   },
+   "sat_spec+3": {
+    "nen": 96.9,
+    "mat_song": 50.1,
+    "duoi6": 64.4,
+    "ss": [
+     51.7,
+     48.6
+    ],
+    "tp_p5": 2.66,
+    "tp_p5_nen": 4.44,
+    "duoi5mbps_pct": 9.6,
+    "duoi5mbps_nen_pct": 7.1
+   },
+   "sat_spec+4": {
+    "nen": 96.9,
+    "mat_song": 53.8,
+    "duoi6": 71.6,
+    "ss": [
+     54.5,
+     53.1
+    ],
+    "tp_p5": 2.96,
+    "tp_p5_nen": 4.44,
+    "duoi5mbps_pct": 9.2,
+    "duoi5mbps_nen_pct": 7.1
+   },
+   "sat_spec+5": {
+    "nen": 96.9,
+    "mat_song": 55.9,
+    "duoi6": 74.5,
+    "ss": [
+     57.0,
+     54.8
+    ],
+    "tp_p5": 3.2,
+    "tp_p5_nen": 4.44,
+    "duoi5mbps_pct": 8.8,
+    "duoi5mbps_nen_pct": 7.1
+   }
+  },
+  "xuyen_ke_18dB_nhieu_x1_giamnhieu_0dB": {
+   "ideal": {
+    "nen": 95.6,
+    "mat_song": 48.1,
+    "duoi6": 62.2,
+    "ss": [
+     49.5,
+     46.7
+    ],
+    "tp_p5": 2.56,
+    "tp_p5_nen": 4.18,
+    "duoi5mbps_pct": 9.6,
+    "duoi5mbps_nen_pct": 7.7
+   },
+   "A9C1_f0": {
+    "nen": 95.5,
+    "mat_song": 44.8,
+    "duoi6": 56.7,
+    "ss": [
+     45.0,
+     44.7
+    ],
+    "tp_p5": 0.52,
+    "tp_p5_nen": 4.19,
+    "duoi5mbps_pct": 18.3,
+    "duoi5mbps_nen_pct": 7.7
+   },
+   "A9C1_mep_bang": {
+    "nen": 95.5,
+    "mat_song": 47.7,
+    "duoi6": 57.3,
+    "ss": [
+     48.2,
+     47.1
+    ],
+    "tp_p5": 0.68,
+    "tp_p5_nen": 4.19,
+    "duoi5mbps_pct": 16.8,
+    "duoi5mbps_nen_pct": 7.7
+   },
+   "sat_spec+0": {
+    "nen": 95.6,
+    "mat_song": 47.4,
+    "duoi6": 56.5,
+    "ss": [
+     46.1,
+     48.6
+    ],
+    "tp_p5": 0.69,
+    "tp_p5_nen": 4.19,
+    "duoi5mbps_pct": 16.5,
+    "duoi5mbps_nen_pct": 7.7
+   },
+   "beam_phang+0": {
+    "nen": 95.5,
+    "mat_song": 50.6,
+    "duoi6": 65.1,
+    "ss": [
+     51.5,
+     49.7
+    ],
+    "tp_p5": 3.42,
+    "tp_p5_nen": 4.18,
+    "duoi5mbps_pct": 7.7,
+    "duoi5mbps_nen_pct": 7.7
+   },
+   "sat_spec+1": {
+    "nen": 95.6,
+    "mat_song": 48.2,
+    "duoi6": 56.6,
+    "ss": [
+     48.1,
+     48.4
+    ],
+    "tp_p5": 0.82,
+    "tp_p5_nen": 4.19,
+    "duoi5mbps_pct": 15.1,
+    "duoi5mbps_nen_pct": 7.7
+   },
+   "sat_spec+2": {
+    "nen": 95.6,
+    "mat_song": 49.2,
+    "duoi6": 59.3,
+    "ss": [
+     49.1,
+     49.2
+    ],
+    "tp_p5": 0.97,
+    "tp_p5_nen": 4.19,
+    "duoi5mbps_pct": 14.1,
+    "duoi5mbps_nen_pct": 7.7
+   },
+   "sat_spec+3": {
+    "nen": 95.6,
+    "mat_song": 48.5,
+    "duoi6": 62.8,
+    "ss": [
+     48.4,
+     48.7
+    ],
+    "tp_p5": 1.14,
+    "tp_p5_nen": 4.19,
+    "duoi5mbps_pct": 12.9,
+    "duoi5mbps_nen_pct": 7.7
+   },
+   "sat_spec+4": {
+    "nen": 95.6,
+    "mat_song": 49.0,
+    "duoi6": 63.8,
+    "ss": [
+     48.8,
+     49.1
+    ],
+    "tp_p5": 1.34,
+    "tp_p5_nen": 4.19,
+    "duoi5mbps_pct": 12.1,
+    "duoi5mbps_nen_pct": 7.7
+   },
+   "sat_spec+5": {
+    "nen": 95.6,
+    "mat_song": 49.5,
+    "duoi6": 64.4,
+    "ss": [
+     50.2,
+     48.8
+    ],
+    "tp_p5": 1.57,
+    "tp_p5_nen": 4.18,
+    "duoi5mbps_pct": 11.6,
+    "duoi5mbps_nen_pct": 7.7
+   }
+  },
+  "xuyen_ke_6dB_nhieu_x2_giamnhieu_0dB": {
+   "ideal": {
+    "nen": 100.0,
+    "mat_song": 85.0,
+    "duoi6": 98.7,
+    "ss": [
+     85.3,
+     84.7
+    ],
+    "tp_p5": 2.9,
+    "tp_p5_nen": 2.43,
+    "duoi5mbps_pct": 12.3,
+    "duoi5mbps_nen_pct": 15.7
+   },
+   "A9C1_f0": {
+    "nen": 100.0,
+    "mat_song": 70.4,
+    "duoi6": 80.9,
+    "ss": [
+     70.4,
+     70.4
+    ],
+    "tp_p5": 2.45,
+    "tp_p5_nen": 2.39,
+    "duoi5mbps_pct": 13.9,
+    "duoi5mbps_nen_pct": 15.8
+   },
+   "A9C1_mep_bang": {
+    "nen": 100.0,
+    "mat_song": 75.8,
+    "duoi6": 83.0,
+    "ss": [
+     76.0,
+     75.6
+    ],
+    "tp_p5": 2.57,
+    "tp_p5_nen": 2.39,
+    "duoi5mbps_pct": 13.4,
+    "duoi5mbps_nen_pct": 15.8
+   },
+   "sat_spec+0": {
+    "nen": 100.0,
+    "mat_song": 76.8,
+    "duoi6": 83.5,
+    "ss": [
+     76.8,
+     76.8
+    ],
+    "tp_p5": 2.58,
+    "tp_p5_nen": 2.39,
+    "duoi5mbps_pct": 13.3,
+    "duoi5mbps_nen_pct": 15.8
+   },
+   "beam_phang+0": {
+    "nen": 100.0,
+    "mat_song": 83.3,
+    "duoi6": 97.8,
+    "ss": [
+     84.1,
+     82.6
+    ],
+    "tp_p5": 2.46,
+    "tp_p5_nen": 2.41,
+    "duoi5mbps_pct": 13.9,
+    "duoi5mbps_nen_pct": 15.8
+   },
+   "sat_spec+1": {
+    "nen": 100.0,
+    "mat_song": 79.3,
+    "duoi6": 86.3,
+    "ss": [
+     79.6,
+     79.1
+    ],
+    "tp_p5": 2.69,
+    "tp_p5_nen": 2.4,
+    "duoi5mbps_pct": 13.1,
+    "duoi5mbps_nen_pct": 15.8
+   },
+   "sat_spec+2": {
+    "nen": 100.0,
+    "mat_song": 81.0,
+    "duoi6": 92.9,
+    "ss": [
+     81.1,
+     80.8
+    ],
+    "tp_p5": 2.75,
+    "tp_p5_nen": 2.4,
+    "duoi5mbps_pct": 13.3,
+    "duoi5mbps_nen_pct": 15.8
+   },
+   "sat_spec+3": {
+    "nen": 100.0,
+    "mat_song": 82.2,
+    "duoi6": 97.8,
+    "ss": [
+     82.2,
+     82.2
+    ],
+    "tp_p5": 2.84,
+    "tp_p5_nen": 2.4,
+    "duoi5mbps_pct": 13.3,
+    "duoi5mbps_nen_pct": 15.8
+   },
+   "sat_spec+4": {
+    "nen": 100.0,
+    "mat_song": 85.1,
+    "duoi6": 98.9,
+    "ss": [
+     85.0,
+     85.3
+    ],
+    "tp_p5": 2.84,
+    "tp_p5_nen": 2.42,
+    "duoi5mbps_pct": 13.5,
+    "duoi5mbps_nen_pct": 15.7
+   },
+   "sat_spec+5": {
+    "nen": 100.0,
+    "mat_song": 89.8,
+    "duoi6": 99.5,
+    "ss": [
+     89.7,
+     90.0
+    ],
+    "tp_p5": 2.82,
+    "tp_p5_nen": 2.43,
+    "duoi5mbps_pct": 13.6,
+    "duoi5mbps_nen_pct": 15.7
+   }
+  },
+  "xuyen_ke_12dB_nhieu_x2_giamnhieu_0dB": {
+   "ideal": {
+    "nen": 100.0,
+    "mat_song": 72.9,
+    "duoi6": 82.2,
+    "ss": [
+     73.1,
+     72.7
+    ],
+    "tp_p5": 2.8,
+    "tp_p5_nen": 2.63,
+    "duoi5mbps_pct": 11.0,
+    "duoi5mbps_nen_pct": 13.7
+   },
+   "A9C1_f0": {
+    "nen": 100.0,
+    "mat_song": 57.5,
+    "duoi6": 65.1,
+    "ss": [
+     57.3,
+     57.8
+    ],
+    "tp_p5": 1.51,
+    "tp_p5_nen": 2.61,
+    "duoi5mbps_pct": 12.8,
+    "duoi5mbps_nen_pct": 13.7
+   },
+   "A9C1_mep_bang": {
+    "nen": 100.0,
+    "mat_song": 61.4,
+    "duoi6": 69.6,
+    "ss": [
+     61.3,
+     61.5
+    ],
+    "tp_p5": 1.76,
+    "tp_p5_nen": 2.61,
+    "duoi5mbps_pct": 12.6,
+    "duoi5mbps_nen_pct": 13.7
+   },
+   "sat_spec+0": {
+    "nen": 100.0,
+    "mat_song": 62.1,
+    "duoi6": 72.1,
+    "ss": [
+     61.7,
+     62.6
+    ],
+    "tp_p5": 1.81,
+    "tp_p5_nen": 2.61,
+    "duoi5mbps_pct": 12.6,
+    "duoi5mbps_nen_pct": 13.7
+   },
+   "beam_phang+0": {
+    "nen": 100.0,
+    "mat_song": 80.8,
+    "duoi6": 86.0,
+    "ss": [
+     80.6,
+     81.0
+    ],
+    "tp_p5": 2.53,
+    "tp_p5_nen": 2.64,
+    "duoi5mbps_pct": 12.9,
+    "duoi5mbps_nen_pct": 13.7
+   },
+   "sat_spec+1": {
+    "nen": 100.0,
+    "mat_song": 64.8,
+    "duoi6": 77.6,
+    "ss": [
+     64.8,
+     64.8
+    ],
+    "tp_p5": 2.0,
+    "tp_p5_nen": 2.61,
+    "duoi5mbps_pct": 12.7,
+    "duoi5mbps_nen_pct": 13.7
+   },
+   "sat_spec+2": {
+    "nen": 100.0,
+    "mat_song": 66.5,
+    "duoi6": 78.9,
+    "ss": [
+     65.3,
+     67.6
+    ],
+    "tp_p5": 2.18,
+    "tp_p5_nen": 2.62,
+    "duoi5mbps_pct": 12.8,
+    "duoi5mbps_nen_pct": 13.7
+   },
+   "sat_spec+3": {
+    "nen": 100.0,
+    "mat_song": 69.1,
+    "duoi6": 79.7,
+    "ss": [
+     69.0,
+     69.2
+    ],
+    "tp_p5": 2.3,
+    "tp_p5_nen": 2.62,
+    "duoi5mbps_pct": 12.8,
+    "duoi5mbps_nen_pct": 13.7
+   },
+   "sat_spec+4": {
+    "nen": 100.0,
+    "mat_song": 77.2,
+    "duoi6": 82.0,
+    "ss": [
+     76.3,
+     78.1
+    ],
+    "tp_p5": 2.41,
+    "tp_p5_nen": 2.63,
+    "duoi5mbps_pct": 12.7,
+    "duoi5mbps_nen_pct": 13.7
+   },
+   "sat_spec+5": {
+    "nen": 100.0,
+    "mat_song": 79.7,
+    "duoi6": 82.6,
+    "ss": [
+     79.1,
+     80.3
+    ],
+    "tp_p5": 2.47,
+    "tp_p5_nen": 2.63,
+    "duoi5mbps_pct": 12.5,
+    "duoi5mbps_nen_pct": 13.7
+   }
+  },
+  "xuyen_ke_18dB_nhieu_x2_giamnhieu_0dB": {
+   "ideal": {
+    "nen": 99.9,
+    "mat_song": 62.6,
+    "duoi6": 67.4,
+    "ss": [
+     62.2,
+     62.9
+    ],
+    "tp_p5": 2.22,
+    "tp_p5_nen": 2.55,
+    "duoi5mbps_pct": 11.8,
+    "duoi5mbps_nen_pct": 11.6
+   },
+   "A9C1_f0": {
+    "nen": 99.9,
+    "mat_song": 55.2,
+    "duoi6": 60.4,
+    "ss": [
+     54.4,
+     56.0
+    ],
+    "tp_p5": 0.57,
+    "tp_p5_nen": 2.54,
+    "duoi5mbps_pct": 19.5,
+    "duoi5mbps_nen_pct": 11.6
+   },
+   "A9C1_mep_bang": {
+    "nen": 99.9,
+    "mat_song": 54.9,
+    "duoi6": 65.2,
+    "ss": [
+     54.9,
+     55.0
+    ],
+    "tp_p5": 0.68,
+    "tp_p5_nen": 2.55,
+    "duoi5mbps_pct": 18.2,
+    "duoi5mbps_nen_pct": 11.6
+   },
+   "sat_spec+0": {
+    "nen": 99.9,
+    "mat_song": 55.7,
+    "duoi6": 66.2,
+    "ss": [
+     55.7,
+     55.6
+    ],
+    "tp_p5": 0.73,
+    "tp_p5_nen": 2.54,
+    "duoi5mbps_pct": 18.0,
+    "duoi5mbps_nen_pct": 11.6
+   },
+   "beam_phang+0": {
+    "nen": 99.9,
+    "mat_song": 68.3,
+    "duoi6": 70.5,
+    "ss": [
+     67.1,
+     69.4
+    ],
+    "tp_p5": 2.42,
+    "tp_p5_nen": 2.54,
+    "duoi5mbps_pct": 10.4,
+    "duoi5mbps_nen_pct": 11.6
+   },
+   "sat_spec+1": {
+    "nen": 99.9,
+    "mat_song": 56.0,
+    "duoi6": 66.1,
+    "ss": [
+     56.1,
+     56.0
+    ],
+    "tp_p5": 0.86,
+    "tp_p5_nen": 2.54,
+    "duoi5mbps_pct": 16.8,
+    "duoi5mbps_nen_pct": 11.6
+   },
+   "sat_spec+2": {
+    "nen": 99.9,
+    "mat_song": 57.9,
+    "duoi6": 66.6,
+    "ss": [
+     57.9,
+     57.9
+    ],
+    "tp_p5": 1.02,
+    "tp_p5_nen": 2.55,
+    "duoi5mbps_pct": 15.7,
+    "duoi5mbps_nen_pct": 11.6
+   },
+   "sat_spec+3": {
+    "nen": 99.9,
+    "mat_song": 61.5,
+    "duoi6": 66.4,
+    "ss": [
+     61.1,
+     62.0
+    ],
+    "tp_p5": 1.17,
+    "tp_p5_nen": 2.54,
+    "duoi5mbps_pct": 14.6,
+    "duoi5mbps_nen_pct": 11.6
+   },
+   "sat_spec+4": {
+    "nen": 99.9,
+    "mat_song": 63.5,
+    "duoi6": 67.7,
+    "ss": [
+     62.4,
+     64.7
+    ],
+    "tp_p5": 1.36,
+    "tp_p5_nen": 2.54,
+    "duoi5mbps_pct": 13.7,
+    "duoi5mbps_nen_pct": 11.6
+   },
+   "sat_spec+5": {
+    "nen": 99.9,
+    "mat_song": 63.6,
+    "duoi6": 75.6,
+    "ss": [
+     62.7,
+     64.4
+    ],
+    "tp_p5": 1.51,
+    "tp_p5_nen": 2.54,
+    "duoi5mbps_pct": 13.2,
+    "duoi5mbps_nen_pct": 11.6
+   }
+  },
+  "xuyen_ke_6dB_nhieu_x1_giamnhieu_10dB": {
+   "ideal": {
+    "nen": 41.6,
+    "mat_song": 48.1,
+    "duoi6": 59.5,
+    "ss": [
+     49.1,
+     47.0
+    ],
+    "tp_p5": 5.04,
+    "tp_p5_nen": 5.34,
+    "duoi5mbps_pct": 4.9,
+    "duoi5mbps_nen_pct": 4.1
+   },
+   "A9C1_f0": {
+    "nen": 26.5,
+    "mat_song": 42.5,
+    "duoi6": 52.8,
+    "ss": [
+     41.5,
+     43.5
+    ],
+    "tp_p5": 3.17,
+    "tp_p5_nen": 5.76,
+    "duoi5mbps_pct": 9.4,
+    "duoi5mbps_nen_pct": 3.4
+   },
+   "A9C1_mep_bang": {
+    "nen": 28.4,
+    "mat_song": 43.5,
+    "duoi6": 55.1,
+    "ss": [
+     44.0,
+     43.0
+    ],
+    "tp_p5": 3.47,
+    "tp_p5_nen": 5.69,
+    "duoi5mbps_pct": 8.5,
+    "duoi5mbps_nen_pct": 3.5
+   },
+   "sat_spec+0": {
+    "nen": 29.6,
+    "mat_song": 44.2,
+    "duoi6": 55.2,
+    "ss": [
+     45.3,
+     43.1
+    ],
+    "tp_p5": 3.53,
+    "tp_p5_nen": 5.66,
+    "duoi5mbps_pct": 8.4,
+    "duoi5mbps_nen_pct": 3.5
+   },
+   "beam_phang+0": {
+    "nen": 42.3,
+    "mat_song": 47.7,
+    "duoi6": 59.8,
+    "ss": [
+     49.2,
+     46.2
+    ],
+    "tp_p5": 4.16,
+    "tp_p5_nen": 5.32,
+    "duoi5mbps_pct": 6.9,
+    "duoi5mbps_nen_pct": 4.2
+   },
+   "sat_spec+1": {
+    "nen": 30.1,
+    "mat_song": 43.6,
+    "duoi6": 55.6,
+    "ss": [
+     43.7,
+     43.5
+    ],
+    "tp_p5": 3.73,
+    "tp_p5_nen": 5.64,
+    "duoi5mbps_pct": 7.8,
+    "duoi5mbps_nen_pct": 3.6
+   },
+   "sat_spec+2": {
+    "nen": 32.5,
+    "mat_song": 43.8,
+    "duoi6": 56.1,
+    "ss": [
+     44.2,
+     43.4
+    ],
+    "tp_p5": 3.98,
+    "tp_p5_nen": 5.57,
+    "duoi5mbps_pct": 7.3,
+    "duoi5mbps_nen_pct": 3.7
+   },
+   "sat_spec+3": {
+    "nen": 34.3,
+    "mat_song": 45.1,
+    "duoi6": 57.6,
+    "ss": [
+     46.5,
+     43.8
+    ],
+    "tp_p5": 4.2,
+    "tp_p5_nen": 5.51,
+    "duoi5mbps_pct": 6.9,
+    "duoi5mbps_nen_pct": 3.8
+   },
+   "sat_spec+4": {
+    "nen": 36.3,
+    "mat_song": 44.7,
+    "duoi6": 57.3,
+    "ss": [
+     45.0,
+     44.3
+    ],
+    "tp_p5": 4.38,
+    "tp_p5_nen": 5.46,
+    "duoi5mbps_pct": 6.6,
+    "duoi5mbps_nen_pct": 3.9
+   },
+   "sat_spec+5": {
+    "nen": 38.9,
+    "mat_song": 45.0,
+    "duoi6": 57.5,
+    "ss": [
+     45.6,
+     44.5
+    ],
+    "tp_p5": 4.54,
+    "tp_p5_nen": 5.41,
+    "duoi5mbps_pct": 6.2,
+    "duoi5mbps_nen_pct": 4.0
+   }
+  },
+  "xuyen_ke_12dB_nhieu_x1_giamnhieu_10dB": {
+   "ideal": {
+    "nen": 30.3,
+    "mat_song": 36.4,
+    "duoi6": 44.2,
+    "ss": [
+     38.7,
+     34.0
+    ],
+    "tp_p5": 4.18,
+    "tp_p5_nen": 6.15,
+    "duoi5mbps_pct": 6.4,
+    "duoi5mbps_nen_pct": 2.9
+   },
+   "A9C1_f0": {
+    "nen": 28.0,
+    "mat_song": 34.2,
+    "duoi6": 42.7,
+    "ss": [
+     34.8,
+     33.6
+    ],
+    "tp_p5": 1.55,
+    "tp_p5_nen": 6.25,
+    "duoi5mbps_pct": 11.1,
+    "duoi5mbps_nen_pct": 2.8
+   },
+   "A9C1_mep_bang": {
+    "nen": 27.5,
+    "mat_song": 33.8,
+    "duoi6": 42.4,
+    "ss": [
+     34.8,
+     32.8
+    ],
+    "tp_p5": 1.85,
+    "tp_p5_nen": 6.26,
+    "duoi5mbps_pct": 10.3,
+    "duoi5mbps_nen_pct": 2.8
+   },
+   "sat_spec+0": {
+    "nen": 28.4,
+    "mat_song": 35.4,
+    "duoi6": 43.8,
+    "ss": [
+     35.9,
+     35.0
+    ],
+    "tp_p5": 1.96,
+    "tp_p5_nen": 6.23,
+    "duoi5mbps_pct": 10.1,
+    "duoi5mbps_nen_pct": 2.8
+   },
+   "beam_phang+0": {
+    "nen": 39.0,
+    "mat_song": 43.3,
+    "duoi6": 50.4,
+    "ss": [
+     44.3,
+     42.2
+    ],
+    "tp_p5": 3.89,
+    "tp_p5_nen": 5.81,
+    "duoi5mbps_pct": 7.2,
+    "duoi5mbps_nen_pct": 3.4
+   },
+   "sat_spec+1": {
+    "nen": 29.4,
+    "mat_song": 35.3,
+    "duoi6": 43.4,
+    "ss": [
+     36.8,
+     33.8
+    ],
+    "tp_p5": 2.13,
+    "tp_p5_nen": 6.18,
+    "duoi5mbps_pct": 9.8,
+    "duoi5mbps_nen_pct": 2.9
+   },
+   "sat_spec+2": {
+    "nen": 29.7,
+    "mat_song": 35.3,
+    "duoi6": 43.2,
+    "ss": [
+     37.2,
+     33.5
+    ],
+    "tp_p5": 2.41,
+    "tp_p5_nen": 6.16,
+    "duoi5mbps_pct": 9.5,
+    "duoi5mbps_nen_pct": 2.9
+   },
+   "sat_spec+3": {
+    "nen": 29.8,
+    "mat_song": 35.6,
+    "duoi6": 43.6,
+    "ss": [
+     36.6,
+     34.5
+    ],
+    "tp_p5": 2.68,
+    "tp_p5_nen": 6.16,
+    "duoi5mbps_pct": 9.1,
+    "duoi5mbps_nen_pct": 2.9
+   },
+   "sat_spec+4": {
+    "nen": 30.6,
+    "mat_song": 35.8,
+    "duoi6": 45.0,
+    "ss": [
+     36.6,
+     35.0
+    ],
+    "tp_p5": 2.97,
+    "tp_p5_nen": 6.13,
+    "duoi5mbps_pct": 8.7,
+    "duoi5mbps_nen_pct": 2.9
+   },
+   "sat_spec+5": {
+    "nen": 32.0,
+    "mat_song": 36.0,
+    "duoi6": 45.4,
+    "ss": [
+     37.2,
+     34.8
+    ],
+    "tp_p5": 3.23,
+    "tp_p5_nen": 6.07,
+    "duoi5mbps_pct": 8.1,
+    "duoi5mbps_nen_pct": 3.0
+   }
+  },
+  "xuyen_ke_18dB_nhieu_x1_giamnhieu_10dB": {
+   "ideal": {
+    "nen": 30.9,
+    "mat_song": 31.3,
+    "duoi6": 37.5,
+    "ss": [
+     32.9,
+     29.8
+    ],
+    "tp_p5": 2.6,
+    "tp_p5_nen": 6.66,
+    "duoi5mbps_pct": 9.1,
+    "duoi5mbps_nen_pct": 3.3
+   },
+   "A9C1_f0": {
+    "nen": 33.3,
+    "mat_song": 33.9,
+    "duoi6": 38.8,
+    "ss": [
+     33.9,
+     33.8
+    ],
+    "tp_p5": 0.53,
+    "tp_p5_nen": 6.41,
+    "duoi5mbps_pct": 18.2,
+    "duoi5mbps_nen_pct": 3.4
+   },
+   "A9C1_mep_bang": {
+    "nen": 33.0,
+    "mat_song": 33.8,
+    "duoi6": 38.9,
+    "ss": [
+     33.1,
+     34.4
+    ],
+    "tp_p5": 0.67,
+    "tp_p5_nen": 6.42,
+    "duoi5mbps_pct": 16.6,
+    "duoi5mbps_nen_pct": 3.4
+   },
+   "sat_spec+0": {
+    "nen": 33.1,
+    "mat_song": 33.4,
+    "duoi6": 38.4,
+    "ss": [
+     34.2,
+     32.7
+    ],
+    "tp_p5": 0.69,
+    "tp_p5_nen": 6.43,
+    "duoi5mbps_pct": 16.4,
+    "duoi5mbps_nen_pct": 3.4
+   },
+   "beam_phang+0": {
+    "nen": 27.2,
+    "mat_song": 32.7,
+    "duoi6": 39.2,
+    "ss": [
+     33.2,
+     32.2
+    ],
+    "tp_p5": 3.52,
+    "tp_p5_nen": 7.15,
+    "duoi5mbps_pct": 6.9,
+    "duoi5mbps_nen_pct": 3.0
+   },
+   "sat_spec+1": {
+    "nen": 31.9,
+    "mat_song": 32.7,
+    "duoi6": 38.0,
+    "ss": [
+     33.6,
+     31.9
+    ],
+    "tp_p5": 0.83,
+    "tp_p5_nen": 6.53,
+    "duoi5mbps_pct": 14.9,
+    "duoi5mbps_nen_pct": 3.3
+   },
+   "sat_spec+2": {
+    "nen": 32.4,
+    "mat_song": 32.8,
+    "duoi6": 38.4,
+    "ss": [
+     32.9,
+     32.7
+    ],
+    "tp_p5": 1.01,
+    "tp_p5_nen": 6.5,
+    "duoi5mbps_pct": 13.5,
+    "duoi5mbps_nen_pct": 3.4
+   },
+   "sat_spec+3": {
+    "nen": 31.2,
+    "mat_song": 30.4,
+    "duoi6": 37.2,
+    "ss": [
+     30.7,
+     30.2
+    ],
+    "tp_p5": 1.17,
+    "tp_p5_nen": 6.61,
+    "duoi5mbps_pct": 12.1,
+    "duoi5mbps_nen_pct": 3.3
+   },
+   "sat_spec+4": {
+    "nen": 31.5,
+    "mat_song": 30.4,
+    "duoi6": 37.7,
+    "ss": [
+     31.0,
+     29.8
+    ],
+    "tp_p5": 1.35,
+    "tp_p5_nen": 6.59,
+    "duoi5mbps_pct": 11.3,
+    "duoi5mbps_nen_pct": 3.3
+   },
+   "sat_spec+5": {
+    "nen": 30.6,
+    "mat_song": 30.5,
+    "duoi6": 38.4,
+    "ss": [
+     31.8,
+     29.3
+    ],
+    "tp_p5": 1.63,
+    "tp_p5_nen": 6.69,
+    "duoi5mbps_pct": 10.5,
+    "duoi5mbps_nen_pct": 3.2
+   }
+  }
+ },
+ "kiem_buc_xa_ngoai_bup_nhieu_robot_khong_cuu": {
+  "xuyen_ke_12dB/ideal": {
+   "mat_song": 49.3,
+   "tp_p5": 4.03,
+   "duoi5mbps_pct": 7.0,
+   "nen_duoi5mbps_pct": 7.1
+  },
+  "xuyen_ke_12dB/sat_spec+0": {
+   "mat_song": 40.8,
+   "tp_p5": 1.94,
+   "duoi5mbps_pct": 10.4,
+   "nen_duoi5mbps_pct": 7.1
+  },
+  "xuyen_ke_12dB/Xnosll_": {
+   "mat_song": 45.3,
+   "tp_p5": 2.17,
+   "duoi5mbps_pct": 9.7,
+   "nen_duoi5mbps_pct": 7.1
+  },
+  "xuyen_ke_12dB/Xsll_13": {
+   "mat_song": 44.6,
+   "tp_p5": 1.11,
+   "duoi5mbps_pct": 22.8,
+   "nen_duoi5mbps_pct": 7.0
+  },
+  "xuyen_ke_12dB/Xsll_9": {
+   "mat_song": 45.3,
+   "tp_p5": 0.61,
+   "duoi5mbps_pct": 26.0,
+   "nen_duoi5mbps_pct": 6.9
+  },
+  "xuyen_ke_12dB/Xsll_7": {
+   "mat_song": 44.6,
+   "tp_p5": 0.43,
+   "duoi5mbps_pct": 28.4,
+   "nen_duoi5mbps_pct": 6.9
+  },
+  "xuyen_ke_12dB/Xsll_5": {
+   "mat_song": 46.9,
+   "tp_p5": 0.3,
+   "duoi5mbps_pct": 31.3,
+   "nen_duoi5mbps_pct": 6.9
+  },
+  "xuyen_ke_18dB/ideal": {
+   "mat_song": 48.1,
+   "tp_p5": 2.56,
+   "duoi5mbps_pct": 9.6,
+   "nen_duoi5mbps_pct": 7.7
+  },
+  "xuyen_ke_18dB/sat_spec+0": {
+   "mat_song": 47.4,
+   "tp_p5": 0.69,
+   "duoi5mbps_pct": 16.5,
+   "nen_duoi5mbps_pct": 7.7
+  },
+  "xuyen_ke_18dB/Xnosll_": {
+   "mat_song": 46.2,
+   "tp_p5": 0.71,
+   "duoi5mbps_pct": 11.2,
+   "nen_duoi5mbps_pct": 7.7
+  },
+  "xuyen_ke_18dB/Xsll_13": {
+   "mat_song": 50.3,
+   "tp_p5": 0.36,
+   "duoi5mbps_pct": 24.6,
+   "nen_duoi5mbps_pct": 7.6
+  },
+  "xuyen_ke_18dB/Xsll_9": {
+   "mat_song": 50.5,
+   "tp_p5": 0.18,
+   "duoi5mbps_pct": 26.5,
+   "nen_duoi5mbps_pct": 7.7
+  },
+  "xuyen_ke_18dB/Xsll_7": {
+   "mat_song": 50.5,
+   "tp_p5": 0.12,
+   "duoi5mbps_pct": 28.2,
+   "nen_duoi5mbps_pct": 7.6
+  },
+  "xuyen_ke_18dB/Xsll_5": {
+   "mat_song": 51.8,
+   "tp_p5": 0.09,
+   "duoi5mbps_pct": 31.0,
+   "nen_duoi5mbps_pct": 7.6
+  }
+ },
+ "kiem_hpbw_lech_huong_nhieu_robot_khong_cuu": {
+  "xuyen_ke_12dB/sat_spec+0": {
+   "mat_song": 40.8,
+   "tp_p5": 1.94,
+   "duoi5mbps_pct": 10.4
+  },
+  "xuyen_ke_12dB/Ystretch_0.7": {
+   "mat_song": 42.5,
+   "tp_p5": 2.42,
+   "duoi5mbps_pct": 9.5
+  },
+  "xuyen_ke_12dB/Ystretch_1.5": {
+   "mat_song": 42.5,
+   "tp_p5": 1.31,
+   "duoi5mbps_pct": 12.5
+  },
+  "xuyen_ke_12dB/Ystretch_2.0": {
+   "mat_song": 41.8,
+   "tp_p5": 1.54,
+   "duoi5mbps_pct": 12.2
+  },
+  "xuyen_ke_12dB/Ypoint_4": {
+   "mat_song": 34.6,
+   "tp_p5": 1.54,
+   "duoi5mbps_pct": 10.7
+  },
+  "xuyen_ke_12dB/Ypoint_8": {
+   "mat_song": 37.0,
+   "tp_p5": 1.35,
+   "duoi5mbps_pct": 10.2
+  },
+  "xuyen_ke_18dB/sat_spec+0": {
+   "mat_song": 47.4,
+   "tp_p5": 0.69,
+   "duoi5mbps_pct": 16.5
+  },
+  "xuyen_ke_18dB/Ystretch_0.7": {
+   "mat_song": 43.9,
+   "tp_p5": 1.26,
+   "duoi5mbps_pct": 14.1
+  },
+  "xuyen_ke_18dB/Ystretch_1.5": {
+   "mat_song": 47.3,
+   "tp_p5": 0.37,
+   "duoi5mbps_pct": 17.8
+  },
+  "xuyen_ke_18dB/Ystretch_2.0": {
+   "mat_song": 46.5,
+   "tp_p5": 0.35,
+   "duoi5mbps_pct": 18.2
+  },
+  "xuyen_ke_18dB/Ypoint_4": {
+   "mat_song": 41.8,
+   "tp_p5": 0.62,
+   "duoi5mbps_pct": 16.6
+  },
+  "xuyen_ke_18dB/Ypoint_8": {
+   "mat_song": 37.3,
+   "tp_p5": 0.52,
+   "duoi5mbps_pct": 16.5
+  }
+ },
+ "kiem_dau_cuoi_chu_giai": "ideal = mốc cùng điều kiện; A9C1_f0 = A9 + C1 tại 3,8 GHz; A9C1_mep_bang = trừ 1,2 dB (3,6 GHz); sat_spec+k = thiết kế sát spec ở mép băng (đường bao cả băng đúng 8,1 dBi) thêm k dB hao; beam_phang = beam phẳng đúng 8,1 dBi (ca xấu nhất hình dạng). Tất cả hao ngoài Butler 2,7 dB. mat_song: % thời gian SINR<3 dB ở vùng mất sóng nền; tp_p5: thông lượng 5% xấu nhất của MỌI robot (Mbps, ~10 robot/cell); duoi5mbps_pct: % thời gian robot dưới 5 Mbps (nen = không cứu). Điều kiện: xuyen_ke_<dB>dB, nhieu_x<hệ số nhiễu cell kề>, giamnhieu_<dB>.",
  "dong_chu_giai": {
   "nen": "% thời gian SINR<3 dB của robot ở vùng mất sóng nền, không cứu",
   "mat_song": "% thời gian SINR<3 dB sau khi cứu (càng thấp càng tốt)",

@@ -25,13 +25,18 @@ cr["M1"].update(key="active_s11_butler_db", name="Active S11 xấu nhất của 
                 source="Chỉ 7 beam cố định được phát; góc quét tùy ý 0–58° không dùng. Mô phỏng cứu sóng: cắt mọi góc ngoài ±40° không đổi kết quả (spec-rescue-basis.json). Ngưỡng −10 dB giữ nguyên.")
 chg("M1", desc(cr["M1"]) + " (đo ở 7 beam, bỏ góc quét tùy ý)", "Hệ thống chỉ dùng 7 beam cố định; góc 54° và 58° (−9,3 và −8,1 dB) không bao giờ được phát. Ngưỡng −10 dB giữ nguyên.", "Cắt toàn bộ gain ngoài ±40°: tỷ lệ ô mất sóng cứu được ≥3/≥6 dB không đổi (100/82%).")
 chg_old = {"M1": o}
-# --- M2, M3: tham khảo
-for i, why, ev in (
-    ("M2", "Gain đỉnh beam trong không phải đại lượng quyết định: mô phỏng chỉ nhạy với gain hiệu dụng theo hướng robot (đường bao M11). Bộ A9 + C1 đạt 17,2 dBi, nhưng cả 7 beam có thể kém thêm 4,1 dB mà kết quả vẫn bằng số trong thuyết minh.", "Động 30 AGV × 16 giờ: thêm 0 / 2 / 4 / 6 dB tổn hao lên mọi beam → thời gian mất sóng trong dãy 37,1 / 40,8 / 48,7 / 54,5% (số thuyết minh 49,1%)."),
-    ("M3", "Hai beam ngoài ±49° gần như không dùng: bỏ hẳn hai beam này, kết quả cứu sóng tĩnh không đổi.", "Tĩnh: 7 beam và 5 beam đều cứu 95/61% ô mất sóng (≥3/≥6 dB, mô hình gốc). Động: bỏ 2 beam ngoài 37,1% → 38,5% mất sóng, vẫn thấp hơn 49,1%.")):
-    o = desc(cr[i]); cr[i].update(weight=0, hard=False, assumed=True)
-    cr[i]["source"] = "Chỉ để tham khảo (trọng số 0). " + why
-    chg(i, "trọng số 0, không bắt buộc (giữ ngưỡng %s)" % lim(old[i]), why, ev); chg_old[i] = o
+# --- M2: gain đỉnh 5 beam trong, sau IL, cả băng (giữ hình dạng beam: đường bao một mình không đủ)
+o = desc(cr["M2"])
+cr["M2"].update(key="gain_peak_inner_il_dbi", name="Gain đỉnh nhỏ nhất của 5 beam trong (0, ±15, ±30°), SAU IL Butler + SMA, cả băng 3,6–4,0 GHz", limit=12.6, unit="dBi", tol=3, weight=2, hard=False, assumed=True,
+                source="Đường bao một mình không đủ: beam phẳng, không có đỉnh trên đường bao (đúng 8,1 dBi), trượt mốc cứu sóng ở 7/9 ca. A9 + C1 ở mép spec có đỉnh 12,6 dBi sau IL và còn biên 2–3 dB ở xuyên kệ 6–12 dB. Chỉ kiểm với hình dạng beam của A9.")
+chg("M2", desc(cr["M2"]) + ", đo SAU IL, 5 beam trong", "Đổi từ gain đỉnh beam trong TRƯỚC IL (16,9, bắt buộc) sang SAU IL, cả băng, nới còn 12,6 dBi, không còn bắt buộc. Cần giữ một tiêu chí về đỉnh vì đường bao một mình không bảo đảm hình dạng beam.",
+    "Kiểm đầu-cuối: beam phẳng đúng 8,1 dBi trượt mốc +1,4…+9,6 điểm ở 7/9 ca; A9 + C1 ở mép spec đạt mốc ở 8/9 ca.")
+chg_old["M2"] = o
+# --- M3: tham khảo
+o = desc(cr["M3"]); cr["M3"].update(weight=0, hard=False, assumed=True)
+cr["M3"]["source"] = "Chỉ để tham khảo (trọng số 0). Hai beam ngoài ±49° gần như không dùng: bỏ hẳn thì kết quả cứu sóng tĩnh không đổi."
+chg("M3", "trọng số 0, không bắt buộc (giữ ngưỡng %s)" % lim(old["M3"]), "Hai beam ngoài ±49° gần như không dùng: bỏ hẳn hai beam này, kết quả cứu sóng tĩnh không đổi.", "Tĩnh: 7 beam và 5 beam đều cứu 95/61% ô mất sóng (≥3/≥6 dB, mô hình gốc). Động: bỏ 2 beam ngoài 37,1% → 38,5% mất sóng, vẫn thấp hơn 49,1%.")
+chg_old["M3"] = o
 # --- M11: đường bao ±40° sau IL
 o = desc(cr["M11"])
 cr["M11"].update(key="gain_min_40_il_dbi", name="Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn)", dir="min", limit=8.1, unit="dBi", tol=3, weight=3, hard=True, assumed=True,
@@ -45,12 +50,9 @@ changes.append({"id": "M13", "name": old["M13"]["name"], "old": o13, "new": "b�
 # --- M4, M5, M6, M8, M9
 def rel(i, changes_kw, newtxt, why, ev, src):
     o = desc(cr[i]); cr[i].update(**changes_kw); cr[i]["source"] = src; chg(i, desc(cr[i]), why, ev); chg_old[i] = o
-rel("M4", dict(limit=[10, 26], assumed=True), "", "Mô phỏng không nhạy với độ rộng beam trong khoảng thử 0,7–2,0 lần (9–30°): beam hẹp hơn cũng không hại vì sai số vị trí robot ~2–3 m chưa vượt bề rộng beam ở 15–20 m.",
+rel("M4", dict(limit=[10, 20], assumed=True), "", "Beam hẹp hơn không hại (thử tới ×0,7) vì sai số vị trí robot ~2–3 m chưa vượt bề rộng beam ở 15–20 m. Beam rộng hơn ×1,5 (~21°) bắt đầu làm tệ robot không được cứu (dưới 5 Mbps: 10,4 → 12,5% thời gian ở xuyên kệ 12 dB), nên chặn trên 20°.",
     "Động: HPBW ×0,7 / ×0,85 / ×1,2 / ×1,5 / ×2,0 → mất sóng 39,4 / 39,0 / 40,9 / 38,4 / 38,2% (số thuyết minh 49,1%). Tĩnh: chỉ ×1,5 trở lên mới tụt cứu ≥6 dB (62%).",
-    "Khoảng 10–26° nằm trong dải đã thử (9–30°), không ngoại suy. Tham khảo antenna.json M4 (13–16°).")
-rel("M5", dict(weight=0), "", "Điểm giao beam đã nằm trong đường bao nhỏ nhất của M11; không cần chấm hai lần.", "Đường bao M11 lấy đúng chỗ giao hai beam kề nhau.", "Chỉ để tham khảo (trọng số 0): M11 đã gồm điểm giao.")
-rel("M6", dict(limit=-7), "", "Sàn sidelobe phẳng cao tới −5 dB so với đỉnh vẫn cho mất sóng 44,7% (< 49,1%); −13 dB là mức thiết kế tham khảo, không phải mức cần để cứu sóng. Giữ −7 dB làm biên cho nhiễu sang cell khác (mô phỏng chỉ tính nhiễu theo cell).",
-    "Động, sàn sidelobe −13 / −9 / −5 / −3 dB: 41,0 / 40,8 / 44,7 / 46,2% mất sóng.", "Giá trị −7 dB nằm giữa −9 và −5 dB đã thử. Chưa tính EMC/nhiễu ngoài mô hình.")
+    "Khoảng 10–20° nằm trong dải đã thử (9–30°). Tham khảo antenna.json M4 (13–16°).")
 rel("M8", dict(limit=6), "", "Mô phỏng chịu được lệch hướng đều tới 8° ở mọi beam (kể cả khi bảng tra MCU không biết độ lệch): sai số vị trí robot ~2–3 m ở 15–20 m đã tương đương 6–8°. Lệch 2° là mức thiết kế, không cần cho cứu sóng.",
     "Động, lệch 2 / 4 / 6 / 8° (bảng tra không biết độ lệch): 37,9 / 38,5 / 37,9 / 39,0% mất sóng; xen kẽ ±8°: 42,8%.", "Giữ ≤ 6° (biên so với 8° đã thử).")
 rel("M9", dict(limit=[28, 60]), "", "Mô phỏng không nhạy với độ rộng búp đứng (×0,7–×1,5); độ nghiêng xuống 25° mới nhạy (lệch ±4° tụt cứu ≥6 dB 82 → 73%).",

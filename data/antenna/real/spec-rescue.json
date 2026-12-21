@@ -167,15 +167,15 @@
   {
    "id": "M2",
    "kind": "array",
-   "key": "gain_inner_dbi",
-   "name": "Gain beam 0° và ±15° tại f₀ (chưa trừ IL Butler/SMA)",
+   "key": "gain_peak_inner_il_dbi",
+   "name": "Gain đỉnh nhỏ nhất của 5 beam trong (0, ±15, ±30°), SAU IL Butler + SMA, cả băng 3,6–4,0 GHz",
    "dir": "min",
-   "limit": 16.9,
+   "limit": 12.6,
    "unit": "dBi",
    "tol": 3,
-   "weight": 0,
+   "weight": 2,
    "hard": false,
-   "source": "Chỉ để tham khảo (trọng số 0). Gain đỉnh beam trong không phải đại lượng quyết định: mô phỏng chỉ nhạy với gain hiệu dụng theo hướng robot (đường bao M11). Bộ A9 + C1 đạt 17,2 dBi, nhưng cả 7 beam có thể kém thêm 4,1 dB mà kết quả vẫn bằng số trong thuyết minh.",
+   "source": "Đường bao một mình không đủ: beam phẳng, không có đỉnh trên đường bao (đúng 8,1 dBi), trượt mốc cứu sóng ở 7/9 ca. A9 + C1 ở mép spec có đỉnh 12,6 dBi sau IL và còn biên 2–3 dB ở xuyên kệ 6–12 dB. Chỉ kiểm với hình dạng beam của A9.",
    "assumed": true
   },
   {
@@ -189,7 +189,7 @@
    "tol": 3,
    "weight": 0,
    "hard": false,
-   "source": "Chỉ để tham khảo (trọng số 0). Hai beam ngoài ±49° gần như không dùng: bỏ hẳn hai beam này, kết quả cứu sóng tĩnh không đổi.",
+   "source": "Chỉ để tham khảo (trọng số 0). Hai beam ngoài ±49° gần như không dùng: bỏ hẳn thì kết quả cứu sóng tĩnh không đổi.",
    "assumed": true
   },
   {
@@ -214,13 +214,13 @@
    "dir": "range",
    "limit": [
     10,
-    26
+    20
    ],
    "unit": "°",
    "tol": 4,
    "weight": 2,
    "hard": false,
-   "source": "Khoảng 10–26° nằm trong dải đã thử (9–30°), không ngoại suy. Tham khảo antenna.json M4 (13–16°).",
+   "source": "Khoảng 10–20° nằm trong dải đã thử (9–30°). Tham khảo antenna.json M4 (13–16°).",
    "assumed": true
   },
   {
@@ -232,9 +232,9 @@
    "limit": -4,
    "unit": "dB",
    "tol": 3,
-   "weight": 0,
+   "weight": 1.5,
    "hard": false,
-   "source": "Chỉ để tham khảo (trọng số 0): M11 đã gồm điểm giao.",
+   "source": "antenna.json M5",
    "assumed": false
   },
   {
@@ -243,12 +243,12 @@
    "key": "sll_inner_max_db",
    "name": "Sidelobe xấu nhất của 5 beam trong",
    "dir": "max",
-   "limit": -7,
+   "limit": -13,
    "unit": "dB",
    "tol": 5,
    "weight": 1.5,
    "hard": false,
-   "source": "Giá trị −7 dB nằm giữa −9 và −5 dB đã thử. Chưa tính EMC/nhiễu ngoài mô hình.",
+   "source": "antenna.json M6 (−13,3 dB chỉ đạt khi có π-pad taper B, A9 chưa có)",
    "assumed": false
   },
   {
@@ -379,11 +379,11 @@
   },
   {
    "id": "M2",
-   "name": "Gain beam 0° và ±15° tại f₀ (chưa trừ IL Butler/SMA)",
+   "name": "Gain đỉnh nhỏ nhất của 5 beam trong (0, ±15, ±30°), SAU IL Butler + SMA, cả băng 3,6–4,0 GHz",
    "old": "≥ 16.9 dBi, bắt buộc, trọng số 3",
-   "new": "trọng số 0, không bắt buộc (giữ ngưỡng ≥ 16.9)",
-   "why": "Gain đỉnh beam trong không phải đại lượng quyết định: mô phỏng chỉ nhạy với gain hiệu dụng theo hướng robot (đường bao M11). Bộ A9 + C1 đạt 17,2 dBi, nhưng cả 7 beam có thể kém thêm 4,1 dB mà kết quả vẫn bằng số trong thuyết minh.",
-   "evidence": "Động 30 AGV × 16 giờ: thêm 0 / 2 / 4 / 6 dB tổn hao lên mọi beam → thời gian mất sóng trong dãy 37,1 / 40,8 / 48,7 / 54,5% (số thuyết minh 49,1%)."
+   "new": "≥ 12.6 dBi, trọng số 2, đo SAU IL, 5 beam trong",
+   "why": "Đổi từ gain đỉnh beam trong TRƯỚC IL (16,9, bắt buộc) sang SAU IL, cả băng, nới còn 12,6 dBi, không còn bắt buộc. Cần giữ một tiêu chí về đỉnh vì đường bao một mình không bảo đảm hình dạng beam.",
+   "evidence": "Kiểm đầu-cuối: beam phẳng đúng 8,1 dBi trượt mốc +1,4…+9,6 điểm ở 7/9 ca; A9 + C1 ở mép spec đạt mốc ở 8/9 ca."
   },
   {
    "id": "M3",
@@ -413,25 +413,9 @@
    "id": "M4",
    "name": "HPBW ngang của 5 beam trong (min–max)",
    "old": "13–16 °, trọng số 2",
-   "new": "10–26 °, trọng số 2",
-   "why": "Mô phỏng không nhạy với độ rộng beam trong khoảng thử 0,7–2,0 lần (9–30°): beam hẹp hơn cũng không hại vì sai số vị trí robot ~2–3 m chưa vượt bề rộng beam ở 15–20 m.",
+   "new": "10–20 °, trọng số 2",
+   "why": "Beam hẹp hơn không hại (thử tới ×0,7) vì sai số vị trí robot ~2–3 m chưa vượt bề rộng beam ở 15–20 m. Beam rộng hơn ×1,5 (~21°) bắt đầu làm tệ robot không được cứu (dưới 5 Mbps: 10,4 → 12,5% thời gian ở xuyên kệ 12 dB), nên chặn trên 20°.",
    "evidence": "Động: HPBW ×0,7 / ×0,85 / ×1,2 / ×1,5 / ×2,0 → mất sóng 39,4 / 39,0 / 40,9 / 38,4 / 38,2% (số thuyết minh 49,1%). Tĩnh: chỉ ×1,5 trở lên mới tụt cứu ≥6 dB (62%)."
-  },
-  {
-   "id": "M5",
-   "name": "Điểm giao 2 beam kề trong 5 beam trong (so với đỉnh cao hơn)",
-   "old": "≥ -4 dB, trọng số 1.5",
-   "new": "≥ -4 dB, trọng số 0",
-   "why": "Điểm giao beam đã nằm trong đường bao nhỏ nhất của M11; không cần chấm hai lần.",
-   "evidence": "Đường bao M11 lấy đúng chỗ giao hai beam kề nhau."
-  },
-  {
-   "id": "M6",
-   "name": "Sidelobe xấu nhất của 5 beam trong",
-   "old": "≤ -13 dB, trọng số 1.5",
-   "new": "≤ -7 dB, trọng số 1.5",
-   "why": "Sàn sidelobe phẳng cao tới −5 dB so với đỉnh vẫn cho mất sóng 44,7% (< 49,1%); −13 dB là mức thiết kế tham khảo, không phải mức cần để cứu sóng. Giữ −7 dB làm biên cho nhiễu sang cell khác (mô phỏng chỉ tính nhiễu theo cell).",
-   "evidence": "Động, sàn sidelobe −13 / −9 / −5 / −3 dB: 41,0 / 40,8 / 44,7 / 46,2% mất sóng."
   },
   {
    "id": "M8",
