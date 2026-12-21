@@ -1,6 +1,18 @@
 {
  "results": [
   {
+   "id": "mang-20261221-a9-c1-2x8-7beam",
+   "kind": "array",
+   "title": "Mảng 2×8 A9 + mạch C1, 7 beam B",
+   "member": "tv2",
+   "date": "2026-12-21",
+   "sample": false,
+   "path": "data/antenna/real/mang-20261221-a9-c1-2x8-7beam/result.json",
+   "geometry": null,
+   "total_pct": 77.5,
+   "verdict": "can_chinh"
+  },
+  {
    "id": "mang-20261218-a9-2x8-7beam",
    "kind": "array",
    "title": "Mảng 2×8 A9, 7 beam B",
