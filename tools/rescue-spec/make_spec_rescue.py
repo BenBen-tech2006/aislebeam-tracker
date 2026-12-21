@@ -28,7 +28,7 @@ chg_old = {"M1": o}
 # --- M2: gain đỉnh 5 beam trong, sau IL, cả băng (giữ hình dạng beam: đường bao một mình không đủ)
 o = desc(cr["M2"])
 cr["M2"].update(key="gain_peak_inner_il_dbi", name="Gain đỉnh nhỏ nhất của 5 beam trong (0, ±15, ±30°), SAU IL Butler + SMA, cả băng 3,6–4,0 GHz", limit=12.6, unit="dBi", tol=3, weight=2, hard=False, assumed=True,
-                source="Đường bao một mình không đủ: beam phẳng, không có đỉnh trên đường bao (đúng 8,1 dBi), trượt mốc cứu sóng ở 7/9 ca. A9 + C1 ở mép spec có đỉnh 12,6 dBi sau IL và còn biên 2–3 dB ở xuyên kệ 6–12 dB. Chỉ kiểm với hình dạng beam của A9.")
+                source="Đường bao một mình không đủ: beam phẳng, không có đỉnh trên đường bao (đúng 8,1 dBi, sát mức tính từ mô hình gốc), trượt mốc cứu sóng ở 7/9 ca. A9 + C1 ở mép spec có đỉnh 12,6 dBi sau IL và còn biên 2–3 dB ở xuyên kệ 6–12 dB. Chỉ kiểm với hình dạng beam của A9.")
 chg("M2", desc(cr["M2"]) + ", đo SAU IL, 5 beam trong", "Đổi từ gain đỉnh beam trong TRƯỚC IL (16,9, bắt buộc) sang SAU IL, cả băng, nới còn 12,6 dBi, không còn bắt buộc. Cần giữ một tiêu chí về đỉnh vì đường bao một mình không bảo đảm hình dạng beam.",
     "Kiểm đầu-cuối: beam phẳng đúng 8,1 dBi trượt mốc +1,4…+9,6 điểm ở 7/9 ca; A9 + C1 ở mép spec đạt mốc ở 8/9 ca.")
 chg_old["M2"] = o
@@ -39,9 +39,9 @@ chg("M3", "trọng số 0, không bắt buộc (giữ ngưỡng %s)" % lim(old["
 chg_old["M3"] = o
 # --- M11: đường bao ±40° sau IL
 o = desc(cr["M11"])
-cr["M11"].update(key="gain_min_40_il_dbi", name="Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn)", dir="min", limit=8.1, unit="dBi", tol=3, weight=3, hard=True, assumed=True,
-                 source="Gain hiệu dụng của mô hình đã cho ra số trong thuyết minh (đường bao ±40°, 11,4 dBi trước hao 6 dB) trừ IL Butler trung bình 3,3 dB = 8,1 dBi. Cứu sóng cần phủ ±40°, ngoài đó không đổi kết quả. Phần hao ngoài Butler (SP8T, cáp, chia) phải ≤ 2,7 dB (M16).")
-chg("M11", desc(cr["M11"]) + ", đo SAU IL Butler + SMA", "Phạm vi từ ±58° về ±40°: mô phỏng cứu sóng không cần góc lớn hơn. Ngưỡng 10 → 8,1 dBi: lấy từ chính đường bao của mô hình đã cho số trong thuyết minh, cộng IL Butler thật. Gộp M13 (cũ, sau IL) vào đây.",
+cr["M11"].update(key="gain_min_40_il_dbi", name="Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn)", dir="min", limit=9.5, unit="dBi", tol=3, weight=3, hard=True, assumed=True,
+                 source="Ben chọn giữ 9,5 dBi (21/12). Đường bao ±40° của mô hình đã cho số trong thuyết minh là 11,4 dBi trước hao 6 dB; trừ IL Butler trung bình 3,3 dB còn 8,1 dBi (đó là mức vừa đủ cho beam có đỉnh trên đường bao); 9,5 chừa thêm 1,4 dB biên, đúng giá trị A9 + C1 đo tại 3,8 GHz. Cứu sóng cần phủ ±40°, ngoài đó không đổi kết quả. Phần hao ngoài Butler (SP8T, cáp, chia) phải ≤ 2,7 dB (M16).")
+chg("M11", desc(cr["M11"]) + ", đo SAU IL Butler + SMA", "Phạm vi từ ±58° về ±40°: mô phỏng cứu sóng không cần góc lớn hơn. Ngưỡng 10 → 9,5 dBi (Ben chọn 21/12): thấp hơn 10 vì chỉ cần ±40°; cao hơn mức 8,1 dBi tính từ mô hình đã cho số trong thuyết minh (11,4 dBi trừ IL Butler 3,3 dB) để chừa biên 1,4 dB. Gộp M13 (cũ, sau IL) vào đây.",
     "Cắt gain ngoài ±40° không đổi kết quả; ±30° thì tụt (cứu ≥6 dB 82 → 29%). Đường bao ±40° của mô hình gốc: 11,4 dBi trước hao 6 dB.")
 chg_old["M11"] = o
 # --- M13 gộp

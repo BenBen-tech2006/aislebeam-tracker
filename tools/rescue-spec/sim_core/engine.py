@@ -13,7 +13,7 @@ def gidx(xy):
     ix=np.clip((xy[...,0]/GRID).astype(int),0,NX-1); iy=np.clip((xy[...,1]/GRID).astype(int),0,NY-1); return iy*NX+ix
 def sinr_to_rate(s): return np.minimum(0.6*np.log2(1+10**(np.asarray(s)/10)),5.5)*75.0   # Mbps toàn băng 100 MHz
 DEF=dict(T_det=1.0, T_rep=1.0, theta_loss=3.0, theta_rec=5.0, theta_succ=6.0, theta_rel=6.0, rel_hold=1.0, T_max=60.0,
-         K=1, share=1, prio='fifo', fallback='best', policy='off', pol_period=2.0, rescue=True, pos_err=0.0, fading=1.5, track=True, collat='count', mode='ceil', skip_s=3.0, rho=1.0, icic=0.0)
+         K=1, share=1, prio='fifo', fallback='best', policy='off', pol_period=2.0, rescue=True, pos_err=0.0, fading=1.5, track=True, collat='count', mode='ceil', skip_s=3.0, rho=1.0, icic=0.0, mcu='base', att_set=(0.0,3.0,6.0,10.0), thr5=0.65, review=True, cool=5.0, harm_w=1.0, tgt_db=None, att_w=0.0005, rev_dt=1.0)
 def fade_series(T,n,sig,tau,dt,seed):
     rng=np.random.default_rng(seed+99); r=np.exp(-dt/tau); x=rng.standard_normal(n)*sig; out=np.zeros((T,n))
     for k in range(T): x=r*x+np.sqrt(1-r*r)*sig*rng.standard_normal(n); out[k]=x
@@ -23,7 +23,7 @@ class Sim:
         s.ch=ch; s.cfg={**DEF,**cfg}; s.dt=float(tr['dt']); s.xy=tr['xy']; s.st=tr['st']; s.T,s.n=s.xy.shape[:2]
         s.G=gidx(s.xy); s.F=fade_series(s.T,s.n,s.cfg['fading'],2.0,s.dt,seed)
         s.SM=rc.static_maps_wide(ch,wide) if s.cfg['mode']=='wide' else rc.static_maps(ch); s.BS=ch.beam; s.O=wide; s.N=ch.noise_mw
-        s.rng=np.random.default_rng(seed+7); s.def_sw=0
+        s.rng=np.random.default_rng(seed+7); s.def_sw=0; s.att=np.zeros(s.n); s._cur=None; s.cool=np.zeros(s.n); s.n_review=0
     # ---- dự đoán tĩnh (bảng tra từ khảo sát) ----
     def pred_after(s,g,j,b): return db((s.SM['S'][g]+s.BS[j,b,g])/(s.SM['I'][g]+s.N))
     def run(s):
@@ -63,11 +63,11 @@ class Sim:
             # ----- SINR thực (có mọi beam) -----
             Sg=Sx.copy(); Ig=I0.copy()
             for (j,b),d in act.items():
-                P=s.BS[j,b,g]
+                P=s.BS[j,b,g]*10**(-(float(s.att[list(d['tg'])].min()) if d['tg'] else 0.0)/10)
                 m=np.array([(i in d['tg']) or (srv[i]==d['relay'] and c['collat']!='drop') for i in range(n)])
                 if c['collat']=='drop': Sg+=np.where(m,P,0); continue
                 Sg+=np.where(m,P,0); Ig+=np.where(m,0,P)
-            sinr=db(Sg/(Ig+s.N)); sin_log[k]=sinr; sin0_log[k]=sin0; served_log[k]=(status==3)
+            sinr=db(Sg/(Ig+s.N)); s._cur=dict(Sg=Sg.copy(),Ig=Ig.copy(),sinr=sinr.copy(),srv=srv.copy(),g=g.copy()); sin_log[k]=sinr; sin0_log[k]=sin0; served_log[k]=(status==3)
             # ----- máy trạng thái sự kiện -----
             for i in range(n):
                 if not lost[i] and sinr[i]<c['theta_loss']:
@@ -111,6 +111,7 @@ class Sim:
                     if lost[i] and e is not None and to: e['end_by']=e['end_by'] or 'hết thời gian giữ'
                 elif c['track'] and abs((t-served_since[i])%1.0)<dt/2 and t>served_since[i]:
                     s._retrack(i,k,asg,beams,srv)
+            if c['mcu']!='base' and c['review'] and abs((t/c['rev_dt'])-round(t/c['rev_dt']))<dt/2/c['rev_dt'] and t>0: s._review(t,beams,status,asg,ev,evid,lost)
             if lost.any() or True: qlen[k]=int((status==2).sum()); nbeams[k]=sum(1 for st_ in status if st_==3)
         for i in range(n):
             if lost[i]: ev[evid[i]]['t_end']=None
@@ -130,8 +131,67 @@ class Sim:
         pr=s.SM['aft_all'][:,g].reshape(3,NB); 
         order=np.dstack(np.unravel_index(np.argsort(-pr,axis=None),pr.shape))[0]
         return [(int(j),int(b),float(pr[j,b])) for j,b in order]
+    def _tp_ok(s,x): return sinr_to_rate(x)/10.0>=5.0      # ≥5 Mbps/robot (≈10 robot/cell), tức SINR ≥ ~0,65 dB
+    def _review(s,t,beams,status,asg,ev,evid,lost):
+        """Mỗi giây xem lại từng beam đang bật: nếu số robot bị nhiễu tụt dưới 5 Mbps > số robot được cứu qua 5 Mbps thì giảm công suất 3 dB, hết mức giảm thì nhả beam và cho robot chờ lại sau 'cool' giây."""
+        c=s.cfg; cur=s._cur; n=s.n
+        if cur is None: return
+        Sg,Ig,sin,srv,g=cur['Sg'],cur['Ig'],cur['sinr'],cur['srv'],cur['g']; amax=max(c['att_set'])
+        for (j,b),d in list(beams.items()):
+            tg=[x for x in d['tg'] if status[x]==3]
+            if not tg: continue
+            a=float(s.att[tg].min()); P=s.BS[j,b,g]*10**(-a/10)
+            isT=np.zeros(n,bool); isT[tg]=True; rel=(srv==j)&~isT; msig=isT|rel; mint=~msig
+            Sw=np.where(msig,Sg-P,Sg); Iw=np.where(mint,Ig-P,Ig); sw=db(np.maximum(Sw,1e-30)/(np.maximum(Iw,1e-30)+s.N))
+            rec=int((~s._tp_ok(sw)&s._tp_ok(sin)&msig).sum()); harm=int((s._tp_ok(sw)&~s._tp_ok(sin)&mint).sum())
+            if c['harm_w']*harm>rec:
+                s.n_review+=1
+                if a+3.0<=amax: s.att[tg]=a+3.0
+                else:
+                    for x in tg:
+                        status[x]=2 if lost[x] else 0; asg[x]=None; s.cool[x]=t+c['cool']
+                        if evid[x]>=0: ev[evid[x]]['released']='nhiễu robot khác'
+    def _mcu_pick(s,i,gh,beams):
+        """Chính sách chọn beam của MCU có tính lợi ích ròng: ứng viên (nút, beam, giảm công suất) → số robot được cứu qua 5 Mbps trừ số robot bị nhiễu tụt dưới 5 Mbps."""
+        c=s.cfg; mode=c['mcu']; cur=s._cur; n=s.n; K=c['K']; O=s.O
+        Sg,Ig,sin,srv,g=cur['Sg'],cur['Ig'],cur['sinr'],cur['srv'],cur['g']
+        atts=(0.0,) if mode=='netben' else tuple(c['att_set'])
+        best=None; cand=s._cands(gh)[:3*NB]
+        for (j,b,p) in cand:
+            if (j,b) in beams:
+                if len(beams[(j,b)]['tg'])>=c['share']: continue
+            elif len({bb for (jj,bb) in beams if jj==j})>=K: continue
+            tg=set(beams[(j,b)]['tg']) if (j,b) in beams else set()
+            Sj=O[j,gh]; Ij=O.sum(0)[gh]-Sj
+            for a in atts:
+                f=10**(-a/10); pt=db((Sj+s.BS[j,b,gh]*f)/(Ij+s.N))
+                if mode=='power':
+                    if pt>=c['theta_succ']: best=(0,j,b,a); break
+                    continue
+                P=s.BS[j,b,g]*f; rel=(srv==j); oth=np.ones(n,bool); oth[i]=False
+                for r in tg: oth[r]=False
+                aft=np.where(rel,db((Sg+P)/(Ig+s.N)),db(Sg/(Ig+P+s.N)))
+                rec=((~s._tp_ok(sin))&s._tp_ok(aft)&oth&rel).sum()+(0 if s._tp_ok(sin[i]) else int(s._tp_ok(pt)))
+                harm=(s._tp_ok(sin)&(~s._tp_ok(aft))&oth&(~rel)).sum()
+                U=rec-c['harm_w']*harm+0.001*np.clip(pt-sin[i],0,12)-c['att_w']*a+(0.2 if pt>=(c['tgt_db'] if c['tgt_db'] is not None else c['theta_succ']) else 0.0)
+                if best is None or U>best[0]: best=(U,j,b,a)
+            if mode=='power' and best is not None: break
+        if best is None: return None
+        if mode!='power' and best[0]<=0: return None
+        return (best[1],best[2]),best[3]
     def _assign(s,i,k,gh,asg,beams,status,t_asg,served_since,ev,evid,t,srv):
-        c=s.cfg; K=c['K']; cand=s._cands(gh)
+        c=s.cfg; K=c['K']
+        if c['mcu']!='base' and s._cur is not None:
+            if t<s.cool[i]: return
+            r=s._mcu_pick(i,gh,beams)
+            if r is None: return
+            (j,b),a=r; s.att[i]=a
+            d=beams.setdefault((j,b),dict(tg=set(),relay=(j if c['mode']=='wide' else srv[i]))); d['tg'].add(i)
+            asg[i]=(j,b); status[i]=3; t_asg[i]=t; served_since[i]=t
+            e=ev[evid[i]]
+            if e['t_alert'] is None: e['t_alert']=t
+            e['t_beam']=t; e['node']=j; e['beam']=b; e['wait']=t-e['t_alert']; return
+        cand=s._cands(gh)
         pick=None
         if c['fallback']=='best': lst=cand[:1]
         elif c['fallback']=='node': lst=[x for x in cand if x[0]==cand[0][0]][:NB]
