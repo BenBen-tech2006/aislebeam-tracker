@@ -2223,11 +2223,22 @@
   }
  },
  "chinh_sach_mcu_chon_beam_12seed_A9C1_9.5dBi": {
+  "xuyen_ke_6dB/ideal/final": {
+   "mat_song": 82.5,
+   "tp_p5": 4.4,
+   "tp_p10": 5.85,
+   "duoi5mbps_pct": 7.1,
+   "duoi4mbps_pct": 3.8,
+   "su_kien": 33847,
+   "duoc_beam": 3654,
+   "cho_tb_s": 2.2
+  },
   "xuyen_ke_6dB/ideal/nen": {
    "mat_song": 96.5,
    "tp_p5": 4.5,
    "tp_p10": 5.67,
    "duoi5mbps_pct": 7.3,
+   "duoi4mbps_pct": 3.0,
    "su_kien": 32707,
    "duoc_beam": 0,
    "cho_tb_s": 0.0
@@ -2237,6 +2248,7 @@
    "tp_p5": 4.62,
    "tp_p10": 6.44,
    "duoi5mbps_pct": 6.2,
+   "duoi4mbps_pct": 3.2,
    "su_kien": 40758,
    "duoc_beam": 7819,
    "cho_tb_s": 0.2
@@ -2246,6 +2258,7 @@
    "tp_p5": 4.67,
    "tp_p10": 6.34,
    "duoi5mbps_pct": 6.0,
+   "duoi4mbps_pct": 3.2,
    "su_kien": 39551,
    "duoc_beam": 6842,
    "cho_tb_s": 0.3
@@ -2255,6 +2268,7 @@
    "tp_p5": 4.43,
    "tp_p10": 6.27,
    "duoi5mbps_pct": 6.5,
+   "duoi4mbps_pct": 4.1,
    "su_kien": 40791,
    "duoc_beam": 8238,
    "cho_tb_s": 0.6
@@ -2264,6 +2278,7 @@
    "tp_p5": 4.37,
    "tp_p10": 6.22,
    "duoi5mbps_pct": 6.6,
+   "duoi4mbps_pct": 4.2,
    "su_kien": 39991,
    "duoc_beam": 8086,
    "cho_tb_s": 0.7
@@ -2273,15 +2288,27 @@
    "tp_p5": 4.79,
    "tp_p10": 6.45,
    "duoi5mbps_pct": 5.8,
+   "duoi4mbps_pct": 2.3,
    "su_kien": 34335,
    "duoc_beam": 5622,
    "cho_tb_s": 0.1
+  },
+  "xuyen_ke_6dB/A9C1_9.5/final": {
+   "mat_song": 76.1,
+   "tp_p5": 4.49,
+   "tp_p10": 6.08,
+   "duoi5mbps_pct": 6.6,
+   "duoi4mbps_pct": 3.7,
+   "su_kien": 37627,
+   "duoc_beam": 3540,
+   "cho_tb_s": 4.6
   },
   "xuyen_ke_6dB/A9C1_9.5/nen": {
    "mat_song": 96.5,
    "tp_p5": 4.5,
    "tp_p10": 5.67,
    "duoi5mbps_pct": 7.3,
+   "duoi4mbps_pct": 3.0,
    "su_kien": 32707,
    "duoc_beam": 0,
    "cho_tb_s": 0.0
@@ -2291,6 +2318,7 @@
    "tp_p5": 3.13,
    "tp_p10": 4.92,
    "duoi5mbps_pct": 10.3,
+   "duoi4mbps_pct": 7.1,
    "su_kien": 57979,
    "duoc_beam": 13781,
    "cho_tb_s": 0.0
@@ -2300,6 +2328,7 @@
    "tp_p5": 4.15,
    "tp_p10": 6.07,
    "duoi5mbps_pct": 7.1,
+   "duoi4mbps_pct": 4.7,
    "su_kien": 59164,
    "duoc_beam": 12887,
    "cho_tb_s": 0.3
@@ -2309,6 +2338,7 @@
    "tp_p5": 3.94,
    "tp_p10": 6.18,
    "duoi5mbps_pct": 7.2,
+   "duoi4mbps_pct": 5.1,
    "su_kien": 57602,
    "duoc_beam": 12692,
    "cho_tb_s": 0.4
@@ -2318,6 +2348,7 @@
    "tp_p5": 3.94,
    "tp_p10": 6.12,
    "duoi5mbps_pct": 7.3,
+   "duoi4mbps_pct": 5.1,
    "su_kien": 56264,
    "duoc_beam": 12399,
    "cho_tb_s": 0.5
@@ -2327,15 +2358,57 @@
    "tp_p5": 4.88,
    "tp_p10": 6.94,
    "duoi5mbps_pct": 5.4,
+   "duoi4mbps_pct": 2.2,
    "su_kien": 30969,
    "duoc_beam": 5766,
    "cho_tb_s": 0.0
+  },
+  "xuyen_ke_6dB/A9C1_9.5+1/final": {
+   "mat_song": 78.3,
+   "tp_p5": 4.46,
+   "tp_p10": 6.01,
+   "duoi5mbps_pct": 6.8,
+   "duoi4mbps_pct": 3.7,
+   "su_kien": 36971,
+   "duoc_beam": 3560,
+   "cho_tb_s": 4.5
+  },
+  "xuyen_ke_6dB/A9C1_9.5+2/final": {
+   "mat_song": 79.8,
+   "tp_p5": 4.48,
+   "tp_p10": 6.01,
+   "duoi5mbps_pct": 6.7,
+   "duoi4mbps_pct": 3.6,
+   "su_kien": 36489,
+   "duoc_beam": 3545,
+   "cho_tb_s": 4.1
+  },
+  "xuyen_ke_6dB/A9C1_9.5+3/final": {
+   "mat_song": 82.5,
+   "tp_p5": 4.42,
+   "tp_p10": 5.9,
+   "duoi5mbps_pct": 7.0,
+   "duoi4mbps_pct": 3.8,
+   "su_kien": 35638,
+   "duoc_beam": 3543,
+   "cho_tb_s": 3.9
+  },
+  "xuyen_ke_12dB/ideal/final": {
+   "mat_song": 71.3,
+   "tp_p5": 4.82,
+   "tp_p10": 7.04,
+   "duoi5mbps_pct": 5.4,
+   "duoi4mbps_pct": 3.2,
+   "su_kien": 35222,
+   "duoc_beam": 3319,
+   "cho_tb_s": 3.6
   },
   "xuyen_ke_12dB/ideal/nen": {
    "mat_song": 96.3,
    "tp_p5": 4.67,
    "tp_p10": 6.1,
    "duoi5mbps_pct": 6.3,
+   "duoi4mbps_pct": 2.6,
    "su_kien": 29566,
    "duoc_beam": 0,
    "cho_tb_s": 0.0
@@ -2345,6 +2418,7 @@
    "tp_p5": 4.03,
    "tp_p10": 6.81,
    "duoi5mbps_pct": 7.0,
+   "duoi4mbps_pct": 5.0,
    "su_kien": 48997,
    "duoc_beam": 8836,
    "cho_tb_s": 0.0
@@ -2354,6 +2428,7 @@
    "tp_p5": 4.62,
    "tp_p10": 7.08,
    "duoi5mbps_pct": 5.8,
+   "duoi4mbps_pct": 3.8,
    "su_kien": 48230,
    "duoc_beam": 8520,
    "cho_tb_s": 0.3
@@ -2363,6 +2438,7 @@
    "tp_p5": 4.69,
    "tp_p10": 7.37,
    "duoi5mbps_pct": 5.6,
+   "duoi4mbps_pct": 3.9,
    "su_kien": 47256,
    "duoc_beam": 8419,
    "cho_tb_s": 0.5
@@ -2372,6 +2448,7 @@
    "tp_p5": 4.64,
    "tp_p10": 7.23,
    "duoi5mbps_pct": 5.7,
+   "duoi4mbps_pct": 3.9,
    "su_kien": 46850,
    "duoc_beam": 8354,
    "cho_tb_s": 0.8
@@ -2381,15 +2458,27 @@
    "tp_p5": 5.4,
    "tp_p10": 8.28,
    "duoi5mbps_pct": 4.0,
+   "duoi4mbps_pct": 1.7,
    "su_kien": 29451,
    "duoc_beam": 4459,
    "cho_tb_s": 0.0
+  },
+  "xuyen_ke_12dB/A9C1_9.5/final": {
+   "mat_song": 65.7,
+   "tp_p5": 4.45,
+   "tp_p10": 6.7,
+   "duoi5mbps_pct": 6.3,
+   "duoi4mbps_pct": 4.1,
+   "su_kien": 41903,
+   "duoc_beam": 3920,
+   "cho_tb_s": 4.2
   },
   "xuyen_ke_12dB/A9C1_9.5/nen": {
    "mat_song": 96.3,
    "tp_p5": 4.67,
    "tp_p10": 6.1,
    "duoi5mbps_pct": 6.3,
+   "duoi4mbps_pct": 2.6,
    "su_kien": 29566,
    "duoc_beam": 0,
    "cho_tb_s": 0.0
@@ -2399,6 +2488,7 @@
    "tp_p5": 1.57,
    "tp_p10": 4.42,
    "duoi5mbps_pct": 11.3,
+   "duoi4mbps_pct": 9.2,
    "su_kien": 74079,
    "duoc_beam": 17221,
    "cho_tb_s": 0.0
@@ -2408,6 +2498,7 @@
    "tp_p5": 3.0,
    "tp_p10": 5.96,
    "duoi5mbps_pct": 8.2,
+   "duoi4mbps_pct": 6.5,
    "su_kien": 72351,
    "duoc_beam": 15414,
    "cho_tb_s": 0.2
@@ -2417,6 +2508,7 @@
    "tp_p5": 2.98,
    "tp_p10": 6.23,
    "duoi5mbps_pct": 7.8,
+   "duoi4mbps_pct": 6.3,
    "su_kien": 68996,
    "duoc_beam": 14408,
    "cho_tb_s": 0.4
@@ -2426,6 +2518,7 @@
    "tp_p5": 3.24,
    "tp_p10": 6.36,
    "duoi5mbps_pct": 7.5,
+   "duoi4mbps_pct": 6.0,
    "su_kien": 66902,
    "duoc_beam": 13806,
    "cho_tb_s": 0.5
@@ -2435,15 +2528,57 @@
    "tp_p5": 5.42,
    "tp_p10": 9.18,
    "duoi5mbps_pct": 4.0,
+   "duoi4mbps_pct": 1.6,
    "su_kien": 29222,
    "duoc_beam": 4466,
    "cho_tb_s": 0.0
+  },
+  "xuyen_ke_12dB/A9C1_9.5+1/final": {
+   "mat_song": 68.1,
+   "tp_p5": 4.45,
+   "tp_p10": 6.68,
+   "duoi5mbps_pct": 6.3,
+   "duoi4mbps_pct": 4.1,
+   "su_kien": 40797,
+   "duoc_beam": 3793,
+   "cho_tb_s": 4.6
+  },
+  "xuyen_ke_12dB/A9C1_9.5+2/final": {
+   "mat_song": 69.9,
+   "tp_p5": 4.52,
+   "tp_p10": 6.73,
+   "duoi5mbps_pct": 6.1,
+   "duoi4mbps_pct": 3.9,
+   "su_kien": 39443,
+   "duoc_beam": 3678,
+   "cho_tb_s": 4.5
+  },
+  "xuyen_ke_12dB/A9C1_9.5+3/final": {
+   "mat_song": 71.4,
+   "tp_p5": 4.54,
+   "tp_p10": 6.73,
+   "duoi5mbps_pct": 6.1,
+   "duoi4mbps_pct": 3.8,
+   "su_kien": 38359,
+   "duoc_beam": 3540,
+   "cho_tb_s": 4.4
+  },
+  "xuyen_ke_18dB/ideal/final": {
+   "mat_song": 68.8,
+   "tp_p5": 4.42,
+   "tp_p10": 7.24,
+   "duoi5mbps_pct": 6.3,
+   "duoi4mbps_pct": 4.2,
+   "su_kien": 40374,
+   "duoc_beam": 3504,
+   "cho_tb_s": 3.4
   },
   "xuyen_ke_18dB/ideal/nen": {
    "mat_song": 94.9,
    "tp_p5": 4.38,
    "tp_p10": 6.43,
    "duoi5mbps_pct": 7.1,
+   "duoi4mbps_pct": 3.7,
    "su_kien": 31728,
    "duoc_beam": 0,
    "cho_tb_s": 0.0
@@ -2453,6 +2588,7 @@
    "tp_p5": 2.56,
    "tp_p10": 5.23,
    "duoi5mbps_pct": 9.6,
+   "duoi4mbps_pct": 7.4,
    "su_kien": 54322,
    "duoc_beam": 9539,
    "cho_tb_s": 0.0
@@ -2462,6 +2598,7 @@
    "tp_p5": 3.82,
    "tp_p10": 6.58,
    "duoi5mbps_pct": 7.2,
+   "duoi4mbps_pct": 5.3,
    "su_kien": 56203,
    "duoc_beam": 9333,
    "cho_tb_s": 0.4
@@ -2471,6 +2608,7 @@
    "tp_p5": 3.92,
    "tp_p10": 7.0,
    "duoi5mbps_pct": 6.8,
+   "duoi4mbps_pct": 5.1,
    "su_kien": 53006,
    "duoc_beam": 8995,
    "cho_tb_s": 0.9
@@ -2480,6 +2618,7 @@
    "tp_p5": 4.01,
    "tp_p10": 7.03,
    "duoi5mbps_pct": 6.7,
+   "duoi4mbps_pct": 5.0,
    "su_kien": 52763,
    "duoc_beam": 9040,
    "cho_tb_s": 1.1
@@ -2489,15 +2628,27 @@
    "tp_p5": 5.81,
    "tp_p10": 11.23,
    "duoi5mbps_pct": 3.6,
+   "duoi4mbps_pct": 1.7,
    "su_kien": 31515,
    "duoc_beam": 3316,
    "cho_tb_s": 0.0
+  },
+  "xuyen_ke_18dB/A9C1_9.5/final": {
+   "mat_song": 71.7,
+   "tp_p5": 3.85,
+   "tp_p10": 6.21,
+   "duoi5mbps_pct": 7.7,
+   "duoi4mbps_pct": 5.3,
+   "su_kien": 47309,
+   "duoc_beam": 4222,
+   "cho_tb_s": 6.4
   },
   "xuyen_ke_18dB/A9C1_9.5/nen": {
    "mat_song": 94.9,
    "tp_p5": 4.38,
    "tp_p10": 6.43,
    "duoi5mbps_pct": 7.1,
+   "duoi4mbps_pct": 3.7,
    "su_kien": 31728,
    "duoc_beam": 0,
    "cho_tb_s": 0.0
@@ -2507,6 +2658,7 @@
    "tp_p5": 0.52,
    "tp_p10": 2.35,
    "duoi5mbps_pct": 18.5,
+   "duoi4mbps_pct": 15.1,
    "su_kien": 79787,
    "duoc_beam": 14632,
    "cho_tb_s": 0.0
@@ -2516,6 +2668,7 @@
    "tp_p5": 1.82,
    "tp_p10": 4.55,
    "duoi5mbps_pct": 11.1,
+   "duoi4mbps_pct": 8.8,
    "su_kien": 97582,
    "duoc_beam": 20176,
    "cho_tb_s": 0.4
@@ -2525,6 +2678,7 @@
    "tp_p5": 1.72,
    "tp_p10": 4.8,
    "duoi5mbps_pct": 10.4,
+   "duoi4mbps_pct": 8.4,
    "su_kien": 86239,
    "duoc_beam": 16211,
    "cho_tb_s": 1.0
@@ -2534,6 +2688,7 @@
    "tp_p5": 2.33,
    "tp_p10": 5.27,
    "duoi5mbps_pct": 9.4,
+   "duoi4mbps_pct": 7.4,
    "su_kien": 79976,
    "duoc_beam": 15251,
    "cho_tb_s": 1.2
@@ -2543,9 +2698,40 @@
    "tp_p5": 6.16,
    "tp_p10": 11.95,
    "duoi5mbps_pct": 3.4,
+   "duoi4mbps_pct": 1.7,
    "su_kien": 31407,
    "duoc_beam": 3316,
    "cho_tb_s": 0.0
+  },
+  "xuyen_ke_18dB/A9C1_9.5+1/final": {
+   "mat_song": 72.3,
+   "tp_p5": 3.83,
+   "tp_p10": 6.15,
+   "duoi5mbps_pct": 7.8,
+   "duoi4mbps_pct": 5.4,
+   "su_kien": 47260,
+   "duoc_beam": 4205,
+   "cho_tb_s": 6.3
+  },
+  "xuyen_ke_18dB/A9C1_9.5+2/final": {
+   "mat_song": 72.3,
+   "tp_p5": 3.9,
+   "tp_p10": 6.23,
+   "duoi5mbps_pct": 7.6,
+   "duoi4mbps_pct": 5.2,
+   "su_kien": 46108,
+   "duoc_beam": 4075,
+   "cho_tb_s": 6.0
+  },
+  "xuyen_ke_18dB/A9C1_9.5+3/final": {
+   "mat_song": 72.5,
+   "tp_p5": 3.9,
+   "tp_p10": 6.23,
+   "duoi5mbps_pct": 7.6,
+   "duoi4mbps_pct": 5.2,
+   "su_kien": 45493,
+   "duoc_beam": 4026,
+   "cho_tb_s": 5.8
   }
  },
  "kiem_hpbw_lech_huong_nhieu_robot_khong_cuu": {

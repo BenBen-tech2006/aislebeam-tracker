@@ -13,7 +13,7 @@ def gidx(xy):
     ix=np.clip((xy[...,0]/GRID).astype(int),0,NX-1); iy=np.clip((xy[...,1]/GRID).astype(int),0,NY-1); return iy*NX+ix
 def sinr_to_rate(s): return np.minimum(0.6*np.log2(1+10**(np.asarray(s)/10)),5.5)*75.0   # Mbps toàn băng 100 MHz
 DEF=dict(T_det=1.0, T_rep=1.0, theta_loss=3.0, theta_rec=5.0, theta_succ=6.0, theta_rel=6.0, rel_hold=1.0, T_max=60.0,
-         K=1, share=1, prio='fifo', fallback='best', policy='off', pol_period=2.0, rescue=True, pos_err=0.0, fading=1.5, track=True, collat='count', mode='ceil', skip_s=3.0, rho=1.0, icic=0.0, mcu='base', att_set=(0.0,3.0,6.0,10.0), thr5=0.65, review=True, cool=5.0, harm_w=1.0, tgt_db=None, att_w=0.0005, rev_dt=1.0)
+         K=1, share=1, prio='fifo', fallback='best', policy='off', pol_period=2.0, rescue=True, pos_err=0.0, fading=1.5, track=True, collat='count', mode='ceil', skip_s=3.0, rho=1.0, icic=0.0, mcu='base', att_set=(0.0,3.0,6.0,10.0), tp_thr=5.0, tp_guard=0.0, soft_w=0.0, tp_hi=6.0, review=True, cool=5.0, harm_w=1.0, tgt_db=None, att_w=0.0005, rev_dt=1.0)
 def fade_series(T,n,sig,tau,dt,seed):
     rng=np.random.default_rng(seed+99); r=np.exp(-dt/tau); x=rng.standard_normal(n)*sig; out=np.zeros((T,n))
     for k in range(T): x=r*x+np.sqrt(1-r*r)*sig*rng.standard_normal(n); out[k]=x
@@ -131,7 +131,7 @@ class Sim:
         pr=s.SM['aft_all'][:,g].reshape(3,NB); 
         order=np.dstack(np.unravel_index(np.argsort(-pr,axis=None),pr.shape))[0]
         return [(int(j),int(b),float(pr[j,b])) for j,b in order]
-    def _tp_ok(s,x): return sinr_to_rate(x)/10.0>=5.0      # ≥5 Mbps/robot (≈10 robot/cell), tức SINR ≥ ~0,65 dB
+    def _tp_ok(s,x,g=0.0): return sinr_to_rate(x)/10.0>=s.cfg['tp_thr']+g      # ≥5 Mbps/robot (≈10 robot/cell), tức SINR ≥ ~0,65 dB
     def _review(s,t,beams,status,asg,ev,evid,lost):
         """Mỗi giây xem lại từng beam đang bật: nếu số robot bị nhiễu tụt dưới 5 Mbps > số robot được cứu qua 5 Mbps thì giảm công suất 3 dB, hết mức giảm thì nhả beam và cho robot chờ lại sau 'cool' giây."""
         c=s.cfg; cur=s._cur; n=s.n
@@ -172,8 +172,9 @@ class Sim:
                 for r in tg: oth[r]=False
                 aft=np.where(rel,db((Sg+P)/(Ig+s.N)),db(Sg/(Ig+P+s.N)))
                 rec=((~s._tp_ok(sin))&s._tp_ok(aft)&oth&rel).sum()+(0 if s._tp_ok(sin[i]) else int(s._tp_ok(pt)))
-                harm=(s._tp_ok(sin)&(~s._tp_ok(aft))&oth&(~rel)).sum()
-                U=rec-c['harm_w']*harm+0.001*np.clip(pt-sin[i],0,12)-c['att_w']*a+(0.2 if pt>=(c['tgt_db'] if c['tgt_db'] is not None else c['theta_succ']) else 0.0)
+                gd=c['tp_guard']; harm=(s._tp_ok(sin,gd)&(~s._tp_ok(aft,gd))&oth&(~rel)).sum()
+                soft=(np.clip(np.minimum(sinr_to_rate(sin)/10,c['tp_hi'])-np.minimum(sinr_to_rate(aft)/10,c['tp_hi']),0,None)*(oth&(~rel))).sum() if c['soft_w']>0 else 0.0
+                U=rec-c['harm_w']*harm-c['soft_w']*soft+0.001*np.clip(pt-sin[i],0,12)-c['att_w']*a+(0.2 if pt>=(c['tgt_db'] if c['tgt_db'] is not None else c['theta_succ']) else 0.0)
                 if best is None or U>best[0]: best=(U,j,b,a)
             if mode=='power' and best is not None: break
         if best is None: return None

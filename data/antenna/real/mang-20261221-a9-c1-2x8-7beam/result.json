@@ -48,7 +48,10 @@
   "xpd_min_db": 10.28,
   "gain_min_40_il_f0_dbi": 9.51,
   "gain_min_40_il_dbi": 8.31,
-  "gain_peak_inner_il_dbi": 12.63
+  "gain_peak_inner_il_dbi": 12.63,
+  "fleet_tp_p5_mbps": 4.45,
+  "fleet_tp_p5_6db_mbps": 4.49,
+  "fleet_tp_p5_18db_mbps": 3.85
  },
  "curves": {
   "beams_scan": [
@@ -3113,15 +3116,15 @@
   "Ngoài 7 beam: nếu quét góc bất kỳ, active S11 vượt −10 dB ở 54° (−9,3 dB), 58° (−8,1 dB).",
   "Theo spec-rescue.json (spec giảm cho bài toán cứu sóng): M11 đo đường bao ±40° SAU IL Butler + SMA = 8.3 dBi cả băng (ước tính), 9.5 dBi tại f0, spec ≥ 9,5 dBi. Trong ±58° đường bao còn 7.3 dBi (mục tiêu 10 dBi của spec cũ chưa đạt), nhưng mô phỏng cứu sóng cho thấy góc 40–58° và hai beam ±49° không đổi kết quả. M2 (đỉnh 5 beam trong sau IL) = 12.6 dBi, spec ≥ 12,6; M3 chỉ còn tham khảo.",
   "Cách ly 2 phân cực (M12) và sidelobe (M6) vẫn chưa đạt; ghép cổng (M10) là −10,3 dB, cao hơn bộ A9 gốc.",
-  "Kiểm đầu-cuối spec (30 AGV, 12 seed, hao ngoài Butler 2,7 dB, spec-rescue-basis.json): A9 + C1 sát spec ở mép băng đạt mốc cứu sóng với biên ~2–3 dB ở xuyên kệ 6 và 12 dB, gần như không biên ở 18 dB, và trượt 2,1 điểm khi xuyên kệ 18 dB kèm giảm nhiễu 10 dB. Thông lượng 5% xấu nhất của CẢ đội xe không đạt 5 Mbps kể cả mô hình gốc (4,0 Mbps ở 12 dB); với pattern A9 + C1 còn tệ hơn (1,9 Mbps, dưới 5 Mbps 10,4% thời gian so với 7,1% khi không cứu) vì bức xạ ngoài búp chính làm nhiễu robot không được cứu."
+  "Kiểm đầu-cuối spec (30 AGV, 12 seed, hao ngoài Butler 2,7 dB, spec-rescue-basis.json): A9 + C1 sát spec ở mép băng đạt mốc cứu sóng với biên ~2–3 dB ở xuyên kệ 6 và 12 dB, gần như không biên ở 18 dB, và trượt 2,1 điểm khi xuyên kệ 18 dB kèm giảm nhiễu 10 dB. Thông lượng 5% xấu nhất của CẢ đội xe: mục tiêu 5 Mbps không đạt kể cả mô hình gốc (4,0 Mbps ở 12 dB), nên Ben đổi sang 4 Mbps (21/12). Với chính sách cứu mặc định A9 + C1 chỉ 1,6 Mbps ở 12 dB vì beam nhiễu robot không được cứu; với chính sách MCU 'final' (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất vừa đủ) đạt 4.49 / 4.45 / 3.85 Mbps ở xuyên kệ 6 / 12 / 18 dB (đạt ≥4 ở 6 và 12 dB, trượt 18 dB). Đổi lại thời gian mất sóng trong vùng giảm ít hơn (còn 66% so với 96% khi không cứu, mốc cũ 49%)."
  ],
  "notes": "Anten A9 giữ nguyên; thêm 16 mạch nhỏ (mỗi phần tử một mạch 4 cổng trên RO4350B 1,524 mm, 4 biến thể đối xứng theo cột) giữa đầu ra Butler và cổng anten để đạt active S11 và XPD. 7 beam B: β = 0, ±45°, ±90°, ±135°. Gain = trung bình hai phân cực.",
  "score": {
-  "total_pct": 85.0,
-  "coverage_pct": 94.9,
+  "total_pct": 86.4,
+  "coverage_pct": 95.3,
   "verdict": "can_chinh",
   "verdict_label": "Cần chỉnh",
-  "n_pass": 9,
+  "n_pass": 10,
   "n_fail": 4,
   "n_missing": 2,
   "reasons": [

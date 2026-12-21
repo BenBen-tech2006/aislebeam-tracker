@@ -27,5 +27,5 @@ Kiểm đầu-cuối spec (thêm 21/12 chiều):
 python3 tools/rescue-spec/dyn_spec_check.py       # 10 ca anten × xuyên kệ 6/12/18 × nhiễu cell kề ×2 × giảm nhiễu 10 dB × 12 seed (~8 phút)
 python3 tools/rescue-spec/dyn_sidelobe_fleet.py   # bức xạ ngoài búp chính → robot không được cứu
 python3 tools/rescue-spec/dyn_shape_fleet.py      # HPBW, lệch hướng → robot không được cứu
-python3 tools/rescue-spec/dyn_mcu_policy.py       # chính sách MCU chọn beam (base/power/netben/oracle), A9 + C1 ở 9,5 dBi, thông lượng 5% xấu nhất cả đội xe (~6 phút, 4 nhân)
+python3 tools/rescue-spec/dyn_mcu_policy.py       # chính sách MCU chọn beam (base/power/netben/final/oracle), A9 + C1 ở 9,5 dBi (+ biên hao 1–3 dB), thông lượng 5% xấu nhất cả đội xe (~35 phút, 4 nhân)
 ```

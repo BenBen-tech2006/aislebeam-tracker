@@ -61,6 +61,13 @@ rel("M9", dict(limit=[28, 60]), "", "Mô phỏng không nhạy với độ rộn
 spec["criteria"].append({"id": "M16", "kind": "array", "key": "chain_other_loss_db", "name": "Tổn hao ngoài Butler (SP8T + cáp + bộ chia + đầu nối), cho 1 chuỗi beam", "dir": "max", "limit": 2.7, "unit": "dB", "tol": 2, "weight": 0, "hard": False,
     "source": "Ngân sách hao 6 dB của mô phỏng cứu sóng trừ IL Butler đo 3,3 dB. Chưa có số: chờ T-016 (SP8T + cáp). Chỉ để tham khảo (trọng số 0).", "assumed": True})
 changes.append({"id": "M16", "name": "Tổn hao ngoài Butler", "old": "chưa có", "new": "≤ 2,7 dB (tham khảo, chưa có dữ liệu)", "why": "M11 chỉ đúng khi phần SP8T + cáp + chia không quá 2,7 dB; ghi lại làm ngân sách cho T-016.", "evidence": ""})
+# --- M17 mục tiêu hệ thống: thông lượng 5% xấu nhất của cả đội xe
+spec["criteria"].append({"id": "M17", "kind": "array", "key": "fleet_tp_p5_mbps", "name": "Thông lượng 5% xấu nhất của cả đội 30 AGV, xuyên kệ 12 dB, kèm chính sách MCU chọn beam (mô phỏng)", "dir": "min", "limit": 4.0, "unit": "Mbps", "tol": 2, "weight": 2, "hard": False,
+    "source": "Mục tiêu hệ thống: Ben đổi 21/12 từ 5 xuống 4 Mbps (video 1080p ≈ 4 Mbps, vẫn ổn cho 5G). Số đo là mô phỏng 12 seed × 30 AGV với A9 + C1 ở 9,5 dBi và chính sách MCU 'final' (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất vừa đủ). Không có mảng, đội xe đạt 4,67 Mbps; chính sách cứu mặc định chỉ đạt 1,6.", "assumed": True})
+spec["system_target"] = {"fleet_tp_p5_mbps": 4.0, "old": 5.0, "set_by": "Ben 21/12", "why": "Video 1080p khoảng 4 Mbps; mô hình gốc không đạt 5 Mbps (4,0 ở 12 dB) và ngay cả khi không có mảng đội xe chỉ đạt ≈4,5–4,7 Mbps ở 5% xấu nhất."}
+changes.append({"id": "M17", "name": "Thông lượng 5% xấu nhất của cả đội xe", "old": "≥ 5 Mbps (yêu cầu hệ thống S3, chưa có trong spec mảng)", "new": "≥ 4 Mbps, xuyên kệ 12 dB, cần chính sách MCU 'final' (tham khảo, trọng số 2, không bắt buộc)",
+    "why": "Ben chốt 4 Mbps (21/12). Với 5 Mbps không chính sách nào thực hiện được đạt (tốt nhất 3,2 Mbps ở 12 dB; không có mảng 4,7). Với 4 Mbps, A9 + C1 ở 9,5 dBi đạt 4,5 / 4,45 / 3,85 Mbps ở xuyên kệ 6 / 12 / 18 dB.",
+    "evidence": "Chính sách cứu mặc định chỉ 3,1 / 1,6 / 0,5 Mbps; 'final' thêm hao đều 1–3 dB vẫn 4,4–4,5 Mbps ở 6 và 12 dB. Cận trên không nhiễu robot khác: 4,9 / 5,4 / 6,2. Chi tiết: spec-rescue-basis.json (chinh_sach_mcu_chon_beam)."})
 for c in changes:
     if c["old"] is None: c["old"] = chg_old.get(c["id"], "")
 spec["version"] = 2
