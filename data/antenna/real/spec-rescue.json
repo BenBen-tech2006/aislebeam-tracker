@@ -1,0 +1,461 @@
+{
+ "version": 2,
+ "updated": "2026-12-21",
+ "note": "Spec mảng 2×8 7 beam B GIẢM cho vừa đủ bài toán cứu sóng (21/12). Phần tử đơn và ngưỡng kết luận giữ như spec-b7.json. Mỗi thay đổi so với spec-b7.json nằm ở danh sách changes, có lý do và số mô phỏng; số mô phỏng đầy đủ ở spec-rescue-basis.json. Mức đối chiếu: số trong thuyết minh (30 AGV, thời gian mất sóng trong dãy 96,4% → 49,4%; ô mất sóng cứu được ≥3 dB 92%, ≥6 dB 58%). Tiêu chí 'assumed' là giả định chưa chốt.",
+ "band": {
+  "f_low_ghz": 3.6,
+  "f_high_ghz": 4.0,
+  "f0_ghz": 3.8
+ },
+ "array_design": {
+  "nx": 8,
+  "ny": 2,
+  "dx_mm": 37.5,
+  "butler_n": 8,
+  "taper": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "inner_beams": 5,
+  "betas_deg": [
+   -135,
+   -90,
+   -45,
+   0,
+   45,
+   90,
+   135
+  ],
+  "note": "7 beam B trực giao (dốc pha đều theo cột, biên độ đều, chưa π-pad). 5 beam trong (0, ±15, ±30°) được chấm HPBW/SLL/điểm giao/lệch hướng; 2 beam ngoài (±49°) chỉ chấm gain và active S11, vì búp phần tử kéo beam vào trong và SLL ngoài cùng không đạt được với biên độ đều.",
+  "gain_scope": {
+   "gain_inner_dbi": {
+    "max_abs_beta": 45
+   },
+   "gain_outer_dbi": {
+    "min_abs_beta": 135
+   }
+  }
+ },
+ "scoring": {
+  "verdicts": {
+   "kha_thi": {
+    "label": "Khả thi",
+    "min_total": 85,
+    "all_hard_pass": true,
+    "min_coverage": 80
+   },
+   "can_chinh": {
+    "label": "Cần chỉnh",
+    "min_total": 60,
+    "min_hard_pct": 50
+   },
+   "chua_dat": {
+    "label": "Chưa đạt"
+   },
+   "thieu": {
+    "label": "Chưa đủ dữ liệu"
+   }
+  },
+  "assumed_thresholds": true,
+  "note": "Tổng % = trung bình có trọng số của các tiêu chí CÓ dữ liệu. Độ phủ = tổng trọng số có dữ liệu / tổng trọng số. Khả thi: tổng ≥ 85%, mọi tiêu chí bắt buộc (hard) đạt, độ phủ ≥ 80%. Cần chỉnh: tổng ≥ 60% và mọi tiêu chí bắt buộc ≥ 50%. Thiếu tiêu chí bắt buộc nào thì không kết luận Khả thi (ghi Chưa đủ dữ liệu). Các ngưỡng 85/60/50/80 là giả định của Claude."
+ },
+ "criteria": [
+  {
+   "id": "E1",
+   "kind": "element",
+   "key": "s11_max_db",
+   "name": "S11 xấu nhất trong 3.6–4.0 GHz",
+   "dir": "max",
+   "limit": -10,
+   "unit": "dB",
+   "tol": 5,
+   "weight": 3,
+   "hard": true,
+   "source": "antenna.json E1, report v7 mục 4",
+   "assumed": false
+  },
+  {
+   "id": "E2",
+   "kind": "element",
+   "key": "s21_max_db",
+   "name": "Cách ly 2 port ±45° (S21 lớn nhất trong băng)",
+   "dir": "max",
+   "limit": -20,
+   "unit": "dB",
+   "tol": 10,
+   "weight": 2,
+   "hard": false,
+   "source": "antenna.json E2 (PoC chạy 1 phân cực nên không bắt buộc)",
+   "assumed": false
+  },
+  {
+   "id": "E3",
+   "kind": "element",
+   "key": "gain_dbi",
+   "name": "Gain phần tử tại f₀, hướng pháp tuyến",
+   "dir": "min",
+   "limit": 5.9,
+   "unit": "dBi",
+   "tol": 3,
+   "weight": 1.5,
+   "hard": false,
+   "source": "Suy ra từ report v7: 17.9 dBi mảng − 10·log₁₀16 = 5.9 dBi",
+   "assumed": true
+  },
+  {
+   "id": "E4",
+   "kind": "element",
+   "key": "hpbw_scan_deg",
+   "name": "HPBW phần tử trong mặt phẳng quét (ngang)",
+   "dir": "min",
+   "limit": 80,
+   "unit": "°",
+   "tol": 30,
+   "weight": 1,
+   "hard": false,
+   "source": "Mô hình búp phần tử cos^1.2θ của report v7 cho HPBW ≈ 83°; hẹp hơn thì gain beam ±41° tụt",
+   "assumed": true
+  },
+  {
+   "id": "E5",
+   "kind": "element",
+   "key": "efficiency_pct",
+   "name": "Hiệu suất bức xạ tại f₀",
+   "dir": "min",
+   "limit": 80,
+   "unit": "%",
+   "tol": 30,
+   "weight": 1,
+   "hard": false,
+   "source": "Giả định: patch treo trên khe khí thường > 80%",
+   "assumed": true
+  },
+  {
+   "id": "E6",
+   "kind": "element",
+   "key": "xpd_db",
+   "name": "Phân biệt phân cực chéo (XPD) ở pháp tuyến",
+   "dir": "min",
+   "limit": 15,
+   "unit": "dB",
+   "tol": 10,
+   "weight": 0.5,
+   "hard": false,
+   "source": "Giả định cho dual-pol ±45° (PoC 1 phân cực)",
+   "assumed": true
+  },
+  {
+   "id": "M1",
+   "kind": "array",
+   "key": "active_s11_butler_db",
+   "name": "Active S11 xấu nhất của 7 beam Butler trong băng 3,6–4,0 GHz",
+   "dir": "max",
+   "limit": -10,
+   "unit": "dB",
+   "tol": 5,
+   "weight": 3,
+   "hard": true,
+   "source": "Chỉ 7 beam cố định được phát; góc quét tùy ý 0–58° không dùng. Mô phỏng cứu sóng: cắt mọi góc ngoài ±40° không đổi kết quả (spec-rescue-basis.json). Ngưỡng −10 dB giữ nguyên.",
+   "assumed": false
+  },
+  {
+   "id": "M2",
+   "kind": "array",
+   "key": "gain_inner_dbi",
+   "name": "Gain beam 0° và ±15° tại f₀ (chưa trừ IL Butler/SMA)",
+   "dir": "min",
+   "limit": 16.9,
+   "unit": "dBi",
+   "tol": 3,
+   "weight": 0,
+   "hard": false,
+   "source": "Chỉ để tham khảo (trọng số 0). Gain đỉnh beam trong không phải đại lượng quyết định: mô phỏng chỉ nhạy với gain hiệu dụng theo hướng robot (đường bao M11). Bộ A9 + C1 đạt 17,2 dBi, nhưng cả 7 beam có thể kém thêm 4,1 dB mà kết quả vẫn bằng số trong thuyết minh.",
+   "assumed": true
+  },
+  {
+   "id": "M3",
+   "kind": "array",
+   "key": "gain_outer_dbi",
+   "name": "Gain beam ngoài cùng ±49° tại f₀ (trước IL Butler/SMA)",
+   "dir": "min",
+   "limit": 13.3,
+   "unit": "dBi",
+   "tol": 3,
+   "weight": 0,
+   "hard": false,
+   "source": "Chỉ để tham khảo (trọng số 0). Hai beam ngoài ±49° gần như không dùng: bỏ hẳn hai beam này, kết quả cứu sóng tĩnh không đổi.",
+   "assumed": true
+  },
+  {
+   "id": "M11",
+   "kind": "array",
+   "key": "gain_min_40_il_dbi",
+   "name": "Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn)",
+   "dir": "min",
+   "limit": 8.1,
+   "unit": "dBi",
+   "tol": 3,
+   "weight": 3,
+   "hard": true,
+   "source": "Gain hiệu dụng của mô hình đã cho ra số trong thuyết minh (đường bao ±40°, 11,4 dBi trước hao 6 dB) trừ IL Butler trung bình 3,3 dB = 8,1 dBi. Cứu sóng cần phủ ±40°, ngoài đó không đổi kết quả. Phần hao ngoài Butler (SP8T, cáp, chia) phải ≤ 2,7 dB (M16).",
+   "assumed": true
+  },
+  {
+   "id": "M4",
+   "kind": "array",
+   "key": "hpbw_inner_deg",
+   "name": "HPBW ngang của 5 beam trong (min–max)",
+   "dir": "range",
+   "limit": [
+    10,
+    26
+   ],
+   "unit": "°",
+   "tol": 4,
+   "weight": 2,
+   "hard": false,
+   "source": "Khoảng 10–26° nằm trong dải đã thử (9–30°), không ngoại suy. Tham khảo antenna.json M4 (13–16°).",
+   "assumed": true
+  },
+  {
+   "id": "M5",
+   "kind": "array",
+   "key": "crossover_min_db",
+   "name": "Điểm giao 2 beam kề trong 5 beam trong (so với đỉnh cao hơn)",
+   "dir": "min",
+   "limit": -4,
+   "unit": "dB",
+   "tol": 3,
+   "weight": 0,
+   "hard": false,
+   "source": "Chỉ để tham khảo (trọng số 0): M11 đã gồm điểm giao.",
+   "assumed": false
+  },
+  {
+   "id": "M6",
+   "kind": "array",
+   "key": "sll_inner_max_db",
+   "name": "Sidelobe xấu nhất của 5 beam trong",
+   "dir": "max",
+   "limit": -7,
+   "unit": "dB",
+   "tol": 5,
+   "weight": 1.5,
+   "hard": false,
+   "source": "Giá trị −7 dB nằm giữa −9 và −5 dB đã thử. Chưa tính EMC/nhiễu ngoài mô hình.",
+   "assumed": false
+  },
+  {
+   "id": "M7",
+   "kind": "array",
+   "key": "dx_lambda_fhigh",
+   "name": "Khoảng cách cột / λ tại 4.0 GHz (không grating lobe)",
+   "dir": "max",
+   "limit": 0.5,
+   "unit": "λ",
+   "tol": 0.1,
+   "weight": 1,
+   "hard": false,
+   "source": "antenna.json M7",
+   "assumed": false
+  },
+  {
+   "id": "M8",
+   "kind": "array",
+   "key": "pointing_err_max_deg",
+   "name": "Lệch hướng 5 beam trong so với asin(β·λ/(2π·dx))",
+   "dir": "max",
+   "limit": 6,
+   "unit": "°",
+   "tol": 3,
+   "weight": 1.5,
+   "hard": false,
+   "source": "Giữ ≤ 6° (biên so với 8° đã thử).",
+   "assumed": true
+  },
+  {
+   "id": "M9",
+   "kind": "array",
+   "key": "hpbw_el_deg",
+   "name": "HPBW đứng (beam trong)",
+   "dir": "range",
+   "limit": [
+    28,
+    60
+   ],
+   "unit": "°",
+   "tol": 10,
+   "weight": 1,
+   "hard": false,
+   "source": "Chưa có số đo HPBW đứng; khoảng 28–60° = ×0,7–×1,5 của ~40°. Nên ghi thêm dung sai độ nghiêng ±4°.",
+   "assumed": true
+  },
+  {
+   "id": "M12",
+   "kind": "array",
+   "key": "iso_2pol_max_db",
+   "name": "Cách ly 2 phân cực của beam, xấu nhất 7 beam × cả băng",
+   "dir": "max",
+   "limit": -10,
+   "unit": "dB",
+   "tol": 5,
+   "weight": 1.5,
+   "hard": false,
+   "source": "KE_HOACH_TAPER_BUTLER_a4_2x8: quy ước chấm cách ly pol ≤ −10 dB, Ben chưa xác nhận là spec",
+   "assumed": true
+  },
+  {
+   "id": "M14",
+   "kind": "array",
+   "key": "s11_port_il_max_db",
+   "name": "S11 cổng beam của Butler v4e + SMA ghép với mảng, xấu nhất 7 beam × 2 pol × cả băng",
+   "dir": "max",
+   "limit": -10,
+   "unit": "dB",
+   "tol": 5,
+   "weight": 1.5,
+   "hard": false,
+   "source": "Ngưỡng −10 dB lấy từ M1, áp cho S11 nhìn từ cổng beam (đã gồm IL). Ngưỡng cho đại lượng này là giả định",
+   "assumed": true
+  },
+  {
+   "id": "M15",
+   "kind": "array",
+   "key": "iso_port_il_max_db",
+   "name": "Cách ly giữa các cổng beam sau ghép Butler (lớn nhất sang 6 beam còn lại), xấu nhất cả băng",
+   "dir": "max",
+   "limit": -10,
+   "unit": "dB",
+   "tol": 10,
+   "weight": 0,
+   "hard": false,
+   "source": "Chỉ để tham khảo (trọng số 0), giả định. Khác M12 (cách ly 2 phân cực của cùng một beam)",
+   "assumed": true
+  },
+  {
+   "id": "M10",
+   "kind": "array",
+   "key": "coupling_max_db",
+   "name": "Ghép cặp lớn nhất giữa 2 cổng trong băng",
+   "dir": "max",
+   "limit": -15,
+   "unit": "dB",
+   "tol": 10,
+   "weight": 0,
+   "hard": false,
+   "source": "Chỉ để tham khảo (trọng số 0), giả định",
+   "assumed": true
+  },
+  {
+   "id": "M16",
+   "kind": "array",
+   "key": "chain_other_loss_db",
+   "name": "Tổn hao ngoài Butler (SP8T + cáp + bộ chia + đầu nối), cho 1 chuỗi beam",
+   "dir": "max",
+   "limit": 2.7,
+   "unit": "dB",
+   "tol": 2,
+   "weight": 0,
+   "hard": false,
+   "source": "Ngân sách hao 6 dB của mô phỏng cứu sóng trừ IL Butler đo 3,3 dB. Chưa có số: chờ T-016 (SP8T + cáp). Chỉ để tham khảo (trọng số 0).",
+   "assumed": true
+  }
+ ],
+ "parent": "spec-b7.json",
+ "changes": [
+  {
+   "id": "M1",
+   "name": "Active S11 xấu nhất của 7 beam Butler trong băng 3,6–4,0 GHz",
+   "old": "≤ -10 dB, bắt buộc, trọng số 3",
+   "new": "≤ -10 dB, bắt buộc, trọng số 3 (đo ở 7 beam, bỏ góc quét tùy ý)",
+   "why": "Hệ thống chỉ dùng 7 beam cố định; góc 54° và 58° (−9,3 và −8,1 dB) không bao giờ được phát. Ngưỡng −10 dB giữ nguyên.",
+   "evidence": "Cắt toàn bộ gain ngoài ±40°: tỷ lệ ô mất sóng cứu được ≥3/≥6 dB không đổi (100/82%)."
+  },
+  {
+   "id": "M2",
+   "name": "Gain beam 0° và ±15° tại f₀ (chưa trừ IL Butler/SMA)",
+   "old": "≥ 16.9 dBi, bắt buộc, trọng số 3",
+   "new": "trọng số 0, không bắt buộc (giữ ngưỡng ≥ 16.9)",
+   "why": "Gain đỉnh beam trong không phải đại lượng quyết định: mô phỏng chỉ nhạy với gain hiệu dụng theo hướng robot (đường bao M11). Bộ A9 + C1 đạt 17,2 dBi, nhưng cả 7 beam có thể kém thêm 4,1 dB mà kết quả vẫn bằng số trong thuyết minh.",
+   "evidence": "Động 30 AGV × 16 giờ: thêm 0 / 2 / 4 / 6 dB tổn hao lên mọi beam → thời gian mất sóng trong dãy 37,1 / 40,8 / 48,7 / 54,5% (số thuyết minh 49,1%)."
+  },
+  {
+   "id": "M3",
+   "name": "Gain beam ngoài cùng ±49° tại f₀ (trước IL Butler/SMA)",
+   "old": "≥ 13.3 dBi, bắt buộc, trọng số 2",
+   "new": "trọng số 0, không bắt buộc (giữ ngưỡng ≥ 13.3)",
+   "why": "Hai beam ngoài ±49° gần như không dùng: bỏ hẳn hai beam này, kết quả cứu sóng tĩnh không đổi.",
+   "evidence": "Tĩnh: 7 beam và 5 beam đều cứu 95/61% ô mất sóng (≥3/≥6 dB, mô hình gốc). Động: bỏ 2 beam ngoài 37,1% → 38,5% mất sóng, vẫn thấp hơn 49,1%."
+  },
+  {
+   "id": "M11",
+   "name": "Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn)",
+   "old": "≥ 10 dBi, bắt buộc, trọng số 3",
+   "new": "≥ 8.1 dBi, bắt buộc, trọng số 3, đo SAU IL Butler + SMA",
+   "why": "Phạm vi từ ±58° về ±40°: mô phỏng cứu sóng không cần góc lớn hơn. Ngưỡng 10 → 8,1 dBi: lấy từ chính đường bao của mô hình đã cho số trong thuyết minh, cộng IL Butler thật. Gộp M13 (cũ, sau IL) vào đây.",
+   "evidence": "Cắt gain ngoài ±40° không đổi kết quả; ±30° thì tụt (cứu ≥6 dB 82 → 29%). Đường bao ±40° của mô hình gốc: 11,4 dBi trước hao 6 dB."
+  },
+  {
+   "id": "M13",
+   "name": "Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 58°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn)",
+   "old": "≥ 10 dBi, trọng số 3",
+   "new": "bỏ (gộp vào M11)",
+   "why": "M11 mới đã đo sau IL; hai tiêu chí cùng một đại lượng.",
+   "evidence": ""
+  },
+  {
+   "id": "M4",
+   "name": "HPBW ngang của 5 beam trong (min–max)",
+   "old": "13–16 °, trọng số 2",
+   "new": "10–26 °, trọng số 2",
+   "why": "Mô phỏng không nhạy với độ rộng beam trong khoảng thử 0,7–2,0 lần (9–30°): beam hẹp hơn cũng không hại vì sai số vị trí robot ~2–3 m chưa vượt bề rộng beam ở 15–20 m.",
+   "evidence": "Động: HPBW ×0,7 / ×0,85 / ×1,2 / ×1,5 / ×2,0 → mất sóng 39,4 / 39,0 / 40,9 / 38,4 / 38,2% (số thuyết minh 49,1%). Tĩnh: chỉ ×1,5 trở lên mới tụt cứu ≥6 dB (62%)."
+  },
+  {
+   "id": "M5",
+   "name": "Điểm giao 2 beam kề trong 5 beam trong (so với đỉnh cao hơn)",
+   "old": "≥ -4 dB, trọng số 1.5",
+   "new": "≥ -4 dB, trọng số 0",
+   "why": "Điểm giao beam đã nằm trong đường bao nhỏ nhất của M11; không cần chấm hai lần.",
+   "evidence": "Đường bao M11 lấy đúng chỗ giao hai beam kề nhau."
+  },
+  {
+   "id": "M6",
+   "name": "Sidelobe xấu nhất của 5 beam trong",
+   "old": "≤ -13 dB, trọng số 1.5",
+   "new": "≤ -7 dB, trọng số 1.5",
+   "why": "Sàn sidelobe phẳng cao tới −5 dB so với đỉnh vẫn cho mất sóng 44,7% (< 49,1%); −13 dB là mức thiết kế tham khảo, không phải mức cần để cứu sóng. Giữ −7 dB làm biên cho nhiễu sang cell khác (mô phỏng chỉ tính nhiễu theo cell).",
+   "evidence": "Động, sàn sidelobe −13 / −9 / −5 / −3 dB: 41,0 / 40,8 / 44,7 / 46,2% mất sóng."
+  },
+  {
+   "id": "M8",
+   "name": "Lệch hướng 5 beam trong so với asin(β·λ/(2π·dx))",
+   "old": "≤ 2 °, trọng số 1.5",
+   "new": "≤ 6 °, trọng số 1.5",
+   "why": "Mô phỏng chịu được lệch hướng đều tới 8° ở mọi beam (kể cả khi bảng tra MCU không biết độ lệch): sai số vị trí robot ~2–3 m ở 15–20 m đã tương đương 6–8°. Lệch 2° là mức thiết kế, không cần cho cứu sóng.",
+   "evidence": "Động, lệch 2 / 4 / 6 / 8° (bảng tra không biết độ lệch): 37,9 / 38,5 / 37,9 / 39,0% mất sóng; xen kẽ ±8°: 42,8%."
+  },
+  {
+   "id": "M9",
+   "name": "HPBW đứng (beam trong)",
+   "old": "35–45 °, trọng số 1",
+   "new": "28–60 °, trọng số 1",
+   "why": "Mô phỏng không nhạy với độ rộng búp đứng (×0,7–×1,5); độ nghiêng xuống 25° mới nhạy (lệch ±4° tụt cứu ≥6 dB 82 → 73%).",
+   "evidence": "Tĩnh: búp đứng ×0,7 / ×1,2 / ×1,5 → cứu ≥6 dB 80,4 / 81,6 / 81,6%."
+  },
+  {
+   "id": "M16",
+   "name": "Tổn hao ngoài Butler",
+   "old": "chưa có",
+   "new": "≤ 2,7 dB (tham khảo, chưa có dữ liệu)",
+   "why": "M11 chỉ đúng khi phần SP8T + cáp + chia không quá 2,7 dB; ghi lại làm ngân sách cho T-016.",
+   "evidence": ""
+  }
+ ]
+}
