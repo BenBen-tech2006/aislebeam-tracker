@@ -112,6 +112,26 @@ def main():
                 w.writerow(hdr)
                 for k in range(len(th)):
                     w.writerow([float(th[k]), float(ee[i, k, 0].real), float(ee[i, k, 0].imag), float(ee[i, k, 1].real), float(ee[i, k, 1].imag)])
+        if os.path.exists(os.path.join(args.array, "ff2d_%s_Port1_1.csv" % t)):  # far field 2D (cho HPBW đứng)
+            raw, head = [], None
+            for p in range(1, 33):
+                r = list(csv.reader(open(os.path.join(args.array, "ff2d_%s_Port%d_1.csv" % (t, p)), encoding="utf-8")))
+                scale = np.array([{"V": 1.0, "mV": 1e-3, "uV": 1e-6, "kV": 1e3}[re.search(r"\[(\w+)\]", h).group(1)] for h in r[0][1:]])
+                head = head or [re.sub(r"\[\w+\]", "[V]", h) for h in r[0]]
+                raw.append(np.array([[float(q) for q in row] for row in r[1:] if row]))
+                raw[-1][:, 1:] *= scale
+            raw = np.array(raw)
+            cplx = [i for i, h in enumerate(head) if h.startswith("re(")]
+            imag = [head.index("im(" + head[i][3:]) for i in cplx]
+            e2 = raw[num - 1][..., cplx] + 1j * raw[num - 1][..., imag]
+            ee2 = np.einsum("ji,jtc->itc", x, e2)
+            for i, p in enumerate(num):
+                d = raw[num[i] - 1].copy()
+                d[:, cplx], d[:, imag] = ee2[i].real, ee2[i].imag
+                with open(os.path.join(args.out, "ff2d_%s_Port%d_1.csv" % (t, p)), "w", newline="", encoding="utf-8") as fo:
+                    w = csv.writer(fo, quoting=csv.QUOTE_NONNUMERIC)
+                    w.writerow(head)
+                    w.writerows([[float(v) for v in row] for row in d])
         print(t, "xong")
 
 

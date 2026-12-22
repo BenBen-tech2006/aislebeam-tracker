@@ -307,6 +307,7 @@ function resultView(res, s, entry, spec) {
     ${res.caveats && res.caveats.length ? `<div class="real-caveat"><b>Lưu ý khi đọc kết quả này</b><ul>${res.caveats.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
   </div>
   ${feedCard(res)}
+  ${sheetCard(res)}
   ${ilCard(res, spec)}
   <div class="card a3-card" id="real3d" style="margin-top:16px"><h2>Mô hình 3D</h2><div class="empty">Đang dựng mô hình 3D…</div></div>
   <div class="card" style="margin-top:16px"><h2>So sánh với spec · ${KIND[res.kind]}</h2>
@@ -352,6 +353,11 @@ function feedCard(res) {
     ${f.tables.map(table).join("")}
   </div>`;
 }
+function sheetCard(res) {
+  if (!res.sheet || !res.sheet.length) return "";
+  const table = (t) => `<h3>${esc(t.title)}</h3><div style="overflow-x:auto"><table class="spec il-tab"><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${t.hint ? `<p class="hint">${esc(t.hint)}</p>` : ""}`;
+  return `<div class="card il-card" style="margin-top:16px"><h2>Thông số đầy đủ (sim)</h2>${res.sheet.map(table).join("")}</div>`;
+}
 function ilCard(res, spec) {
   const il = res.il, m = res.metrics || {};
   if (!il || res.kind !== "array" || !(res.beams || []).some((b) => num(b.gain_il_dbi))) return "";
@@ -396,8 +402,9 @@ function beamTable(res, spec) {
     return inner && Math.abs(b.design_deg) < 10 ? lim.gain_inner_dbi : inner && Math.abs(Math.abs(b.design_deg) - 41.1) < 3 ? lim.gain_41_dbi : null;
   };
   const hasIso = res.beams.some((b) => num(b.iso_2pol_db));
-  return `<div class="card" style="margin-top:16px"><h2>Bảng beam tại ${res.band.f0_ghz} GHz</h2><div style="overflow-x:auto"><table class="spec real-beams"><thead><tr><th>Beam</th><th>Hướng thiết kế</th><th>Đỉnh đo</th><th>Lệch</th><th>Gain (dBi)</th><th>HPBW ngang</th><th>SLL (dB)</th><th>Active S11 (dB)</th>${hasIso ? "<th>Cách ly 2 pol (dB)</th>" : ""}<th>HPBW đứng</th></tr></thead><tbody>
-    ${res.beams.map((b, i) => { const inner = i >= s0 && i < s0 + k; return `<tr${inner ? "" : ' class="muted"'}><td><i class="bdot" style="background:${tok("viz-beam-" + (b.idx % 8))}"></i>${b.idx + 1}${b.port ? ` · ${esc(b.port)}` : ""}${inner ? "" : " (ngoài)"}</td><td>${num(b.design_deg) ? (b.design_deg > 0 ? "+" : "") + b.design_deg.toFixed(1) + "°" : "—"}</td>${td(b.peak_deg, null, "°")}${td(b.pointing_err_deg, inner ? lim.pointing_err_max_deg : null, "°")}${td(b.gain_dbi, gainLim(b, inner))}${td(b.hpbw_az_deg, inner ? lim.hpbw_inner_deg : null, "°")}${td(b.sll_db, inner ? lim.sll_inner_max_db : null)}${td(b.active_s11_max_db, lim.active_s11_max_db)}${hasIso ? td(b.iso_2pol_db, lim.iso_2pol_max_db) : ""}${td(b.hpbw_el_deg, null, "°")}</tr>`; }).join("")}
+  const hasXpd = res.beams.some((b) => num(b.xpd_db));
+  return `<div class="card" style="margin-top:16px"><h2>Bảng beam tại ${res.band.f0_ghz} GHz</h2><div style="overflow-x:auto"><table class="spec real-beams"><thead><tr><th>Beam</th><th>Hướng thiết kế</th><th>Đỉnh đo</th><th>Lệch</th><th>Gain (dBi)</th><th>HPBW ngang</th><th>SLL (dB)</th><th>Active S11 (dB)</th>${hasIso ? "<th>Cách ly 2 pol (dB)</th>" : ""}${hasXpd ? "<th>XPD (dB)</th>" : ""}<th>HPBW đứng</th></tr></thead><tbody>
+    ${res.beams.map((b, i) => { const inner = i >= s0 && i < s0 + k; return `<tr${inner ? "" : ' class="muted"'}><td><i class="bdot" style="background:${tok("viz-beam-" + (b.idx % 8))}"></i>${b.idx + 1}${b.port ? ` · ${esc(b.port)}` : ""}${inner ? "" : " (ngoài)"}</td><td>${num(b.design_deg) ? (b.design_deg > 0 ? "+" : "") + b.design_deg.toFixed(1) + "°" : "—"}</td>${td(b.peak_deg, null, "°")}${td(b.pointing_err_deg, inner ? lim.pointing_err_max_deg : null, "°")}${td(b.gain_dbi, gainLim(b, inner))}${td(b.hpbw_az_deg, inner ? lim.hpbw_inner_deg : null, "°")}${td(b.sll_db, inner ? lim.sll_inner_max_db : null)}${td(b.active_s11_max_db, lim.active_s11_max_db)}${hasIso ? td(b.iso_2pol_db, lim.iso_2pol_max_db) : ""}${hasXpd ? td(b.xpd_db, lim.xpd_min_db) : ""}${td(b.hpbw_el_deg, null, "°")}</tr>`; }).join("")}
   </tbody></table></div><p class="hint">Ô tô đỏ là chưa đạt spec. Beam ngoài (mờ) không chấm HPBW, SLL, lệch hướng. Gain = realized gain HFSS${res.metrics && res.metrics.taper_loss_db > 0 ? " − tổn hao taper" : ", biên độ đều (không taper)"}. Hướng thiết kế tính theo asin(β·λ/(2π·dx)); đỉnh đo lệch vào trong vì búp phần tử.</p></div>`;
 }
 function filesCard(res, entry) {
