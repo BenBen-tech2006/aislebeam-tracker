@@ -126,7 +126,7 @@ def main():
     for i in range(4):
         fq, S4 = cf.read_snp(os.path.join(args.mod, "C_%sv%d.s4p" % (args.tag, i)), 4)
         mk = (fq >= 3.6 - 1e-6) & (fq <= 4.0 + 1e-6); tl.append(-20 * np.log10(np.abs(S4[mk][:, 1, 0])))   # hao 1 -> 2 (Butler pol0 -> anten pol0)
-    tl = np.array(tl).mean(1); LOSSTXT = "%s–%s dB ở biến thể v0–v2 và %s dB ở v3 (cột 4, 5, một phần công suất được ghép sang pol kia để khử XPD)" % (f1(tl[:3].min()), f1(tl[:3].max()), f1(tl[3]))
+    tl = np.array(tl).mean(1); LOSSTXT = "%s–%s dB ở biến thể v0–v2 và %s dB ở v3 (cột 4, 5)" % (f1(tl[:3].min()), f1(tl[:3].max()), f1(tl[3]))
     g0 = geoms[0]; SUBTXT = "%s dày %s mm, εr %s, tanδ %s, đồng 35 µm" % ("FR4" if g0.get("er", 4.4) >= 4 else "RO4350B", ("%g" % g0["h"]).replace(".", ","), ("%g" % g0["er"]).replace(".", ","), ("%g" % g0["tand"]).replace(".", ","))
     res["feed"] = {
         "title": "Mạch C1 ở cổng phần tử (sim)",
