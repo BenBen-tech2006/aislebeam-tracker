@@ -46,9 +46,14 @@ def main():
     i0 = min(range(len(f_list)), key=lambda i: abs(f_list[i] - res["band"]["f0_ghz"]))
     env_band = min(env_f0 + (v - mf[i0]) for v in mf)
     m = res["metrics"]
-    bas = json.load(open(os.path.join(REAL, "spec-rescue-basis.json"), encoding="utf-8"))["chinh_sach_mcu_chon_beam_12seed_A9C1_9.5dBi"]
+    basis = json.load(open(os.path.join(REAL, "spec-rescue-basis.json"), encoding="utf-8"))
+    bas = basis["chinh_sach_mcu_chon_beam_12seed_A9C1_9.5dBi"]
     p6, p12, p18 = (bas["xuyen_ke_%ddB/A9C1_9.5/final" % x]["tp_p5"] for x in (6, 12, 18))
     loss12 = bas["xuyen_ke_12dB/A9C1_9.5/final"]["mat_song"]
+    g2 = basis.get("mang_FR4_g2_muc_M11_thap_nhat_12seed")          # dyn_g2.py: chính pattern g2, đường bao mép băng đúng số đo
+    if g2 and "xuyen_ke_12dB/mep_bang_%sdBi/final" % round(env_band, 2) in g2:
+        gk = lambda x: g2["xuyen_ke_%ddB/mep_bang_%sdBi/final" % (x, round(env_band, 2))]
+        p6, p12, p18, loss12 = gk(6)["tp_p5"], gk(12)["tp_p5"], gk(18)["tp_p5"], gk(12)["mat_song"]
     m["fleet_tp_p5_mbps"] = p12; m["fleet_tp_p5_6db_mbps"] = p6; m["fleet_tp_p5_18db_mbps"] = p18
     m["gain_peak_inner_il_dbi"] = min(b["gain_il_band_dbi"][0] for b in res["beams"] if 1 <= b["idx"] <= 5)   # 5 beam trong, xấu nhất cả băng (min hai pol)
     m["gain_min_40_il_f0_dbi"] = round(env_f0, 2)
