@@ -153,3 +153,8 @@ py tools\hfss\add_feed_circuit.py --dir data\antenna\real\<id> --array <thư m�
 ```
 
 `--il` chứa `a9_v4e_beams.csv` và `env58.json` (ghép Butler v4e của thư mục hiệu dụng, sinh bằng script `system_a9/run_feed.py` trên máy HFSS).
+
+## spec-rescue.json (21/12): spec mảng rút gọn cho bài toán cứu sóng
+
+Kết quả mảng 7 beam có thể chấm theo `spec-rescue.json` (trường `"spec"` trong result.json). Spec này giảm spec-b7.json ở những chỗ mô phỏng cứu sóng không nhạy; từng thay đổi, giá trị cũ/mới, lý do nằm ở `changes` trong file và hiện ở thẻ "Cách chấm điểm" của web. Số mô phỏng: `spec-rescue-basis.json`, script: `tools/rescue-spec/`.
+Tiêu chí mới M11 cần `metrics.gain_min_40_il_dbi`: chạy `python tools/hfss/add_rescue_metrics.py [thư_mục_kết_quả]` sau `add_butler_il.py` (tính từ pattern và IL từng beam trong result.json, chấm lại, cập nhật index).

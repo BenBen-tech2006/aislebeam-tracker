@@ -338,6 +338,11 @@
   "images": [],
   "log": [
     {
+      "date": "2026-12-22",
+      "member": "ben",
+      "text": "Đổi mạch C1 sang FR4 (1,6 mm, εr 4,4, tanδ 0,02, không dùng Rogers), thiết kế lại theo yêu cầu của Ben (sim HFSS, 6 vòng chỉnh, ghép S-param): active S11 ≤ −10,7 dB ở 7 beam và mọi góc quét 0–58°, XPD ≥ 10,5 dB, 3,6–4,0 GHz. Gain đường bao ±58° trước IL Butler 10,4 dBi, sau IL Butler v4e + SMA 6,6 dBi (bản Rogers 6,9). Tổn hao mạch 1,4–1,7 dB (Rogers 0,6–0,7 dB; bản FR4 đầu tiên cột 4–5 hao 3,1 dB, đã giảm). Chưa đo, chưa chạy dung sai."
+    },
+    {
       "date": "2026-12-21",
       "member": "ben",
       "text": "Chỉnh lại mạch C1 (thay số của dòng trước, sim HFSS): active S11 ≤ −10,08 dB ở 7 beam và mọi góc quét 0–58°, XPD ≥ 10,2 dB, 3,6–4,0 GHz. Biên rất mỏng (0,08 dB). Thêm tiêu chí M16 XPD > 10 dB (trọng số giả định), HPBW đứng 35–38°, bảng thông số đầy đủ. Sau IL Butler v4e đường bao ±58° còn 6,9 dBi, chưa đạt 10 dBi."

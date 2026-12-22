@@ -121,6 +121,13 @@ def main():
     angle_note = ("Ngoài 7 beam: nếu quét góc bất kỳ, active S11 vượt −10 dB ở " + bad + ".") if bad else "Góc quét cố định bất kỳ trong 0–58° cũng giữ active S11 ≤ −10 dB."
     m = res["metrics"]
     res["metrics"]["xpd_min_db"] = round(x_all, 2)
+    import cascade_feed as cf
+    tl = []
+    for i in range(4):
+        fq, S4 = cf.read_snp(os.path.join(args.mod, "C_%sv%d.s4p" % (args.tag, i)), 4)
+        mk = (fq >= 3.6 - 1e-6) & (fq <= 4.0 + 1e-6); tl.append(-20 * np.log10(np.abs(S4[mk][:, 1, 0])))   # hao 1 -> 2 (Butler pol0 -> anten pol0)
+    tl = np.array(tl).mean(1); LOSSTXT = "%s–%s dB ở biến thể v0–v2 và %s dB ở v3 (cột 4, 5)" % (f1(tl[:3].min()), f1(tl[:3].max()), f1(tl[3]))
+    g0 = geoms[0]; SUBTXT = "%s dày %s mm, εr %s, tanδ %s, đồng 35 µm" % ("FR4" if g0.get("er", 4.4) >= 4 else "RO4350B", ("%g" % g0["h"]).replace(".", ","), ("%g" % g0["er"]).replace(".", ","), ("%g" % g0["tand"]).replace(".", ","))
     res["feed"] = {
         "title": "Mạch C1 ở cổng phần tử (sim)",
         "kpi": [
@@ -143,7 +150,7 @@ def main():
              "hint": "Hai chiều quét, hai phân cực, lấy giá trị xấu nhất."},
             {"title": "Kích thước mạch, rộng × dài (mm)", "head": ["Biến thể", "B1", "B2", "A1", "A2", "đoạn ghép (dài)"],
              "rows": [["v%d (cột %d, %d)" % (i, i + 1, 8 - i)] + ["%s × %s" % (f2(g["widths"][k]), f2(g["lengths"][k])) for k in range(4)] + [f2(g["lengths"][4])] for i, g in enumerate(geoms)],
-             "hint": "RO4350B dày 1,524 mm, εr 3,66, đồng 35 µm. Thứ tự từ đầu Butler sang đầu anten: B1, B2, rẽ 45°, đoạn ghép (rộng %s, khe v0–v3: %s), rẽ 45° (rộng %s, hình chiếu 4,6), A1, A2. Kênh pol0 và pol1 đối xứng quay 180°." % (f2(geoms[0]["widths"][4]), " / ".join(f2(g["widths"][5]) for g in geoms), f2(geoms[0]["widths"][4]))},
+             "hint": "%s. Thứ tự từ đầu Butler sang đầu anten: B1, B2, rẽ 45°, đoạn ghép (rộng %s, khe v0–v3: %s), rẽ 45° (rộng %s, hình chiếu 4,6), A1, A2. Kênh pol0 và pol1 đối xứng quay 180°." % (SUBTXT, f2(geoms[0]["widths"][4]), " / ".join(f2(g["widths"][5]) for g in geoms), f2(geoms[0]["widths"][4]))},
         ],
         "conditions": [
             "Đầu A2 của mạch nối THẲNG vào cổng anten. Thêm đoạn đường, via hay connector ở giữa thì phải tối ưu lại mạch.",
@@ -162,10 +169,11 @@ def main():
         res["feed"]["conditions"][2],
         res["feed"]["conditions"][3],
         "M2, M3, M11 là số TRƯỚC IL Butler/SMA (đã gồm tổn hao mạch C1). SAU IL Butler v4e + SMA, đường bao nhỏ nhất ±58° còn %s dBi, CHƯA ĐẠT 10 dBi (mất %s–%s dB ở 3,8 GHz)." % (f1(m["gain_min_58_il_dbi"]), f1(il_loss[0]), f1(il_loss[1])),
+        "Tổn hao trung bình một mạch C1 (cổng Butler → cổng anten) trong 3,6–4,0 GHz: %s. Đã tính vào gain." % LOSSTXT,
         "Cách ly 2 phân cực (M12) và sidelobe (M6) vẫn chưa đạt; ghép cổng (M10) là %s dB, cao hơn bộ A9 gốc." % f1(m["coupling_max_db"]),
     ]
     res["files"] = keep_files + [
-        {"path": rel + "03-mach-C1-layout.png", "kind": "image", "caption": "Layout 4 biến thể mạch C1 (RO4350B 1,524 mm)."},
+        {"path": rel + "03-mach-C1-layout.png", "kind": "image", "caption": "Layout 4 biến thể mạch C1 (%s)." % SUBTXT},
         {"path": rel + "c1_beams.csv", "kind": "data", "caption": "c1_beams.csv: active S11 và XPD theo beam / góc quét × tần số, có và không có mạch C1 (sim)"},
         {"path": rel + "a9_v4e_beams.csv", "kind": "data", "caption": "a9_v4e_beams.csv: ghép Butler v4e, từng beam × tần số × pol (không IL / Butler trần / có SMA)"},
     ]

@@ -3,14 +3,14 @@
   {
    "id": "mang-20261221-a9-c1-2x8-7beam",
    "kind": "array",
-   "title": "Mảng 2×8 A9 + mạch C1, 7 beam B",
+   "title": "Mảng 2×8 A9 + mạch C1 trên FR4, 7 beam B",
    "member": "ben",
    "date": "2026-12-21",
    "sample": false,
    "path": "data/antenna/real/mang-20261221-a9-c1-2x8-7beam/result.json",
    "geometry": null,
-   "total_pct": 82.0,
-   "verdict": "can_chinh"
+   "total_pct": 93.5,
+   "verdict": "kha_thi"
   },
   {
    "id": "mang-20261218-a9-2x8-7beam",
