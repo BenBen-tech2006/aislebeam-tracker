@@ -6,7 +6,7 @@
  "member": "ben",
  "date": "2026-12-21",
  "sample": false,
- "spec": "spec-b7.json",
+ "spec": "spec-rescue.json",
  "geometry": null,
  "source": {
   "tool": "HFSS 2018.2.0",
@@ -48,7 +48,13 @@
   "gain_min_58_il_dbi": 6.2,
   "gain_peak_min_il_dbi": 8.97,
   "s11_port_il_max_db": -12.14,
-  "iso_port_il_max_db": -13.62
+  "iso_port_il_max_db": -13.62,
+  "fleet_tp_p5_mbps": 4.51,
+  "fleet_tp_p5_6db_mbps": 4.5,
+  "fleet_tp_p5_18db_mbps": 3.82,
+  "gain_peak_inner_il_dbi": 11.54,
+  "gain_min_40_il_f0_dbi": 8.58,
+  "gain_min_40_il_dbi": 7.38
  },
  "curves": {
   "beams_scan": [
@@ -3118,25 +3124,26 @@
   "Đầu A2 của mạch nối THẲNG vào cổng anten. Thêm đoạn đường, via hay connector ở giữa thì phải tối ưu lại mạch.",
   "Ở 7 beam, biên so với ngưỡng nhỏ (S11 1,5 dB, XPD 0,5 dB), nên sai số chế tạo có thể làm mất.",
   "Góc quét cố định bất kỳ trong 0–58° cũng giữ active S11 ≤ −10 dB.",
-  "M2, M3, M11 là số TRƯỚC IL Butler/SMA (đã gồm tổn hao mạch C1). SAU IL Butler v4e + SMA, đường bao nhỏ nhất ±58° còn 6,2 dBi, CHƯA ĐẠT 10 dBi (mất 3,1–3,6 dB ở 3,8 GHz).",
+  "Theo spec-rescue.json (spec giảm cho bài toán cứu sóng): M11 đo đường bao ±40° SAU IL Butler + SMA = 7.4 dBi cả băng (ước tính), 8.6 dBi tại f0, spec ≥ 9,5 dBi. Trong ±58° đường bao còn 6.2 dBi (mục tiêu 10 dBi của spec cũ chưa đạt), nhưng mô phỏng cứu sóng cho thấy góc 40–58° và hai beam ±49° không đổi kết quả. M2 (đỉnh 5 beam trong sau IL) = 11.5 dBi, spec ≥ 12,6; M3 chỉ còn tham khảo.",
   "Tổn hao trung bình một mạch C1 (cổng Butler → cổng anten) trong 3,6–4,0 GHz: 1,3–1,5 dB ở biến thể v0–v2 và 3,1 dB ở v3 (cột 4, 5, một phần công suất được ghép sang pol kia để khử XPD). Đã tính vào gain.",
-  "Cách ly 2 phân cực (M12) và sidelobe (M6) vẫn chưa đạt; ghép cổng (M10) là −7,1 dB, cao hơn bộ A9 gốc."
+  "Cách ly 2 phân cực (M12) và sidelobe (M6) vẫn chưa đạt; ghép cổng (M10) là −7,1 dB, cao hơn bộ A9 gốc.",
+  "Kiểm đầu-cuối spec (30 AGV, 12 seed, hao ngoài Butler 2,7 dB, spec-rescue-basis.json): A9 + C1 sát spec ở mép băng đạt mốc cứu sóng với biên ~2–3 dB ở xuyên kệ 6 và 12 dB, gần như không biên ở 18 dB, và trượt 2,1 điểm khi xuyên kệ 18 dB kèm giảm nhiễu 10 dB. Thông lượng 5% xấu nhất của CẢ đội xe: mục tiêu 5 Mbps không đạt kể cả mô hình gốc (4,0 Mbps ở 12 dB), nên Ben đổi sang 4 Mbps (21/12). Với chính sách cứu mặc định A9 + C1 chỉ 1,6 Mbps ở 12 dB vì beam nhiễu robot không được cứu; với chính sách MCU 'final' (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất vừa đủ) đạt 4.50 / 4.51 / 3.82 Mbps ở xuyên kệ 6 / 12 / 18 dB (đạt ≥4 ở 6 và 12 dB, trượt 18 dB). Đổi lại thời gian mất sóng trong vùng giảm ít hơn (còn 66% so với 96% khi không cứu, mốc cũ 49%).",
+  "Mạch C1 trong kết quả này đã thiết kế lại trên FR4 1,6 mm (Ben chốt 22/12 mảng và Butler chỉ dùng FR4), tổn hao mạch 1,3–1,5 dB (cột 4–5: 3,1 dB) đã nằm trong gain. Kiểm đầu-cuối ở trên dùng spec gain 9,5 dBi sau IL, không chạy lại với số FR4."
  ],
  "notes": "Anten A9 giữ nguyên; thêm 16 mạch nhỏ (mỗi phần tử một mạch 4 cổng trên FR4 1,6 mm (εr 4,4, tanδ 0,02), 4 biến thể đối xứng theo cột) giữa đầu ra Butler và cổng anten để đạt active S11 và XPD. 7 beam B: β = 0, ±45°, ±90°, ±135°. Gain = trung bình hai phân cực.",
  "score": {
-  "total_pct": 80.5,
+  "total_pct": 81.9,
   "coverage_pct": 100.0,
-  "verdict": "can_chinh",
-  "verdict_label": "Cần chỉnh",
-  "n_pass": 10,
-  "n_fail": 6,
-  "n_missing": 0,
+  "verdict": "chua_dat",
+  "verdict_label": "Chưa đạt",
+  "n_pass": 11,
+  "n_fail": 5,
+  "n_missing": 1,
   "reasons": [
-   "Bắt buộc M2 chưa đạt: Gain beam 0° và ±15° tại f₀ (chưa trừ IL Butler/SMA) = 16.20 dBi (spec ≥ 16.9), đạt 77%",
-   "M4 chưa đạt: 12.46–14.87 ° (spec 13–16), đạt 86%",
+   "Bắt buộc M11 chưa đạt: Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn) = 7.38 dBi (spec ≥ 9.5), đạt 29%",
+   "M2 chưa đạt: 11.54 dBi (spec ≥ 12.6), đạt 65%",
    "M6 chưa đạt: -9.95 dB (spec ≤ -13), đạt 39%",
-   "M12 chưa đạt: -7.71 dB (spec ≤ -10), đạt 54%",
-   "M13 chưa đạt: 6.20 dBi (spec ≥ 10), đạt 0%"
+   "M12 chưa đạt: -7.71 dB (spec ≤ -10), đạt 54%"
   ]
  },
  "il": {
@@ -3223,7 +3230,8 @@
    3.62
   ],
   "base_label": "bộ A9 + C1",
-  "env_hint": "Đỏ là dưới 10 dBi. Số đã gồm tổn hao mạch C1, Butler v4e và SMA."
+  "env_hint": "Đỏ là dưới 10 dBi. Số đã gồm tổn hao mạch C1, Butler v4e và SMA.",
+  "rescue_note": "Đường bao nhỏ nhất ±40° sau IL Butler + SMA: 8.58 dBi tại 3.8 GHz (tính từ pattern, chính xác); cả băng 3,6–4,0 GHz ước tính 7.4 dBi (= số f0 trừ chênh đường bao ±58° theo tần số, vì result.json chỉ lưu pattern ở f0). Giữ spec-rescue.json."
  },
  "feed": {
   "title": "Mạch C1 ở cổng phần tử (sim)",

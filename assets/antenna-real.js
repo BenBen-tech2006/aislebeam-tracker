@@ -179,11 +179,13 @@ async function getJson(path) {
   return (R.cache[path] = await r.json());
 }
 // Kết quả có thể chỉ định spec riêng ("spec": "spec-b7.json" trong result.json), mặc định spec.json.
-async function specOf(res) {
-  const f = res && res.spec;
-  if (!f) return R.spec;
+async function loadSpec(f) {
   if (!R.specs[f]) R.specs[f] = await getJson(`${BASE}/${f}`);
   return R.specs[f];
+}
+async function specOf(res) {
+  const f = res && res.spec;
+  return f ? loadSpec(f) : R.spec;
 }
 const specNow = (res) => (res && res.spec && R.specs[res.spec]) || R.spec;
 const loadDrafts = () => { try { return JSON.parse(localStorage.getItem(LS_DRAFT) || "[]"); } catch (_) { return []; } };
@@ -217,7 +219,10 @@ async function draw() {
   const host = R.host, spec = R.spec;
   const latest = { element: pickLatest(await entries("element")), array: pickLatest(await entries("array")) };
   const repr = { element: await resultOf(latest.element), array: await resultOf(latest.array) };
-  const sc = { element: repr.element && score(repr.element, await specOf(repr.element)), array: repr.array && score(repr.array, await specOf(repr.array)) };
+  const aSpec = repr.array && (await specOf(repr.array));
+  const sc = { element: repr.element && score(repr.element, await specOf(repr.element)), array: repr.array && score(repr.array, aSpec), aSpec };
+  // spec rút gọn (có "parent"): nêu thêm điểm theo spec gốc để không ai đọc nhầm là đã đạt nhờ hạ spec
+  if (aSpec && aSpec.parent && repr.array) { const ps = await loadSpec(aSpec.parent); sc.arrayParent = { ...score(repr.array, ps), file: aSpec.parent }; delete sc.arrayParent.rows; }
   const list = await entries(R.kind);
   if (!R.sel[R.kind] || !list.some((e) => key(e) === R.sel[R.kind])) R.sel[R.kind] = list.length ? key(list[0]) : null;
   const cur = list.find((e) => key(e) === R.sel[R.kind]) || null;
@@ -253,7 +258,8 @@ function systemCard(repr, sc) {
   if (a) {
     head = `<div class="real-sys ${VCLS[a.verdict]}"><div class="real-big">${num(a.total_pct) ? a.total_pct.toFixed(0) : "—"}<small>%</small></div><div><div class="real-v">${esc(SYS[a.verdict])}</div><div class="hint">Mảng 2×8 "${esc(repr.array.title)}" (${fmtD(repr.array.date)}) đạt ${num(a.total_pct) ? a.total_pct.toFixed(1) : "—"}% so với spec, độ phủ dữ liệu ${a.coverage_pct.toFixed(0)}%${repr.array.sample ? " · MẪU GIẢ" : ""}</div></div></div>`;
     body = `<ul class="real-why">${a.reasons.slice(0, 6).map((r) => `<li>${esc(r)}</li>`).join("")}${a.reasons.length > 6 ? `<li class="hint">… và ${a.reasons.length - 6} ý khác ở bảng bên dưới</li>` : ""}</ul>`
-    const il = ilStrip(repr.array);
+    const il = ilStrip(repr.array, sc.aSpec);
+    if (sc.arrayParent) body += `<div class="real-caveat"><b>Chấm theo spec rút gọn cho bài toán cứu sóng (${esc(repr.array.spec)}).</b> Cùng kết quả này theo spec gốc ${esc(sc.arrayParent.file)}: ${num(sc.arrayParent.total_pct) ? sc.arrayParent.total_pct.toFixed(1) : "—"}%, ${esc(sc.arrayParent.verdict_label.toLowerCase())}. Điểm tăng vì spec đã giảm, không phải vì anten tốt hơn; từng thay đổi và lý do ở thẻ "Cách chấm điểm".</div>`;
     if (il) body += il;
     else if (repr.array.caveats && repr.array.caveats.length) body += `<p class="real-caveat">Số liệu mảng là mô phỏng, trước suy hao Butler/SMA, còn ${repr.array.caveats.length} lưu ý (cách ly 2 pol, sát ngưỡng, chưa taper). Xem thẻ kết quả bên dưới.</p>`;
   } else if (e) {
@@ -336,8 +342,13 @@ function elementCharts(res) {
 }
 const dbs = (v, d = 1) => (num(v) ? (+v).toFixed(d).replace(".", ",") : "—");
 // Dải tóm tắt SAU IL trong thẻ kết luận hệ thống: nêu thẳng số sau IL cạnh mục tiêu 10 dBi, không để số trước IL đứng một mình.
-function ilStrip(res) {
+function ilStrip(res, spec) {
   const m = res.metrics || {};
+  const rc = spec && spec.criteria.find((c) => c.key === "gain_min_40_il_dbi");
+  if (rc && res.il && num(m.gain_min_40_il_dbi)) {
+    const ok = m.gain_min_40_il_dbi >= rc.limit;
+    return `<div class="real-caveat"><b>Sau IL Butler + SMA: ${ok ? "đạt" : "chưa đạt"} ${dbs(rc.limit)} dBi trong ±40°.</b> Đường bao nhỏ nhất ${dbs(m.gain_min_40_il_dbi)} dBi cả băng 3,6–4,0 GHz (ước tính), ${dbs(m.gain_min_40_il_f0_dbi)} dBi tại ${res.band.f0_ghz} GHz (tính từ pattern). Ngưỡng ${dbs(rc.limit)} dBi lấy từ mô hình đã cho ra số cứu sóng trong thuyết minh; chưa gồm hao SP8T, cáp, bộ chia (ngân sách ≤ 2,7 dB). Trong ±58° đường bao còn ${dbs(m.gain_min_58_il_dbi)} dBi nhưng góc 40–58° không ảnh hưởng kết quả cứu sóng.</div>`;
+  }
   if (!res.il || !num(m.gain_min_58_il_dbi)) return "";
   const bad = m.gain_min_58_il_dbi < 10;
   return `<div class="real-caveat"><b>Sau IL Butler + SMA: ${bad ? "chưa đạt 10 dBi trong ±58°" : "đạt 10 dBi trong ±58°"}.</b> Đường bao nhỏ nhất ${dbs(m.gain_min_58_il_dbi)} dBi (trước IL: ${dbs(m.gain_min_58_dbi)} dBi theo ${esc(res.il.base_label || "bộ A9 gốc")}, ${dbs(Math.min(...res.il.envelope_58.rows.filter((r) => /không IL/.test(r.label)).flatMap((r) => r.values)))} dBi theo bảng ghép Butler); gain đỉnh nhỏ nhất ${dbs(m.gain_peak_min_il_dbi)} dBi. Số trước IL ở các tiêu chí M2, M3, M11 không gồm tổn hao Butler; tiêu chí M13 chấm lại trên số sau IL. Chi tiết ở thẻ "Trước và sau IL" bên dưới.</div>`;
@@ -362,22 +373,23 @@ function ilCard(res, spec) {
   const il = res.il, m = res.metrics || {};
   if (!il || res.kind !== "array" || !(res.beams || []).some((b) => num(b.gain_il_dbi))) return "";
   const lim = Object.fromEntries(spec.criteria.map((c) => [c.key, c]));
+  const rescue = !!lim.gain_min_40_il_dbi;   // spec rút gọn: mốc 10 dBi trong ±58° không còn là spec
   const cls = (v, c) => (num(v) && c && !scoreCriterion(c, v).pass ? "bad" : "");
   const signed = (v) => (num(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)) + "°" : "—");
-  const body = res.beams.map((b) => `<tr><td><i class="bdot" style="background:${tok("viz-beam-" + (b.idx % 8))}"></i><b>${esc(b.port || "")}</b></td><td>${signed(b.peak_il_deg)}</td><td>${dbs(b.gain_noil_dbi)}</td><td><b>${dbs(b.gain_il_dbi)}</b></td><td>${dbs(b.loss_il_db)}</td><td class="${cls(b.gain_il_band_dbi[0], { dir: "min", limit: 10, tol: 3 })}">${dbs(b.gain_il_band_dbi[0])}–${dbs(b.gain_il_band_dbi[1])}</td><td class="${cls(b.s11_port_il_db, lim.s11_port_il_max_db)}">${dbs(b.s11_port_il_db)}</td><td>${dbs(b.iso_port_il_db)}</td></tr>`).join("");
+  const body = res.beams.map((b) => `<tr><td><i class="bdot" style="background:${tok("viz-beam-" + (b.idx % 8))}"></i><b>${esc(b.port || "")}</b></td><td>${signed(b.peak_il_deg)}</td><td>${dbs(b.gain_noil_dbi)}</td><td><b>${dbs(b.gain_il_dbi)}</b></td><td>${dbs(b.loss_il_db)}</td><td class="${rescue ? "" : cls(b.gain_il_band_dbi[0], { dir: "min", limit: 10, tol: 3 })}">${dbs(b.gain_il_band_dbi[0])}–${dbs(b.gain_il_band_dbi[1])}</td><td class="${cls(b.s11_port_il_db, lim.s11_port_il_max_db)}">${dbs(b.s11_port_il_db)}</td><td>${dbs(b.iso_port_il_db)}</td></tr>`).join("");
   const env = il.envelope_58, fh = env.f_ghz.map((f) => `<th>${dbs(f)} GHz</th>`).join("");
-  const erow = env.rows.map((r) => `<tr${/SMA/.test(r.label) ? ' class="il-key"' : ""}><td>${esc(r.label)}, pol ${r.pol}</td>${r.values.map((v) => `<td class="${v < 10 ? "bad" : ""}">${dbs(v)}</td>`).join("")}</tr>`).join("");
+  const erow = env.rows.map((r) => `<tr${/SMA/.test(r.label) ? ' class="il-key"' : ""}><td>${esc(r.label)}, pol ${r.pol}</td>${r.values.map((v) => `<td class="${!rescue && v < 10 ? "bad" : ""}">${dbs(v)}</td>`).join("")}</tr>`).join("");
   const [l0, l1] = il.mean_loss_range_db || [];
   return `<div class="card il-card" style="margin-top:16px"><h2>Trước và sau IL (Butler v4e + 16 SMA)</h2>
     <div class="il-kpi">
-      <div><b>${dbs(m.gain_min_58_il_dbi)}</b><small>dBi</small><span>đường bao nhỏ nhất ±58° sau IL, mục tiêu ≥ 10</span></div>
+      ${rescue ? `<div><b>${dbs(m.gain_min_40_il_dbi)}</b><small>dBi</small><span>đường bao nhỏ nhất ±40° sau IL, cả băng (ước tính), spec ≥ ${dbs(lim.gain_min_40_il_dbi.limit)}</span></div>` : `<div><b>${dbs(m.gain_min_58_il_dbi)}</b><small>dBi</small><span>đường bao nhỏ nhất ±58° sau IL, mục tiêu ≥ 10</span></div>`}
       <div><b>${dbs(m.gain_peak_min_il_dbi)}–${dbs(Math.max(...res.beams.map((b) => b.gain_il_band_dbi[1])))}</b><small>dBi</small><span>gain đỉnh 7 beam sau IL trong băng 3,6–4,0 GHz</span></div>
       <div><b>${dbs(m.s11_port_il_max_db)}</b><small>dB</small><span>S11 cổng beam xấu nhất (ngưỡng −10)</span></div>
       <div><b>${dbs(m.iso_port_il_max_db)}</b><small>dB</small><span>cách ly giữa các cổng beam xấu nhất</span></div>
     </div>
-    <p class="hint">${esc(il.note)}</p>
+    <p class="hint">${esc(il.note)}</p>${il.rescue_note ? `<p class="hint">${esc(il.rescue_note)}</p>` : ""}
     <div style="overflow-x:auto"><table class="spec il-tab"><thead><tr><th>Cổng</th><th>Đỉnh thật 3,8 GHz</th><th>Gain không IL (dBi)</th><th>Gain sau IL (dBi)</th><th>Mất (dB)</th><th>Sau IL, cả băng (dBi)</th><th>S11 cổng, xấu nhất (dB)</th><th>Cách ly cổng (dB)</th></tr></thead><tbody>${body}</tbody></table></div>
-    <p class="hint">Gain 3,8 GHz ở pol 1; cột "cả băng" là min–max hai pol trong 3,6–4,0 GHz (đỏ: dưới 10 dBi). Mất ${dbs(l0)}–${dbs(l1)} dB so với lý tưởng, chủ yếu do tổn hao điện môi FR4 của Butler. B7 nối tải 50 Ω, không dùng làm beam.</p>
+    <p class="hint">Gain 3,8 GHz ở pol 1; cột "cả băng" là min–max hai pol trong 3,6–4,0 GHz ${rescue ? "" : "(đỏ: dưới 10 dBi)"}. Mất ${dbs(l0)}–${dbs(l1)} dB so với lý tưởng, chủ yếu do tổn hao điện môi FR4 của Butler. B7 nối tải 50 Ω, không dùng làm beam.</p>
     <h3>Gain nhỏ nhất của đường bao 7 beam trong ±58° (dBi)</h3>
     <div style="overflow-x:auto"><table class="spec il-tab"><thead><tr><th></th>${fh}</tr></thead><tbody>${erow}</tbody></table></div>
     <p class="hint">${esc(il.env_hint || "Đỏ là dưới 10 dBi. Chỗ thấp nhất nằm ở giao điểm hai beam kề nhau quanh ±41–43° và ở mép ±58° khi tần số 3,9–4,0 GHz. Không chỉnh được bằng cáp: quét hệ số cáp chung chỉ đổi đường bao tệ nhất từ 4,5 đến 6,7 dBi, tối ưu 7 độ dài riêng chỉ thêm 0,2 dB. Muốn đạt 10 dBi phải giảm IL của Butler (đế ít suy hao hơn hoặc đường ngắn hơn).")}</p>
@@ -416,9 +428,14 @@ function filesCard(res, entry) {
     ${drafts.map((im) => `<figure class="fig"><img src="${esc(im.url)}" alt="${esc(im.name)}"><figcaption>${esc(im.name)} (chưa lưu)</figcaption></figure>`).join("")}
   </div>${data.length ? `<p>${data.map((f) => `<a href="${esc(f.path)}" target="_blank">${esc(f.caption || f.path)}</a>`).join(" · ")}</p>` : ""}</div>`;
 }
+function changesTable(spec) {
+  if (!spec.changes || !spec.changes.length) return "";
+  const rows = spec.changes.map((c) => `<tr><td><span class="id">${esc(c.id)}</span> ${esc(c.name)}</td><td>${esc(c.old)}</td><td><b>${esc(c.new)}</b></td><td>${esc(c.why)}${c.evidence ? `<div class="hint">${esc(c.evidence)}</div>` : ""}</td></tr>`).join("");
+  return `<h3>Spec đã giảm so với ${esc(spec.parent || "spec cũ")} (căn cứ mô phỏng cứu sóng)</h3><p class="hint">${esc(spec.note)}</p><div style="overflow-x:auto"><table class="spec real-tab"><thead><tr><th>Tiêu chí</th><th>Cũ</th><th>Mới</th><th>Lý do và số mô phỏng</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Số mô phỏng đầy đủ: <a href="${BASE}/spec-rescue-basis.json" target="_blank"><code>${BASE}/spec-rescue-basis.json</code></a>; script: <code>tools/rescue-spec/</code>.</p>`;
+}
 function specCard(spec, res) {
   const v = spec.scoring.verdicts, file = res && res.spec ? res.spec : "spec.json";
-  return `<details class="card real-how" style="margin-top:16px"><summary><h2>Cách chấm điểm</h2></summary>
+  return `<details class="card real-how" style="margin-top:16px"${spec.changes ? " open" : ""}><summary><h2>Cách chấm điểm</h2></summary>${changesTable(spec)}
     <p>Mỗi tiêu chí: đạt spec → 100%; chưa đạt → % giảm tuyến tính theo độ lệch, về 0% khi lệch bằng <code>tol</code> (vd S11 −7.5 dB với spec −10, tol 5 dB → 50%). Tổng % là trung bình có trọng số của các tiêu chí có dữ liệu.</p>
     <ul><li><b>${esc(v.kha_thi.label)}</b>: tổng ≥ ${v.kha_thi.min_total}%, mọi tiêu chí <span class="tag-hard">bắt buộc</span> đạt, độ phủ dữ liệu ≥ ${v.kha_thi.min_coverage}%.</li>
     <li><b>${esc(v.can_chinh.label)}</b>: tổng ≥ ${v.can_chinh.min_total}% và mọi tiêu chí bắt buộc ≥ ${v.can_chinh.min_hard_pct}%.</li>
