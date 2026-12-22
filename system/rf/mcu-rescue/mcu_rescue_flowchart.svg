@@ -7,7 +7,7 @@
 <rect x="0" y="0" width="1480" height="1180" fill="#ffffff"/>
 <rect x="24" y="18" width="1432" height="68" rx="12" fill="#00463c"/>
 <text x="48" y="48" font-size="20" font-weight="700" fill="#ffffff">AisleBeam5G · Lưu đồ giải thuật MCU + SP8T cứu sóng (T-016)</text>
-<text x="48" y="71" font-size="13" fill="#cfe3dc">Mặc định KHÔNG phát beam · Lưới tra 1 m (60×40) · 7 beam Butler B6/B2/B4/B8/B1/B5/B3 (B7 nối tải 50 Ω) · Dual-pol K = 2, ≤ 4 robot/beam</text>
+<text x="48" y="71" font-size="13" fill="#cfe3dc">Mặc định KHÔNG phát beam · Lưới tra 1 m (60×40) · 7 beam Butler B2/B6/B4/B8/B1/B5/B3 (B7 nối tải 50 Ω) · Dual-pol K = 2, ≤ 4 robot/beam</text>
 <rect x="310" y="108" width="420" height="62" rx="28" fill="#00463c" stroke="#00362e" stroke-width="2"/>
 <text x="520.0" y="134.0" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">NGHỈ · Mặc định KHÔNG phát beam</text>
 <text x="520.0" y="153.0" text-anchor="middle" font-size="12.5" fill="#cfe3dc">SP8T tắt (cổng tải B7) · Chờ bản tin tracker → MCU</text>
@@ -35,7 +35,7 @@
 <rect x="320" y="505" width="400" height="66" rx="10" fill="#f3f7f5" stroke="#0b5c4f" stroke-width="2"/>
 <text x="520.0" y="523.5" text-anchor="middle" font-size="14" font-weight="700" fill="#10201c">(3) Tra bảng rescue_table.h (lưới 1 m)</text>
 <text x="520.0" y="542.5" text-anchor="middle" font-size="12.5" fill="#10201c">(x, y) → (nút 0..2, beam 0..6 tốt nhất)</text>
-<text x="520.0" y="561.5" text-anchor="middle" font-size="12.5" fill="#10201c">Ánh xạ beam → cổng Butler B6/B2/B4/B8/B1/B5/B3</text>
+<text x="520.0" y="561.5" text-anchor="middle" font-size="12.5" fill="#10201c">Ánh xạ beam → cổng Butler B2/B6/B4/B8/B1/B5/B3</text>
 <polygon points="520,585 665,625 520,665 375,625" fill="#fdf0d5" stroke="#e6a100" stroke-width="2"/>
 <text x="520" y="621.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6b3d00">Ô (x, y) hợp lệ?</text>
 <text x="520" y="638.5" text-anchor="middle" font-size="12.5" font-weight="500" fill="#6b3d00">(không nằm trong kệ / null)</text>

@@ -82,7 +82,7 @@ def build_svg() -> str:
     els.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="{C_BG}"/>')
     els.append(f'<rect x="24" y="18" width="{W-48}" height="68" rx="12" fill="{C_BRAND}"/>')
     els.append(f'<text x="48" y="48" font-size="20" font-weight="700" fill="#ffffff">AisleBeam5G · Lưu đồ giải thuật MCU + SP8T cứu sóng (T-016)</text>')
-    els.append(f'<text x="48" y="71" font-size="13" fill="#cfe3dc">Mặc định KHÔNG phát beam · Lưới tra 1 m (60×40) · 7 beam Butler B6/B2/B4/B8/B1/B5/B3 (B7 nối tải 50 Ω) · Dual-pol K = 2, ≤ 4 robot/beam</text>')
+    els.append(f'<text x="48" y="71" font-size="13" fill="#cfe3dc">Mặc định KHÔNG phát beam · Lưới tra 1 m (60×40) · 7 beam Butler B2/B6/B4/B8/B1/B5/B3 (B7 nối tải 50 Ω) · Dual-pol K = 2, ≤ 4 robot/beam</text>')
 
     # Main vertical spine (cx = 520)
     # 0. IDLE
@@ -103,7 +103,7 @@ def build_svg() -> str:
     els.append(box(760, 392, 265, 66, "Bỏ qua yêu cầu", ["Robot sắp tự ra khỏi vùng mất sóng", "hoặc vị trí quá cũ → về NGHỈ"], C_ERR_BG, C_ERR_BD, C_ERR_INK))
 
     # 3. Tra bảng
-    els.append(box(320, 505, 400, 66, "(3) Tra bảng rescue_table.h (lưới 1 m)", ["(x, y) → (nút 0..2, beam 0..6 tốt nhất)", "Ánh xạ beam → cổng Butler B6/B2/B4/B8/B1/B5/B3"], C_TINT, C_BRAND_700, C_INK))
+    els.append(box(320, 505, 400, 66, "(3) Tra bảng rescue_table.h (lưới 1 m)", ["(x, y) → (nút 0..2, beam 0..6 tốt nhất)", "Ánh xạ beam → cổng Butler B2/B6/B4/B8/B1/B5/B3"], C_TINT, C_BRAND_700, C_INK))
     els.append(diamond(520, 625, 145, 40, ["Ô (x, y) hợp lệ?", "(không nằm trong kệ / null)"]))
     els.append(box(760, 594, 265, 62, "Lỗi INVALID_CELL", ["Toạ độ rơi vào ô kệ (null)", "Ghi log lỗi · Không phát beam"], C_ERR_BG, C_ERR_BD, C_ERR_INK))
 

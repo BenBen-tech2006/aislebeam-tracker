@@ -10,19 +10,19 @@ extern "C" {
 #define RESCUE_NUM_BEAMS   7U
 #define RESCUE_BEAM_OFF    0xFFU
 
-/* Ánh xạ 7 beam B (0..6) → cổng Butler (B6, B2, B4, B8, B1, B5, B3; B7 nối tải 50 Ω, không phát)
+/* Ánh xạ 7 beam B (0..6) → cổng Butler (B2, B6, B4, B8, B1, B5, B3; B7 nối tải 50 Ω, không phát)
  * → mã điều khiển 3 bit cho IC SP8T.
  * LƯU Ý: Mã 3 bit bên dưới là giá trị tạm theo số cổng (B1..B8 -> 0..7) — CHỜ BEN CHỐT KHI ĐO VNA! */
 typedef struct {
     uint8_t beam_idx;       /* 0..6 theo góc tăng dần */
-    const char *butler_port;/* "B6", "B2", "B4", "B8", "B1", "B5", "B3" */
+    const char *butler_port;/* "B2", "B6", "B4", "B8", "B1", "B5", "B3" */
     float angle_deg;        /* -47.5 .. +47.5 deg */
     uint8_t sp8t_code_3bit; /* 0..7 (chờ Ben chốt khi đo VNA) */
 } rescue_beam_hw_t;
 
 static const rescue_beam_hw_t RESCUE_BEAM_HW_MAP[RESCUE_NUM_BEAMS] = {
-    { 0U, "B6", -47.5f, 5U }, /* B6 - chờ Ben chốt khi đo VNA */
-    { 1U, "B2", -30.0f, 1U }, /* B2 - chờ Ben chốt khi đo VNA */
+    { 0U, "B2", -47.5f, 1U }, /* B2 - chờ Ben chốt khi đo VNA */
+    { 1U, "B6", -30.0f, 5U }, /* B6 - chờ Ben chốt khi đo VNA */
     { 2U, "B4", -14.6f, 3U }, /* B4 - chờ Ben chốt khi đo VNA */
     { 3U, "B8",   0.0f, 7U }, /* B8 - chờ Ben chốt khi đo VNA */
     { 4U, "B1", +14.6f, 0U }, /* B1 - chờ Ben chốt khi đo VNA */

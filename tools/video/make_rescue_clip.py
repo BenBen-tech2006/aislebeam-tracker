@@ -119,7 +119,7 @@ def clip_seg(x0, y0, x1, y1, r):
 BETA8_ = [-157.5, -112.5, -67.5, -22.5, 22.5, 67.5, 112.5, 157.5]
 BEAMS8 = [-47.5, -30.0, -14.6, 0.0, 14.6, 30.0, 47.5]   # 7 beam phương án B (đỉnh thực trên pattern, mô phỏng cứu sóng)
 NOMLAB = [-49, -30, -15, 0, 15, 30, 49]
-BPORT = ['B6', 'B2', 'B4', 'B8', 'B1', 'B5', 'B3']      # cổng Butler v4e, B7 nối tải                # nhãn danh định Ben chốt
+BPORT = ['B2', 'B6', 'B4', 'B8', 'B1', 'B5', 'B3']      # cổng Butler v4e, B7 nối tải                # nhãn danh định Ben chốt
 PAT8 = [pattern(b) for b in BETA7]
 NUMS = json.load(open('numbers.json', encoding='utf-8')) if os.path.exists('numbers.json') else {}
 def NV(k, d='[chờ số]'): return NUMS.get(k, d)

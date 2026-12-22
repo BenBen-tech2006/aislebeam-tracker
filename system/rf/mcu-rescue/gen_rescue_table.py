@@ -4,7 +4,7 @@
 Định dạng đóng gói mỗi ô (1 byte = uint8_t, tổng 2.400 byte Flash trên STM32):
   - Ô trong kệ / không hợp lệ: 0xFF (RESCUE_CELL_INVALID)
   - Ô lối đi hợp lệ:           ((node & 0x0F) << 4) | (beam & 0x0F)
-    với node = 0..2 (N1..N3), beam = 0..6 (B6, B2, B4, B8, B1, B5, B3; B7 nối tải 50 Ω).
+    với node = 0..2 (N1..N3), beam = 0..6 (B2, B6, B4, B8, B1, B5, B3; B7 nối tải 50 Ω).
 
 Chạy:
   python system/rf/mcu-rescue/gen_rescue_table.py
