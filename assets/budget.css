@@ -1,5 +1,5 @@
 /* Tab Ngân sách (assets/budget.js) – chỉ dùng token --ab-* */
-#view-budget{display:flex;flex-direction:column;gap:16px}
+#view-budget.active{display:flex;flex-direction:column;gap:16px}
 .bg-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:22px 32px;align-items:center;background:var(--g);color:var(--ab-on-brand-text);border-radius:14px;padding:22px 26px}
 .bg-hero h2{font:700 clamp(24px,2.6vw,34px)/1.1 var(--display);letter-spacing:-.02em;margin:0 0 8px;color:var(--ab-on-brand-text)}
 .bg-hero h2 em{font-style:normal;color:var(--lime)}

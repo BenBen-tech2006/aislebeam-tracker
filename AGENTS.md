@@ -109,7 +109,7 @@ Mỗi lần cập nhật: sửa `stage` + `updated`, thêm 1 dòng vào `log` c�
 
 ## Anten thiết kế thực tế (`data/antenna/real/`)
 
-Mục con thứ hai trong tab Anten (`#antenna?real`): kết quả HFSS thật của đơn phần tử và mảng 2×8, web tự chấm % so với `data/antenna/real/spec.json` và kết luận Khả thi / Cần chỉnh / Chưa đạt / Chưa đủ dữ liệu cho hệ thống AisleBeam.
+Mục Phần tử và Mảng 2×8 trong tab Anten (`#antenna?element`, `#antenna?array`; link cũ `?real` mở Mảng; `#antenna` là Tóm tắt): kết quả HFSS thật của đơn phần tử và mảng 2×8, web tự chấm % so với `data/antenna/real/spec.json` và kết luận Khả thi / Cần chỉnh / Chưa đạt / Chưa đủ dữ liệu cho hệ thống AisleBeam.
 - Khi người dùng gõ `/upanten` hoặc nhờ đưa kết quả anten từ file `.aedt` lên web, làm theo `.agent/workflows/upanten.md` (script `tools/hfss/upload_aedt.py`, hướng dẫn `tools/hfss/README.md`).
 - Mỗi kết quả là `data/antenna/real/<id>/result.json` (schema `aislebeam-antenna-result/1`) + ảnh, liệt kê ở `data/antenna/real/index.json` (mới nhất ở đầu). Không sửa tay số trong `metrics`; chỉ lấy từ HFSS qua script.
 - `spec.json` là spec chấm điểm (mục tiêu, `tol`, trọng số, `hard`, ngưỡng kết luận). Chỉ sửa khi người dùng yêu cầu rõ. Tiêu chí `"assumed": true` là giả định chưa chốt.
@@ -119,7 +119,7 @@ Mục con thứ hai trong tab Anten (`#antenna?real`): kết quả HFSS thật c
 
 ## Butler 8×8 (`data/butler/`, mục "Butler 8×8" trong tab Anten, `#antenna?butler`)
 
-Mục con thứ ba của tab Anten: kết quả **mô phỏng** mạch tạo beam Butler 8×8 trên FR4 (layout, bảng so sánh phiên bản, S-param 8 beam, ngân sách suy hao/EIRP). Code ở `assets/antenna-butler.js`.
+Mục Butler 8×8 của tab Anten: kết quả **mô phỏng** mạch tạo beam Butler 8×8 trên FR4 (layout, bảng so sánh phiên bản, S-param 8 beam, ngân sách suy hao/EIRP). Code ở `assets/antenna-butler.js`.
 - `data/butler/butler.json`: viết tay từ file kết quả (bảng phiên bản `versions`, chỉ tiêu `spec`, ngân sách, hướng cân nhắc, nguồn). Bản đang hiển thị là mục có `"current": true` (các chỉ tiêu `spec` gồm cả S11 và cách ly ≤ −15 dB; nút "Có 16 SMA / Board trần" ở đầu trang chọn giữa hai id `v4e_sma` và `v4e_bare`). Chỉ ghi số lấy từ file metrics/HFSS thật, ghi nguồn ở `source`; không ghi số ước tính như số đo (số ước tính phải nói rõ "ước tính").
 - `data/butler/sparams.json`, `sparams_bare.json`, `layout_v4e.json`, `sll_v4e.json` **sinh tự động** (không sửa tay). Lệnh đầy đủ nằm ở docstring của `tools/butler/make_web_data.py` (S-param từ `.s16p` + `metrics.json` có khoá `bare`/`withSMA`, layout từ Gerber) và `tools/butler/make_sll_data.py` (SLL từ `sll_v4e.json`). Bộ file nguồn v4e nằm ở `system/rf/butler/v4e/`.
 - Có bản full-wave mới (v4f…): chạy script trên file mới, thêm một dòng vào `versions` (đổi `current`), đổi cặp `?v=` của `antenna-butler.js` trong `assets/antenna.js`.
@@ -144,6 +144,10 @@ Chatbot riêng của nhóm, chạy bằng Gemini gói miễn phí qua trạm Goo
 - "/hoi Spec HPBW beam ±41° là bao nhiêu, đang đạt chưa?" (hỏi Trợ lý trên web rồi tóm tắt lại)
 - "/upanten D:/HFSS/Patch_v2.aedt, design Single_Element, đơn phần tử, tên Patch v2 khe 6 mm" (đưa kết quả HFSS lên mục Anten thiết kế thực tế)
 - "Tôi là tv2. Tôi vừa bỏ file elem_v2_sparam.csv vào data/antenna. Thêm đồ thị S11/S22/S21, gắn vào spec S1, S2, ghi gain 7.6 dBi cho S3, cập nhật log anten và T-003 lên 60%. Commit và push."
+
+## Bố cục web (22/12)
+
+Sáu tab: Tổng quan, Việc (Bảng / Danh sách / Lộ trình / Lịch / Thành viên), Anten (Tóm tắt / Phần tử / Mảng 2×8 / Butler 8×8 / Lưu trữ = bản 8 beam cũ), Ngân sách, Nhật ký, Trợ lý. Link cũ `#board`, `#people`, `#timeline` vẫn mở đúng chế độ của tab Việc. Góc trên bên phải mọi tab luôn có logo + chữ HAMRT (`assets/img/hamrt-logo.png`, màu chữ là token `brand.hamrt-navy`). Điện thoại: thanh tab nằm dưới đáy. Tuyết mặc định tắt. Ben thích ít chữ: khung dài dùng `<details>` gập.
 
 ## Hệ thống thiết kế (màu, chữ, hình)
 
