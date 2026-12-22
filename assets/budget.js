@@ -4,7 +4,7 @@
   "use strict";
   const $ = (q, el = document) => el.querySelector(q);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const VER = "20261221a";
+  const VER = "20261222a";
   const nf = new Intl.NumberFormat("vi-VN");
   const vnd = (x) => nf.format(Math.round(x)) + " đ";
   const usd = (x) => "$" + nf.format(Math.round(x));
@@ -35,12 +35,12 @@
     root.innerHTML = `
     <section class="bg-hero">
       <div><h2>Dự toán <em>chế tạo</em> gói B</h2>
-      <p>Butler 8×8 FR4 đặt JLCPCB + SP8T + MCU + mảng 2×8 FR4. Tính chế tạo 1 bộ; 5 tấm mỗi đơn đủ cho 3 nút anten. Không tính đi lại, VNA và thiết bị mượn của lab.</p>
+      <p>Butler 8×8 FR4 đặt JLCPCB + SP8T + mảng 2×8 FR4, MCU dùng ESP có sẵn. Tính chế tạo 1 bộ; 5 tấm mỗi đơn đủ cho 3 nút anten. Không tính đi lại, VNA và thiết bị mượn của lab.</p>
       <p class="bg-sub">Cập nhật ${esc(D.updated)} · <a href="${esc("data/budget/du-toan-ngan-sach.xlsx")}" download>Tải file Excel</a></p></div>
       <div class="bg-meter ${over ? "over" : ""}" role="img" aria-label="Đã dùng ${Math.round(pct * 100)}% ngân sách">
         <b>${vnd(c.total)}</b><span>${usd(c.total / P.rate)} · ${Math.round(pct * 100)}% ngân sách ${vnd(P.budget)}</span>
         <i class="bg-track"><u style="width:${Math.min(100, pct * 100).toFixed(1)}%"></u></i>
-        <small>${over ? "Vượt " + vnd(-c.left) : "Còn dư " + vnd(c.left) + ". Chưa chừa chỗ đặt lại PCB."}</small>
+        <small>${over ? "Vượt " + vnd(-c.left) : "Còn dư " + vnd(c.left) + "." + (c.left < 1000000 ? " Chưa chừa chỗ đặt lại PCB." : "")}</small>
       </div>
     </section>
     <section class="bg-cols">
@@ -54,7 +54,7 @@
           <label>Dự phòng (%)<input type="number" id="bgRes" min="0" max="50" step="1" value="${Math.round(P.reserve * 100)}"></label>
           <label>Ngân sách (VND)<input type="number" id="bgBud" min="0" step="500000" value="${P.budget}"></label>
         </div>
-        <p class="bg-note">Thuế chỉ áp cho IC, MCU và vận chuyển đơn IC. Hàng JLCPCB giao UPS DDP đã gồm thuế.</p>
+        <p class="bg-note">Thuế áp cho IC SP8T, vận chuyển đơn IC và hàng JLCPCB (giao kiểu rẻ nhất, trả thuế khi nhận hàng). Nếu chọn UPS DDP thì thuế đã nằm trong phí giao.</p>
       </div>
     </section>
     <section class="card bg-table"><div class="card-h"><h2>Chi tiết hạng mục</h2>
