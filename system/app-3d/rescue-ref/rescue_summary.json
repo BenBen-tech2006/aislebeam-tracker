@@ -1,0 +1,2182 @@
+{
+ "status": "final-v2 (7 beam phương án B; mô phỏng, KHÔNG phải đo đạc)",
+ "tom_tat_ket_qua": {
+  "y_chinh": [
+   "Vùng mất sóng của mạng nền (SINR<3 dB, kệ xuyên 12 dB) chiếm 14,6% diện tích dãy kệ, gom thành 2 dải dọc (x≈20 m và x≈38 m) giữa các cell; nguyên nhân là giao thoa giữa 2 cell trần kề nhau, không phải kệ che hoàn toàn.",
+   "Robot ở trong dãy ở lại vùng mất sóng trung vị 33 s (p95 53 s) nên đáng cứu; ở lối ngang trước/sau chỉ ~2 s (p95 4–6 s) nên hệ thống bỏ qua, không cứu.",
+   "Một beam cứu tĩnh (7 beam B) đưa 92% ô mất sóng lên ≥3 dB nhưng chỉ 58% lên ≥6 dB và 42% lên ≥10 dB: beam chỉ cộng thêm khoảng 6 dB vì nhiễu của cell kề vẫn còn. Giảm nhiễu liên cell 10 dB đẩy ≥10 dB lên 100%; tăng công suất nút +6 dB đẩy ≥6 dB lên 100% và ≥10 dB lên 58%.",
+   "Chạy 30 AGV 8 giờ mô phỏng: tỉ lệ thời gian SINR<3 dB trong dãy giảm từ 96,4% xuống 49,4% (còn 36,5% nếu giảm nhiễu 10 dB). Robot được cứu đều có beam trong ~0 s chờ (dual-pol, gộp cùng beam, nút dự phòng).",
+   "Ở mức từng sự kiện (robot trong dãy mất sóng ≥6 s, 241 sự kiện): 99% được bật beam, nhưng chỉ 64% lên ≥6 dB (trung vị 17 s sau khi mất sóng); thông lượng p5 mỗi robot tăng từ 0,6 lên 3,2 Mbps, trung vị 5,2 → 6,0 Mbps, tỉ lệ ≥5 Mbps 56,5% → 69%. Tức là cứu có ích nhưng khiêm tốn nếu không giảm nhiễu liên cell hoặc tăng công suất nút.",
+   "Chính sách beam mặc định: không có chính sách nào trong 'gần nhất / xa nhất / hướng nhiều robot nhất / theo vùng hay mất sóng' tốt hơn việc KHÔNG phát beam mặc định (chênh ≤2 điểm % ở K=1, kém hơn 1–12 điểm ở K=2); 'theo vùng' còn gây nhiễu 10–16% cho robot ngoài vùng; mọi chính sách đổi SP8T 1000–3500 lần/giờ. Khuyến nghị: nút nghỉ ở trạng thái nền, chỉ bật beam khi có cảnh báo."
+  ],
+  "luu_y": [
+   "Con số phụ thuộc mô hình mạng nền (3 cell trần omni đủ tải, tái dùng tần số 1) và mô hình nhiễu beam; cần Ben xác nhận mạng nền thật là gì.",
+   "Nhiễu phụ của beam cứu lên robot thuộc cell khác được tính (thận trọng); nếu bỏ qua nhiễu phụ (và cả lợi ích phụ cho robot cùng cell) thì ngoài vùng chỉ 0,3% thay vì 4,5% nhưng trong dãy 62,7% thay vì 49,4%."
+  ]
+ },
+ "gia_dinh": {
+  "kho": "60×40×10 m, 12 dãy kệ cao 8 m, lối dọc rộng 3,3 m (ray tracing ảnh gương của ref/sim/rt.py, tần số 3,8 GHz, băng thông 100 MHz).",
+  "mang_nen": "3 cell trần omni tại x=11,35/29,35/47,35 m, y=19 m, z=9,5 m, 20 dBm, tái dùng tần số 1; cell nào có ≥1 robot thì phát đủ tải (giống sim8). ĐÂY LÀ GIẢ ĐỊNH CỦA CLAUDE, chưa được Ben xác nhận.",
+  "nut_aislebeam": "3 nút trên tường y=0,3 m, z=9,5 m, cùng x với 3 cell; mảng 2×8 sau Butler 8×8 + SP8T, PHƯƠNG ÁN B: 7 beam (β=0,±45°,±90°,±135° cáp TTD; cổng B7 nối tải 50 Ω), beam_idx 0..6 theo góc tăng (−52,1/−31,8/−15,3/0/+15,3/+31,8/+52,1° theo hình học AF 3,8 GHz; đỉnh thực trên pattern 2×8 thấp hơn ở beam biên do roll-off phần tử, xem danh_sach_beam), taper B, suy hao mạch 6 dB (FR4), chúc 25°. Nút j chuyển tiếp cell j (kiểu NCR); robot được cứu chuyển sang cell j.",
+  "xuyen_ke_db": 12,
+  "xuyen_ke_do_nhay_db": [
+   8,
+   12,
+   18
+  ],
+  "robot": "anten omni (theo Ben), tốc độ 1,5 m/s, gia tốc 0,8 m/s², quỹ đạo từ aislesim (sim-agv): nhiệm vụ lấy/giao hàng, sạc, lỗi ngẫu nhiên 1 lần/giờ; 30 AGV; 8 lần chạy × 1 giờ.",
+  "nguong": {
+   "mat_song_db": 3.0,
+   "het_mat_song_db": 5.0,
+   "cuu_duoc_db": 6.0,
+   "ghi_chu": "SINR<3 dB ≈ thông lượng mỗi robot <≈5 Mbps khi ~10 robot/cell; nguồn công thức thông lượng: 0,6·log2(1+SINR), trần 5,5 b/s/Hz, 100 MHz, 75% (v7)."
+  },
+  "tracker_va_tre": {
+   "chuoi_tre_s": {
+    "phat_hien_mat_ket_noi": 0.5,
+    "tracker_dinh_vi_va_bao": 0.3,
+    "MCU_tra_bang_va_lap_lich": 0.15,
+    "SP8T_chuyen_cong": 0.001,
+    "tong_dung_trong_mo_phong": 1.0
+   },
+   "tracker_cap_nhat_vi_tri_s": 1.0,
+   "sai_so_vi_tri_m": {
+    "do_tre": 1.5,
+    "do_du_lieu_cu_tb": 0.75,
+    "toi_da_khoang": 3.0,
+    "ghi_chu": "1,5 m/s × (1 s trễ + 0–1 s dữ liệu cũ)"
+   },
+   "ghi_chu": "Đây là GIẢ ĐỊNH, chưa đo; cần ghi vào thuyết minh. Quy ước cứng: tracker báo (x,y) cuối cùng; MCU tra bảng vị trí→(nút, beam)."
+  },
+  "tra_bang": "rescue_grid.json: mỗi ô 1 m có best_node, best_beam; MCU chọn (nút,beam) có SINR dự đoán sau beam cao nhất còn rảnh.",
+  "nha_beam": "Nhả khi robot ra khỏi vùng mất sóng (bản đồ tĩnh SINR nền ≥6 dB giữ ≥1 s) hoặc sau 60 s; trong lúc giữ MCU lái lại beam 1 lần/giây theo vị trí robot báo.",
+  "bo_qua_cuu": "Không cứu nếu robot dự kiến ra khỏi vùng trong <3 s (theo hướng và tốc độ hiện tại).",
+  "hang_doi": "mặc định FIFO; mỗi nút K beam đồng thời (K=1 một phân cực, K=2 dual-pol); tối đa 4 robot dùng chung 1 beam; nếu beam tốt nhất bận thì thử beam/nút khác có SINR dự đoán ≥6 dB."
+ },
+ "vi_tri_cuu_duoc": {
+  "tinh_tong": {
+   "xuyen_ke_8dB": {
+    "o_mat_song_pct": 14.6,
+    "o_yeu_pct": 14.6,
+    "sinr_truoc_p5": 0.2,
+    "sinr_truoc_median": 25.0,
+    "sinr_sau_p5": 3.4,
+    "sinr_sau_median": 28.9,
+    "cuu_duoc_3dB_pct_cua_o_mat_song": 85.5,
+    "cuu_duoc_3dB_icic_pct": 100.0,
+    "cuu_duoc_6dB_pct_cua_o_mat_song": 41.6,
+    "cuu_duoc_6dB_icic_pct": 100.0,
+    "cuu_duoc_10dB_pct_cua_o_mat_song": 19.4,
+    "cuu_duoc_10dB_icic_pct": 100.0,
+    "sinr_trong_vung_mat_song_truoc_median": 0.3,
+    "sinr_trong_vung_mat_song_sau_median": 4.3,
+    "sinr_trong_vung_mat_song_sau_p5": 2.5
+   },
+   "xuyen_ke_12dB": {
+    "o_mat_song_pct": 14.6,
+    "o_yeu_pct": 14.6,
+    "sinr_truoc_p5": 0.2,
+    "sinr_truoc_median": 24.0,
+    "sinr_sau_p5": 3.8,
+    "sinr_sau_median": 29.6,
+    "cuu_duoc_3dB_pct_cua_o_mat_song": 91.8,
+    "cuu_duoc_3dB_icic_pct": 100.0,
+    "cuu_duoc_6dB_pct_cua_o_mat_song": 58.4,
+    "cuu_duoc_6dB_icic_pct": 100.0,
+    "cuu_duoc_10dB_pct_cua_o_mat_song": 41.6,
+    "cuu_duoc_10dB_icic_pct": 100.0,
+    "sinr_trong_vung_mat_song_truoc_median": 0.3,
+    "sinr_trong_vung_mat_song_sau_median": 6.6,
+    "sinr_trong_vung_mat_song_sau_p5": 2.9
+   },
+   "xuyen_ke_18dB": {
+    "o_mat_song_pct": 12.5,
+    "o_yeu_pct": 30.8,
+    "sinr_truoc_p5": -0.4,
+    "sinr_truoc_median": 26.3,
+    "sinr_sau_p5": 6.3,
+    "sinr_sau_median": 30.0,
+    "cuu_duoc_3dB_pct_cua_o_mat_song": 80.1,
+    "cuu_duoc_3dB_icic_pct": 100.0,
+    "cuu_duoc_6dB_pct_cua_o_mat_song": 60.7,
+    "cuu_duoc_6dB_icic_pct": 100.0,
+    "cuu_duoc_10dB_pct_cua_o_mat_song": 60.4,
+    "cuu_duoc_10dB_icic_pct": 80.1,
+    "sinr_trong_vung_mat_song_truoc_median": -0.3,
+    "sinr_trong_vung_mat_song_sau_median": 10.3,
+    "sinr_trong_vung_mat_song_sau_p5": 1.9
+   }
+  },
+  "theo_nut_beam_dong": [
+   {
+    "nut": "N1",
+    "beam_idx": 4,
+    "beam_deg": 15.3,
+    "so_su_kien": 7,
+    "ti_le_cuu_duoc_pct": 71.4
+   },
+   {
+    "nut": "N1",
+    "beam_idx": 5,
+    "beam_deg": 31.8,
+    "so_su_kien": 25,
+    "ti_le_cuu_duoc_pct": 72.0
+   },
+   {
+    "nut": "N1",
+    "beam_idx": 6,
+    "beam_deg": 52.1,
+    "so_su_kien": 7,
+    "ti_le_cuu_duoc_pct": 85.7
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 0,
+    "beam_deg": -52.1,
+    "so_su_kien": 3,
+    "ti_le_cuu_duoc_pct": 66.7
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 1,
+    "beam_deg": -31.8,
+    "so_su_kien": 25,
+    "ti_le_cuu_duoc_pct": 72.0
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 2,
+    "beam_deg": -15.3,
+    "so_su_kien": 15,
+    "ti_le_cuu_duoc_pct": 73.3
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 4,
+    "beam_deg": 15.3,
+    "so_su_kien": 31,
+    "ti_le_cuu_duoc_pct": 54.8
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 5,
+    "beam_deg": 31.8,
+    "so_su_kien": 25,
+    "ti_le_cuu_duoc_pct": 68.0
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 6,
+    "beam_deg": 52.1,
+    "so_su_kien": 3,
+    "ti_le_cuu_duoc_pct": 100.0
+   },
+   {
+    "nut": "N3",
+    "beam_idx": 0,
+    "beam_deg": -52.1,
+    "so_su_kien": 2,
+    "ti_le_cuu_duoc_pct": 100.0
+   },
+   {
+    "nut": "N3",
+    "beam_idx": 1,
+    "beam_deg": -31.8,
+    "so_su_kien": 79,
+    "ti_le_cuu_duoc_pct": 55.7
+   },
+   {
+    "nut": "N3",
+    "beam_idx": 2,
+    "beam_deg": -15.3,
+    "so_su_kien": 17,
+    "ti_le_cuu_duoc_pct": 58.8
+   }
+  ],
+  "danh_sach_beam": [
+   {
+    "beam_idx": 0,
+    "huong_deg": -52.1,
+    "dinh_thuc_deg": -47.5,
+    "hpbw_deg": 19.2,
+    "gain_dbi_ngang": 12.0
+   },
+   {
+    "beam_idx": 1,
+    "huong_deg": -31.8,
+    "dinh_thuc_deg": -30.0,
+    "hpbw_deg": 15.7,
+    "gain_dbi_ngang": 15.7
+   },
+   {
+    "beam_idx": 2,
+    "huong_deg": -15.3,
+    "dinh_thuc_deg": -14.6,
+    "hpbw_deg": 14.2,
+    "gain_dbi_ngang": 17.4
+   },
+   {
+    "beam_idx": 3,
+    "huong_deg": -0.0,
+    "dinh_thuc_deg": 0.0,
+    "hpbw_deg": 13.8,
+    "gain_dbi_ngang": 18.0
+   },
+   {
+    "beam_idx": 4,
+    "huong_deg": 15.3,
+    "dinh_thuc_deg": 14.6,
+    "hpbw_deg": 14.2,
+    "gain_dbi_ngang": 17.4
+   },
+   {
+    "beam_idx": 5,
+    "huong_deg": 31.8,
+    "dinh_thuc_deg": 30.0,
+    "hpbw_deg": 15.7,
+    "gain_dbi_ngang": 15.7
+   },
+   {
+    "beam_idx": 6,
+    "huong_deg": 52.1,
+    "dinh_thuc_deg": 47.5,
+    "hpbw_deg": 19.2,
+    "gain_dbi_ngang": 12.0
+   }
+  ],
+  "theo_nut": {
+   "N1": {
+    "so_su_kien": 39,
+    "ti_le_cuu_duoc_pct": 74.4
+   },
+   "N2": {
+    "so_su_kien": 102,
+    "ti_le_cuu_duoc_pct": 66.7
+   },
+   "N3": {
+    "so_su_kien": 98,
+    "ti_le_cuu_duoc_pct": 57.1
+   }
+  },
+  "beam_hpbw": [
+   {
+    "beam_idx": 0,
+    "huong_deg": -52.1,
+    "dinh_thuc_deg": -47.5,
+    "hpbw_deg": 19.2,
+    "gain_dbi_ngang": 12.0
+   },
+   {
+    "beam_idx": 1,
+    "huong_deg": -31.8,
+    "dinh_thuc_deg": -30.0,
+    "hpbw_deg": 15.7,
+    "gain_dbi_ngang": 15.7
+   },
+   {
+    "beam_idx": 2,
+    "huong_deg": -15.3,
+    "dinh_thuc_deg": -14.6,
+    "hpbw_deg": 14.2,
+    "gain_dbi_ngang": 17.4
+   },
+   {
+    "beam_idx": 3,
+    "huong_deg": -0.0,
+    "dinh_thuc_deg": 0.0,
+    "hpbw_deg": 13.8,
+    "gain_dbi_ngang": 18.0
+   },
+   {
+    "beam_idx": 4,
+    "huong_deg": 15.3,
+    "dinh_thuc_deg": 14.6,
+    "hpbw_deg": 14.2,
+    "gain_dbi_ngang": 17.4
+   },
+   {
+    "beam_idx": 5,
+    "huong_deg": 31.8,
+    "dinh_thuc_deg": 30.0,
+    "hpbw_deg": 15.7,
+    "gain_dbi_ngang": 15.7
+   },
+   {
+    "beam_idx": 6,
+    "huong_deg": 52.1,
+    "dinh_thuc_deg": 47.5,
+    "hpbw_deg": 19.2,
+    "gain_dbi_ngang": 12.0
+   }
+  ],
+  "do_nhay_sai_so_vi_tri": {
+   "xuyen_ke_8dB": {
+    "0": {
+     "sai_so_m": 0,
+     "ti_le_ge3": 85.5,
+     "ti_le_ge6": 41.6,
+     "ti_le_ge10": 19.4
+    },
+    "0.5": {
+     "sai_so_m": 0.5,
+     "ti_le_ge3": 82.6,
+     "ti_le_ge6": 39.8,
+     "ti_le_ge10": 17.6
+    },
+    "1": {
+     "sai_so_m": 1.0,
+     "ti_le_ge3": 78.1,
+     "ti_le_ge6": 38.2,
+     "ti_le_ge10": 13.8
+    },
+    "1.5": {
+     "sai_so_m": 1.5,
+     "ti_le_ge3": 71.4,
+     "ti_le_ge6": 34.9,
+     "ti_le_ge10": 9.7
+    },
+    "2": {
+     "sai_so_m": 2.0,
+     "ti_le_ge3": 70.8,
+     "ti_le_ge6": 32.3,
+     "ti_le_ge10": 9.5
+    },
+    "3": {
+     "sai_so_m": 3.0,
+     "ti_le_ge3": 65.3,
+     "ti_le_ge6": 27.6,
+     "ti_le_ge10": 9.4
+    }
+   },
+   "xuyen_ke_12dB": {
+    "0": {
+     "sai_so_m": 0,
+     "ti_le_ge3": 91.8,
+     "ti_le_ge6": 58.4,
+     "ti_le_ge10": 41.6
+    },
+    "0.5": {
+     "sai_so_m": 0.5,
+     "ti_le_ge3": 86.1,
+     "ti_le_ge6": 58.0,
+     "ti_le_ge10": 40.1
+    },
+    "1": {
+     "sai_so_m": 1.0,
+     "ti_le_ge3": 82.7,
+     "ti_le_ge6": 56.4,
+     "ti_le_ge10": 38.2
+    },
+    "1.5": {
+     "sai_so_m": 1.5,
+     "ti_le_ge3": 76.0,
+     "ti_le_ge6": 51.6,
+     "ti_le_ge10": 34.3
+    },
+    "2": {
+     "sai_so_m": 2.0,
+     "ti_le_ge3": 75.4,
+     "ti_le_ge6": 48.1,
+     "ti_le_ge10": 31.4
+    },
+    "3": {
+     "sai_so_m": 3.0,
+     "ti_le_ge3": 68.9,
+     "ti_le_ge6": 41.1,
+     "ti_le_ge10": 27.5
+    }
+   },
+   "xuyen_ke_18dB": {
+    "0": {
+     "sai_so_m": 0,
+     "ti_le_ge3": 80.1,
+     "ti_le_ge6": 60.7,
+     "ti_le_ge10": 60.4
+    },
+    "0.5": {
+     "sai_so_m": 0.5,
+     "ti_le_ge3": 77.8,
+     "ti_le_ge6": 59.8,
+     "ti_le_ge10": 59.2
+    },
+    "1": {
+     "sai_so_m": 1.0,
+     "ti_le_ge3": 75.9,
+     "ti_le_ge6": 58.8,
+     "ti_le_ge10": 56.7
+    },
+    "1.5": {
+     "sai_so_m": 1.5,
+     "ti_le_ge3": 73.8,
+     "ti_le_ge6": 57.1,
+     "ti_le_ge10": 51.5
+    },
+    "2": {
+     "sai_so_m": 2.0,
+     "ti_le_ge3": 70.4,
+     "ti_le_ge6": 56.8,
+     "ti_le_ge10": 48.8
+    },
+    "3": {
+     "sai_so_m": 3.0,
+     "ti_le_ge3": 64.6,
+     "ti_le_ge6": 55.2,
+     "ti_le_ge10": 46.9
+    }
+   }
+  },
+  "do_nhay_cong_suat_va_giam_nhieu_xuyen_ke_12dB": {
+   "cong_suat_nut_+0dB_giam_nhieu_0dB": {
+    "sinr_median": 6.6,
+    "p5": 2.9,
+    "ge3": 91.8,
+    "ge6": 58.4,
+    "ge10": 41.6
+   },
+   "cong_suat_nut_+0dB_giam_nhieu_10dB": {
+    "sinr_median": 16.3,
+    "p5": 12.5,
+    "ge3": 100.0,
+    "ge6": 100.0,
+    "ge10": 100.0
+   },
+   "cong_suat_nut_+3dB_giam_nhieu_0dB": {
+    "sinr_median": 9.0,
+    "p5": 4.6,
+    "ge3": 100.0,
+    "ge6": 61.5,
+    "ge10": 41.6
+   },
+   "cong_suat_nut_+3dB_giam_nhieu_10dB": {
+    "sinr_median": 18.8,
+    "p5": 14.2,
+    "ge3": 100.0,
+    "ge6": 100.0,
+    "ge10": 100.0
+   },
+   "cong_suat_nut_+6dB_giam_nhieu_0dB": {
+    "sinr_median": 11.7,
+    "p5": 6.8,
+    "ge3": 100.0,
+    "ge6": 100.0,
+    "ge10": 58.4
+   },
+   "cong_suat_nut_+6dB_giam_nhieu_10dB": {
+    "sinr_median": 21.5,
+    "p5": 16.4,
+    "ge3": 100.0,
+    "ge6": 100.0,
+    "ge10": 100.0
+   }
+  },
+  "do_nhay_cong_suat_va_giam_nhieu_ca_3_muc_xuyen_ke": {
+   "xuyen_ke_8dB": {
+    "cong_suat_nut_+0dB_giam_nhieu_0dB": {
+     "sinr_median": 4.3,
+     "p5": 2.5,
+     "ge3": 85.5,
+     "ge6": 41.6,
+     "ge10": 19.4
+    },
+    "cong_suat_nut_+0dB_giam_nhieu_10dB": {
+     "sinr_median": 14.3,
+     "p5": 12.5,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 100.0
+    },
+    "cong_suat_nut_+3dB_giam_nhieu_0dB": {
+     "sinr_median": 6.4,
+     "p5": 4.0,
+     "ge3": 100.0,
+     "ge6": 57.1,
+     "ge10": 41.6
+    },
+    "cong_suat_nut_+3dB_giam_nhieu_10dB": {
+     "sinr_median": 16.3,
+     "p5": 14.0,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 100.0
+    },
+    "cong_suat_nut_+6dB_giam_nhieu_0dB": {
+     "sinr_median": 8.8,
+     "p5": 6.1,
+     "ge3": 100.0,
+     "ge6": 96.7,
+     "ge10": 41.6
+    },
+    "cong_suat_nut_+6dB_giam_nhieu_10dB": {
+     "sinr_median": 18.7,
+     "p5": 16.0,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 100.0
+    }
+   },
+   "xuyen_ke_12dB": {
+    "cong_suat_nut_+0dB_giam_nhieu_0dB": {
+     "sinr_median": 6.6,
+     "p5": 2.9,
+     "ge3": 91.8,
+     "ge6": 58.4,
+     "ge10": 41.6
+    },
+    "cong_suat_nut_+0dB_giam_nhieu_10dB": {
+     "sinr_median": 16.3,
+     "p5": 12.5,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 100.0
+    },
+    "cong_suat_nut_+3dB_giam_nhieu_0dB": {
+     "sinr_median": 9.0,
+     "p5": 4.6,
+     "ge3": 100.0,
+     "ge6": 61.5,
+     "ge10": 41.6
+    },
+    "cong_suat_nut_+3dB_giam_nhieu_10dB": {
+     "sinr_median": 18.8,
+     "p5": 14.2,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 100.0
+    },
+    "cong_suat_nut_+6dB_giam_nhieu_0dB": {
+     "sinr_median": 11.7,
+     "p5": 6.8,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 58.4
+    },
+    "cong_suat_nut_+6dB_giam_nhieu_10dB": {
+     "sinr_median": 21.5,
+     "p5": 16.4,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 100.0
+    }
+   },
+   "xuyen_ke_18dB": {
+    "cong_suat_nut_+0dB_giam_nhieu_0dB": {
+     "sinr_median": 10.3,
+     "p5": 1.9,
+     "ge3": 80.1,
+     "ge6": 60.7,
+     "ge10": 60.4
+    },
+    "cong_suat_nut_+0dB_giam_nhieu_10dB": {
+     "sinr_median": 17.8,
+     "p5": 8.1,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 80.1
+    },
+    "cong_suat_nut_+3dB_giam_nhieu_0dB": {
+     "sinr_median": 13.1,
+     "p5": 3.5,
+     "ge3": 100.0,
+     "ge6": 80.1,
+     "ge10": 60.4
+    },
+    "cong_suat_nut_+3dB_giam_nhieu_10dB": {
+     "sinr_median": 20.6,
+     "p5": 9.7,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 89.0
+    },
+    "cong_suat_nut_+6dB_giam_nhieu_0dB": {
+     "sinr_median": 16.0,
+     "p5": 5.5,
+     "ge3": 100.0,
+     "ge6": 80.1,
+     "ge10": 79.5
+    },
+    "cong_suat_nut_+6dB_giam_nhieu_10dB": {
+     "sinr_median": 23.5,
+     "p5": 11.8,
+     "ge3": 100.0,
+     "ge6": 100.0,
+     "ge10": 100.0
+    }
+   }
+  },
+  "ghi_chu_sai_so": "Sai số 1,5 m làm tỉ lệ ≥6 dB giảm từ 58,4% xuống 51,6%; 3 m còn 41,1%. Beam 3 dB rộng vài mét ở 10–25 m nên chịu được sai số 1,5 m, nhưng sai số làm mất chủ yếu ở đoạn gần nút (<8 m, búp hẹp)."
+ },
+ "su_kien_dong": {
+  "mo_ta": "Sự kiện = robot ở trong dãy, mất sóng ≥6 s; cấu hình chính K=2 (dual-pol), gộp ≤4 robot/beam, dự phòng nút/beam, không phát beam mặc định.",
+  "n": 241,
+  "beamed_pct": 99.2,
+  "rec_pct": 63.5,
+  "rec_cua_duoc_beam_pct": 64.0,
+  "sinr_truoc": {
+   "p5": -10.0,
+   "median": 0.9
+  },
+  "sinr_sau": {
+   "p5": -2.0,
+   "median": 1.9
+  },
+  "phuc_hoi_s": {
+   "p50": 17.0,
+   "p95": 33.5
+  },
+  "thong_luong_mbps": {
+   "truoc_median": 5.2,
+   "truoc_p5": 0.6,
+   "sau_median": 6.0,
+   "sau_p5": 3.2,
+   "truoc_ge5_pct": 56.5,
+   "sau_ge5_pct": 69.0
+  },
+  "theo_nut": {
+   "N1": {
+    "so_su_kien": 39,
+    "ti_le_cuu_duoc_pct": 74.4
+   },
+   "N2": {
+    "so_su_kien": 102,
+    "ti_le_cuu_duoc_pct": 66.7
+   },
+   "N3": {
+    "so_su_kien": 98,
+    "ti_le_cuu_duoc_pct": 57.1
+   }
+  },
+  "theo_nut_beam": [
+   {
+    "nut": "N1",
+    "beam_idx": 4,
+    "beam_deg": 15.3,
+    "so_su_kien": 7,
+    "ti_le_cuu_duoc_pct": 71.4
+   },
+   {
+    "nut": "N1",
+    "beam_idx": 5,
+    "beam_deg": 31.8,
+    "so_su_kien": 25,
+    "ti_le_cuu_duoc_pct": 72.0
+   },
+   {
+    "nut": "N1",
+    "beam_idx": 6,
+    "beam_deg": 52.1,
+    "so_su_kien": 7,
+    "ti_le_cuu_duoc_pct": 85.7
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 0,
+    "beam_deg": -52.1,
+    "so_su_kien": 3,
+    "ti_le_cuu_duoc_pct": 66.7
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 1,
+    "beam_deg": -31.8,
+    "so_su_kien": 25,
+    "ti_le_cuu_duoc_pct": 72.0
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 2,
+    "beam_deg": -15.3,
+    "so_su_kien": 15,
+    "ti_le_cuu_duoc_pct": 73.3
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 4,
+    "beam_deg": 15.3,
+    "so_su_kien": 31,
+    "ti_le_cuu_duoc_pct": 54.8
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 5,
+    "beam_deg": 31.8,
+    "so_su_kien": 25,
+    "ti_le_cuu_duoc_pct": 68.0
+   },
+   {
+    "nut": "N2",
+    "beam_idx": 6,
+    "beam_deg": 52.1,
+    "so_su_kien": 3,
+    "ti_le_cuu_duoc_pct": 100.0
+   },
+   {
+    "nut": "N3",
+    "beam_idx": 0,
+    "beam_deg": -52.1,
+    "so_su_kien": 2,
+    "ti_le_cuu_duoc_pct": 100.0
+   },
+   {
+    "nut": "N3",
+    "beam_idx": 1,
+    "beam_deg": -31.8,
+    "so_su_kien": 79,
+    "ti_le_cuu_duoc_pct": 55.7
+   },
+   {
+    "nut": "N3",
+    "beam_idx": 2,
+    "beam_deg": -15.3,
+    "so_su_kien": 17,
+    "ti_le_cuu_duoc_pct": 58.8
+   }
+  ]
+ },
+ "chinh_sach_beam_mac_dinh": {
+  "so_sanh": {
+   "huong_nhieu_robot_nhat_K1": {
+    "trong_day_mat_song_pct": 49.6,
+    "trong_vung_mat_song_pct": 50.7,
+    "ngoai_vung_mat_song_pct": 5.1,
+    "cho_tb_s": 0.18,
+    "canh_bao_moi_gio": 654,
+    "duoc_beam_moi_gio": 630,
+    "doi_beam_mac_dinh_moi_gio": 2021
+   },
+   "xa_nhat_K1": {
+    "trong_day_mat_song_pct": 49.9,
+    "trong_vung_mat_song_pct": 52.1,
+    "ngoai_vung_mat_song_pct": 5.1,
+    "cho_tb_s": 0.16,
+    "canh_bao_moi_gio": 682,
+    "duoc_beam_moi_gio": 665,
+    "doi_beam_mac_dinh_moi_gio": 1078
+   },
+   "gan_nhat_K1": {
+    "trong_day_mat_song_pct": 51.3,
+    "trong_vung_mat_song_pct": 52.8,
+    "ngoai_vung_mat_song_pct": 5.0,
+    "cho_tb_s": 0.13,
+    "canh_bao_moi_gio": 683,
+    "duoc_beam_moi_gio": 660,
+    "doi_beam_mac_dinh_moi_gio": 2297
+   },
+   "khong_beam_mac_dinh_K1": {
+    "trong_day_mat_song_pct": 49.3,
+    "trong_vung_mat_song_pct": 50.8,
+    "ngoai_vung_mat_song_pct": 5.2,
+    "cho_tb_s": 0.15,
+    "canh_bao_moi_gio": 697,
+    "duoc_beam_moi_gio": 680,
+    "doi_beam_mac_dinh_moi_gio": 0
+   },
+   "theo_vung_hay_mat_song_K1": {
+    "trong_day_mat_song_pct": 49.5,
+    "trong_vung_mat_song_pct": 50.5,
+    "ngoai_vung_mat_song_pct": 9.6,
+    "cho_tb_s": 0.12,
+    "canh_bao_moi_gio": 715,
+    "duoc_beam_moi_gio": 692,
+    "doi_beam_mac_dinh_moi_gio": 1516
+   },
+   "huong_nhieu_robot_nhat_K2": {
+    "trong_day_mat_song_pct": 54.6,
+    "trong_vung_mat_song_pct": 52.0,
+    "ngoai_vung_mat_song_pct": 4.3,
+    "cho_tb_s": 0.02,
+    "canh_bao_moi_gio": 669,
+    "duoc_beam_moi_gio": 667,
+    "doi_beam_mac_dinh_moi_gio": 3501
+   },
+   "xa_nhat_K2": {
+    "trong_day_mat_song_pct": 50.5,
+    "trong_vung_mat_song_pct": 51.9,
+    "ngoai_vung_mat_song_pct": 4.6,
+    "cho_tb_s": 0.02,
+    "canh_bao_moi_gio": 763,
+    "duoc_beam_moi_gio": 757,
+    "doi_beam_mac_dinh_moi_gio": 1077
+   },
+   "gan_nhat_K2": {
+    "trong_day_mat_song_pct": 50.8,
+    "trong_vung_mat_song_pct": 52.1,
+    "ngoai_vung_mat_song_pct": 4.4,
+    "cho_tb_s": 0.02,
+    "canh_bao_moi_gio": 753,
+    "duoc_beam_moi_gio": 750,
+    "doi_beam_mac_dinh_moi_gio": 2295
+   },
+   "khong_beam_mac_dinh_K2": {
+    "trong_day_mat_song_pct": 49.4,
+    "trong_vung_mat_song_pct": 51.4,
+    "ngoai_vung_mat_song_pct": 4.5,
+    "cho_tb_s": 0.02,
+    "canh_bao_moi_gio": 756,
+    "duoc_beam_moi_gio": 755,
+    "doi_beam_mac_dinh_moi_gio": 0
+   },
+   "theo_vung_hay_mat_song_K2": {
+    "trong_day_mat_song_pct": 61.1,
+    "trong_vung_mat_song_pct": 62.0,
+    "ngoai_vung_mat_song_pct": 16.2,
+    "cho_tb_s": 0.01,
+    "canh_bao_moi_gio": 970,
+    "duoc_beam_moi_gio": 969,
+    "doi_beam_mac_dinh_moi_gio": 1686
+   },
+   "khong_co_AisleBeam": {
+    "trong_day_mat_song_pct": 96.4,
+    "trong_vung_mat_song_pct": 88.4,
+    "ngoai_vung_mat_song_pct": 0.8,
+    "cho_tb_s": null,
+    "canh_bao_moi_gio": 0,
+    "duoc_beam_moi_gio": 0,
+    "doi_beam_mac_dinh_moi_gio": 0
+   }
+  },
+  "ket_luan": "'khong_beam_mac_dinh' tốt nhất hoặc ngang nhất: robot mất sóng trong dãy 49,4% (K=2) so với 50,5% (xa nhất), 50,8% (gần nhất), 54,6% (nhiều robot nhất) và 61,1% (theo vùng); ở K=1 các chính sách chênh nhau trong ±2 điểm %. Không cần đổi SP8T. Nếu Ben vẫn muốn một chính sách trong 3 lựa chọn: 'xa nhất' đổi SP8T ít nhất (~1080 lần/giờ) và chênh không đáng kể so với 'không phát'; 'theo vùng hay mất sóng' gây nhiễu 10–16% ra ngoài vùng.",
+  "gioi_han": "Chỉ đúng khi có mạng nền độc lập. Nếu mảng 3 nút là mạng duy nhất (không có cell trần), chính sách mặc định phải là phục vụ theo slot cho mọi robot (bài toán v8) và cần mô phỏng riêng."
+ },
+ "thoi_gian_roi_vung": {
+  "vung": [
+   {
+    "id": "Z1-trong_day",
+    "dai": 1,
+    "vung": "trong_day",
+    "x_min": 18.5,
+    "x_max": 22.0,
+    "y_min": 5.0,
+    "y_max": 33.0,
+    "dien_tich_m2": 98.0,
+    "sinr_truoc_median": 0.3,
+    "sinr_sau_median": 6.6,
+    "ti_le_cuu_ge3": 91.8,
+    "ti_le_cuu_ge6": 58.4,
+    "nut_beam_pho_bien": [
+     {
+      "nut": "N1",
+      "beam_idx": 5,
+      "beam_deg": 31.8,
+      "so_o": 134
+     },
+     {
+      "nut": "N2",
+      "beam_idx": 1,
+      "beam_deg": -31.8,
+      "so_o": 127
+     },
+     {
+      "nut": "N1",
+      "beam_idx": 4,
+      "beam_deg": 15.3,
+      "so_o": 48
+     }
+    ],
+    "luot_vao_moi_gio": 109.8,
+    "thoi_gian_roi_vung_s": {
+     "p50": 33.0,
+     "p90": 47.5,
+     "p95": 52.6,
+     "max": 88.5,
+     "trung_binh": 33.4
+    },
+    "ti_le_luot_dung_lam_viec": 82.6,
+    "ti_le_luot_qua_canh_duoi_4s": 0.2,
+    "ti_le_thoi_gian_doi_xe_trong_vung_pct": 3.39
+   },
+   {
+    "id": "Z1-loi_truoc",
+    "dai": 1,
+    "vung": "loi_truoc",
+    "x_min": 18.0,
+    "x_max": 22.5,
+    "y_min": 0.0,
+    "y_max": 5.0,
+    "dien_tich_m2": 15.8,
+    "sinr_truoc_median": 0.9,
+    "sinr_sau_median": 17.6,
+    "ti_le_cuu_ge3": 100.0,
+    "ti_le_cuu_ge6": 100.0,
+    "nut_beam_pho_bien": [
+     {
+      "nut": "N2",
+      "beam_idx": 0,
+      "beam_deg": -52.1,
+      "so_o": 20
+     },
+     {
+      "nut": "N1",
+      "beam_idx": 5,
+      "beam_deg": 31.8,
+      "so_o": 15
+     },
+     {
+      "nut": "N1",
+      "beam_idx": 6,
+      "beam_deg": 52.1,
+      "so_o": 14
+     }
+    ],
+    "luot_vao_moi_gio": 1208.4,
+    "thoi_gian_roi_vung_s": {
+     "p50": 2.0,
+     "p90": 5.0,
+     "p95": 6.0,
+     "max": 51.5,
+     "trung_binh": 2.8
+    },
+    "ti_le_luot_dung_lam_viec": 0.2,
+    "ti_le_luot_qua_canh_duoi_4s": 86.3,
+    "ti_le_thoi_gian_doi_xe_trong_vung_pct": 3.11
+   },
+   {
+    "id": "Z1-loi_sau",
+    "dai": 1,
+    "vung": "loi_sau",
+    "x_min": 18.0,
+    "x_max": 22.5,
+    "y_min": 33.0,
+    "y_max": 39.0,
+    "dien_tich_m2": 16.5,
+    "sinr_truoc_median": 0.8,
+    "sinr_sau_median": 3.6,
+    "ti_le_cuu_ge3": 75.8,
+    "ti_le_cuu_ge6": 0.0,
+    "nut_beam_pho_bien": [
+     {
+      "nut": "N1",
+      "beam_idx": 4,
+      "beam_deg": 15.3,
+      "so_o": 34
+     },
+     {
+      "nut": "N2",
+      "beam_idx": 2,
+      "beam_deg": -15.3,
+      "so_o": 31
+     },
+     {
+      "nut": "N1",
+      "beam_idx": 5,
+      "beam_deg": 31.8,
+      "so_o": 1
+     }
+    ],
+    "luot_vao_moi_gio": 93.8,
+    "thoi_gian_roi_vung_s": {
+     "p50": 2.0,
+     "p90": 4.0,
+     "p95": 4.0,
+     "max": 28.0,
+     "trung_binh": 2.5
+    },
+    "ti_le_luot_dung_lam_viec": 0.1,
+    "ti_le_luot_qua_canh_duoi_4s": 82.0,
+    "ti_le_thoi_gian_doi_xe_trong_vung_pct": 0.22
+   },
+   {
+    "id": "Z2-trong_day",
+    "dai": 2,
+    "vung": "trong_day",
+    "x_min": 36.5,
+    "x_max": 40.0,
+    "y_min": 5.0,
+    "y_max": 33.0,
+    "dien_tich_m2": 98.0,
+    "sinr_truoc_median": 0.3,
+    "sinr_sau_median": 6.6,
+    "ti_le_cuu_ge3": 91.8,
+    "ti_le_cuu_ge6": 58.4,
+    "nut_beam_pho_bien": [
+     {
+      "nut": "N2",
+      "beam_idx": 5,
+      "beam_deg": 31.8,
+      "so_o": 134
+     },
+     {
+      "nut": "N3",
+      "beam_idx": 1,
+      "beam_deg": -31.8,
+      "so_o": 127
+     },
+     {
+      "nut": "N2",
+      "beam_idx": 4,
+      "beam_deg": 15.3,
+      "so_o": 48
+     }
+    ],
+    "luot_vao_moi_gio": 113.6,
+    "thoi_gian_roi_vung_s": {
+     "p50": 33.5,
+     "p90": 49.0,
+     "p95": 52.8,
+     "max": 76.0,
+     "trung_binh": 34.0
+    },
+    "ti_le_luot_dung_lam_viec": 84.3,
+    "ti_le_luot_qua_canh_duoi_4s": 0.0,
+    "ti_le_thoi_gian_doi_xe_trong_vung_pct": 3.57
+   },
+   {
+    "id": "Z2-loi_truoc",
+    "dai": 2,
+    "vung": "loi_truoc",
+    "x_min": 36.0,
+    "x_max": 40.5,
+    "y_min": 0.0,
+    "y_max": 5.0,
+    "dien_tich_m2": 15.8,
+    "sinr_truoc_median": 0.9,
+    "sinr_sau_median": 17.6,
+    "ti_le_cuu_ge3": 100.0,
+    "ti_le_cuu_ge6": 100.0,
+    "nut_beam_pho_bien": [
+     {
+      "nut": "N3",
+      "beam_idx": 0,
+      "beam_deg": -52.1,
+      "so_o": 20
+     },
+     {
+      "nut": "N2",
+      "beam_idx": 5,
+      "beam_deg": 31.8,
+      "so_o": 15
+     },
+     {
+      "nut": "N2",
+      "beam_idx": 6,
+      "beam_deg": 52.1,
+      "so_o": 14
+     }
+    ],
+    "luot_vao_moi_gio": 1293.8,
+    "thoi_gian_roi_vung_s": {
+     "p50": 2.0,
+     "p90": 3.5,
+     "p95": 4.5,
+     "max": 33.0,
+     "trung_binh": 2.3
+    },
+    "ti_le_luot_dung_lam_viec": 0.0,
+    "ti_le_luot_qua_canh_duoi_4s": 92.9,
+    "ti_le_thoi_gian_doi_xe_trong_vung_pct": 2.73
+   },
+   {
+    "id": "Z2-loi_sau",
+    "dai": 2,
+    "vung": "loi_sau",
+    "x_min": 36.0,
+    "x_max": 40.5,
+    "y_min": 33.0,
+    "y_max": 39.0,
+    "dien_tich_m2": 16.5,
+    "sinr_truoc_median": 0.8,
+    "sinr_sau_median": 3.6,
+    "ti_le_cuu_ge3": 77.3,
+    "ti_le_cuu_ge6": 0.0,
+    "nut_beam_pho_bien": [
+     {
+      "nut": "N2",
+      "beam_idx": 4,
+      "beam_deg": 15.3,
+      "so_o": 34
+     },
+     {
+      "nut": "N3",
+      "beam_idx": 2,
+      "beam_deg": -15.3,
+      "so_o": 31
+     },
+     {
+      "nut": "N2",
+      "beam_idx": 5,
+      "beam_deg": 31.8,
+      "so_o": 1
+     }
+    ],
+    "luot_vao_moi_gio": 93.2,
+    "thoi_gian_roi_vung_s": {
+     "p50": 2.0,
+     "p90": 4.0,
+     "p95": 4.0,
+     "max": 5.0,
+     "trung_binh": 2.5
+    },
+    "ti_le_luot_dung_lam_viec": 0.0,
+    "ti_le_luot_qua_canh_duoi_4s": 85.1,
+    "ti_le_thoi_gian_doi_xe_trong_vung_pct": 0.22
+   }
+  ],
+  "robot_mat_song_dong_thoi_khong_cuu": {
+   "10_AGV": {
+    "trung_binh": 1.17,
+    "p50": 1,
+    "p95": 3,
+    "p99": 4,
+    "max": 7
+   },
+   "20_AGV": {
+    "trung_binh": 2.48,
+    "p50": 2,
+    "p95": 5,
+    "p99": 6,
+    "max": 10
+   },
+   "30_AGV": {
+    "trung_binh": 3.72,
+    "p50": 4,
+    "p95": 7,
+    "p99": 8,
+    "max": 13
+   }
+  },
+  "ghi_chu": "thoi_gian_roi_vung_s = thời gian 1 lượt robot ở trong vùng cho tới khi ra; robot trong dãy ở trung bình 33 s (đứng làm việc 8–15 s + chạy dọc dãy), lối ngang ~2 s."
+ },
+ "hang_doi_nhieu_robot": {
+  "mo_ta": "Stress test: N robot đứng yên cùng mất sóng trong dãy tại t=0, 60 lần thử mỗi ô, quan sát 120 s; wait = từ lúc cảnh báo tới lúc có beam (cap 120 s = chưa bao giờ được phục vụ).",
+  "ket_qua": {
+   "co_ban (1 beam/nút, FIFO)": {
+    "1": {
+     "cho_tb_s": 0.0,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 100.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 56.7,
+     "ti_le_chua_phuc_hoi_pct": 43.3
+    },
+    "2": {
+     "cho_tb_s": 14.5,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 91.7,
+     "phuc_hoi_p50_s": 91.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 47.5,
+     "ti_le_chua_phuc_hoi_pct": 50.0
+    },
+    "3": {
+     "cho_tb_s": 23.9,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 88.3,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 44.4,
+     "ti_le_chua_phuc_hoi_pct": 53.9
+    },
+    "4": {
+     "cho_tb_s": 39.1,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 77.1,
+     "phuc_hoi_p50_s": 62.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 37.5,
+     "ti_le_chua_phuc_hoi_pct": 47.1
+    },
+    "6": {
+     "cho_tb_s": 49.6,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 69.2,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 19.7,
+     "ti_le_chua_phuc_hoi_pct": 61.7
+    },
+    "8": {
+     "cho_tb_s": 61.1,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 59.3,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 19.2,
+     "ti_le_chua_phuc_hoi_pct": 66.2
+    },
+    "10": {
+     "cho_tb_s": 70.2,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 50.7,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 19.5,
+     "ti_le_chua_phuc_hoi_pct": 68.2
+    }
+   },
+   "dual_pol (2 beam/nút)": {
+    "1": {
+     "cho_tb_s": 0.0,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 100.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 56.7,
+     "ti_le_chua_phuc_hoi_pct": 43.3
+    },
+    "2": {
+     "cho_tb_s": 8.0,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 94.2,
+     "phuc_hoi_p50_s": 53.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 50.0,
+     "ti_le_chua_phuc_hoi_pct": 48.3
+    },
+    "3": {
+     "cho_tb_s": 10.0,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 93.9,
+     "phuc_hoi_p50_s": 62.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 50.6,
+     "ti_le_chua_phuc_hoi_pct": 48.3
+    },
+    "4": {
+     "cho_tb_s": 19.7,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 89.6,
+     "phuc_hoi_p50_s": 62.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 46.2,
+     "ti_le_chua_phuc_hoi_pct": 47.9
+    },
+    "6": {
+     "cho_tb_s": 27.1,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 85.6,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 34.4,
+     "ti_le_chua_phuc_hoi_pct": 61.4
+    },
+    "8": {
+     "cho_tb_s": 35.2,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 80.8,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 30.8,
+     "ti_le_chua_phuc_hoi_pct": 64.7
+    },
+    "10": {
+     "cho_tb_s": 47.0,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 72.3,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 23.7,
+     "ti_le_chua_phuc_hoi_pct": 66.0
+    }
+   },
+   "gop_cung_beam (≤4 robot/beam)": {
+    "1": {
+     "cho_tb_s": 0.0,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 100.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 56.7,
+     "ti_le_chua_phuc_hoi_pct": 43.3
+    },
+    "2": {
+     "cho_tb_s": 6.5,
+     "cho_p95_s": 60.5,
+     "duoc_beam_pct": 97.5,
+     "phuc_hoi_p50_s": 91.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 49.2,
+     "ti_le_chua_phuc_hoi_pct": 50.0
+    },
+    "3": {
+     "cho_tb_s": 14.3,
+     "cho_p95_s": 60.5,
+     "duoc_beam_pct": 95.6,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 43.3,
+     "ti_le_chua_phuc_hoi_pct": 53.9
+    },
+    "4": {
+     "cho_tb_s": 20.6,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 90.8,
+     "phuc_hoi_p50_s": 62.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 35.0,
+     "ti_le_chua_phuc_hoi_pct": 49.2
+    },
+    "6": {
+     "cho_tb_s": 26.7,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 86.9,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 20.8,
+     "ti_le_chua_phuc_hoi_pct": 61.4
+    },
+    "8": {
+     "cho_tb_s": 33.3,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 83.5,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 19.4,
+     "ti_le_chua_phuc_hoi_pct": 64.2
+    },
+    "10": {
+     "cho_tb_s": 37.2,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 78.8,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 23.8,
+     "ti_le_chua_phuc_hoi_pct": 63.0
+    }
+   },
+   "du_phong_nut_beam (nút/beam thay thế)": {
+    "1": {
+     "cho_tb_s": 0.0,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 100.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 56.7,
+     "ti_le_chua_phuc_hoi_pct": 43.3
+    },
+    "2": {
+     "cho_tb_s": 7.0,
+     "cho_p95_s": 63.4,
+     "duoc_beam_pct": 95.0,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 46.7,
+     "ti_le_chua_phuc_hoi_pct": 56.7
+    },
+    "3": {
+     "cho_tb_s": 13.6,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 93.3,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 40.6,
+     "ti_le_chua_phuc_hoi_pct": 58.9
+    },
+    "4": {
+     "cho_tb_s": 27.1,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 85.8,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 33.3,
+     "ti_le_chua_phuc_hoi_pct": 54.6
+    },
+    "6": {
+     "cho_tb_s": 43.2,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 75.8,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 21.9,
+     "ti_le_chua_phuc_hoi_pct": 60.0
+    },
+    "8": {
+     "cho_tb_s": 56.0,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 66.8,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 20.8,
+     "ti_le_chua_phuc_hoi_pct": 70.1
+    },
+    "10": {
+     "cho_tb_s": 66.9,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 56.3,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 21.3,
+     "ti_le_chua_phuc_hoi_pct": 67.0
+    }
+   },
+   "ket_hop (dual-pol+gộp+dự phòng)": {
+    "1": {
+     "cho_tb_s": 0.0,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 100.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 56.7,
+     "ti_le_chua_phuc_hoi_pct": 43.3
+    },
+    "2": {
+     "cho_tb_s": 0.0,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 100.0,
+     "phuc_hoi_p50_s": 2.8,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 51.7,
+     "ti_le_chua_phuc_hoi_pct": 48.3
+    },
+    "3": {
+     "cho_tb_s": 0.3,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 99.4,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 50.0,
+     "ti_le_chua_phuc_hoi_pct": 50.6
+    },
+    "4": {
+     "cho_tb_s": 1.3,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 99.2,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 42.9,
+     "ti_le_chua_phuc_hoi_pct": 55.0
+    },
+    "6": {
+     "cho_tb_s": 2.3,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 98.1,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 32.5,
+     "ti_le_chua_phuc_hoi_pct": 68.3
+    },
+    "8": {
+     "cho_tb_s": 3.8,
+     "cho_p95_s": 60.5,
+     "duoc_beam_pct": 98.1,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 31.0,
+     "ti_le_chua_phuc_hoi_pct": 68.1
+    },
+    "10": {
+     "cho_tb_s": 5.6,
+     "cho_p95_s": 60.5,
+     "duoc_beam_pct": 98.7,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 32.2,
+     "ti_le_chua_phuc_hoi_pct": 62.2
+    }
+   },
+   "ket_hop + giảm nhiễu liên cell 10 dB": {
+    "1": {
+     "cho_tb_s": 0.0,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 100.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 1.5,
+     "ti_le_ge6_sau_120s_pct": 100.0,
+     "ti_le_chua_phuc_hoi_pct": 0.0
+    },
+    "2": {
+     "cho_tb_s": 0.0,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 100.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 85.8,
+     "ti_le_chua_phuc_hoi_pct": 15.8
+    },
+    "3": {
+     "cho_tb_s": 0.3,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 99.4,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 82.2,
+     "ti_le_chua_phuc_hoi_pct": 16.7
+    },
+    "4": {
+     "cho_tb_s": 1.3,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 99.2,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 75.0,
+     "ti_le_chua_phuc_hoi_pct": 24.2
+    },
+    "6": {
+     "cho_tb_s": 2.3,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 98.1,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 64.7,
+     "ti_le_chua_phuc_hoi_pct": 36.4
+    },
+    "8": {
+     "cho_tb_s": 3.8,
+     "cho_p95_s": 60.5,
+     "duoc_beam_pct": 98.1,
+     "phuc_hoi_p50_s": 60.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 58.3,
+     "ti_le_chua_phuc_hoi_pct": 38.8
+    },
+    "10": {
+     "cho_tb_s": 5.6,
+     "cho_p95_s": 60.5,
+     "duoc_beam_pct": 98.7,
+     "phuc_hoi_p50_s": 62.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 50.0,
+     "ti_le_chua_phuc_hoi_pct": 37.7
+    }
+   },
+   "co_ban + nhả beam sau 20 s": {
+    "1": {
+     "cho_tb_s": 0.0,
+     "cho_p95_s": 0.0,
+     "duoc_beam_pct": 100.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 56.7,
+     "ti_le_chua_phuc_hoi_pct": 41.7
+    },
+    "2": {
+     "cho_tb_s": 10.6,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 92.5,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 48.3,
+     "ti_le_chua_phuc_hoi_pct": 50.8
+    },
+    "3": {
+     "cho_tb_s": 14.4,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 91.7,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 45.0,
+     "ti_le_chua_phuc_hoi_pct": 50.6
+    },
+    "4": {
+     "cho_tb_s": 23.7,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 85.4,
+     "phuc_hoi_p50_s": 22.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 44.2,
+     "ti_le_chua_phuc_hoi_pct": 43.8
+    },
+    "6": {
+     "cho_tb_s": 29.7,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 82.2,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 33.9,
+     "ti_le_chua_phuc_hoi_pct": 55.0
+    },
+    "8": {
+     "cho_tb_s": 38.6,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 76.2,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 29.8,
+     "ti_le_chua_phuc_hoi_pct": 55.2
+    },
+    "10": {
+     "cho_tb_s": 46.8,
+     "cho_p95_s": 119.0,
+     "duoc_beam_pct": 72.8,
+     "phuc_hoi_p50_s": 120.0,
+     "phuc_hoi_p95_s": 120.0,
+     "ti_le_ge6_sau_120s_pct": 29.3,
+     "ti_le_chua_phuc_hoi_pct": 51.0
+    }
+   }
+  },
+  "tinh_trang_tu_nhien": {
+   "so_robot_mat_song_dong_thoi": {
+    "10_AGV": {
+     "trung_binh": 1.17,
+     "p50": 1,
+     "p95": 3,
+     "p99": 4,
+     "max": 7
+    },
+    "20_AGV": {
+     "trung_binh": 2.48,
+     "p50": 2,
+     "p95": 5,
+     "p99": 6,
+     "max": 10
+    },
+    "30_AGV": {
+     "trung_binh": 3.72,
+     "p50": 4,
+     "p95": 7,
+     "p99": 8,
+     "max": 13
+    }
+   },
+   "cac_cau_hinh_doi_chung": {
+    "K=1 ; gop<= 1 ; du_phong=any": {
+     "trong_day_mat_song_pct": 56.6,
+     "trong_vung_mat_song_pct": 55.5,
+     "ngoai_vung_mat_song_pct": 3.7,
+     "cho_tb_s": 1.88,
+     "canh_bao_moi_gio": 711,
+     "duoc_beam_moi_gio": 421,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 14.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 26.0,
+     "tp_trong_vung_tb_mbps": 88.7
+    },
+    "K=1 ; gop<= 1 ; du_phong=best": {
+     "trong_day_mat_song_pct": 59.8,
+     "trong_vung_mat_song_pct": 57.6,
+     "ngoai_vung_mat_song_pct": 3.3,
+     "cho_tb_s": 2.27,
+     "canh_bao_moi_gio": 726,
+     "duoc_beam_moi_gio": 412,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 17.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 27.0,
+     "tp_trong_vung_tb_mbps": 87.0
+    },
+    "K=1 ; gop<= 4 ; du_phong=best": {
+     "trong_day_mat_song_pct": 55.9,
+     "trong_vung_mat_song_pct": 55.0,
+     "ngoai_vung_mat_song_pct": 3.9,
+     "cho_tb_s": 1.3,
+     "canh_bao_moi_gio": 693,
+     "duoc_beam_moi_gio": 494,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 9.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 21.0,
+     "tp_trong_vung_tb_mbps": 90.5
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; T_det=0.5 ; T_rep=0.0": {
+     "trong_day_mat_song_pct": 50.2,
+     "trong_vung_mat_song_pct": 50.9,
+     "ngoai_vung_mat_song_pct": 4.4,
+     "cho_tb_s": 0.01,
+     "canh_bao_moi_gio": 816,
+     "duoc_beam_moi_gio": 815,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 1.0,
+     "phuc_hoi_p95_s": 9.0,
+     "tp_trong_vung_tb_mbps": 97.3
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; T_det=2.0": {
+     "trong_day_mat_song_pct": 42.3,
+     "trong_vung_mat_song_pct": 47.0,
+     "ngoai_vung_mat_song_pct": 4.6,
+     "cho_tb_s": 0.04,
+     "canh_bao_moi_gio": 626,
+     "duoc_beam_moi_gio": 623,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 3.0,
+     "phuc_hoi_p95_s": 19.5,
+     "tp_trong_vung_tb_mbps": 99.0
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; T_det=3.0": {
+     "trong_day_mat_song_pct": 42.3,
+     "trong_vung_mat_song_pct": 47.5,
+     "ngoai_vung_mat_song_pct": 4.2,
+     "cho_tb_s": 0.05,
+     "canh_bao_moi_gio": 525,
+     "duoc_beam_moi_gio": 523,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 4.0,
+     "phuc_hoi_p95_s": 23.0,
+     "tp_trong_vung_tb_mbps": 98.1
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; T_max=20.0": {
+     "trong_day_mat_song_pct": 55.0,
+     "trong_vung_mat_song_pct": 55.1,
+     "ngoai_vung_mat_song_pct": 4.2,
+     "cho_tb_s": 0.02,
+     "canh_bao_moi_gio": 871,
+     "duoc_beam_moi_gio": 869,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 11.0,
+     "tp_trong_vung_tb_mbps": 91.3
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; collat=drop": {
+     "trong_day_mat_song_pct": 62.7,
+     "trong_vung_mat_song_pct": 63.4,
+     "ngoai_vung_mat_song_pct": 0.3,
+     "cho_tb_s": 0.03,
+     "canh_bao_moi_gio": 381,
+     "duoc_beam_moi_gio": 380,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 1.5,
+     "tp_trong_vung_tb_mbps": 88.9
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; icic=10": {
+     "trong_day_mat_song_pct": 36.5,
+     "trong_vung_mat_song_pct": 43.9,
+     "ngoai_vung_mat_song_pct": 4.5,
+     "cho_tb_s": 0.02,
+     "canh_bao_moi_gio": 754,
+     "duoc_beam_moi_gio": 752,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 9.0,
+     "tp_trong_vung_tb_mbps": 129.8
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; pos_err=1.5": {
+     "trong_day_mat_song_pct": 51.2,
+     "trong_vung_mat_song_pct": 52.3,
+     "ngoai_vung_mat_song_pct": 4.6,
+     "cho_tb_s": 0.01,
+     "canh_bao_moi_gio": 755,
+     "duoc_beam_moi_gio": 754,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 11.0,
+     "tp_trong_vung_tb_mbps": 93.4
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; pos_err=3.0": {
+     "trong_day_mat_song_pct": 50.7,
+     "trong_vung_mat_song_pct": 52.0,
+     "ngoai_vung_mat_song_pct": 4.7,
+     "cho_tb_s": 0.01,
+     "canh_bao_moi_gio": 731,
+     "duoc_beam_moi_gio": 730,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 2.0,
+     "phuc_hoi_p95_s": 12.0,
+     "tp_trong_vung_tb_mbps": 94.8
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; prio=sev": {
+     "trong_day_mat_song_pct": 48.2,
+     "trong_vung_mat_song_pct": 50.7,
+     "ngoai_vung_mat_song_pct": 4.5,
+     "cho_tb_s": 0.02,
+     "canh_bao_moi_gio": 754,
+     "duoc_beam_moi_gio": 752,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 10.5,
+     "tp_trong_vung_tb_mbps": 95.5
+    },
+    "K=2 ; gop<= 4 ; du_phong=any ; prio=stay": {
+     "trong_day_mat_song_pct": 49.9,
+     "trong_vung_mat_song_pct": 51.6,
+     "ngoai_vung_mat_song_pct": 4.5,
+     "cho_tb_s": 0.02,
+     "canh_bao_moi_gio": 751,
+     "duoc_beam_moi_gio": 750,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 10.5,
+     "tp_trong_vung_tb_mbps": 94.5
+    },
+    "K=2 ; gop<= 4 ; du_phong=any": {
+     "trong_day_mat_song_pct": 49.4,
+     "trong_vung_mat_song_pct": 51.4,
+     "ngoai_vung_mat_song_pct": 4.5,
+     "cho_tb_s": 0.02,
+     "canh_bao_moi_gio": 756,
+     "duoc_beam_moi_gio": 755,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 0.0,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 11.0,
+     "tp_trong_vung_tb_mbps": 94.3
+    },
+    "K=2 ; gop<= 1 ; du_phong=best": {
+     "trong_day_mat_song_pct": 49.7,
+     "trong_vung_mat_song_pct": 51.6,
+     "ngoai_vung_mat_song_pct": 4.0,
+     "cho_tb_s": 0.74,
+     "canh_bao_moi_gio": 772,
+     "duoc_beam_moi_gio": 604,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": 3.5,
+     "phuc_hoi_p50_s": 1.5,
+     "phuc_hoi_p95_s": 13.8,
+     "tp_trong_vung_tb_mbps": 94.1
+    },
+    "khong_cuu": {
+     "trong_day_mat_song_pct": 96.4,
+     "trong_vung_mat_song_pct": 88.4,
+     "ngoai_vung_mat_song_pct": 0.8,
+     "cho_tb_s": null,
+     "canh_bao_moi_gio": 0,
+     "duoc_beam_moi_gio": 0,
+     "doi_beam_mac_dinh_moi_gio": 0,
+     "cho_p95_s": null,
+     "phuc_hoi_p50_s": null,
+     "phuc_hoi_p95_s": null,
+     "tp_trong_vung_tb_mbps": 52.9
+    }
+   }
+  },
+  "giam_han_che": "Kết hợp dual-pol + gộp ≤4 robot/beam + dự phòng nút/beam đưa chờ trung bình xuống ≈0 s tới 3 robot cùng mất sóng, ≈1 s ở 4 và ≈6 s ở 10 robot; chỉ dùng 1 beam/nút FIFO thì chờ trung bình ~70 s ở 10 robot vì robot đứng yên giữ beam tới 60 s. Giảm T_max từ 60 xuống 20 s cải thiện 1 beam/nút nhưng không đủ."
+ },
+ "do_nhay_do_tre_va_cau_hinh": {
+  "K=1 ; gop<= 1 ; du_phong=any": {
+   "trong_day_mat_song_pct": 56.6,
+   "trong_vung_mat_song_pct": 55.5,
+   "ngoai_vung_mat_song_pct": 3.7,
+   "cho_tb_s": 1.88,
+   "canh_bao_moi_gio": 711,
+   "duoc_beam_moi_gio": 421,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 14.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 26.0,
+   "tp_trong_vung_tb_mbps": 88.7
+  },
+  "K=1 ; gop<= 1 ; du_phong=best": {
+   "trong_day_mat_song_pct": 59.8,
+   "trong_vung_mat_song_pct": 57.6,
+   "ngoai_vung_mat_song_pct": 3.3,
+   "cho_tb_s": 2.27,
+   "canh_bao_moi_gio": 726,
+   "duoc_beam_moi_gio": 412,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 17.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 27.0,
+   "tp_trong_vung_tb_mbps": 87.0
+  },
+  "K=1 ; gop<= 4 ; du_phong=best": {
+   "trong_day_mat_song_pct": 55.9,
+   "trong_vung_mat_song_pct": 55.0,
+   "ngoai_vung_mat_song_pct": 3.9,
+   "cho_tb_s": 1.3,
+   "canh_bao_moi_gio": 693,
+   "duoc_beam_moi_gio": 494,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 9.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 21.0,
+   "tp_trong_vung_tb_mbps": 90.5
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; T_det=0.5 ; T_rep=0.0": {
+   "trong_day_mat_song_pct": 50.2,
+   "trong_vung_mat_song_pct": 50.9,
+   "ngoai_vung_mat_song_pct": 4.4,
+   "cho_tb_s": 0.01,
+   "canh_bao_moi_gio": 816,
+   "duoc_beam_moi_gio": 815,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 1.0,
+   "phuc_hoi_p95_s": 9.0,
+   "tp_trong_vung_tb_mbps": 97.3
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; T_det=2.0": {
+   "trong_day_mat_song_pct": 42.3,
+   "trong_vung_mat_song_pct": 47.0,
+   "ngoai_vung_mat_song_pct": 4.6,
+   "cho_tb_s": 0.04,
+   "canh_bao_moi_gio": 626,
+   "duoc_beam_moi_gio": 623,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 3.0,
+   "phuc_hoi_p95_s": 19.5,
+   "tp_trong_vung_tb_mbps": 99.0
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; T_det=3.0": {
+   "trong_day_mat_song_pct": 42.3,
+   "trong_vung_mat_song_pct": 47.5,
+   "ngoai_vung_mat_song_pct": 4.2,
+   "cho_tb_s": 0.05,
+   "canh_bao_moi_gio": 525,
+   "duoc_beam_moi_gio": 523,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 4.0,
+   "phuc_hoi_p95_s": 23.0,
+   "tp_trong_vung_tb_mbps": 98.1
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; T_max=20.0": {
+   "trong_day_mat_song_pct": 55.0,
+   "trong_vung_mat_song_pct": 55.1,
+   "ngoai_vung_mat_song_pct": 4.2,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 871,
+   "duoc_beam_moi_gio": 869,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 11.0,
+   "tp_trong_vung_tb_mbps": 91.3
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; collat=drop": {
+   "trong_day_mat_song_pct": 62.7,
+   "trong_vung_mat_song_pct": 63.4,
+   "ngoai_vung_mat_song_pct": 0.3,
+   "cho_tb_s": 0.03,
+   "canh_bao_moi_gio": 381,
+   "duoc_beam_moi_gio": 380,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 1.5,
+   "tp_trong_vung_tb_mbps": 88.9
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; icic=10": {
+   "trong_day_mat_song_pct": 36.5,
+   "trong_vung_mat_song_pct": 43.9,
+   "ngoai_vung_mat_song_pct": 4.5,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 754,
+   "duoc_beam_moi_gio": 752,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 9.0,
+   "tp_trong_vung_tb_mbps": 129.8
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; pos_err=1.5": {
+   "trong_day_mat_song_pct": 51.2,
+   "trong_vung_mat_song_pct": 52.3,
+   "ngoai_vung_mat_song_pct": 4.6,
+   "cho_tb_s": 0.01,
+   "canh_bao_moi_gio": 755,
+   "duoc_beam_moi_gio": 754,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 11.0,
+   "tp_trong_vung_tb_mbps": 93.4
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; pos_err=3.0": {
+   "trong_day_mat_song_pct": 50.7,
+   "trong_vung_mat_song_pct": 52.0,
+   "ngoai_vung_mat_song_pct": 4.7,
+   "cho_tb_s": 0.01,
+   "canh_bao_moi_gio": 731,
+   "duoc_beam_moi_gio": 730,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 2.0,
+   "phuc_hoi_p95_s": 12.0,
+   "tp_trong_vung_tb_mbps": 94.8
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; prio=sev": {
+   "trong_day_mat_song_pct": 48.2,
+   "trong_vung_mat_song_pct": 50.7,
+   "ngoai_vung_mat_song_pct": 4.5,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 754,
+   "duoc_beam_moi_gio": 752,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 10.5,
+   "tp_trong_vung_tb_mbps": 95.5
+  },
+  "K=2 ; gop<= 4 ; du_phong=any ; prio=stay": {
+   "trong_day_mat_song_pct": 49.9,
+   "trong_vung_mat_song_pct": 51.6,
+   "ngoai_vung_mat_song_pct": 4.5,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 751,
+   "duoc_beam_moi_gio": 750,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 10.5,
+   "tp_trong_vung_tb_mbps": 94.5
+  },
+  "K=2 ; gop<= 4 ; du_phong=any": {
+   "trong_day_mat_song_pct": 49.4,
+   "trong_vung_mat_song_pct": 51.4,
+   "ngoai_vung_mat_song_pct": 4.5,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 756,
+   "duoc_beam_moi_gio": 755,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 0.0,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 11.0,
+   "tp_trong_vung_tb_mbps": 94.3
+  },
+  "K=2 ; gop<= 1 ; du_phong=best": {
+   "trong_day_mat_song_pct": 49.7,
+   "trong_vung_mat_song_pct": 51.6,
+   "ngoai_vung_mat_song_pct": 4.0,
+   "cho_tb_s": 0.74,
+   "canh_bao_moi_gio": 772,
+   "duoc_beam_moi_gio": 604,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": 3.5,
+   "phuc_hoi_p50_s": 1.5,
+   "phuc_hoi_p95_s": 13.8,
+   "tp_trong_vung_tb_mbps": 94.1
+  },
+  "khong_cuu": {
+   "trong_day_mat_song_pct": 96.4,
+   "trong_vung_mat_song_pct": 88.4,
+   "ngoai_vung_mat_song_pct": 0.8,
+   "cho_tb_s": null,
+   "canh_bao_moi_gio": 0,
+   "duoc_beam_moi_gio": 0,
+   "doi_beam_mac_dinh_moi_gio": 0,
+   "cho_p95_s": null,
+   "phuc_hoi_p50_s": null,
+   "phuc_hoi_p95_s": null,
+   "tp_trong_vung_tb_mbps": 52.9
+  }
+ },
+ "do_nhay_xuyen_ke": {
+  "xuyen_ke_8dB | co_cuu+giam_nhieu10dB": {
+   "trong_day_mat_song_pct": 49.2,
+   "trong_vung_mat_song_pct": 54.5,
+   "ngoai_vung_mat_song_pct": 2.5,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 726,
+   "duoc_beam_moi_gio": 725,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "xuyen_ke_8dB | co_cuu": {
+   "trong_day_mat_song_pct": 60.3,
+   "trong_vung_mat_song_pct": 60.6,
+   "ngoai_vung_mat_song_pct": 2.7,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 645,
+   "duoc_beam_moi_gio": 644,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "xuyen_ke_8dB | khong_cuu": {
+   "trong_day_mat_song_pct": 96.4,
+   "trong_vung_mat_song_pct": 91.5,
+   "ngoai_vung_mat_song_pct": 0.1,
+   "cho_tb_s": null,
+   "canh_bao_moi_gio": 0,
+   "duoc_beam_moi_gio": 0,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "xuyen_ke_18dB | co_cuu+giam_nhieu10dB": {
+   "trong_day_mat_song_pct": 30.7,
+   "trong_vung_mat_song_pct": 37.6,
+   "ngoai_vung_mat_song_pct": 8.3,
+   "cho_tb_s": 0.01,
+   "canh_bao_moi_gio": 807,
+   "duoc_beam_moi_gio": 807,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "xuyen_ke_18dB | co_cuu": {
+   "trong_day_mat_song_pct": 47.3,
+   "trong_vung_mat_song_pct": 50.2,
+   "ngoai_vung_mat_song_pct": 8.3,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 817,
+   "duoc_beam_moi_gio": 817,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "xuyen_ke_18dB | khong_cuu": {
+   "trong_day_mat_song_pct": 95.0,
+   "trong_vung_mat_song_pct": 94.4,
+   "ngoai_vung_mat_song_pct": 0.4,
+   "cho_tb_s": null,
+   "canh_bao_moi_gio": 0,
+   "duoc_beam_moi_gio": 0,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "xuyen_ke_12dB | khong_cuu": {
+   "trong_day_mat_song_pct": 96.4,
+   "trong_vung_mat_song_pct": 88.4,
+   "ngoai_vung_mat_song_pct": 0.8,
+   "cho_tb_s": null,
+   "canh_bao_moi_gio": 0,
+   "duoc_beam_moi_gio": 0,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "xuyen_ke_12dB | co_cuu": {
+   "trong_day_mat_song_pct": 49.4,
+   "trong_vung_mat_song_pct": 51.4,
+   "ngoai_vung_mat_song_pct": 4.5,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 756,
+   "duoc_beam_moi_gio": 755,
+   "doi_beam_mac_dinh_moi_gio": 0
+  }
+ },
+ "do_nhay_so_robot": {
+  "10_AGV | co_cuu": {
+   "trong_day_mat_song_pct": 50.0,
+   "trong_vung_mat_song_pct": 53.5,
+   "ngoai_vung_mat_song_pct": 1.7,
+   "cho_tb_s": 0.0,
+   "canh_bao_moi_gio": 176,
+   "duoc_beam_moi_gio": 176,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "20_AGV | co_cuu": {
+   "trong_day_mat_song_pct": 50.8,
+   "trong_vung_mat_song_pct": 52.9,
+   "ngoai_vung_mat_song_pct": 3.1,
+   "cho_tb_s": 0.01,
+   "canh_bao_moi_gio": 441,
+   "duoc_beam_moi_gio": 440,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "10_AGV | khong_cuu": {
+   "trong_day_mat_song_pct": 93.1,
+   "trong_vung_mat_song_pct": 85.3,
+   "ngoai_vung_mat_song_pct": 0.6,
+   "cho_tb_s": null,
+   "canh_bao_moi_gio": 0,
+   "duoc_beam_moi_gio": 0,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "20_AGV | khong_cuu": {
+   "trong_day_mat_song_pct": 96.2,
+   "trong_vung_mat_song_pct": 88.4,
+   "ngoai_vung_mat_song_pct": 0.7,
+   "cho_tb_s": null,
+   "canh_bao_moi_gio": 0,
+   "duoc_beam_moi_gio": 0,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "30_AGV | khong_cuu": {
+   "trong_day_mat_song_pct": 96.4,
+   "trong_vung_mat_song_pct": 88.4,
+   "ngoai_vung_mat_song_pct": 0.8,
+   "cho_tb_s": null,
+   "canh_bao_moi_gio": 0,
+   "duoc_beam_moi_gio": 0,
+   "doi_beam_mac_dinh_moi_gio": 0
+  },
+  "30_AGV | co_cuu": {
+   "trong_day_mat_song_pct": 49.4,
+   "trong_vung_mat_song_pct": 51.4,
+   "ngoai_vung_mat_song_pct": 4.5,
+   "cho_tb_s": 0.02,
+   "canh_bao_moi_gio": 756,
+   "duoc_beam_moi_gio": 755,
+   "doi_beam_mac_dinh_moi_gio": 0
+  }
+ },
+ "gioi_han_cua_mo_hinh": [
+  "Mạng nền, kệ và kênh là mô hình ray tracing giản lược, chưa đo; vùng mất sóng 2 dải đều đặn là hệ quả của hình học đối xứng.",
+  "Chưa mô phỏng chia thời gian khác beam trong một cổng (TDM), handover thật, HARQ, hay phản hồi bằng đo RSRP của robot.",
+  "Nhiễu beam→robot khác tính theo cell: robot khác cell trong đường beam bị cộng nhiễu.",
+  "Công thức thông lượng đơn giản, ~10 robot/cell.",
+  "Fading chậm σ=1,5 dB; ngưỡng chọn 3/5/6 dB là chọn của Claude.",
+  "Độ nhạy trễ phát hiện cho kết quả chưa trực giác: trễ 2–3 s lại cho mất sóng trong dãy thấp hơn (42,3% cả hai so với 49,4%) vì lọc bớt cảnh báo ngắn và giảm nhiễu phụ; chưa kết luận là trễ lâu thì tốt."
+ ]
+}

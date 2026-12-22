@@ -449,5 +449,56 @@
         "done": true
       }
     ]
+  },
+  {
+    "id": "T-017",
+    "title": "Mô phỏng lại nhà kho 3D bằng pattern thật của mảng AisleBeam và chế độ cứu sóng (web + app)",
+    "description": "App 3D (repo tk5309078-lgtm/aislebeam-3d-sim, web Pages + exe) phải mô phỏng bằng đúng anten của nhóm: (1) nạp pattern HFSS 7 beam của mảng FR4 g2 + Butler (BẢN TẠM TAM-g2-v4e, Ben sẽ gửi bản thay khi chốt Butler cuối, cùng cấu trúc file), (2) thêm chế độ cứu sóng: 3 cell trần omni làm mạng nền, AisleBeam mặc định KHÔNG phát beam, khi tracker báo xe mất tín hiệu (tín hiệu tracker là GIẢ ĐỊNH, không làm tracker) thì MCU tra bảng (x, y) → (nút, beam), bật beam, nhả khi xe ra vùng mất sóng; hàng đợi khi nhiều xe mất sóng. HƯỚNG DẪN ĐẦY ĐỦ cho Antigravity (đường dẫn từng file, việc từng bước, số Python đối chiếu): https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/docs/T-017-antigravity.md . Trong Antigravity gõ /t017 hoặc dán prompt C.9 ở HUONG_DAN.md. Pattern: system/app-3d/pattern-TAM-g2-v4e/ (CSV bước 1°, sau và trước IL Butler). Xong khi: bảng KPI app vs Python (g2, xuyên kệ 6/12/18 dB) lệch ≤ 5 điểm % ở mất sóng và ≤ 0,7 Mbps ở thông lượng 5% xấu nhất, có nguyên nhân nếu lệch hơn; Pages và exe chạy; Ben nhận clip 30–60 s.",
+    "owner": "tv3",
+    "status": "todo",
+    "priority": "high",
+    "due": "2026-12-25",
+    "progress": 0,
+    "tags": [
+      "app",
+      "3D",
+      "pattern HFSS",
+      "cứu sóng"
+    ],
+    "depends_on": [
+      "T-015",
+      "T-016"
+    ],
+    "updated": "2026-12-22",
+    "checklist": [
+      {
+        "text": "git pull cả hai repo, tạo nhánh feat/t017-pattern-that ở repo app; chép system/app-3d/pattern-TAM-g2-v4e và data/rescue/rescue.json vào public/ của app",
+        "done": false
+      },
+      {
+        "text": "Việc 1: sửa parser (bước 1°), 7 beam thay vì 8 ở mọi chỗ, ánh xạ file → beam 1–1, chế độ 'AisleBeam thật (TAM-g2-v4e)', hao ngoài Butler 2,7 dB; kiểm chiều góc và đỉnh gain từng beam so manifest.json",
+        "done": false
+      },
+      {
+        "text": "Việc 2a: kịch bản 'Kho cứu sóng' (3 cell trần omni + 3 nút AisleBeam mặc định không phát beam) và tín hiệu mất sóng giả định từ tracker (trễ 1 s, tuổi vị trí 0–1 s)",
+        "done": false
+      },
+      {
+        "text": "Việc 2b: MCU trong app: bảng tra, hàng đợi (K=2 beam/nút, ≤4 robot/beam, FIFO, dự phòng), nhả khi ra vùng hoặc 60 s, hiển thị trạng thái robot và hàng đợi",
+        "done": false
+      },
+      {
+        "text": "Việc 3: chạy 30 AGV ≥ 8 seed ở xuyên kệ 6/12/18 dB, lập bảng app vs Python (lý thuyết 7 beam và pattern thật), ghi docs/T-017-ket-qua.md",
+        "done": false
+      },
+      {
+        "text": "Việc 4: deploy Pages, build exe (Release trên repo app), quay clip 30–60 s gửi Ben, ghi log",
+        "done": false
+      },
+      {
+        "text": "Mức 2 (nếu kịp): chính sách FINAL của Python (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất tới SINR 2 dB)",
+        "done": false
+      }
+    ]
   }
 ]
