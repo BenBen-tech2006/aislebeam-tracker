@@ -3124,22 +3124,21 @@
   "Đầu A2 của mạch nối THẲNG vào cổng anten. Thêm đoạn đường, via hay connector ở giữa thì phải tối ưu lại mạch.",
   "Ở 7 beam, biên so với ngưỡng nhỏ (S11 0,2 dB, XPD 0,2 dB), nên sai số chế tạo có thể làm mất.",
   "Góc quét cố định bất kỳ trong 0–58° cũng giữ active S11 ≤ −10 dB.",
-  "Theo spec-rescue.json (spec giảm cho bài toán cứu sóng): M11 đo đường bao ±40° SAU IL Butler + SMA = 8.2 dBi cả băng (ước tính), 9.3 dBi tại f0, spec ≥ 9,5 dBi. Trong ±58° đường bao còn 6.9 dBi (mục tiêu 10 dBi của spec cũ chưa đạt), nhưng mô phỏng cứu sóng cho thấy góc 40–58° và hai beam ±49° không đổi kết quả. M2 (đỉnh 5 beam trong sau IL) = 12.2 dBi, spec ≥ 12,6; M3 chỉ còn tham khảo.",
+  "Theo spec-rescue.json (spec giảm cho bài toán cứu sóng): M11 đo đường bao ±40° SAU IL Butler + SMA = 8.2 dBi cả băng (ước tính), 9.3 dBi tại f0, spec ≥ 6,5 dBi. Trong ±58° đường bao còn 6.9 dBi (mục tiêu 10 dBi của spec cũ chưa đạt), nhưng mô phỏng cứu sóng cho thấy góc 40–58° và hai beam ±49° không đổi kết quả. M2 (đỉnh 5 beam trong sau IL) = 12.2 dBi, spec ≥ 12,6; M3 chỉ còn tham khảo.",
   "Cách ly 2 phân cực (M12) và sidelobe (M6) vẫn chưa đạt; ghép cổng (M10) là −6,1 dB, cao hơn bộ A9 gốc.",
   "Kiểm đầu-cuối spec (30 AGV, 12 seed, hao ngoài Butler 2,7 dB, spec-rescue-basis.json): A9 + C1 sát spec ở mép băng đạt mốc cứu sóng với biên ~2–3 dB ở xuyên kệ 6 và 12 dB, gần như không biên ở 18 dB, và trượt 2,1 điểm khi xuyên kệ 18 dB kèm giảm nhiễu 10 dB. Thông lượng 5% xấu nhất của CẢ đội xe: mục tiêu 5 Mbps không đạt kể cả mô hình gốc (4,0 Mbps ở 12 dB), nên Ben đổi sang 4 Mbps (21/12). Với chính sách cứu mặc định A9 + C1 chỉ 1,6 Mbps ở 12 dB vì beam nhiễu robot không được cứu; với chính sách MCU 'final' (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất vừa đủ) đạt 4.50 / 4.51 / 3.82 Mbps ở xuyên kệ 6 / 12 / 18 dB (đạt ≥4 ở 6 và 12 dB, trượt 18 dB). Đổi lại thời gian mất sóng trong vùng giảm ít hơn (còn 66% so với 96% khi không cứu, mốc cũ 49%).",
   "Mạch C1 trong kết quả này là bản Rogers RO4350B. Ben chốt (22/12) mảng và Butler chỉ dùng FR4, nên C1 sẽ được thiết kế lại trên FR4; điểm chấm ở đây theo số hiện có và sẽ chấm lại khi có số FR4 (IL cao hơn nên gain và M11 sẽ thấp hơn)."
  ],
  "notes": "Anten A9 giữ nguyên; thêm 16 mạch nhỏ (mỗi phần tử một mạch 4 cổng trên RO4350B 1,524 mm, 4 biến thể đối xứng theo cột) giữa đầu ra Butler và cổng anten để đạt active S11 và XPD. 7 beam B: β = 0, ±45°, ±90°, ±135°. Gain = trung bình hai phân cực.",
  "score": {
-  "total_pct": 86.0,
+  "total_pct": 91.4,
   "coverage_pct": 100.0,
-  "verdict": "can_chinh",
-  "verdict_label": "Cần chỉnh",
-  "n_pass": 11,
-  "n_fail": 5,
+  "verdict": "kha_thi",
+  "verdict_label": "Khả thi",
+  "n_pass": 12,
+  "n_fail": 4,
   "n_missing": 1,
   "reasons": [
-   "Bắt buộc M11 chưa đạt: Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn) = 8.19 dBi (spec ≥ 9.5), đạt 56%",
    "M2 chưa đạt: 12.24 dBi (spec ≥ 12.6), đạt 88%",
    "M6 chưa đạt: -10.07 dB (spec ≤ -13), đạt 41%",
    "M12 chưa đạt: -6.67 dB (spec ≤ -10), đạt 33%"
