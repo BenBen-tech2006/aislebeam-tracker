@@ -87,6 +87,73 @@ def load_field(d, tag):
     return th, out
 
 
+def fields(d, tag):
+    """Far field nhúng [pol, phần tử, θ, (Eθ, Eφ)] ở mặt phẳng quét và dấu co-pol ±45° của từng pol."""
+    q = [[read_ff(os.path.join(d, "ff_%s_Port%d_1.csv" % (tag, 2 * k + p + 1))) for k in range(NP)] for p in (0, 1)]
+    th = q[0][0][0]
+    e = np.array([[x for _, x in row] for row in q])
+    i0 = int(np.argmin(abs(th)))
+    sg = [1 if abs(e[p, :, i0, 0] + e[p, :, i0, 1]).sum() >= abs(e[p, :, i0, 0] - e[p, :, i0, 1]).sum() else -1 for p in (0, 1)]
+    return th, e, sg
+
+
+def xpd_db(F, beta):
+    """XPD (dB) tại đỉnh búp co-pol ±45°, lấy pol xấu hơn, biên độ đều, dốc pha β. F = fields(...)."""
+    _, e, sg = F
+    a = 0.25 * np.exp(-1j * np.deg2rad(beta) * COL)
+    out = []
+    for p in (0, 1):
+        v = np.einsum("k,ktc->tc", a, e[p])
+        co, cx = abs(v[:, 0] + sg[p] * v[:, 1]), abs(v[:, 0] - sg[p] * v[:, 1])
+        j = int(np.argmax(co))
+        out.append(float(20 * np.log10(co[j] / cx[j])))
+    return min(out)
+
+
+def read_ff2d(path):
+    """Far field 2D: θ (hàng), φ (cột), trả (θ, φ, E[θ, φ, (Eθ, Eφ)])."""
+    r = list(csv.reader(open(path, encoding="utf-8", errors="replace")))
+    cols = []
+    for c in r[0][1:]:
+        m = re.match(r"(re|im)\(rE(Theta|Phi)\)\s*\[(\w+)\].*Phi='(-?[\d.]+)deg'", c)
+        cols.append((0 if m.group(2) == "Theta" else 1, float(m.group(4)), {"V": 1.0, "mV": 1e-3, "uV": 1e-6, "kV": 1e3}[m.group(3)] * (1 if m.group(1) == "re" else 1j)))
+    d = np.array([[float(x) for x in q] for q in r[1:] if q])
+    ph = np.array(sorted({c[1] for c in cols}))
+    e = np.zeros((len(d), len(ph), 2), complex)
+    for i, (comp, p, scale) in enumerate(cols):
+        e[:, int(np.argmin(abs(ph - p))), comp] += d[:, i + 1] * scale
+    return d[:, 0], ph, e
+
+
+def load_2d(d, tag):
+    """Far field 2D nhúng [pol, phần tử, θ, φ, 2], hoặc None nếu thư mục không có file ff2d_*."""
+    if not os.path.exists(os.path.join(d, "ff2d_%s_Port1_1.csv" % tag)):
+        return None
+    q = [[read_ff2d(os.path.join(d, "ff2d_%s_Port%d_1.csv" % (tag, 2 * k + p + 1))) for k in range(NP)] for p in (0, 1)]
+    return q[0][0][0], q[0][0][1], np.array([[x[2] for x in row] for row in q])
+
+
+def hpbw_el(F2, beta, az_deg):
+    """HPBW đứng (độ): cắt theo góc ngẩng tại góc phương vị az của búp (cột dọc trục x, hàng dọc trục y), công suất tổng."""
+    th, ph, e = F2
+    a = 0.25 * np.exp(-1j * np.deg2rad(beta) * COL)
+    el = np.arange(-89.0, 90.0, 1.0)
+    er, az = np.deg2rad(el), math.radians(az_deg)
+    x, y, z = np.cos(er) * math.sin(az), np.sin(er), np.cos(er) * math.cos(az)
+    t = np.rad2deg(np.arccos(np.clip(z, -1, 1)))
+    f = np.rad2deg(np.arctan2(y, x)) % 360
+    i = np.clip(np.searchsorted(th, t, "right") - 1, 0, len(th) - 2)
+    j = np.clip(np.searchsorted(ph, f, "right") - 1, 0, len(ph) - 2)
+    u, v = (t - th[i]) / (th[i + 1] - th[i]), (f - ph[j]) / (ph[j + 1] - ph[j])
+    widths = []
+    for p in (0, 1):
+        fld = np.einsum("k,ktfc->tfc", a, e[p])
+        val = sum(w[:, None] * fld[ii, jj] for w, ii, jj in (((1 - u) * (1 - v), i, j), (u * (1 - v), i + 1, j), ((1 - u) * v, i, j + 1), (u * v, i + 1, j + 1)))
+        g = 10 * np.log10(np.maximum((abs(val) ** 2).sum(1), 1e-12))
+        widths.append(hpbw_deg(el, g))
+    return None if any(w is None for w in widths) else sum(widths) / 2
+
+
 def gain_db(c, beta):
     """Realized gain (dBi) trung bình hai phân cực, biên độ đều, 1 W vào mảng (vector kích thích chuẩn hoá)."""
     a = 0.25 * np.exp(-1j * np.deg2rad(beta) * COL)
@@ -199,6 +266,8 @@ def main():
     S = {t: read_snp(os.path.join(args.dir, "S_%s.s32p" % t), 32) for t, _ in FREQS}
     F = {t: load_field(args.dir, t) for t, _ in FREQS}
     th = F["3p8"][0]
+    E3 = {t: fields(args.dir, t) for t, _ in FREQS}
+    F2 = load_2d(args.dir, "3p8")
     m58 = abs(th) <= 58
 
     # --- far field theo từng beam, từng tần số
@@ -216,7 +285,8 @@ def main():
             "idx": i, "beta_deg": b, "design_deg": round(design, 2), "peak_deg": round(pk, 2),
             "gain_dbi": round(float(g.max()), 2), "hpbw_az_deg": None if hpbw_deg(th, g) is None else round(hpbw_deg(th, g), 2),
             "sll_db": round(sll_db(g), 2), "active_s11_max_db": round(s11, 2), "pointing_err_deg": round(pk - design, 2),
-            "hpbw_el_deg": None, "iso_2pol_db": round(iso, 2),
+            "hpbw_el_deg": None if F2 is None or hpbw_el(F2, b, pk) is None else round(hpbw_el(F2, b, pk), 2), "iso_2pol_db": round(iso, 2),
+            "xpd_db": round(min(xpd_db(E3[t], b) for t, _ in FREQS), 2),
         })
 
     inner = [x for x in beams if abs(x["beta_deg"]) <= bp[-2]]  # bỏ cặp beam ngoài cùng
@@ -269,7 +339,8 @@ def main():
         "sll_outer_db": max(x["sll_db"] for x in outer),
         "dx_lambda_fhigh": round(args.dx / lam_hi, 3),
         "pointing_err_max_deg": max(abs(x["pointing_err_deg"]) for x in inner),
-        "hpbw_el_deg": None,
+        "hpbw_el_deg": None if any(x["hpbw_el_deg"] is None for x in inner) else [min(x["hpbw_el_deg"] for x in inner), max(x["hpbw_el_deg"] for x in inner)],
+        "xpd_min_db": min(x["xpd_db"] for x in beams),
         "iso_2pol_max_db": max(x["iso_2pol_db"] for x in beams),
         "coupling_max_db": round(cpl, 2),
         "taper_loss_db": 0.0,

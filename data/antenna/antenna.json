@@ -339,7 +339,12 @@
   "log": [
     {
       "date": "2026-12-21",
-      "member": "tv2",
+      "member": "ben",
+      "text": "Chỉnh lại mạch C1 (thay số của dòng trước, sim HFSS): active S11 ≤ −10,08 dB ở 7 beam và mọi góc quét 0–58°, XPD ≥ 10,2 dB, 3,6–4,0 GHz. Biên rất mỏng (0,08 dB). Thêm tiêu chí M16 XPD > 10 dB (trọng số giả định), HPBW đứng 35–38°, bảng thông số đầy đủ. Sau IL Butler v4e đường bao ±58° còn 6,9 dBi, chưa đạt 10 dBi."
+    },
+    {
+      "date": "2026-12-21",
+      "member": "ben",
       "text": "Mảng 2×8 A9 + mạch C1 ở cổng phần tử (sim HFSS, ghép S-param): ở 7 beam của Butler, active S11 ≤ −10,4 dB và XPD ≥ 10,3 dB trên 3,6–4,0 GHz (A9 không mạch: XPD beam ±49° chỉ 3,5 dB). Góc quét 54–58° S11 còn −9,3 và −8,1 dB. Mạch phải nối thẳng cổng anten. Sau IL Butler v4e vẫn chưa đạt 10 dBi trong ±58°. Số liệu ở tab Anten thực tế."
     },
     {

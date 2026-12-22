@@ -62,7 +62,8 @@ def main():
                "Trong ±58° đường bao còn %.1f dBi (mục tiêu 10 dBi của spec cũ chưa đạt), nhưng mô phỏng cứu sóng cho thấy góc 40–58° và hai beam ±49° không đổi kết quả. M2 (đỉnh 5 beam trong sau IL) = %.1f dBi, spec ≥ 12,6; M3 chỉ còn tham khảo." % (env_band, env_f0, m["gain_min_58_il_dbi"], m["gain_peak_inner_il_dbi"]))
     e2e = ("Kiểm đầu-cuối spec (30 AGV, 12 seed, hao ngoài Butler 2,7 dB, spec-rescue-basis.json): A9 + C1 sát spec ở mép băng đạt mốc cứu sóng với biên ~2–3 dB ở xuyên kệ 6 và 12 dB, gần như không biên ở 18 dB, và trượt 2,1 điểm khi xuyên kệ 18 dB kèm giảm nhiễu 10 dB. "
            "Thông lượng 5%% xấu nhất của CẢ đội xe: mục tiêu 5 Mbps không đạt kể cả mô hình gốc (4,0 Mbps ở 12 dB), nên Ben đổi sang 4 Mbps (21/12). Với chính sách cứu mặc định A9 + C1 chỉ 1,6 Mbps ở 12 dB vì beam nhiễu robot không được cứu; với chính sách MCU 'final' (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất vừa đủ) đạt %.2f / %.2f / %.2f Mbps ở xuyên kệ 6 / 12 / 18 dB (đạt ≥4 ở 6 và 12 dB, trượt 18 dB). Đổi lại thời gian mất sóng trong vùng giảm ít hơn (còn %.0f%% so với 96%% khi không cứu, mốc cũ 49%%)." % (p6, p12, p18, loss12))
-    res["caveats"] = [c for c in res["caveats"] if not c.startswith("Kiểm đầu-cuối spec")] + [e2e]
+    rog = ("Mạch C1 trong kết quả này là bản Rogers RO4350B. Ben chốt (22/12) mảng và Butler chỉ dùng FR4, nên C1 sẽ được thiết kế lại trên FR4; điểm chấm ở đây theo số hiện có và sẽ chấm lại khi có số FR4 (IL cao hơn nên gain và M11 sẽ thấp hơn).")
+    res["caveats"] = [c for c in res["caveats"] if not c.startswith("Kiểm đầu-cuối spec") and not c.startswith("Mạch C1 trong kết quả này")] + [e2e, rog]
     res["caveats"] = [new_cav if c.startswith("M2, M3, M11 là số TRƯỚC IL") or c.startswith("Theo spec-rescue.json") else c for c in res["caveats"]]
     spec = json.load(open(os.path.join(REAL, SPEC), encoding="utf-8"))
     sc = ab.score(res, spec)

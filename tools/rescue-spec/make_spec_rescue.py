@@ -40,7 +40,7 @@ chg_old["M3"] = o
 # --- M11: đường bao ±40° sau IL
 o = desc(cr["M11"])
 cr["M11"].update(key="gain_min_40_il_dbi", name="Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn)", dir="min", limit=9.5, unit="dBi", tol=3, weight=3, hard=True, assumed=True,
-                 source="Ben chọn giữ 9,5 dBi (21/12). Đường bao ±40° của mô hình đã cho số trong thuyết minh là 11,4 dBi trước hao 6 dB; trừ IL Butler trung bình 3,3 dB còn 8,1 dBi (đó là mức vừa đủ cho beam có đỉnh trên đường bao); 9,5 chừa thêm 1,4 dB biên, đúng giá trị A9 + C1 đo tại 3,8 GHz. Cứu sóng cần phủ ±40°, ngoài đó không đổi kết quả. Phần hao ngoài Butler (SP8T, cáp, chia) phải ≤ 2,7 dB (M16).")
+                 source="Ben chọn giữ 9,5 dBi (21/12). Đường bao ±40° của mô hình đã cho số trong thuyết minh là 11,4 dBi trước hao 6 dB; trừ IL Butler trung bình 3,3 dB còn 8,1 dBi (đó là mức vừa đủ cho beam có đỉnh trên đường bao); 9,5 chừa thêm 1,4 dB biên, đúng giá trị A9 + C1 đo tại 3,8 GHz. Cứu sóng cần phủ ±40°, ngoài đó không đổi kết quả. Phần hao ngoài Butler (SP8T, cáp, chia) phải ≤ 2,7 dB (M17).")
 chg("M11", desc(cr["M11"]) + ", đo SAU IL Butler + SMA", "Phạm vi từ ±58° về ±40°: mô phỏng cứu sóng không cần góc lớn hơn. Ngưỡng 10 → 9,5 dBi (Ben chọn 21/12): thấp hơn 10 vì chỉ cần ±40°; cao hơn mức 8,1 dBi tính từ mô hình đã cho số trong thuyết minh (11,4 dBi trừ IL Butler 3,3 dB) để chừa biên 1,4 dB. Gộp M13 (cũ, sau IL) vào đây.",
     "Cắt gain ngoài ±40° không đổi kết quả; ±30° thì tụt (cứu ≥6 dB 82 → 29%). Đường bao ±40° của mô hình gốc: 11,4 dBi trước hao 6 dB.")
 chg_old["M11"] = o
@@ -57,15 +57,15 @@ rel("M8", dict(limit=6), "", "Mô phỏng chịu được lệch hướng đều
     "Động, lệch 2 / 4 / 6 / 8° (bảng tra không biết độ lệch): 37,9 / 38,5 / 37,9 / 39,0% mất sóng; xen kẽ ±8°: 42,8%.", "Giữ ≤ 6° (biên so với 8° đã thử).")
 rel("M9", dict(limit=[28, 60]), "", "Mô phỏng không nhạy với độ rộng búp đứng (×0,7–×1,5); độ nghiêng xuống 25° mới nhạy (lệch ±4° tụt cứu ≥6 dB 82 → 73%).",
     "Tĩnh: búp đứng ×0,7 / ×1,2 / ×1,5 → cứu ≥6 dB 80,4 / 81,6 / 81,6%.", "Chưa có số đo HPBW đứng; khoảng 28–60° = ×0,7–×1,5 của ~40°. Nên ghi thêm dung sai độ nghiêng ±4°.")
-# --- M16 thông tin
-spec["criteria"].append({"id": "M16", "kind": "array", "key": "chain_other_loss_db", "name": "Tổn hao ngoài Butler (SP8T + cáp + bộ chia + đầu nối), cho 1 chuỗi beam", "dir": "max", "limit": 2.7, "unit": "dB", "tol": 2, "weight": 0, "hard": False,
+# --- M17 thông tin
+spec["criteria"].append({"id": "M17", "kind": "array", "key": "chain_other_loss_db", "name": "Tổn hao ngoài Butler (SP8T + cáp + bộ chia + đầu nối), cho 1 chuỗi beam", "dir": "max", "limit": 2.7, "unit": "dB", "tol": 2, "weight": 0, "hard": False,
     "source": "Ngân sách hao 6 dB của mô phỏng cứu sóng trừ IL Butler đo 3,3 dB. Chưa có số: chờ T-016 (SP8T + cáp). Chỉ để tham khảo (trọng số 0).", "assumed": True})
-changes.append({"id": "M16", "name": "Tổn hao ngoài Butler", "old": "chưa có", "new": "≤ 2,7 dB (tham khảo, chưa có dữ liệu)", "why": "M11 chỉ đúng khi phần SP8T + cáp + chia không quá 2,7 dB; ghi lại làm ngân sách cho T-016.", "evidence": ""})
-# --- M17 mục tiêu hệ thống: thông lượng 5% xấu nhất của cả đội xe
-spec["criteria"].append({"id": "M17", "kind": "array", "key": "fleet_tp_p5_mbps", "name": "Thông lượng 5% xấu nhất của cả đội 30 AGV, xuyên kệ 12 dB, kèm chính sách MCU chọn beam (mô phỏng)", "dir": "min", "limit": 4.0, "unit": "Mbps", "tol": 2, "weight": 2, "hard": False,
+changes.append({"id": "M17", "name": "Tổn hao ngoài Butler", "old": "chưa có", "new": "≤ 2,7 dB (tham khảo, chưa có dữ liệu)", "why": "M11 chỉ đúng khi phần SP8T + cáp + chia không quá 2,7 dB; ghi lại làm ngân sách cho T-016.", "evidence": ""})
+# --- M18 mục tiêu hệ thống: thông lượng 5% xấu nhất của cả đội xe
+spec["criteria"].append({"id": "M18", "kind": "array", "key": "fleet_tp_p5_mbps", "name": "Thông lượng 5% xấu nhất của cả đội 30 AGV, xuyên kệ 12 dB, kèm chính sách MCU chọn beam (mô phỏng)", "dir": "min", "limit": 4.0, "unit": "Mbps", "tol": 2, "weight": 2, "hard": False,
     "source": "Mục tiêu hệ thống: Ben đổi 21/12 từ 5 xuống 4 Mbps (video 1080p ≈ 4 Mbps, vẫn ổn cho 5G). Số đo là mô phỏng 12 seed × 30 AGV với A9 + C1 ở 9,5 dBi và chính sách MCU 'final' (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất vừa đủ). Không có mảng, đội xe đạt 4,67 Mbps; chính sách cứu mặc định chỉ đạt 1,6.", "assumed": True})
 spec["system_target"] = {"fleet_tp_p5_mbps": 4.0, "old": 5.0, "set_by": "Ben 21/12", "why": "Video 1080p khoảng 4 Mbps; mô hình gốc không đạt 5 Mbps (4,0 ở 12 dB) và ngay cả khi không có mảng đội xe chỉ đạt ≈4,5–4,7 Mbps ở 5% xấu nhất."}
-changes.append({"id": "M17", "name": "Thông lượng 5% xấu nhất của cả đội xe", "old": "≥ 5 Mbps (yêu cầu hệ thống S3, chưa có trong spec mảng)", "new": "≥ 4 Mbps, xuyên kệ 12 dB, cần chính sách MCU 'final' (tham khảo, trọng số 2, không bắt buộc)",
+changes.append({"id": "M18", "name": "Thông lượng 5% xấu nhất của cả đội xe", "old": "≥ 5 Mbps (yêu cầu hệ thống S3, chưa có trong spec mảng)", "new": "≥ 4 Mbps, xuyên kệ 12 dB, cần chính sách MCU 'final' (tham khảo, trọng số 2, không bắt buộc)",
     "why": "Ben chốt 4 Mbps (21/12). Với 5 Mbps không chính sách nào thực hiện được đạt (tốt nhất 3,2 Mbps ở 12 dB; không có mảng 4,7). Với 4 Mbps, A9 + C1 ở 9,5 dBi đạt 4,5 / 4,45 / 3,85 Mbps ở xuyên kệ 6 / 12 / 18 dB.",
     "evidence": "Chính sách cứu mặc định chỉ 3,1 / 1,6 / 0,5 Mbps; 'final' thêm hao đều 1–3 dB vẫn 4,4–4,5 Mbps ở 6 và 12 dB. Cận trên không nhiễu robot khác: 4,9 / 5,4 / 6,2. Chi tiết: spec-rescue-basis.json (chinh_sach_mcu_chon_beam)."})
 for c in changes:

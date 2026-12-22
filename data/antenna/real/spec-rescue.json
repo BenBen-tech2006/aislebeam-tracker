@@ -203,7 +203,7 @@
    "tol": 3,
    "weight": 3,
    "hard": true,
-   "source": "Ben chọn giữ 9,5 dBi (21/12). Đường bao ±40° của mô hình đã cho số trong thuyết minh là 11,4 dBi trước hao 6 dB; trừ IL Butler trung bình 3,3 dB còn 8,1 dBi (đó là mức vừa đủ cho beam có đỉnh trên đường bao); 9,5 chừa thêm 1,4 dB biên, đúng giá trị A9 + C1 đo tại 3,8 GHz. Cứu sóng cần phủ ±40°, ngoài đó không đổi kết quả. Phần hao ngoài Butler (SP8T, cáp, chia) phải ≤ 2,7 dB (M16).",
+   "source": "Ben chọn giữ 9,5 dBi (21/12). Đường bao ±40° của mô hình đã cho số trong thuyết minh là 11,4 dBi trước hao 6 dB; trừ IL Butler trung bình 3,3 dB còn 8,1 dBi (đó là mức vừa đủ cho beam có đỉnh trên đường bao); 9,5 chừa thêm 1,4 dB biên, đúng giá trị A9 + C1 đo tại 3,8 GHz. Cứu sóng cần phủ ±40°, ngoài đó không đổi kết quả. Phần hao ngoài Butler (SP8T, cáp, chia) phải ≤ 2,7 dB (M17).",
    "assumed": true
   },
   {
@@ -311,6 +311,20 @@
    "assumed": true
   },
   {
+   "id": "M16",
+   "kind": "array",
+   "key": "xpd_min_db",
+   "name": "XPD nhỏ nhất của beam, 7 beam × 3,6–4,0 GHz",
+   "dir": "min",
+   "limit": 10,
+   "unit": "dB",
+   "tol": 5,
+   "weight": 3,
+   "hard": false,
+   "source": "Ben yêu cầu XPD > 10 dB (21/12/2026). Ngưỡng là của Ben; trọng số 3 và tol 5 dB là GIẢ ĐỊNH",
+   "assumed": true
+  },
+  {
    "id": "M14",
    "kind": "array",
    "key": "s11_port_il_max_db",
@@ -353,7 +367,7 @@
    "assumed": true
   },
   {
-   "id": "M16",
+   "id": "M17",
    "kind": "array",
    "key": "chain_other_loss_db",
    "name": "Tổn hao ngoài Butler (SP8T + cáp + bộ chia + đầu nối), cho 1 chuỗi beam",
@@ -367,7 +381,7 @@
    "assumed": true
   },
   {
-   "id": "M17",
+   "id": "M18",
    "kind": "array",
    "key": "fleet_tp_p5_mbps",
    "name": "Thông lượng 5% xấu nhất của cả đội 30 AGV, xuyên kệ 12 dB, kèm chính sách MCU chọn beam (mô phỏng)",
@@ -454,7 +468,7 @@
    "evidence": "Tĩnh: búp đứng ×0,7 / ×1,2 / ×1,5 → cứu ≥6 dB 80,4 / 81,6 / 81,6%."
   },
   {
-   "id": "M16",
+   "id": "M17",
    "name": "Tổn hao ngoài Butler",
    "old": "chưa có",
    "new": "≤ 2,7 dB (tham khảo, chưa có dữ liệu)",
@@ -462,7 +476,7 @@
    "evidence": ""
   },
   {
-   "id": "M17",
+   "id": "M18",
    "name": "Thông lượng 5% xấu nhất của cả đội xe",
    "old": "≥ 5 Mbps (yêu cầu hệ thống S3, chưa có trong spec mảng)",
    "new": "≥ 4 Mbps, xuyên kệ 12 dB, cần chính sách MCU 'final' (tham khảo, trọng số 2, không bắt buộc)",
