@@ -138,14 +138,17 @@ def main():
             {"title": "Active S11 theo góc quét cố định (β đổi theo tần số)", "head": [""] + ["%s°" % ("%g" % a).replace(".", ",") for a in ANGLES],
              "rows": [["A9 không mạch"] + [f1(max(s for q, _, s in ang_n if q == a)) for a in ANGLES], ["A9 + C1"] + [f1(max(s for q, _, s in ang_c if q == a)) for a in ANGLES]],
              "hint": "Xấu nhất trên 5 tần số, hai chiều quét, hai phân cực (dB)."},
+            {"title": "Active S11 của A9 + mạch theo góc quét và tần số (dB)", "head": ["Góc"] + ["%s GHz" % f1(f) for _, f in imp.FREQS],
+             "rows": [["%s°" % ("%g" % a).replace(".", ",")] + [f1(next(v for q, g, v in ang_c if q == a and g == f)) for _, f in imp.FREQS] for a in ANGLES],
+             "hint": "Hai chiều quét, hai phân cực, lấy giá trị xấu nhất."},
             {"title": "Kích thước mạch, rộng × dài (mm)", "head": ["Biến thể", "B1", "B2", "A1", "A2", "đoạn ghép (dài)"],
              "rows": [["v%d (cột %d, %d)" % (i, i + 1, 8 - i)] + ["%s × %s" % (f2(g["widths"][k]), f2(g["lengths"][k])) for k in range(4)] + [f2(g["lengths"][4])] for i, g in enumerate(geoms)],
-             "hint": "RO4350B dày 1,524 mm, εr 3,66, đồng 35 µm. Thứ tự từ đầu Butler sang đầu anten: B1, B2, rẽ 45°, đoạn ghép (rộng %s, khe %s), rẽ 45° (rộng %s, hình chiếu 4,6), A1, A2. Kênh pol0 và pol1 đối xứng quay 180°." % (f2(geoms[0]["widths"][4]), f2(geoms[0]["widths"][5]), f2(geoms[0]["widths"][4]))},
+             "hint": "RO4350B dày 1,524 mm, εr 3,66, đồng 35 µm. Thứ tự từ đầu Butler sang đầu anten: B1, B2, rẽ 45°, đoạn ghép (rộng %s, khe v0–v3: %s), rẽ 45° (rộng %s, hình chiếu 4,6), A1, A2. Kênh pol0 và pol1 đối xứng quay 180°." % (f2(geoms[0]["widths"][4]), " / ".join(f2(g["widths"][5]) for g in geoms), f2(geoms[0]["widths"][4]))},
         ],
         "conditions": [
             "Đầu A2 của mạch nối THẲNG vào cổng anten. Thêm đoạn đường, via hay connector ở giữa thì phải tối ưu lại mạch.",
             "Mạch và mảng được mô phỏng HFSS riêng rồi ghép S-parameter; chưa có mô hình chung, chưa chạy dung sai.",
-            "Ở 7 beam, biên so với ngưỡng nhỏ (S11 %s dB, XPD %s dB), nên sai số chế tạo có thể làm mất." % (f1(-10 - s_all), f1(x_all - 10)),
+            ("Ở 7 beam, biên so với ngưỡng nhỏ (S11 %s dB, XPD %s dB), nên sai số chế tạo có thể làm mất." % (f1(-10 - s_all), f1(x_all - 10))) if s_all <= -10 else ("Ở 7 beam, active S11 xấu nhất %s dB, CHƯA ĐẠT −10 dB (hụt %s dB); XPD đạt %s dB, biên rất nhỏ." % (f1(s_all), f1(s_all + 10), f1(x_all))),
             angle_note,
         ],
     }
@@ -170,6 +173,7 @@ def main():
         shutil.copy(os.path.join(args.mod, "geom_cpl_%sv%d.json" % (args.tag, i)), os.path.join(d, "mach_C1_v%d.json" % i))
         res["files"].append({"path": rel + "mach_C1_v%d.json" % i, "kind": "data", "caption": "Hình học mạch C1 biến thể v%d (đa giác đồng, mm)" % i})
     res["notes"] = keep["notes"]
+    res["member"] = keep["member"]
     res["source"] = {"tool": "HFSS 2018.2.0", "aedt": "array_1x8_a9_2x8.aedt + C_%sv0..3.aedt" % args.tag, "design": "array_1x8_a9_2x8 + mạch C1", "solution": "mảng 32 cổng 3,6–4,0 GHz ghép S-param với 4 mạch 4 cổng", "script": "cascade_feed.py + import_dualpol_array.py + add_feed_circuit.py"}
 
     spec = json.load(open(os.path.join(REAL, res["spec"]), encoding="utf-8"))

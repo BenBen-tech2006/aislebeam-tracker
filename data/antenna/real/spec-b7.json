@@ -154,7 +154,7 @@
       "id": "M1",
       "kind": "array",
       "key": "active_s11_max_db",
-      "name": "Active S11 xấu nhất, 7 beam, trong băng 3,6–4,0 GHz",
+      "name": "Active S11 xấu nhất: 7 beam và góc quét cố định 0–58°, băng 3,6–4,0 GHz",
       "dir": "max",
       "limit": -10,
       "unit": "dB",
@@ -310,6 +310,7 @@
       "source": "KE_HOACH_TAPER_BUTLER_a4_2x8: quy ước chấm cách ly pol ≤ −10 dB, Ben chưa xác nhận là spec",
       "assumed": true
     },
+    {"id": "M16", "kind": "array", "key": "xpd_min_db", "name": "XPD nhỏ nhất của beam, 7 beam × 3,6–4,0 GHz", "dir": "min", "limit": 10, "unit": "dB", "tol": 5, "weight": 3, "hard": false, "source": "Ben yêu cầu XPD > 10 dB (21/12/2026). Ngưỡng là của Ben; trọng số 3 và tol 5 dB là GIẢ ĐỊNH", "assumed": true},
     {
       "id": "M13",
       "kind": "array",
