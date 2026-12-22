@@ -7,7 +7,7 @@
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const f1 = (x, n = 1) => (x == null || Number.isNaN(x) ? "—" : Number(x).toFixed(n).replace(".", ",").replace("-", "−"));
-  const VER = "20261218d";
+  const VER = "20261222b";
 
   let D = null, loading = null;
   const load = () => (loading ||= fetch("data/rescue/rescue.json?v=" + VER).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (D = j)));
@@ -246,7 +246,6 @@
     st.cell = k; setEv(buildEvent(k), 1);
   }
 
-  const tableHtml = (t) => `<div class="card"><h3>${esc(t.title)}</h3>${t.note ? `<p class="rs-hint">${esc(t.note)}</p>` : ""}<table><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
   function mount(el) {
     root = el;
@@ -276,7 +275,8 @@
             <p class="rs-note">${esc(a.note || "Kết quả là mô phỏng (ray tracing), chưa đo thực tế.")}</p>
           </div>
         </div>
-        ${d.tables ? `<div class="rs-more">${d.tables.map(tableHtml).join("")}</div>` : ""}`;
+        <div class="rs-sys" id="sysDiagram"></div>`;
+      if (window.ABDiagram) window.ABDiagram.mount($("#sysDiagram", root));
       cv = $("#rsMap", root); ch = $("#rsChart", root);
       cv.addEventListener("click", (e) => { const r = cv.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * d.geometry.W, y = d.geometry.D - ((e.clientY - r.top) / r.height) * d.geometry.D; pick(cellAt(x, y)); });
       root.addEventListener("click", (e) => {
