@@ -1,0 +1,250 @@
+{
+ "schema": "aislebeam-budget/1",
+ "package": "B",
+ "updated": "2026-12-21",
+ "currency": "VND",
+ "params": {
+  "rate": 26300,
+  "tax": 0.1,
+  "reserve": 0.1,
+  "budget": 10000000
+ },
+ "groups": [
+  {
+   "title": "Butler 8×8: PCB (JLCPCB)",
+   "items": [
+    {
+     "stt": 1,
+     "name": "PCB Butler v4e FR4",
+     "spec": "177,8×135,7 mm (nhập 178×136), 2 lớp, 5 tấm/đơn, OSP. 5 tấm đủ cho 3 nút",
+     "unit": "đơn 5 tấm",
+     "cur": "USD",
+     "price": 15.7,
+     "qty": 1,
+     "conf": "Báo giá thật JLCPCB 21/12",
+     "note": "Board 11,70 + phí kỹ thuật 4,00 = 15,70 USD. Độ dày mặc định của trang, kiểm lại 1,6 mm khi đặt.",
+     "tax": 0
+    }
+   ]
+  },
+  {
+   "title": "Mảng anten 2×8: PCB + cơ khí",
+   "items": [
+    {
+     "stt": 2,
+     "name": "PCB mảng 2×8 FR4 (mỗi lớp)",
+     "spec": "320×110 mm, 2 lớp, 5 tấm/đơn mỗi lớp. Giả định 3 lớp (stacked patch + khe khí)",
+     "unit": "lớp",
+     "cur": "USD",
+     "price": 21,
+     "qty": 3,
+     "conf": "Báo giá thật JLCPCB 21/12",
+     "note": "Board 17,00 + phí kỹ thuật 4,00 = 21,00 USD mỗi lớp. Số lớp theo cấu trúc A9 chốt cuối.",
+     "tax": 0
+    },
+    {
+     "stt": 3,
+     "name": "Vật tư cơ khí mảng",
+     "spec": "Ốc M3, đệm nhựa, tấm đỡ, giữ khe khí giữa lớp",
+     "unit": "bộ",
+     "cur": "VND",
+     "price": 150000,
+     "qty": 1,
+     "conf": "Ước tính",
+     "note": "",
+     "tax": 0
+    }
+   ]
+  },
+  {
+   "title": "SMA và cáp",
+   "items": [
+    {
+     "stt": 4,
+     "name": "Đầu nối SMA female chân thẳng (SMA-KWE)",
+     "spec": "Butler 16 cổng + mảng 8 cổng + 8 dự phòng",
+     "unit": "cái",
+     "cur": "VND",
+     "price": 6000,
+     "qty": 32,
+     "conf": "Có nguồn (15/12)",
+     "note": "icdayroi.com 6.000đ/cái. SMA-KE-17 (kẹp mép) KHÔNG dùng. Mua 2 cái đo kích thước trước.",
+     "tax": 0
+    },
+    {
+     "stt": 5,
+     "name": "Cáp RG316 SMA–SMA đồng pha",
+     "spec": "8 sợi cùng cuộn, nối 8 cổng Butler → 8 cột mảng, dài bằng nhau",
+     "unit": "sợi",
+     "cur": "VND",
+     "price": 100000,
+     "qty": 8,
+     "conf": "Ước tính",
+     "note": "Đo lại pha bằng VNA mượn. Mua cuộn cáp + đầu bấm rẻ hơn sợi dựng sẵn.",
+     "tax": 0
+    }
+   ]
+  },
+  {
+   "title": "SP8T, MCU và linh kiện (T-016 của Khang)",
+   "items": [
+    {
+     "stt": 6,
+     "name": "IC SP8T HMC321ALP4E (DC–8 GHz)",
+     "spec": "QFN 4×4: 1 cái hàn + 1 dự phòng. IC cuối do Khang chọn",
+     "unit": "cái",
+     "cur": "USD",
+     "price": 25,
+     "qty": 2,
+     "conf": "Ước tính",
+     "note": "Chưa đọc được giá DigiKey/Mouser. EV board EV1HMC321ALP4E 183,22 USD là phương án dự phòng.",
+     "tax": 1
+    },
+    {
+     "stt": 7,
+     "name": "PCB mạng SP8T (board nhỏ)",
+     "spec": "~50×50 mm, 2 lớp, 5 tấm, giao cùng đơn Butler",
+     "unit": "đơn 5 tấm",
+     "cur": "USD",
+     "price": 8,
+     "qty": 1,
+     "conf": "Ước tính",
+     "note": "Phí tối thiểu JLCPCB cho board nhỏ khoảng 4–8 USD.",
+     "tax": 0
+    },
+    {
+     "stt": 8,
+     "name": "MCU NUCLEO-F767ZI",
+     "spec": "Ethernet + 3 bit điều khiển SP8T",
+     "unit": "cái",
+     "cur": "USD",
+     "price": 30,
+     "qty": 1,
+     "conf": "Ước tính",
+     "note": "Thường 25–35 USD. Mượn board ở lab thì bằng 0.",
+     "tax": 1
+    },
+    {
+     "stt": 9,
+     "name": "Linh kiện thụ động, bias SP8T, π-pad 0603",
+     "spec": "Tụ, điện trở 0,1%, DC block, LDO",
+     "unit": "bộ",
+     "cur": "VND",
+     "price": 400000,
+     "qty": 1,
+     "conf": "Ước tính",
+     "note": "",
+     "tax": 0
+    },
+    {
+     "stt": 10,
+     "name": "Cáp Ethernet/USB, jumper, breadboard",
+     "spec": "",
+     "unit": "bộ",
+     "cur": "VND",
+     "price": 150000,
+     "qty": 1,
+     "conf": "Ước tính",
+     "note": "",
+     "tax": 0
+    },
+    {
+     "stt": 11,
+     "name": "Vật tư hàn QFN (flux, kem hàn)",
+     "spec": "Máy hàn khí nóng dùng của lab",
+     "unit": "bộ",
+     "cur": "VND",
+     "price": 150000,
+     "qty": 1,
+     "conf": "Ước tính",
+     "note": "",
+     "tax": 0
+    }
+   ]
+  },
+  {
+   "title": "Vận chuyển",
+   "items": [
+    {
+     "stt": 12,
+     "name": "JLCPCB giao: đơn gộp Butler + 3 lớp mảng + board SP8T",
+     "spec": "~2,7 kg, UPS Express Saver (DDP, đã gồm thuế)",
+     "unit": "đơn",
+     "cur": "USD",
+     "price": 60,
+     "qty": 1,
+     "conf": "Ước tính (ngoại suy)",
+     "note": "Giá thật: 25,68 USD cho 0,41 kg và 30,60 USD cho 0,73 kg (~15 USD/kg thêm). Xác nhận khi bỏ vào giỏ.",
+     "tax": 0
+    },
+    {
+     "stt": 13,
+     "name": "Vận chuyển đơn IC (DigiKey/Mouser)",
+     "spec": "Chịu thuế nhập khẩu",
+     "unit": "đơn",
+     "cur": "USD",
+     "price": 30,
+     "qty": 1,
+     "conf": "Ước tính",
+     "note": "",
+     "tax": 1
+    }
+   ]
+  }
+ ],
+ "assumptions": [
+  "Phạm vi: chỉ chi phí chế tạo (Ben 21/12). Không tính đi lại chung kết, VNA (mượn được), tải 50 Ω và logic analyzer (mượn lab), license HFSS/CST, laptop, công sức.",
+  "Butler đặt JLCPCB bản FR4 v4e. Rogers v5k không chọn: IL chỉ giảm ~1,7 dB (3,66 → 1,92) nhưng lệch biên độ, S11, sai pha vẫn chưa đạt spec, cách ly xấu hơn, giá 282,75 USD/5 tấm (gấp ~18 lần).",
+  "5 tấm/đơn của JLCPCB đủ cho 3 nút anten nên chỉ tính chế tạo 1 bộ: 1 đơn PCB, 1 SP8T (+1 dự phòng), 1 MCU.",
+  "Mảng 2×8 giả định 3 lớp FR4 (stacked patch + khe khí). Số lớp thật phụ thuộc cấu trúc A9 chốt cuối.",
+  "Chỉ 1 phân cực. Mảng A9 hai phân cực cần thêm một Butler thứ hai, chưa tính.",
+  "Butler cần 2 lớp đồng có mặt đất. Ghi chú lab chỉ có PCB 1 lớp nên đặt JLCPCB là hợp lý.",
+  "USRP B210 mới 2.483 USD (~65 triệu): không khả thi, PoC thuần mô phỏng hoặc mượn. EV board SP8T 183,22 USD là phương án dự phòng nếu hàn QFN không thành.",
+  "V1 (nộp trước 31/12) không tốn chi phí phần cứng: chỉ thuyết minh + video."
+ ],
+ "todo": [
+  {
+   "item": "PCB JLCPCB",
+   "do": "Upload Gerber để JLCPCB kiểm kích thước; chọn dày 1,6 mm; xác nhận nước nhận hàng (giá hiển thị theo trình duyệt)",
+   "who": "Ben",
+   "impact": "Giá lệch vài USD"
+  },
+  {
+   "item": "Mảng 2×8",
+   "do": "Chốt cấu trúc A9 cuối (số lớp, khe khí); mỗi lớp 21 USD",
+   "who": "Côsin / Ben",
+   "impact": "±21 USD mỗi lớp"
+  },
+  {
+   "item": "Vận chuyển gộp",
+   "do": "Bỏ 4 board vào giỏ rồi đọc phí UPS thật (đang ước ~60 USD)",
+   "who": "Ben",
+   "impact": "±15 USD"
+  },
+  {
+   "item": "IC SP8T",
+   "do": "Khang chốt IC trong T-016; tra giá + tồn kho DigiKey/Mouser",
+   "who": "Khang",
+   "impact": "±15 USD"
+  },
+  {
+   "item": "Nucleo-F767ZI",
+   "do": "Hỏi mượn board ở lab hoặc đại lý trong nước",
+   "who": "Khang",
+   "impact": "Có thể về 0 (~0,8 triệu)"
+  },
+  {
+   "item": "SMA-KWE",
+   "do": "Mua 2 cái đo kích thước trước khi mua đủ",
+   "who": "Ben",
+   "impact": "Cần cho Gerber v4e"
+  },
+  {
+   "item": "Lab",
+   "do": "Xác nhận mượn được: tải 50 Ω, logic analyzer, máy hàn khí nóng, cal kit SMA",
+   "who": "Ben",
+   "impact": "Nếu thiếu: +0,65 triệu"
+  }
+ ],
+ "source": "data/budget/du-toan-ngan-sach.xlsx; giá PCB: JLCPCB Instant Quote 21/12/2026"
+}
