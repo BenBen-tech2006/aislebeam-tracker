@@ -198,12 +198,12 @@
    "key": "gain_min_40_il_dbi",
    "name": "Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn)",
    "dir": "min",
-   "limit": 9.5,
+   "limit": 6.5,
    "unit": "dBi",
    "tol": 3,
    "weight": 3,
    "hard": true,
-   "source": "Ben chọn giữ 9,5 dBi (21/12). Đường bao ±40° của mô hình đã cho số trong thuyết minh là 11,4 dBi trước hao 6 dB; trừ IL Butler trung bình 3,3 dB còn 8,1 dBi (đó là mức vừa đủ cho beam có đỉnh trên đường bao); 9,5 chừa thêm 1,4 dB biên, đúng giá trị A9 + C1 đo tại 3,8 GHz. Cứu sóng cần phủ ±40°, ngoài đó không đổi kết quả. Phần hao ngoài Butler (SP8T, cáp, chia) phải ≤ 2,7 dB (M17).",
+   "source": "Ben chọn 6,5 dBi (22/12), ở mép băng, ±40°, sau IL Butler + SMA. Căn cứ dyn_g2 (mảng FR4 g2, 12 seed × 30 AGV, hao ngoài Butler 2,7 dB): hạ đều đường bao thì mất sóng trong vùng cắt mốc tại ≈5,8 dBi (xuyên kệ 6 dB) và ≈5,4 dBi (12 dB); 6,5 = điểm cắt xấu nhất + khoảng 0,7 dB cho nhiễu mô phỏng. Thông lượng 5% xấu nhất ở 6 và 12 dB không phụ thuộc M11 (vẫn 4,4–4,6 Mbps ở 3,6 dBi). Chỉ đúng khi phần SP8T + cáp + chia ≤ 2,7 dB (M17, chưa đo); hao thật cao hơn thì biên giảm đúng bấy nhiêu dB. Cứu sóng cần phủ ±40°, ngoài đó không đổi kết quả.",
    "assumed": true
   },
   {
@@ -431,8 +431,8 @@
    "id": "M11",
    "name": "Gain nhỏ nhất của đường bao 7 beam trong |θ| ≤ 40°, cả băng, SAU IL Butler v4e + SMA (pol xấu hơn)",
    "old": "≥ 10 dBi, bắt buộc, trọng số 3",
-   "new": "≥ 9.5 dBi, bắt buộc, trọng số 3, đo SAU IL Butler + SMA",
-   "why": "Phạm vi từ ±58° về ±40°: mô phỏng cứu sóng không cần góc lớn hơn. Ngưỡng 10 → 9,5 dBi (Ben chọn 21/12): thấp hơn 10 vì chỉ cần ±40°; cao hơn mức 8,1 dBi tính từ mô hình đã cho số trong thuyết minh (11,4 dBi trừ IL Butler 3,3 dB) để chừa biên 1,4 dB. Gộp M13 (cũ, sau IL) vào đây.",
+   "new": "≥ 6.5 dBi, bắt buộc, trọng số 3, đo SAU IL Butler + SMA",
+   "why": "Phạm vi từ ±58° về ±40°: mô phỏng cứu sóng không cần góc lớn hơn. Ngưỡng 10 → 8,1 (Ben chọn 21/12) → 9,5 (21/12) → 6,5 dBi (Ben chọn 22/12, sau khi mảng chuyển sang FR4): mức thấp nhất còn cứu sóng tốt hơn mốc là ≈5,8 dBi ở mép băng, cộng 0,7 dB biên nhiễu mô phỏng. Gộp M13 (cũ, sau IL) vào đây.",
    "evidence": "Cắt gain ngoài ±40° không đổi kết quả; ±30° thì tụt (cứu ≥6 dB 82 → 29%). Đường bao ±40° của mô hình gốc: 11,4 dBi trước hao 6 dB."
   },
   {
