@@ -28,4 +28,5 @@ python3 tools/rescue-spec/dyn_spec_check.py       # 10 ca anten × xuyên kệ 6
 python3 tools/rescue-spec/dyn_sidelobe_fleet.py   # bức xạ ngoài búp chính → robot không được cứu
 python3 tools/rescue-spec/dyn_shape_fleet.py      # HPBW, lệch hướng → robot không được cứu
 python3 tools/rescue-spec/dyn_mcu_policy.py       # chính sách MCU chọn beam (base/power/netben/final/oracle), A9 + C1 ở 9,5 dBi (+ biên hao 1–3 dB), thông lượng 5% xấu nhất cả đội xe (~35 phút, 4 nhân)
+RESCUE_RESULT=<result.json> python3 tools/rescue-spec/dyn_g2.py   # M11 thấp nhất vẫn giải được bài toán với một pattern cụ thể (5 mức đường bao mép băng × base/final × 6/12/18 dB, ~25 phút)
 ```

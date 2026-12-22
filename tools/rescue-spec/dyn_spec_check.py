@@ -9,7 +9,7 @@ import json, time, numpy as np, multiprocessing as mp
 import rc, engine, exp2
 from lib import *
 from aislesim.channel import Channel, ChannelConfig
-R = json.load(open(REPO + '/data/antenna/real/mang-20261221-a9-c1-2x8-7beam/result.json'))
+R = json.load(open(os.environ.get('RESCUE_RESULT', REPO + '/data/antenna/real/mang-20261221-a9-c1-2x8-7beam/result.json')))
 th0 = np.array(R['curves']['beams_scan'][0]['theta_deg']); G0 = [np.array(c['gain_db']) for c in R['curves']['beams_scan']]
 IL = np.array([b['loss_il_db'] for b in R['beams']]); PK = np.array([b['peak_deg'] for b in R['beams']])
 SEEDS = range(1, 13); XO = 2.7; EDGE = 1.2     # EDGE: đường bao ±58° tụt 1,2 dB ở 3,6 GHz so với 3,8 GHz
