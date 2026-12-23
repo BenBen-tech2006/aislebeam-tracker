@@ -390,5 +390,25 @@
       "B2",
       "B7"
     ]
+  },
+  "chot": {
+    "date": "2026-12-23",
+    "title": "Bản chốt: Butler FR4 vòng 8 + mảng 2×8 g2 (FR4)",
+    "il": 3.43,
+    "amp": 0.93,
+    "phase": 5.6,
+    "s11": -16.0,
+    "iso": -17.0,
+    "array": {
+      "peak_dbi": [
+        9.6,
+        13.6
+      ],
+      "min_40_dbi": 8.4,
+      "xpd_db": 10.5
+    },
+    "text": "Ben chốt 23/12: dùng bản tốt nhất của vòng 8, không tối ưu thêm. Mô phỏng full-wave nguyên board có 16 SMA, đạt đủ 5 chỉ tiêu. Chưa quét dung sai FR4 (εr 4,2 và 4,6; dày 1,44 và 1,76 mm), chưa đo thật. Phần dư lệch biên độ nằm trong sai số lưới HFSS (0,03 đến 0,1 dB).",
+    "array_text": "Ghép với mảng g2: đỉnh búp 9,6 đến 13,6 dBi, gain thấp nhất trong ±40° là 8,4 dBi, XPD từ 10,5 dB. Bộ chia 1→2 giữa Butler và hai hàng anten đang giả định lý tưởng.",
+    "note": "Các đồ thị và bảng bên dưới vẫn là bản v4e; số liệu vòng 8 sẽ thay vào khi có file."
   }
 }

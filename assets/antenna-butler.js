@@ -189,6 +189,9 @@ function kpiBox() {
     <div class="bt-headr"><div class="seg" id="btSrc" role="group" aria-label="Bản mạch">${Object.entries(SRC).map(([k, v]) => `<button data-src="${k}" class="${k === S.src ? "on" : ""}">${v.lbl}</button>`).join("")}</div>${K.score}</div></div>${K.cards}
     <p class="hint bt-note">Suy hao: ngưỡng nghiệm thu ${S.B.spec.il} dB (kế hoạch v7 dùng ${S.B.spec.il_plan} dB). ${esc(S.B.stage)}</p>`;
 }
+const chotBox = () => { const c = S.B.chot; if (!c) return ""; return `<div class="card bt-chot"><h2>${esc(c.title)}</h2>
+    <div class="rs-kpis"><div><b>${c.il.toFixed(2).replace(".", ",")} dB</b><span>suy hao (≤ 3,5)</span></div><div><b>${c.amp.toFixed(2).replace(".", ",")} dB</b><span>lệch biên độ (≤ 1)</span></div><div><b>${c.phase.toFixed(1).replace(".", ",")}°</b><span>sai pha (≤ 8°)</span></div><div><b>${c.s11.toFixed(1).replace(".", ",")} dB</b><span>S11 (≤ −15)</span></div><div><b>${c.iso.toFixed(1).replace(".", ",")} dB</b><span>cách ly (≤ −15)</span></div></div>
+    <p class="hint">${esc(c.text)}</p><p class="hint">${esc(c.array_text)}</p><p class="hint"><b>${esc(c.note)}</b></p></div>`; };
 const loadSp = async (k) => (S.SPS[k] ||= await get(`${DIR}/${SRC[k].file}`));
 export async function renderButler(host) {
   S.host = host; await loadCss(); host.innerHTML = `<div class="card">Đang tải dữ liệu Butler…</div>`;
@@ -200,6 +203,7 @@ export async function renderButler(host) {
   const A = S.B.assumptions, cur = S.B.versions.find((v) => v.current);
   host.innerHTML = `
   <div class="bt-warn">Toàn bộ số trên mục này là <b>mô phỏng</b> (HFSS 2018.2 full-wave và mô hình đường truyền), chưa có số đo. Chất nền giả định: ${esc(A.substrate)}; εr và h của tấm lab chưa đo.</div>
+  ${chotBox()}
   <div class="card" id="btKpiBox">${kpiBox()}</div>
   <div class="card" style="margin-top:16px">${gaps()}</div>
   <div class="card" style="margin-top:16px"><h2>Bố cục gập v4e có SMA (đã chạy full-wave)</h2>${flow()}${layoutSvg()}

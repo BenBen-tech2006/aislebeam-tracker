@@ -276,7 +276,16 @@
             <div id="rsInfo" class="rs-info"></div>
             <p class="rs-note">${esc(a.note || "Kết quả là mô phỏng (ray tracing), chưa đo thực tế.")}</p>
           </div>
-        </div></details>`;
+        </div></details>
+        <details class="rs-fold" id="rsPoc"><summary><b>Kiểm chứng giao thức (PoC srsRAN)</b><span>mô phỏng 5 lần mỗi nhóm: có beam cứu sóng thì UE giữ được kết nối</span></summary>
+          <div class="rs-kpis rs-poc-k">
+            <div><b>0/5</b><span>lần giữ được UE khi tắt cứu sóng (rớt sau 10 đến 17 s, không vào lại mạng)</span></div>
+            <div><b>3/5</b><span>lần giữ được UE khi bật cứu sóng (beam +8 dB sau 1 s kể từ lúc tracker báo)</span></div>
+            <div><b>0,01 đến 0,14 s</b><span>ping thông lại sau khi bật beam, RTT về khoảng 30 ms như bình thường</span></div>
+          </div>
+          <figure class="rs-poc"><img src="assets/img/poc-cuu-song.png?v=20261223" alt="Ba cột: tắt cứu sóng UE rớt; bật cứu sóng giữ được UE; bật cứu sóng nhưng UE rớt. Hàng trên SINR, giữa RTT ping, dưới tốc độ gNB" loading="lazy"><figcaption>Cột giữa là lần giữ được, cột phải là lần rớt: hai lần rớt do srsUE bỏ cuộc sau khoảng 1,3 s không gửi được yêu cầu cấp phát, trước khi beam lên.</figcaption></figure>
+          <p class="rs-note">Chưa thể nói beam giữ liên lạc chắc chắn trong 1 s gián đoạn: kết quả là 3/5 lần chạy mô phỏng. Giới hạn: kênh mô phỏng, tracker giả lập, không phát RF; băng n3 10 MHz khác băng dự án; thời gian là thời gian mô phỏng. Kết quả phản ánh hành vi giao thức của srsUE và srsRAN, không phải hiệu năng anten.</p>
+        </details>`;
       if (window.ABDiagram) window.ABDiagram.mount($("#sysDiagram", root));
       $("#rsFold", root).addEventListener("toggle", (e) => { if (e.target.open && d.events) setEv(buildFromSample(0), 4); });
       cv = $("#rsMap", root); ch = $("#rsChart", root);
