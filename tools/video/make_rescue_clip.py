@@ -318,7 +318,7 @@ def s_beam(d, t):
     text(d, (cx0 + 6, cy1 + 14), 'bình thường', fX, GREY, 'lm', kp)
     text(d, (cx0 + 0.25 * (cx1 - cx0) + 6, cy1 + 14), 'mất sóng', fX, RED, 'lm', kp)
     text(d, (cx0 + 0.75 * (cx1 - cx0) + 6, cy1 + 14), 'beam bật', fX, OK, 'lm', kp)
-    text(d, (1010, 560), f"Trễ từ lúc mất sóng đến lúc bật beam: {NV('recover_txt')}", fS, INK, k=ramp(t, t1, 0.6))
+    text(d, (1010, 560), f"Bật beam sau {NV('recover_txt')} (1 s + chờ 5 s)", fS, INK, k=ramp(t, t1, 0.6))
 
 def s_release(d, t):
     t0, t1 = K(5, 0), K(5, 1)
@@ -368,14 +368,14 @@ def s_multi(d, t):
 def s_result(d, t):
     t0, t1 = K(7, 0), K(7, 1)
     text(d, (W/2, 60), 'Kết quả mô phỏng', fH, GREEN, k=ramp(t, 0))
-    cards = [(NV('rescued_txt'), 'ô mất sóng lên ≥3 dB | ≥6 dB', OK), (NV('sinr_txt'), 'thời gian SINR<3 dB, 30 robot', BLUE), (NV('recover_txt'), 'trễ đến lúc bật beam', ORANGE)]
+    cards = [(NV('rescued_txt'), 'ô mất sóng lên ≥3 dB | ≥6 dB', OK), (NV('sinr_txt'), 'thời gian SINR<3 dB, 30 robot', BLUE), (NV('p5_txt'), 'thông lượng 5% xấu nhất', ORANGE)]
     for i, (a, b, c) in enumerate(cards):
         k = ramp(t, t0 + i * 0.25 * DUR['7_0'], 0.5); x = 215 + i * 425
         box(d, x - 190, 150, x + 190, 330, WHITE, c, k, 16, 3)
         text(d, (x, 220), str(a), fH, c, k=k); text(d, (x, 285), b, fS, INK, k=k)
     kl = ramp(t, t1, 0.6)
     chip(d, 330, 420, 'Mô phỏng, mạng nền là giả định', fS, ORANGE, WHITE, kl); chip(d, 330, 470, 'Chưa đo trên hệ thống thật', fS, ORANGE, WHITE, kl)
-    chip(d, 930, 420, 'Nâng cấp: giảm nhiễu giữa cell 10 dB', fS, GREEN, WHITE, kl); chip(d, 930, 470, 'hoặc tăng công suất nút +6 dB', fS, GREEN, WHITE, kl)
+    chip(d, 930, 420, 'MCU chờ 5 s, chỉ bật khi lợi ròng dương', fS, GREEN, WHITE, kl); chip(d, 930, 470, 'Mục tiêu 4 Mbps: đạt (mô phỏng)', fS, GREEN, WHITE, kl)
 
 SCENES = [
     (5, s_title2, [(0.1, 'AisleBeam là lớp cứu sóng: chỉ bật beam khi một robot trong kho mất tín hiệu.',
@@ -398,20 +398,20 @@ SCENES = [
                    'Búp sóng sáng lên đúng vị trí cuối của robot.'),
                   (4, 'SINR hồi phục từ dưới ngưỡng lên mức dùng được.',
                    'Tỉ số tín hiệu trên nhiễu hồi phục từ dưới ngưỡng lên mức dùng được.'),
-                  (9, 'Từ lúc mất sóng đến lúc bật beam mất khoảng một giây. Robot vẫn di chuyển, nên beam phải đủ rộng để bao được phần lệch vị trí.',
-                   'Từ lúc mất sóng đến lúc bật búp sóng mất khoảng một giây. Robot vẫn di chuyển, nên búp sóng phải đủ rộng để bao được phần lệch vị trí.')]),
+                  (9, 'Báo vị trí và tra bảng mất khoảng một giây. MCU chờ thêm năm giây, và chỉ bật beam khi có lợi ròng.',
+                   'Báo vị trí và tra bảng mất khoảng một giây. Vi điều khiển chờ thêm năm giây, và chỉ bật búp sóng khi có lợi ròng.')]),
     (14, s_release, [(0.3, 'Khi robot ra khỏi vùng mất sóng, MCU nhả beam, để không giữ beam mãi.',
                       'Khi robot ra khỏi vùng mất sóng, vi điều khiển nhả búp sóng, để không giữ búp sóng mãi.'),
-                     (6.5, 'Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. Còn lúc chưa ai mất sóng, mô phỏng cho thấy tốt nhất là không bật beam mặc định.',
-                      'Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. Còn lúc chưa ai mất sóng, mô phỏng cho thấy tốt nhất là không bật búp sóng mặc định.')]),
+                     (6.5, 'Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. MCU chỉ bật khi lợi ròng dương, và lúc chưa ai mất sóng thì không bật beam mặc định.',
+                      'Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. Vi điều khiển chỉ bật khi lợi ròng dương, và lúc chưa ai mất sóng thì không bật búp sóng mặc định.')]),
     (16, s_multi, [(0.3, 'Nếu nhiều robot mất sóng cùng lúc, mỗi phân cực chỉ chiếu một beam, nên phải xếp hàng. Với ba mươi robot, trung bình khoảng bốn robot mất sóng cùng lúc.',
                     'Nếu nhiều robot mất sóng cùng lúc, mỗi phân cực chỉ chiếu một búp sóng, nên phải xếp hàng. Với ba mươi robot, trung bình khoảng bốn robot mất sóng cùng lúc.'),
-                   (8, 'Ba cách giảm hạn chế: hai beam mỗi nút, gộp tới bốn robot một beam, và dự phòng sang nút khác. Chờ gần bằng không tới ba robot, khoảng sáu giây ở mười robot.',
-                    'Ba cách giảm hạn chế: hai búp sóng mỗi nút, gộp tới bốn robot một búp sóng, và dự phòng sang nút khác. Chờ gần bằng không tới ba robot, khoảng sáu giây ở mười robot.')]),
-    (14, s_result, [(0.3, 'Kết quả mô phỏng: một beam đưa chín mươi hai phần trăm vị trí mất sóng lên trên ba đê-xi-ben, năm mươi tám phần trăm lên trên sáu đê-xi-ben. Hiệu quả vừa phải.',
-                     'Kết quả mô phỏng: một búp sóng đưa chín mươi hai phần trăm vị trí mất sóng lên trên ba đê-xi-ben, năm mươi tám phần trăm lên trên sáu đê-xi-ben. Hiệu quả vừa phải.'),
-                    (7, 'Vì nhiễu từ cell kề vẫn còn. Giảm nhiễu giữa các cell mười đê-xi-ben, hoặc tăng công suất nút sáu đê-xi-ben, sẽ cứu được nhiều hơn.',
-                     'Vì nhiễu từ cell kề vẫn còn. Giảm nhiễu giữa các cell mười đê-xi-ben, hoặc tăng công suất nút sáu đê-xi-ben, sẽ cứu được nhiều hơn.'),
+                   (8, 'Ba cách giảm hạn chế: hai beam mỗi nút, gộp tới bốn robot một beam, và dự phòng sang nút khác. Trong mô phỏng ba mươi robot, thời gian chờ beam trung bình khoảng bốn phẩy năm giây.',
+                    'Ba cách giảm hạn chế: hai búp sóng mỗi nút, gộp tới bốn robot một búp sóng, và dự phòng sang nút khác. Trong mô phỏng ba mươi robot, thời gian chờ búp sóng trung bình khoảng bốn phẩy năm giây.')]),
+    (14, s_result, [(0.3, 'Kết quả mô phỏng: beam đưa mọi vị trí mất sóng lên trên ba đê-xi-ben, sáu mươi ba phần trăm lên trên sáu đê-xi-ben. Thời gian mất sóng trong dãy kệ giảm từ chín mươi sáu xuống sáu mươi tám phần trăm.',
+                     'Kết quả mô phỏng: búp sóng đưa mọi vị trí mất sóng lên trên ba đê-xi-ben, sáu mươi ba phần trăm lên trên sáu đê-xi-ben. Thời gian mất sóng trong dãy kệ giảm từ chín mươi sáu xuống sáu mươi tám phần trăm.'),
+                    (7, 'Thông lượng của năm phần trăm robot xấu nhất cả đội là bốn phẩy bốn bốn mê-ga-bít trên giây, đạt mục tiêu bốn mê-ga-bít trên giây.',
+                     'Thông lượng của năm phần trăm robot xấu nhất cả đội là bốn phẩy bốn bốn mê-ga-bít trên giây, đạt mục tiêu bốn mê-ga-bít trên giây.'),
                     (7, 'Lưu ý: đây là mô phỏng với mạng nền giả định, chưa đo trên hệ thống thật.',
                      'Lưu ý: đây là mô phỏng với mạng nền giả định, chưa đo trên hệ thống thật.')]),
 ]

@@ -7,7 +7,7 @@
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const f1 = (x, n = 1) => (x == null || Number.isNaN(x) ? "—" : Number(x).toFixed(n).replace(".", ",").replace("-", "−"));
-  const VER = "20261222b";
+  const VER = "20261223b";
 
   let D = null, loading = null;
   const load = () => (loading ||= fetch("data/rescue/rescue.json?v=" + VER).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (D = j)));
@@ -41,7 +41,7 @@
     const n = g.node[k], b = g.beam[k];
     const t1 = pre;                         // bắt đầu mất sóng, tracker có vị trí cuối
     const t2 = t1 + (T.detect_s ?? 0);      // hệ thống tracker phát hiện + gửi (x,y) cho MCU
-    const t3 = t2 + (T.mcu_s ?? 0);         // MCU tra bảng + đổi SP8T
+    const t3 = t2 + (T.cho_s ?? 0) + (T.mcu_s ?? 0); // MCU chờ (chính sách chọn lọc), tra bảng, đổi SP8T
     const t4 = t3 + (T.reattach_s ?? 0);    // robot nối lại xong
     const pos = (t) => [p0[0] + dir[0] * sp * t, p0[1] + dir[1] * sp * t];
     // nhả beam: robot ra khỏi vùng mất sóng (SINR trước beam ≥ ngưỡng)
@@ -178,10 +178,10 @@
   const STEPS = [
     ["Mất sóng", "Robot đi vào vùng nhiễu giữa hai cell, SINR rơi dưới ngưỡng."],
     ["Tracker báo vị trí", "Hệ thống tracker có sẵn báo vị trí cuối (x, y) cho MCU."],
-    ["MCU tra bảng", "MCU đọc (x, y), tra bảng ra nút và beam, đổi SP8T."],
+    ["MCU chờ rồi bật", "MCU chờ 5 s; nếu robot vẫn mất sóng và bật beam có lợi ròng thì tra bảng (x, y) ra nút và beam, đổi SP8T."],
     ["Beam bật, rồi nhả", "Beam chiếu vào vị trí đó; nhả khi robot ra khỏi vùng."],
   ];
-  function stepIdx() { const ev = st.ev; if (!ev) return -1; const t = st.t; return t < ev.t1 ? -1 : t < ev.t2 ? 0 : t < ev.t3 ? (t < (ev.t2 + ev.t3) / 2 ? 1 : 2) : t < ev.t5 ? 3 : 4; }
+  function stepIdx() { const ev = st.ev; if (!ev) return -1; const t = st.t; return t < ev.t1 ? -1 : t < ev.t2 ? 0 : t < ev.t3 ? (t < Math.min(ev.t2 + 1, (ev.t2 + ev.t3) / 2) ? 1 : 2) : t < ev.t5 ? 3 : 4; }
   const med = (a) => { const b = a.filter((x) => x != null).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : null; };
 
   function info() {
@@ -189,7 +189,7 @@
     if (!ev) { el.innerHTML = `<p class="rs-hint">Bấm vào một ô <b class="rs-lost">đỏ</b> trên bản đồ, hoặc chọn một sự kiện mẫu, để xem hệ thống cứu như thế nào.</p>`; return; }
     const g = G(), nd = nodeOf(ev.n), bm = D.geometry.beams[ev.b];
     const row = (a, b) => `<div class="rs-kv"><span>${a}</span><b>${b}</b></div>`;
-    const beamTxt = `${beamName(ev.n, ev.b)} (${bm.hpbw_deg ? "HPBW " + f1(bm.hpbw_deg) + "°" : ""})`;
+    const beamTxt = `${beamName(ev.n, ev.b)}${bm.hpbw_deg ? " (HPBW " + f1(bm.hpbw_deg) + "°)" : ""}`;
     if (ev.sample != null) {
       const a = [], b = []; for (let t = ev.t3; t <= ev.t5; t += 0.5) { a.push(ev.sin(t)); b.push(ev.sinNo(t)); }
       const mc = med(a), mn = med(b), ok = mc != null && mc >= okDb();
@@ -206,7 +206,7 @@
       ${row("SINR trước khi beam", `${f1(g.before[k])} dB`)}
       ${row("MCU chọn", `${beamTxt} từ ${nd.name || "N" + (ev.n + 1)}`)}
       ${row("SINR sau khi beam", `<span class="${ok ? "rs-ok" : "rs-bad"}">${f1(after)} dB ${ok ? "✓ cứu được" : "· chưa tới " + f1(okDb(), 0) + " dB"}</span>`)}
-      ${row("Trễ từ mất sóng đến bật beam", `≈ ${f1(ev.t3 - ev.t1)} s (giả định)`)}`;
+      ${row("Từ mất sóng đến bật beam", `≈ ${f1(ev.t3 - ev.t1)} s (chuỗi 1,0 s + MCU chờ ${f1(D.timing && D.timing.cho_s || 0, 0)} s)`)}`;
   }
 
   function stepsHtml() {
@@ -277,14 +277,13 @@
             <p class="rs-note">${esc(a.note || "Kết quả là mô phỏng (ray tracing), chưa đo thực tế.")}</p>
           </div>
         </div></details>
-        <details class="rs-fold" id="rsPoc"><summary><b>Kiểm chứng giao thức (PoC srsRAN)</b><span>mô phỏng 5 lần mỗi nhóm: có beam cứu sóng thì UE giữ được kết nối</span></summary>
+        <details class="rs-fold" id="rsPoc"><summary><b>Kiểm chứng giao thức (PoC srsRAN)</b><span>mô phỏng 20 lần mỗi nhóm: RTT trong vùng khuất khi có beam</span></summary>
           <div class="rs-kpis rs-poc-k">
-            <div><b>0/5</b><span>lần giữ được UE khi tắt cứu sóng (rớt sau 10 đến 17 s, không vào lại mạng)</span></div>
-            <div><b>3/5</b><span>lần giữ được UE khi bật cứu sóng (beam +8 dB sau 1 s kể từ lúc tracker báo)</span></div>
-            <div><b>0,01 đến 0,14 s</b><span>ping thông lại sau khi bật beam, RTT về khoảng 30 ms như bình thường</span></div>
+            <div><b>33 ms</b><span>RTT trung vị trong vùng khuất khi bật beam +9,3 dB, ở những lần UE còn kết nối (bình thường 28 ms)</span></div>
+            <div><b>533 ms</b><span>RTT trung vị trong vùng khuất khi tắt cứu sóng, ở những lần UE còn kết nối</span></div>
+            <div><b>20 lần</b><span>mỗi nhóm: tắt cứu sóng, beam +4 dB, beam +9,3 dB (+9,3 dB là mức tăng trung vị từ mô phỏng hệ thống)</span></div>
           </div>
-          <figure class="rs-poc"><img src="assets/img/poc-cuu-song.png?v=20261223" alt="Ba cột: tắt cứu sóng UE rớt; bật cứu sóng giữ được UE; bật cứu sóng nhưng UE rớt. Hàng trên SINR, giữa RTT ping, dưới tốc độ gNB" loading="lazy"><figcaption>Cột giữa là lần giữ được, cột phải là lần rớt: hai lần rớt do srsUE bỏ cuộc sau khoảng 1,3 s không gửi được yêu cầu cấp phát, trước khi beam lên.</figcaption></figure>
-          <p class="rs-note">Chưa thể nói beam giữ liên lạc chắc chắn trong 1 s gián đoạn: kết quả là 3/5 lần chạy mô phỏng. Giới hạn: kênh mô phỏng, tracker giả lập, không phát RF; băng n3 10 MHz khác băng dự án; thời gian là thời gian mô phỏng. Kết quả phản ánh hành vi giao thức của srsUE và srsRAN, không phải hiệu năng anten.</p>
+          <p class="rs-note">Ở những lần UE còn kết nối, beam +9,3 dB đưa RTT trong vùng khuất về 33 ms so với 533 ms khi tắt. Giới hạn: kênh mô phỏng, tracker giả lập, không phát RF; băng n3 10 MHz khác băng dự án; thời gian là thời gian mô phỏng. PoC chỉ phản ánh hành vi giao thức của srsUE và srsRAN, không dùng để kết luận tỉ lệ UE bị nhả RRC.</p>
         </details>`;
       if (window.ABDiagram) window.ABDiagram.mount($("#sysDiagram", root));
       $("#rsFold", root).addEventListener("toggle", (e) => { if (e.target.open && d.events) setEv(buildFromSample(0), 4); });
