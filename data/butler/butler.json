@@ -1,14 +1,14 @@
 {
-  "updated": "2026-12-17",
-  "stage": "v4e (full-wave, ghép 3 miền con): board trần đạt cả 5 chỉ tiêu; thêm 16 đầu nối SMA thì còn vượt chút ít ở suy hao, lệch biên độ và S11.",
+  "updated": "2026-12-23",
+  "stage": "Vòng 8 (v9-g07) trên FR4, giải nguyên board có 16 SMA: đạt cả 5 chỉ tiêu trong dải 3.6–4.0 GHz. Lệch biên độ chỉ dư 0,07 dB, chưa quét dung sai FR4, chưa giải lại lưới mịn.",
   "assumptions": {
     "substrate": "FR4 εr 4.4, tanδ 0.02, h 1.6 mm, Cu 35 µm",
     "band_ghz": [
-      3.7,
-      3.9
+      3.6,
+      4.0
     ],
     "f0_ghz": 3.8,
-    "note": "εr và h của tấm FR4 lab chưa đo, đang là giả định; v4e chưa chạy góc dung sai εr/h. (Với mô hình đường truyền cũ, εr thật 4.2 làm lệch biên độ tăng từ 0.80 lên 1.73 dB, nên đây là rủi ro thật.)"
+    "note": "εr và h của tấm FR4 lab chưa đo; vòng 8 chưa chạy góc dung sai εr/h (εr 4,2 và 4,6; dày 1,44 và 1,76 mm). Với mô hình đường truyền cũ, εr thật 4,2 làm lệch biên độ tăng từ 0,80 lên 1,73 dB, nên đây là rủi ro thật."
   },
   "spec": {
     "il": 3.5,
@@ -17,7 +17,7 @@
     "phase": 8.0,
     "s11": -15.0,
     "iso": -15.0,
-    "note": "Chỉ tiêu theo file kết quả v4e: suy hao ≤ 3.5 dB, lệch biên độ ≤ 1 dB, sai pha ≤ 8°, S11 và cách ly ≤ −15 dB (trước v4e S11 chỉ cần ≤ −10 dB; các dòng cũ trong bảng được chấm lại theo ngưỡng mới). Kế hoạch v7 dùng 2.0 dB cho Butler."
+    "note": "Chỉ tiêu: suy hao ≤ 3,5 dB, lệch biên độ ≤ 1 dB, sai pha ≤ 6 đến 8°, S11 và cách ly ≤ −15 dB. Chấm trong 3.6–4.0 GHz, xấu nhất trong 8 cổng beam. Kế hoạch v7 (2,0 dB) FR4 không đạt."
   },
   "current": "v4e_sma",
   "versions": [
@@ -240,77 +240,49 @@
       "iso": -19.3,
       "board": "177.8 × 135.7",
       "note": "Bản gia công được: có pad và via 16 SMA. Vượt suy hao 0.05 dB, lệch biên độ 0.06 dB, S11 chưa tới −15",
-      "source": "metrics.json (withSMA), butler_v4e_withSMA.s16p",
+      "source": "metrics.json (withSMA), butler_v4e_withSMA.s16p"
+    },
+    {
+      "id": "v9g07_bare",
+      "label": "Vòng 8 (v9-g07) board trần",
+      "kind": "fullwave",
+      "il": 3.52,
+      "amp": 1.21,
+      "phase": 7.34,
+      "s11": -12.37,
+      "iso": -17.1,
+      "board": "182.9 × 155.7",
+      "note": "Giải nguyên board, chưa SMA, dải 3.6–4.0 GHz",
+      "source": "metrics_butler_v9g07.json (bare)"
+    },
+    {
+      "id": "v9g07_sma",
+      "label": "Vòng 8 (v9-g07) + 16 SMA",
+      "kind": "fullwave",
+      "il": 3.43,
+      "amp": 0.93,
+      "phase": 5.56,
+      "s11": -16.04,
+      "iso": -17.03,
+      "board": "182.9 × 155.7",
+      "note": "Bản chốt 23/12: nguyên board giải full-wave, SMA giải riêng rồi ghép S-param. Đạt cả 5 chỉ tiêu, dải 3.6–4.0 GHz",
+      "source": "metrics_butler_v9g07.json (withSMA), butler_v9g07_withSMA.s16p",
       "current": true
     }
   ],
-  "budget": {
-    "p_radio_dbm": 20,
-    "cable_db": 1.0,
-    "sp8t_db": 1.0,
-    "feed_db": 0.5,
-    "butler_plan_db": 2.0,
-    "gain_dbi": {
-      "b7_6": 17.0,
-      "b41_1": 13.3
-    },
-    "small_cell_eirp_dbm": 25,
-    "note": "Gain là mảng 2×8 có taper B (π-pad −1.9 dB ở cột 1, 2, 7, 8, đã nằm trong gain), phần tử lý tưởng 8 dBi; lệch biên độ và sai pha của Butler chưa đưa vào gain.",
-    "source": "ref/report-v7/report7.html mục 4.1 (cáp, SP8T, feed); ref/README.md (gain taper B); suy hao Butler v4e + SMA: metrics.json (trung bình il_f0 của 8 beam và lớn nhất trong băng)",
-    "butler_avg_db": 3.28,
-    "butler_max_db": 3.55
-  },
-  "system": {
-    "rows": [
-      {
-        "label": "Phủ SINR > 10 dB, xuyên kệ 12 dB",
-        "a": "91.6%",
-        "b": "91.5%"
-      },
-      {
-        "label": "SINR 5% xấu nhất, xuyên kệ 12 dB",
-        "a": "7.8 dB",
-        "b": "7.7 dB"
-      },
-      {
-        "label": "Phủ SINR > 10 dB, xuyên kệ 18 dB",
-        "a": "86.2%",
-        "b": "80.4%"
-      },
-      {
-        "label": "30 AGV, DL 5% mỗi AGV",
-        "a": "11.8 Mbps",
-        "b": "11.7 Mbps"
-      },
-      {
-        "label": "SNR UL 5%, 1 AGV mỗi nút",
-        "a": "32.9 dB",
-        "b": "31.0 dB"
-      }
-    ],
-    "head_a": "Kế hoạch (tổng ≈ 5.4 dB)",
-    "head_b": "Butler v2c (tổng ≈ 7.3 dB)",
-    "note": "Ray tracing + Monte Carlo sim8 (T-014, taper B), trọng số lý tưởng. Chưa chạy lại với Butler v4e: v4e suy hao thấp hơn v2c khoảng 0.3 dB nên kỳ vọng kết quả tốt hơn cột v2c, nhưng đó là suy luận, chưa mô phỏng.",
-    "source": "ref/README.md, ref/sim/sim8-ket-qua.txt, sim8-ket-qua-loss6.4.txt"
-  },
   "options": [
     {
-      "title": "Chốt v4e + SMA trên FR4 để gia công",
-      "text": "Giữ FR4 (rẻ, làm được ở lab). Trong mô phỏng chỉ còn vượt 0.05 dB suy hao, 0.06 dB lệch biên độ và 0.7 dB S11. Rủi ro lớn nhất là εr/h thật của tấm lab chưa đo và chưa có dung sai.",
-      "status": "Cần Ben quyết"
-    },
-    {
-      "title": "Chỉnh tiếp để đạt đủ chỉ tiêu khi có SMA",
-      "text": "Tinh chỉnh pad/via SMA hoặc đường vào, chạy lại full-wave, kèm góc dung sai εr/h. Chưa làm.",
-      "status": "Chưa mô phỏng"
+      "title": "Chốt vòng 8 (v9-g07) + mảng g2 để gia công và mô phỏng lại hệ thống",
+      "text": "FR4, không Rogers. Giao Khang mô phỏng lại bằng đúng anten của nhóm. Rủi ro lớn nhất là dung sai FR4 và εr, h thật của tấm lab.",
+      "status": "Đã chốt 23/12"
     }
   ],
   "todo": [
-    "Đo εr, tanδ và h của tấm FR4 lab (ring resonator hoặc hai đường dài khác nhau trên VNA)",
-    "Chạy góc dung sai εr/h cho v4e; kiểm tra hội tụ hai miền con c4e_top và c4e_bot",
-    "Chạy far-field mảng 2×8 ở 4.0 GHz (S-param Butler đã có đến 4.0 GHz)",
-    "Chạy lại sim8 (ray tracing, 30 AGV) với Butler v4e; trọng số hiện vẫn lý tưởng",
-    "Ghép π-pad thật (điện trở 0402) và SP8T vào chuỗi để tính ngân sách tổng; SLL hiện dùng pad lý tưởng −1.9 dB"
+    "Quét dung sai FR4 (εr 4,2 và 4,6; dày 1,44 và 1,76 mm) trên v9-g07",
+    "Giải lại bản chốt với lưới mịn để xác nhận lệch biên độ 0,93 dB",
+    "Đo εr, tanδ và h của tấm FR4 lab (ring resonator hoặc VNA)",
+    "Thiết kế bộ chia 1→2 và cáp 22,5° mỗi cột (đang giả định lý tưởng)",
+    "Giao Khang mô phỏng lại app 3D bằng pattern 7 búp thật (pattern_g2_butler-v9g07.zip)"
   ],
   "ports": {
     "order": [
@@ -327,88 +299,166 @@
   },
   "files": [
     {
-      "path": "system/rf/butler/v4e/",
-      "text": "Gói v4e: Gerber, DXF, drill, netlist, S-param .s16p (board trần và có SMA), metrics.json, SLL"
+      "path": "butler_v9g07_gerber_dxf.zip",
+      "text": "Gerber (top, bottom, viền), khoan PTH, DXF: board 182,9 × 155,7 mm, FR4 1,6 mm, 2 lớp"
     },
     {
-      "path": "system/rf/butler/",
-      "text": "Mô hình đường truyền, netlist, layout v1 (đã có trong repo)"
+      "path": "butler_v9g07_withSMA.s16p, butler_v9g07_bare.s16p",
+      "text": "S-param 16 cổng có SMA và board trần"
     },
     {
-      "path": "data/butler/sparams.json, sparams_bare.json",
-      "text": "S-param v4e có SMA và board trần, 0.01 GHz, cho các đồ thị trên trang này"
+      "path": "metrics_butler_v9g07.json, KET_QUA_V9G07.md",
+      "text": "Số liệu và ghi chú vòng 8"
     },
     {
-      "path": "data/butler/layout_v4e.json",
-      "text": "Hình học đồng mặt trên v4e (từ Gerber), lỗ khoan và cổng"
+      "path": "pattern_g2_butler-v9g07.zip",
+      "text": "Pattern azimuth 7 búp sau Butler + SMA ghép mảng g2"
     },
     {
-      "path": "data/butler/sll_v4e.json",
-      "text": "SLL và gain 8 beam theo tần số (S-param v4e × far-field HFSS của mảng 2×8 A4)"
-    },
-    {
-      "path": "tools/butler/",
-      "text": "make_web_data.py (S-param, layout) và make_sll_data.py (SLL) sinh các file data ở trên"
+      "path": "data/butler/sparams*.json, layout_v9g07.json",
+      "text": "Dữ liệu web, sinh bằng tools/butler/make_web_data.py"
     }
   ],
   "gaps": [
     {
-      "t": "Với 16 SMA, 3 chỉ tiêu chưa đạt",
-      "x": "Suy hao 3.55 dB (ngưỡng 3.5), lệch biên độ 1.06 dB (ngưỡng 1), S11 −14.3 dB (ngưỡng −15). Board trần đạt hết; phần dư do pad, via và đường vào của SMA."
+      "t": "Lệch biên độ chỉ dư 0,07 dB",
+      "x": "0,93 dB so với ngưỡng 1 dB; sai số lưới 0,03 đến 0,1 dB nên chưa chắc. Chưa giải lại lưới mịn."
     },
     {
-      "t": "SLL B3/B6 hụt khoảng 1 dB",
-      "x": "Taper B cho B3/B6 (±39–41°) −11.7/−12.1 dB, spec −13 dB. Butler lý tưởng với cùng taper chỉ −12.2/−12.6 dB, nên đây là giới hạn của taper B và đồ thị phần tử, không phải lỗi mạch v4e."
+      "t": "Chưa quét dung sai FR4",
+      "x": "εr 4,2 và 4,6, dày 1,44 và 1,76 mm chưa chạy. FR4 thật lệch εr thì số có thể vượt chỉ tiêu; εr, h của tấm lab chưa đo."
     },
     {
-      "t": "Chưa có 4.0 GHz và dung sai",
-      "x": "Far-field mảng chỉ có 3.6–3.9 GHz; S-param Butler đến 4.0 GHz. Chưa chạy góc dung sai εr/h cho v4e. Hai miền con (c4e_top, c4e_bot) báo \"Adaptive Passes did not converge\"."
+      "t": "SMA giải riêng",
+      "x": "SMA giải HFSS riêng rồi ghép S-param, không nằm trong mô hình nguyên board."
+    },
+    {
+      "t": "Cáp 22,5° mỗi cột và bộ chia 1→2",
+      "x": "Giả định lý tưởng, chưa thiết kế bộ chia giữa Butler và hai hàng anten."
+    },
+    {
+      "t": "Mảng chưa đạt hết spec",
+      "x": "Đỉnh 5 búp trong thấp nhất 12,39 dBi, dưới mốc 12,6 dBi (M2); SLL búp ngoài cùng −8,5 dB."
     }
   ],
   "theta": {
-    "B1": 7.63,
-    "B2": -66.7,
-    "B3": 41.35,
-    "B4": -23.0,
-    "B5": 23.01,
-    "B6": -41.37,
-    "B7": 66.84,
-    "B8": -7.59
-  },
-  "sll_spec": {
-    "main": -13.0,
-    "main_beams": [
-      "B1",
-      "B8",
-      "B4",
-      "B5",
-      "B3",
-      "B6"
-    ],
-    "edge": -8.0,
-    "edge_beams": [
-      "B2",
-      "B7"
-    ]
+    "B2": -48,
+    "B6": -31,
+    "B4": -15,
+    "B8": 0,
+    "B1": 15,
+    "B5": 31,
+    "B3": 49,
+    "B7": null
   },
   "chot": {
     "date": "2026-12-23",
-    "title": "Bản chốt: Butler FR4 vòng 8 + mảng 2×8 g2 (FR4)",
+    "title": "Bản chốt: Butler FR4 vòng 8 (v9-g07) + mảng 2×8 g2 (FR4)",
     "il": 3.43,
     "amp": 0.93,
-    "phase": 5.6,
-    "s11": -16.0,
-    "iso": -17.0,
-    "array": {
-      "peak_dbi": [
-        9.6,
-        13.6
-      ],
-      "min_40_dbi": 8.4,
-      "xpd_db": 10.5
+    "phase": 5.56,
+    "s11": -16.04,
+    "iso": -17.03,
+    "text": "Ben chốt 23/12: dùng bản tốt nhất của vòng 8, không tối ưu thêm. Mô phỏng full-wave nguyên board, 16 SMA giải riêng rồi ghép S-param, đạt đủ 5 chỉ tiêu trong 3.6–4.0 GHz. Lệch biên độ chỉ dư 0,07 dB, trong khi sai số lưới đo trên hai layout khác là 0,03 đến 0,1 dB; chưa giải lại lưới mịn. Chưa quét dung sai FR4 (εr 4,2 và 4,6; dày 1,44 và 1,76 mm), chưa đo thật.",
+    "beams": [
+      {
+        "port": "B2",
+        "peak_deg": -48,
+        "gain_dbi": 10.86,
+        "gain_band": [
+          9.57,
+          11.57
+        ],
+        "sll": -8.46,
+        "xpd": 11.57,
+        "s11": -16.23
+      },
+      {
+        "port": "B6",
+        "peak_deg": -31,
+        "gain_dbi": 13.14,
+        "gain_band": [
+          12.39,
+          13.27
+        ],
+        "sll": -10.8,
+        "xpd": 21.74,
+        "s11": -17.35
+      },
+      {
+        "port": "B4",
+        "peak_deg": -15,
+        "gain_dbi": 13.47,
+        "gain_band": [
+          13.17,
+          13.61
+        ],
+        "sll": -12.14,
+        "xpd": 16.27,
+        "s11": -19.45
+      },
+      {
+        "port": "B8",
+        "peak_deg": 0,
+        "gain_dbi": 13.47,
+        "gain_band": [
+          13.11,
+          13.51
+        ],
+        "sll": -12.0,
+        "xpd": 14.29,
+        "s11": -15.47
+      },
+      {
+        "port": "B1",
+        "peak_deg": 15,
+        "gain_dbi": 13.34,
+        "gain_band": [
+          13.09,
+          13.58
+        ],
+        "sll": -11.04,
+        "xpd": 16.1,
+        "s11": -16.79
+      },
+      {
+        "port": "B5",
+        "peak_deg": 31,
+        "gain_dbi": 13.08,
+        "gain_band": [
+          12.43,
+          13.23
+        ],
+        "sll": -10.17,
+        "xpd": 18.22,
+        "s11": -16.74
+      },
+      {
+        "port": "B3",
+        "peak_deg": 49,
+        "gain_dbi": 10.73,
+        "gain_band": [
+          9.66,
+          11.31
+        ],
+        "sll": -8.92,
+        "xpd": 10.49,
+        "s11": -15.32
+      }
+    ],
+    "il_table": {
+      "truoc": {
+        "peak": "12,8 đến 16,8",
+        "env40": "11,8",
+        "env58": "10,1"
+      },
+      "sau": {
+        "peak": "9,6 đến 13,6",
+        "env40": "8,4",
+        "env58": "6,6"
+      }
     },
-    "text": "Ben chốt 23/12: dùng bản tốt nhất của vòng 8, không tối ưu thêm. Mô phỏng full-wave nguyên board có 16 SMA, đạt đủ 5 chỉ tiêu. Chưa quét dung sai FR4 (εr 4,2 và 4,6; dày 1,44 và 1,76 mm), chưa đo thật. Phần dư lệch biên độ nằm trong sai số lưới HFSS (0,03 đến 0,1 dB).",
-    "array_text": "Ghép với mảng g2: đỉnh búp 9,6 đến 13,6 dBi, gain thấp nhất trong ±40° là 8,4 dBi, XPD từ 10,5 dB. Bộ chia 1→2 giữa Butler và hai hàng anten đang giả định lý tưởng.",
-    "note": "Các đồ thị và bảng bên dưới vẫn là bản v4e; số liệu vòng 8 sẽ thay vào khi có file."
+    "array_text": "Ghép với mảng g2, 7 búp, B7 nối tải 50 Ω. Gain cả băng 3.6–4.0 GHz, phân cực xấu hơn. \"Trước\" là Butler lý tưởng không hao, \"sau\" là Butler v9-g07 cộng 16 SMA; cả hai đã gồm hao mạch C1. XPD ≥ 10,5 dB, SLL xấu nhất −8,5 dB (búp ngoài cùng), cách ly giữa các cổng búp khi nối mảng −14,0 dB.",
+    "limits": "Đỉnh 5 búp trong thấp nhất 12,39 dBi, dưới mốc M2 12,6 dBi của spec cứu sóng, nên chưa đạt hết spec mảng. Cáp 22,5° mỗi cột và bộ chia 1→2 giữa Butler và hai hàng anten giả định lý tưởng, chưa thiết kế bộ chia. SMA không nằm trong mô hình nguyên board."
   }
 }

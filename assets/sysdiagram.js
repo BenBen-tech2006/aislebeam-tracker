@@ -14,7 +14,7 @@
     butler:  { x: 414, y: 270, name: "Butler 8×8",    comp: "FR4 · 7 beam",
                does: "Mỗi cổng vào cho một beam: 0°, ±15°, ±30°, ±49°.", note: "Cổng B7 nối tải 50 Ω. Bản chốt (vòng 8, mô phỏng, có SMA): suy hao 3,43 dB, lệch biên độ 0,93 dB, pha 5,6°." },
     array:   { x: 606, y: 270, name: "Mảng 2×8",      comp: "patch ±45° · FR4",
-               does: "8 cột patch phát beam theo cổng Butler đã chọn.", note: "Hai phân cực: hai beam mỗi nút. Ghép Butler: đỉnh búp 9,6 đến 13,6 dBi, thấp nhất trong ±40° là 8,4 dBi (mô phỏng, ghép S-param Butler vòng 8 với mảng)." },
+               does: "8 cột patch phát beam theo cổng Butler đã chọn.", note: "Hai phân cực: hai beam mỗi nút. Ghép Butler vòng 8 (mô phỏng): đỉnh búp 12,8–16,8 dBi trước và 9,6–13,6 sau suy hao Butler + SMA; thấp nhất ±40° là 11,8 trước, 8,4 sau." },
     robot:   { x: 798, y: 270, name: "Robot AGV",     comp: "anten omni · 5G", have: true,
                does: "Chạy bình thường. Vào dải mất sóng thì rớt kết nối.", note: "Được beam cứu thì nối lại." },
     tracker: { x: 798, y: 76,  h: 110, name: "Tracker", comp: "có sẵn của kho", have: true,
