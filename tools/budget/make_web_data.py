@@ -35,9 +35,9 @@ for r in range(9, gd.max_row + 1):
     elif mode == "t" and a and a != "Mục":
         todo.append({"item": a, "do": gd.cell(r, 2).value, "who": gd.cell(r, 3).value, "impact": gd.cell(r, 4).value})
 
-out = {"schema": "aislebeam-budget/1", "package": "B", "updated": "2026-12-21", "currency": "VND", "params": params,
+out = {"schema": "aislebeam-budget/1", "package": "B", "updated": "2026-12-22", "currency": "VND", "params": params,
        "groups": groups, "assumptions": assume, "todo": todo,
-       "source": "data/budget/du-toan-ngan-sach.xlsx; giá PCB: JLCPCB Instant Quote 21/12/2026"}
+       "source": "data/budget/du-toan-ngan-sach.xlsx; giá PCB: JLCPCB Instant Quote 21/12/2026; vận chuyển rẻ nhất là ước tính"}
 (ROOT / "data/budget/budget.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 n = sum(len(g["items"]) for g in groups)
 print(f"OK: {len(groups)} nhóm, {n} hạng mục -> data/budget/budget.json")

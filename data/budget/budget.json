@@ -1,7 +1,7 @@
 {
  "schema": "aislebeam-budget/1",
  "package": "B",
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "currency": "VND",
  "params": {
   "rate": 26300,
@@ -23,7 +23,7 @@
      "qty": 1,
      "conf": "Báo giá thật JLCPCB 21/12",
      "note": "Board 11,70 + phí kỹ thuật 4,00 = 15,70 USD. Độ dày mặc định của trang, kiểm lại 1,6 mm khi đặt.",
-     "tax": 0
+     "tax": 1
     }
    ]
   },
@@ -40,7 +40,7 @@
      "qty": 3,
      "conf": "Báo giá thật JLCPCB 21/12",
      "note": "Board 17,00 + phí kỹ thuật 4,00 = 21,00 USD mỗi lớp. Số lớp theo cấu trúc A9 chốt cuối.",
-     "tax": 0
+     "tax": 1
     },
     {
      "stt": 3,
@@ -86,7 +86,7 @@
    ]
   },
   {
-   "title": "SP8T, MCU và linh kiện (T-016 của Khang)",
+   "title": "SP8T và linh kiện (T-016 của Khang)",
    "items": [
     {
      "stt": 6,
@@ -110,22 +110,10 @@
      "qty": 1,
      "conf": "Ước tính",
      "note": "Phí tối thiểu JLCPCB cho board nhỏ khoảng 4–8 USD.",
-     "tax": 0
-    },
-    {
-     "stt": 8,
-     "name": "MCU NUCLEO-F767ZI",
-     "spec": "Ethernet + 3 bit điều khiển SP8T",
-     "unit": "cái",
-     "cur": "USD",
-     "price": 30,
-     "qty": 1,
-     "conf": "Ước tính",
-     "note": "Thường 25–35 USD. Mượn board ở lab thì bằng 0.",
      "tax": 1
     },
     {
-     "stt": 9,
+     "stt": 8,
      "name": "Linh kiện thụ động, bias SP8T, π-pad 0603",
      "spec": "Tụ, điện trở 0,1%, DC block, LDO",
      "unit": "bộ",
@@ -137,7 +125,7 @@
      "tax": 0
     },
     {
-     "stt": 10,
+     "stt": 9,
      "name": "Cáp Ethernet/USB, jumper, breadboard",
      "spec": "",
      "unit": "bộ",
@@ -149,7 +137,7 @@
      "tax": 0
     },
     {
-     "stt": 11,
+     "stt": 10,
      "name": "Vật tư hàn QFN (flux, kem hàn)",
      "spec": "Máy hàn khí nóng dùng của lab",
      "unit": "bộ",
@@ -166,19 +154,19 @@
    "title": "Vận chuyển",
    "items": [
     {
-     "stt": 12,
-     "name": "JLCPCB giao: đơn gộp Butler + 3 lớp mảng + board SP8T",
-     "spec": "~2,7 kg, UPS Express Saver (DDP, đã gồm thuế)",
+     "stt": 11,
+     "name": "JLCPCB giao: đơn gộp Butler + 3 lớp mảng + board SP8T (phương án rẻ nhất)",
+     "spec": "~2,7 kg, chọn kiểu giao rẻ nhất (đường tiêu chuẩn, không cần gấp), thuế nhập khẩu trả khi nhận hàng",
      "unit": "đơn",
      "cur": "USD",
-     "price": 60,
+     "price": 20,
      "qty": 1,
      "conf": "Ước tính (ngoại suy)",
-     "note": "Giá thật: 25,68 USD cho 0,41 kg và 30,60 USD cho 0,73 kg (~15 USD/kg thêm). Xác nhận khi bỏ vào giỏ.",
-     "tax": 0
+     "note": "Chưa đọc được bảng giá từng kiểu giao cho Việt Nam. Ước theo tỷ lệ rẻ ≈ 1/3 UPS Express (UPS đã báo ~60 USD cho 2,7 kg). Thay bằng số thật khi bỏ vào giỏ JLCPCB.",
+     "tax": 1
     },
     {
-     "stt": 13,
+     "stt": 12,
      "name": "Vận chuyển đơn IC (DigiKey/Mouser)",
      "spec": "Chịu thuế nhập khẩu",
      "unit": "đơn",
@@ -195,10 +183,11 @@
  "assumptions": [
   "Phạm vi: chỉ chi phí chế tạo (Ben 21/12). Không tính đi lại chung kết, VNA (mượn được), tải 50 Ω và logic analyzer (mượn lab), license HFSS/CST, laptop, công sức.",
   "Butler đặt JLCPCB bản FR4 v4e. Rogers v5k không chọn: IL chỉ giảm ~1,7 dB (3,66 → 1,92) nhưng lệch biên độ, S11, sai pha vẫn chưa đạt spec, cách ly xấu hơn, giá 282,75 USD/5 tấm (gấp ~18 lần).",
-  "5 tấm/đơn của JLCPCB đủ cho 3 nút anten nên chỉ tính chế tạo 1 bộ: 1 đơn PCB, 1 SP8T (+1 dự phòng), 1 MCU.",
+  "5 tấm/đơn của JLCPCB đủ cho 3 nút anten nên chỉ tính chế tạo 1 bộ: 1 đơn PCB, 1 SP8T (+1 dự phòng); MCU dùng ESP có sẵn.",
   "Mảng 2×8 giả định 3 lớp FR4 (stacked patch + khe khí). Số lớp thật phụ thuộc cấu trúc A9 chốt cuối.",
   "Chỉ 1 phân cực. Mảng A9 hai phân cực cần thêm một Butler thứ hai, chưa tính.",
   "Butler cần 2 lớp đồng có mặt đất. Ghi chú lab chỉ có PCB 1 lớp nên đặt JLCPCB là hợp lý.",
+  "MCU dùng ESP có sẵn của nhóm nên không tính tiền; firmware T-016 hiện viết cho STM32 (HAL), cần chuyển sang ESP. Vận chuyển chọn kiểu rẻ nhất, không cần gấp.",
   "USRP B210 mới 2.483 USD (~65 triệu): không khả thi, PoC thuần mô phỏng hoặc mượn. EV board SP8T 183,22 USD là phương án dự phòng nếu hàn QFN không thành.",
   "V1 (nộp trước 31/12) không tốn chi phí phần cứng: chỉ thuyết minh + video."
  ],
@@ -217,9 +206,9 @@
   },
   {
    "item": "Vận chuyển gộp",
-   "do": "Bỏ 4 board vào giỏ rồi đọc phí UPS thật (đang ước ~60 USD)",
+   "do": "Bỏ 4 board vào giỏ JLCPCB, chọn kiểu giao rẻ nhất cho Việt Nam và đọc phí thật (đang ước ~20 USD); hỏi xem SP8T có trong kho LCSC để gộp cùng đơn không",
    "who": "Ben",
-   "impact": "±15 USD"
+   "impact": "±10 USD, có thể bỏ đơn IC ~30 USD"
   },
   {
    "item": "IC SP8T",
@@ -228,10 +217,10 @@
    "impact": "±15 USD"
   },
   {
-   "item": "Nucleo-F767ZI",
-   "do": "Hỏi mượn board ở lab hoặc đại lý trong nước",
+   "item": "ESP",
+   "do": "Xác nhận ESP có sẵn đủ 3 chân GPIO cho SP8T và cổng mạng; chuyển firmware T-016 từ STM32 sang ESP",
    "who": "Khang",
-   "impact": "Có thể về 0 (~0,8 triệu)"
+   "impact": "Bỏ ~0,8 triệu"
   },
   {
    "item": "SMA-KWE",
@@ -246,5 +235,5 @@
    "impact": "Nếu thiếu: +0,65 triệu"
   }
  ],
- "source": "data/budget/du-toan-ngan-sach.xlsx; giá PCB: JLCPCB Instant Quote 21/12/2026"
+ "source": "data/budget/du-toan-ngan-sach.xlsx; giá PCB: JLCPCB Instant Quote 21/12/2026; vận chuyển rẻ nhất là ước tính"
 }
