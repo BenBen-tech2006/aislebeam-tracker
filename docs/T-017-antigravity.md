@@ -26,7 +26,7 @@ Thư mục gốc: https://github.com/BenBen-tech2006/aislebeam-tracker/tree/main
 | Mô hình cứu sóng (8 dòng) + giả định | [`system/app-3d/rescue-ref/README-mo-phong-cuu-song.md`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/system/app-3d/rescue-ref/README-mo-phong-cuu-song.md) | đọc kỹ mục "Mô hình trong 8 dòng" |
 | Engine Python tham chiếu (KHÔNG sửa) | [`tools/rescue-spec/sim_core/engine.py`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/tools/rescue-spec/sim_core/engine.py), [`dyn_mcu_policy.py`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/tools/rescue-spec/dyn_mcu_policy.py) | ngưỡng `DEF`, chính sách `FINAL` |
 | MCU C đã viết ở T-016 | [`system/rf/mcu-rescue/`](https://github.com/BenBen-tech2006/aislebeam-tracker/tree/main/system/rf/mcu-rescue) (`rescue_core.c`, `README.md`) | cùng logic, port sang TS |
-| Số Python để đối chiếu | [`system/app-3d/rescue-ref/ket-qua-python-g2-dyn_g2.json`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/system/app-3d/rescue-ref/ket-qua-python-g2-dyn_g2.json) | xem bảng ở mục 5 |
+| Số Python để đối chiếu | [`system/app-3d/rescue-ref/ket-qua-python-g2-butler-v9g07.json`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/system/app-3d/rescue-ref/ket-qua-python-g2-butler-v9g07.json) | xem bảng ở mục 5 |
 | Ảnh pattern HFSS để so búp | [`data/antenna/real/mang-20261221-a9-c1-2x8-7beam/01-pattern-7beam.png`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/data/antenna/real/mang-20261221-a9-c1-2x8-7beam/01-pattern-7beam.png) | |
 | Kênh/suy hao gốc | [`ref/sim/rt.py`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/ref/sim/rt.py), [`ana.py`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/ref/sim/ana.py) | thông số kênh không đổi |
 
@@ -82,14 +82,14 @@ Chạy 30 AGV ≥ 8 lần (seed khác nhau, 1 giờ mô phỏng hoặc quy đổ
 
 Hai hàng: (a) pattern lý thuyết 7 beam B, (b) pattern thật g2-butler-v9g07 sau-IL + 2,7 dB. Thêm hàng (c) trước-IL nếu kịp.
 
-## 5. Số Python để đối chiếu (pattern g2, xuyên kệ 6 / 12 / 18 dB; đường bao ±40° sau IL = 7,64 dBi cả băng, hao ngoài Butler 2,7 dB)
+## 5. Số Python để đối chiếu (pattern chốt g2 + Butler v9-g07, xuyên kệ 6 / 12 / 18 dB; đường bao ±40° sau IL = 8,4 dBi ở mép băng, hao ngoài Butler 2,7 dB; 12 seed × 30 AGV)
 
 | Chính sách | mất sóng trong dãy (%) | thông lượng 5% xấu nhất (Mbps) | % robot < 4 Mbps |
 |---|---|---|---|
-| Mức 1 (`base`, như T-016) | 54,9 / 41,0 / 47,7 | 3,60 / 2,13 / 0,79 | 5,9 / 8,3 / 12,8 |
-| Mức 2 (`final`) | 79,7 / 69,4 / 72,4 | 4,47 / 4,53 / 3,92 | 3,7 / 3,9 / 5,2 |
+| Mức 1 (`base`, như T-016) | 51,1 / 39,5 / 46,7 | 3,32 / 1,80 / 0,64 | 6,5 / 8,8 / 14,1 |
+| Mức 2 (`final`) | 77,6 / 68,3 / 72,1 | 4,46 / 4,46 / 3,85 | 3,7 / 4,0 / 5,4 |
 
-Chú ý: ở bảng này "mất sóng" là % thời gian vẫn còn SINR < 3 dB sau cứu, nên mức 2 cao hơn mức 1 vì chờ 5 s và chỉ bật khi có lợi; thông lượng 5% xấu nhất mới là chỉ số mức 2 tối ưu. Nguồn: `ket-qua-python-g2-dyn_g2.json`.
+Chú ý: ở bảng này "mất sóng" là % thời gian vẫn còn SINR < 3 dB sau cứu, nên mức 2 cao hơn mức 1 vì chờ 5 s và chỉ bật khi có lợi; thông lượng 5% xấu nhất mới là chỉ số mức 2 tối ưu. Mức 1 có thông lượng 5% thấp hơn mức 2 vì beam bật vô điều kiện làm nhiễu robot khác (đã biết, mô tả ở `rescue-sim`). Nguồn: `system/app-3d/rescue-ref/ket-qua-python-g2-butler-v9g07.json` (chạy `tools/rescue-spec/dyn_g2.py` với `result.json` của bản chốt). Dùng số này, không dùng số cũ của bản tạm.
 
 **Nghiệm thu:** app và Python lệch ≤ 5 điểm % ở cột mất sóng và ≤ 0,7 Mbps ở cột thông lượng 5%. Lệch hơn thì KHÔNG chỉnh tham số cho khớp: ghi nguyên nhân (ví dụ app dội nhiều lần khác rt.py, fading khác) vào `docs/T-017-ket-qua.md`. Không tự đặt số kênh khác `ref/sim`.
 
