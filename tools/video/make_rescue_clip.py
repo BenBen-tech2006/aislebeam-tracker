@@ -224,11 +224,11 @@ def s_problem(d, t):
 def s_tracker(d, t):
     t0, t1 = K(2, 0), K(2, 1)
     draw_map(d, 1.0, shadow=1.0)
-    robot(d, EX['x'], EX['y'], RED, 1.0, ring=True)
-    px, py = mq(EX['x'], EX['y'])
+    robot(d, EX['x'], EX['y'] - 3.0, ORANGE, 1.0, ring=False)
+    px, py = mq(EX['x'], EX['y'] - 3.0)
     k0 = ramp(t, t0, 0.6)
-    d.ellipse([px - 11, py - 11, px + 11, py + 11], outline=fade(RED, k0), width=3)
-    text(d, (px + 22, py - 20), 'vị trí cuối', fX, RED, 'lm', k0)
+    d.ellipse([px - 11, py - 11, px + 11, py + 11], outline=fade(BLUE, k0), width=3)
+    text(d, (px + 22, py - 20), 'vị trí robot', fX, BLUE, 'lm', k0)
     # chuỗi: Tracker -> MCU
     kp = ramp(t, t0 + 0.3, 0.6); panel(d, kp, 'Ai làm gì')
     bx = 800
@@ -236,11 +236,11 @@ def s_tracker(d, t):
     text(d, (1010, 182), 'Hệ thống tracker (có sẵn)', fB, INK, k=kp); text(d, (1010, 216), 'Nhóm không làm phần này', fX, GREY, k=kp)
     k1 = ramp(t, t1 - 0.2, 0.6)
     arrow(d, 1010, 252, 1010, 318, k1, BLUE, 4)
-    text(d, (1130, 285), f'gửi vị trí cuối (x, y)', fX, BLUE, k=k1)
+    text(d, (1130, 285), f'gửi vị trí liên tục (x, y)', fX, BLUE, k=k1)
     box(d, bx, 325, 1220, 420, WHITE, GREEN, k1, 12, 3)
     text(d, (1010, 357), 'MCU của AisleBeam', fB, GREEN, k=k1); text(d, (1010, 392), 'Nhóm thiết kế phần này', fX, GREY, k=k1)
     k2 = ramp(t, t1 + 1.2, 0.6)
-    xs, ys = f"{EX['x']:.1f}".replace('.', ','), f"{EX['y']:.1f}".replace('.', ',')
+    xs, ys = f"{EX['x']:.1f}".replace('.', ','), f"{EX['y'] - 3.0:.1f}".replace('.', ',')
     box(d, bx, 450, 1220, 540, (232, 242, 255), BLUE, k2, 10, 2)
     text(d, (1010, 483), f'x = {xs} m', fB, INK, k=k2); text(d, (1010, 516), f'y = {ys} m', fB, INK, k=k2)
 
@@ -258,13 +258,13 @@ def s_lookup(d, t):
     kc = ramp(t, t1 - 0.4, 0.6)
     a = mq(EX['x'] - 0.5, EX['y'] - 0.5); b = mq(EX['x'] + 0.5, EX['y'] + 0.5)
     d.rectangle([a[0] - 2, a[1] - 2, b[0] + 2, b[1] + 2], outline=fade(ORANGE, kc), width=4)
-    robot(d, EX['x'], EX['y'], RED, 1.0)
+    robot(d, EX['x'], EX['y'], ORANGE, 1.0)
     # panel: tra bảng và SP8T
     kp = ramp(t, t0, 0.5); panel(d, kp, 'MCU tra bảng')
     text(d, (790, 160), 'Bảng tính sẵn từ mô phỏng kênh', fX, GREY, 'lm', kp)
     box(d, 790, 178, 1232, 262, (240, 244, 240), LGREY, kp, 8, 2)
     xs, ys = f"{EX['x']:.1f}".replace('.', ','), f"{EX['y']:.1f}".replace('.', ',')
-    text(d, (810, 205), f'(x, y) = ({xs}; {ys})', fS, INK, 'lm', kc)
+    text(d, (810, 205), f'vùng sắp vào: ({xs}; {ys})', fS, INK, 'lm', kc)
     nodeS = EX['node'] + 1
     text(d, (810, 240), f"→ Nút {nodeS}, beam {sgn(NOMLAB[EX['idx']])}° (Butler {BPORT[EX['idx']]})", fB, GREEN, 'lm', ramp(t, t1, 0.5))
     # SP8T: 8 cổng
@@ -292,11 +292,11 @@ def s_beam(d, t):
     px, py = mq(EX['x'], EX['y']); nx, ny = mq(NODES[EX['node']], 0)
     if kb > 0.02: d.line([nx, ny + 6, px, py], fill=fade(OK, kb), width=3)
     ok = t > t0 + 2.4
-    robot(d, EX['x'], EX['y'], OK if ok else RED, 1.0, ring=True)
+    robot(d, EX['x'], EX['y'], OK if ok else ORANGE, 1.0, ring=ok)
     kp = ramp(t, 0.3, 0.5); panel(d, kp, 'SINR tại robot')
     bef, aft = EX.get('before'), EX.get('after')
-    rowkv(d, 160, 'Trước khi beam', f'{fmt(bef)} dB'.replace('.', ',') if bef is not None else '[chờ số]', kp, RED)
-    rowkv(d, 196, 'Sau khi beam', (f'{fmt(aft)} dB' if aft is not None else '[chờ số]') if ok else '…', ramp(t, t0 + 2.4, 0.5), OK)
+    rowkv(d, 160, 'Không có beam', f'{fmt(bef)} dB'.replace('.', ',') if bef is not None else '[chờ số]', kp, RED)
+    rowkv(d, 196, 'Có beam', (f'{fmt(aft)} dB' if aft is not None else '[chờ số]') if ok else '…', ramp(t, t0 + 2.4, 0.5), OK)
     rowkv(d, 232, 'Ngưỡng mất sóng', f"{NV('thr', '[chờ số]')} dB", kp, GREY)
     # biểu đồ SINR theo thời gian (minh họa dạng sơ đồ: rơi - giữ - hồi phục)
     cx0, cy0, cx1, cy1 = 800, 290, 1220, 520
@@ -308,17 +308,21 @@ def s_beam(d, t):
     T1, T2, T3 = 0.25, 0.45, 0.75   # rơi / hết hạn tracker / hồi phục (tỉ lệ)
     vb = bef if bef is not None else -8; va = aft if aft is not None else 14; vn = max(va, 18)
     xs = np.linspace(0, 1, 120); upto = min(1.0, max(0.0, (t - 0.5) / max(1, t2 + 5 - 0.5)))
-    prev = None
+    prev = None; prev2 = None
     for u in xs:
         if u > upto: break
-        v = vn if u < T1 else vb if u < T3 else va
+        v = vn if u < 0.1 else va     # có beam: bật trước khi robot vào vùng, SINR không rơi
         p = (cx0 + u * (cx1 - cx0), Yv(v))
         if prev: d.line([prev, (p[0], prev[1]), p], fill=fade(BLUE, kp), width=4)
         prev = p
-    text(d, (cx0 + 6, cy1 + 14), 'bình thường', fX, GREY, 'lm', kp)
-    text(d, (cx0 + 0.25 * (cx1 - cx0) + 6, cy1 + 14), 'mất sóng', fX, RED, 'lm', kp)
-    text(d, (cx0 + 0.75 * (cx1 - cx0) + 6, cy1 + 14), 'beam bật', fX, OK, 'lm', kp)
-    text(d, (1010, 560), f"Bật beam sau {NV('recover_txt')} (1 s + chờ 5 s)", fS, INK, k=ramp(t, t1, 0.6))
+        v2 = vn if u < T1 else vb if u < T3 else vn   # không có beam: rơi khi vào vùng
+        p2 = (cx0 + u * (cx1 - cx0), Yv(v2))
+        if prev2: d.line([prev2, (p2[0], prev2[1]), p2], fill=fade(GREY, kp), width=2)
+        prev2 = p2
+    text(d, (cx0 + 6, cy1 + 14), 'beam bật', fX, OK, 'lm', kp)
+    text(d, (cx0 + 0.25 * (cx1 - cx0) + 6, cy1 + 14), 'vào vùng', fX, RED, 'lm', kp)
+    text(d, (cx0 + 0.55 * (cx1 - cx0), cy1 + 14), 'xám: không beam', fX, GREY, 'lm', kp)
+    text(d, (1010, 560), f"Beam bật trước khi vào vùng {NV('recover_txt')}", fS, INK, k=ramp(t, t1, 0.6))
 
 def s_release(d, t):
     t0, t1 = K(5, 0), K(5, 1)
@@ -339,7 +343,7 @@ def s_release(d, t):
     kz = ramp(t, t1 + 2.0, 0.6)
     text(d, (1010, 450), f"Robot ở lại dải mất sóng trung vị {NV('dwell_txt')} (p95 53 s)", fS, INK, k=kz)
     text(d, (1010, 490), "Lối ngang chỉ ~2 s: không cứu", fS, INK, k=kz)
-    text(d, (1010, 530), "Chưa ai mất sóng: không bật beam mặc định", fS, GREEN, k=kz)
+    text(d, (1010, 530), "Chưa ai sắp mất sóng: không bật beam", fS, GREEN, k=kz)
 
 def s_multi(d, t):
     t0, t1 = K(6, 0), K(6, 1)
@@ -375,7 +379,7 @@ def s_result(d, t):
         text(d, (x, 220), str(a), fH, c, k=k); text(d, (x, 285), b, fS, INK, k=k)
     kl = ramp(t, t1, 0.6)
     chip(d, 330, 420, 'Mô phỏng, mạng nền là giả định', fS, ORANGE, WHITE, kl); chip(d, 330, 470, 'Chưa đo trên hệ thống thật', fS, ORANGE, WHITE, kl)
-    chip(d, 930, 420, 'MCU chờ 5 s, chỉ bật khi lợi ròng dương', fS, GREEN, WHITE, kl); chip(d, 930, 470, 'Mục tiêu 4 Mbps: đạt (mô phỏng)', fS, GREEN, WHITE, kl)
+    chip(d, 930, 420, 'MCU bật trước 4 s, chỉ khi lợi ròng dương', fS, GREEN, WHITE, kl); chip(d, 930, 470, 'Mục tiêu 4 Mbps: đạt (mô phỏng)', fS, GREEN, WHITE, kl)
 
 SCENES = [
     (5, s_title2, [(0.1, 'AisleBeam là lớp cứu sóng: chỉ bật beam khi một robot trong kho mất tín hiệu.',
@@ -384,34 +388,34 @@ SCENES = [
                       'Mạng năm-gờ có sẵn phủ phần lớn kho. Nhưng giữa hai cell kề nhau có những dải hẹp, nơi hai tín hiệu lẫn vào nhau.'),
                      (6.5, 'Robot đi vào dải đó thì tỉ số tín hiệu trên nhiễu rơi dưới ngưỡng, robot mất kết nối và dừng lại.',
                       'Robot đi vào dải đó thì tỉ số tín hiệu trên nhiễu rơi dưới ngưỡng, robot mất kết nối và dừng lại.')]),
-    (12, s_tracker, [(0.3, 'Hệ thống theo dõi robot có sẵn của kho, nhóm không làm, biết vị trí cuối cùng robot báo trước khi mất sóng.',
-                      'Hệ thống theo dõi robot có sẵn của kho, nhóm không làm, biết vị trí cuối cùng robot báo trước khi mất sóng.'),
+    (12, s_tracker, [(0.3, 'Hệ thống theo dõi robot có sẵn của kho, nhóm không làm, báo vị trí robot liên tục.',
+                      'Hệ thống theo dõi robot có sẵn của kho, nhóm không làm, báo vị trí robot liên tục.'),
                      (6, 'Nó gửi tọa độ (x, y) cho vi điều khiển MCU của AisleBeam.',
-                      'Nó gửi tọa độ ích, ngờ cho vi điều khiển của AisleBeam.')]),
-    (18, s_lookup, [(0.3, 'MCU nhận vị trí rồi tra một bảng đã tính sẵn từ mô phỏng kênh truyền.',
-                     'Vi điều khiển nhận vị trí rồi tra một bảng đã tính sẵn từ mô phỏng kênh truyền.'),
+                      'Nó gửi tọa độ ích, ngờ cho vi điều khiển của AisleBeam, để đoán robot sắp vào vùng mất sóng.')]),
+    (18, s_lookup, [(0.3, 'MCU nhận vị trí liên tục, khi đoán robot sắp vào vùng mất sóng thì tra một bảng đã tính sẵn từ mô phỏng kênh truyền.',
+                     'Vi điều khiển nhận vị trí liên tục, khi đoán robot sắp vào vùng mất sóng thì tra một bảng đã tính sẵn từ mô phỏng kênh truyền.'),
                     (5, 'Ô này ứng với một nút và một cổng beam cụ thể.',
                      'Ô này ứng với một nút và một cổng búp sóng cụ thể.'),
                     (9, 'MCU đổi công tắc SP8T sang cổng đó, và beam chĩa vào đúng chỗ robot.',
                      'Vi điều khiển đổi công tắc ét-pê-tám-tê sang cổng đó, và búp sóng chĩa vào đúng chỗ robot.')]),
-    (18, s_beam, [(0.3, 'Beam sáng lên đúng vị trí cuối của robot.',
-                   'Búp sóng sáng lên đúng vị trí cuối của robot.'),
-                  (4, 'SINR hồi phục từ dưới ngưỡng lên mức dùng được.',
-                   'Tỉ số tín hiệu trên nhiễu hồi phục từ dưới ngưỡng lên mức dùng được.'),
-                  (9, 'Báo vị trí và tra bảng mất khoảng một giây. MCU chờ thêm năm giây, và chỉ bật beam khi có lợi ròng.',
-                   'Báo vị trí và tra bảng mất khoảng một giây. Vi điều khiển chờ thêm năm giây, và chỉ bật búp sóng khi có lợi ròng.')]),
+    (18, s_beam, [(0.3, 'Beam sáng lên ngay trước khi robot vào vùng mất sóng.',
+                   'Búp sóng sáng lên ngay trước khi robot vào vùng mất sóng.'),
+                  (4, 'Robot đi qua vùng, tỉ số tín hiệu trên nhiễu vẫn ở mức dùng được.',
+                   'Robot đi qua vùng, tỉ số tín hiệu trên nhiễu vẫn ở mức dùng được.'),
+                  (9, 'MCU bật beam trước khoảng bốn giây, chỉ khi bật có lợi ròng và robot ở trong vùng ít nhất mười giây.',
+                   'Vi điều khiển bật búp sóng trước khoảng bốn giây, chỉ khi bật có lợi ròng và robot ở trong vùng ít nhất mười giây.')]),
     (14, s_release, [(0.3, 'Khi robot ra khỏi vùng mất sóng, MCU nhả beam, để không giữ beam mãi.',
                       'Khi robot ra khỏi vùng mất sóng, vi điều khiển nhả búp sóng, để không giữ búp sóng mãi.'),
-                     (6.5, 'Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. MCU chỉ bật khi lợi ròng dương, và lúc chưa ai mất sóng thì không bật beam mặc định.',
-                      'Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. Vi điều khiển chỉ bật khi lợi ròng dương, và lúc chưa ai mất sóng thì không bật búp sóng mặc định.')]),
+                     (6.5, 'Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. MCU chỉ bật khi lợi ròng dương và robot ở lại ít nhất mười giây; lúc chưa ai sắp mất sóng thì không bật beam mặc định.',
+                      'Robot ở lại dải mất sóng trung vị ba mươi ba giây, nên đáng cứu. Vi điều khiển chỉ bật khi lợi ròng dương và robot ở lại ít nhất mười giây; lúc chưa ai sắp mất sóng thì không bật búp sóng mặc định.')]),
     (16, s_multi, [(0.3, 'Nếu nhiều robot mất sóng cùng lúc, mỗi phân cực chỉ chiếu một beam, nên phải xếp hàng. Với ba mươi robot, trung bình khoảng bốn robot mất sóng cùng lúc.',
                     'Nếu nhiều robot mất sóng cùng lúc, mỗi phân cực chỉ chiếu một búp sóng, nên phải xếp hàng. Với ba mươi robot, trung bình khoảng bốn robot mất sóng cùng lúc.'),
-                   (8, 'Ba cách giảm hạn chế: hai beam mỗi nút, gộp tới bốn robot một beam, và dự phòng sang nút khác. Trong mô phỏng ba mươi robot, thời gian chờ beam trung bình khoảng bốn phẩy năm giây.',
-                    'Ba cách giảm hạn chế: hai búp sóng mỗi nút, gộp tới bốn robot một búp sóng, và dự phòng sang nút khác. Trong mô phỏng ba mươi robot, thời gian chờ búp sóng trung bình khoảng bốn phẩy năm giây.')]),
-    (14, s_result, [(0.3, 'Kết quả mô phỏng: beam đưa mọi vị trí mất sóng lên trên ba đê-xi-ben, sáu mươi ba phần trăm lên trên sáu đê-xi-ben. Thời gian mất sóng trong dãy kệ giảm từ chín mươi sáu xuống sáu mươi tám phần trăm.',
-                     'Kết quả mô phỏng: búp sóng đưa mọi vị trí mất sóng lên trên ba đê-xi-ben, sáu mươi ba phần trăm lên trên sáu đê-xi-ben. Thời gian mất sóng trong dãy kệ giảm từ chín mươi sáu xuống sáu mươi tám phần trăm.'),
-                    (7, 'Thông lượng của năm phần trăm robot xấu nhất cả đội là bốn phẩy bốn bốn mê-ga-bít trên giây, đạt mục tiêu bốn mê-ga-bít trên giây.',
-                     'Thông lượng của năm phần trăm robot xấu nhất cả đội là bốn phẩy bốn bốn mê-ga-bít trên giây, đạt mục tiêu bốn mê-ga-bít trên giây.'),
+                   (8, 'Ba cách giảm hạn chế: hai beam mỗi nút, gộp tới bốn robot một beam, và dự phòng sang nút khác.',
+                    'Ba cách giảm hạn chế: hai búp sóng mỗi nút, gộp tới bốn robot một búp sóng, và dự phòng sang nút khác.')]),
+    (14, s_result, [(0.3, 'Kết quả mô phỏng: beam đưa mọi vị trí mất sóng lên trên ba đê-xi-ben, sáu mươi ba phần trăm lên trên sáu đê-xi-ben. Thời gian mất sóng trong dãy kệ giảm từ chín mươi sáu xuống bảy mươi mốt phần trăm.',
+                     'Kết quả mô phỏng: búp sóng đưa mọi vị trí mất sóng lên trên ba đê-xi-ben, sáu mươi ba phần trăm lên trên sáu đê-xi-ben. Thời gian mất sóng trong dãy kệ giảm từ chín mươi sáu xuống bảy mươi mốt phần trăm.'),
+                    (7, 'Thông lượng của năm phần trăm robot xấu nhất cả đội là bốn phẩy không hai mê-ga-bít trên giây, đạt mục tiêu bốn mê-ga-bít trên giây.',
+                     'Thông lượng của năm phần trăm robot xấu nhất cả đội là bốn phẩy không hai mê-ga-bít trên giây, đạt mục tiêu bốn mê-ga-bít trên giây.'),
                     (7, 'Lưu ý: đây là mô phỏng với mạng nền giả định, chưa đo trên hệ thống thật.',
                      'Lưu ý: đây là mô phỏng với mạng nền giả định, chưa đo trên hệ thống thật.')]),
 ]
