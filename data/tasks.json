@@ -400,12 +400,12 @@
   {
     "id": "T-016",
     "title": "Viết MCU + SP8T cho cứu sóng: bảng tra, hàng đợi beam và lưu đồ giải thuật",
-    "description": "Bài toán 18/12: AisleBeam chỉ hỗ trợ cứu sóng, mặc định KHÔNG phát beam. Tracker có sẵn (không làm) báo vị trí cuối (x, y) của robot mất sóng; MCU tra bảng (x, y) → (nút, beam), điều khiển SP8T chọn cổng Butler, giữ beam cho tới khi robot ra khỏi vùng mất sóng (timeout dự phòng 60 s), rồi nhả. Phúc Khang làm LƯU ĐỒ GIẢI THUẬT (bước 1, hình dùng cho thuyết minh/video) và code C/C++ mô phỏng chạy được trên máy tính, có lớp HAL để Ben nạp vào STM32 sau. Ben giữ board RF và firmware đồng bộ gNB (T-005).\n\nDữ liệu có sẵn: bảng tra = lưới 1 m trong data/rescue/rescue.json (grid.node 0..2, grid.beam 0..6, null = trong kệ; mô tả ở rev-wic/sim/rescue/README.md, kết quả/giả định ở PR #29). 7 beam B và cổng Butler: beam 0..6 = −47.5° (B2), −30° (B6), −14.6° (B4), 0° (B8), +14.6° (B1), +30° (B5), +47.5° (B3); cổng B7 nối tải, không dùng. Mã 3 bit SP8T → cổng Butler để thành bảng hằng riêng, Ben chốt khi đo VNA (xem system/contracts/README.md, mục 1).\n\nLưu đồ phải có đủ: (1) nhận cảnh báo mất sóng (x, y, tuổi vị trí); (2) bỏ qua nếu robot sắp ra khỏi vùng (<3 s) hoặc vị trí quá cũ; (3) tra bảng → (nút, beam) tốt nhất còn rảnh; (4) kiểm tra hàng đợi: mỗi nút K beam đồng thời (K=2 dual-pol), ≤4 robot dùng chung 1 beam, hết chỗ thì sang nút/beam dự phòng, nếu không thì xếp hàng FIFO; (5) bật SP8T; (6) kiểm tra SINR sau beam, không cải thiện thì thử beam hạng 2; (7) nhả beam khi robot ra vùng mất sóng (≥6 dB giữ 1 s) hoặc hết 60 s; (8) lỗi: mất tracker (không tin >5 s thì nhả hết, về trạng thái không phát), SP8T không phản hồi, robot không có trong bảng (ô trong kệ). Mọi ngưỡng lấy từ README rescue, không tự đặt số khác.\n\nGiao diện tracker → MCU chưa có trong system/contracts: đề xuất bản tin (agv_id, x, y, thời điểm đo, LOST/RECOVERED), thêm schema + ví dụ valid/invalid, chạy `python contract.py` ra OK, rồi báo Ben duyệt trước khi code theo. Xong khi: lưu đồ được Ben nhận, chạy lại 3 sự kiện mẫu + ca 10 robot + ca mất tracker trên máy tính đúng với lưu đồ, có README ngắn.\n\nGợi ý prompt cho Antigravity: HUONG_DAN.md, mục C.8.",
+    "description": "Bài toán 18/12: AisleBeam chỉ hỗ trợ cứu sóng, mặc định KHÔNG phát beam. Tracker có sẵn (không làm) báo vị trí cuối (x, y) của robot mất sóng; MCU tra bảng (x, y) → (nút, beam), điều khiển SP8T chọn cổng Butler, giữ beam cho tới khi robot ra khỏi vùng mất sóng (timeout dự phòng 60 s), rồi nhả. Phúc Khang làm LƯU ĐỒ GIẢI THUẬT (bước 1, hình dùng cho thuyết minh/video) và code C/C++ mô phỏng chạy được trên máy tính, có lớp HAL để Ben nạp vào STM32 sau. Ben giữ board RF và firmware đồng bộ gNB (T-005).\n\nDữ liệu có sẵn: bảng tra = lưới 1 m trong data/rescue/rescue.json (grid.node 0..2, grid.beam 0..6, null = trong kệ; mô tả ở rev-wic/sim/rescue/README.md, kết quả/giả định ở PR #29). 7 beam B và cổng Butler: beam 0..6 = −47.5° (B2), −30° (B6), −14.6° (B4), 0° (B8), +14.6° (B1), +30° (B5), +47.5° (B3); cổng B7 nối tải, không dùng. Mã 3 bit SP8T → cổng Butler để thành bảng hằng riêng, Ben chốt khi đo VNA (xem system/contracts/README.md, mục 1).\n\nLưu đồ phải có đủ: (1) nhận cảnh báo mất sóng (x, y, tuổi vị trí); (2) bỏ qua nếu robot sắp ra khỏi vùng (<3 s) hoặc vị trí quá cũ; (3) tra bảng → (nút, beam) tốt nhất còn rảnh; (4) kiểm tra hàng đợi: mỗi nút K beam đồng thời (K=2 dual-pol), ≤4 robot dùng chung 1 beam, hết chỗ thì sang nút/beam dự phòng, nếu không thì xếp hàng FIFO; (5) bật SP8T; (6) kiểm tra SINR sau beam, không cải thiện thì thử beam hạng 2; (7) nhả beam khi robot ra vùng mất sóng (≥6 dB giữ 1 s) hoặc hết 60 s; (8) lỗi: mất tracker (không tin >5 s thì nhả hết, về trạng thái không phát), SP8T không phản hồi, robot không có trong bảng (ô trong kệ). Mọi ngưỡng lấy từ README rescue, không tự đặt số khác.\n\nGiao diện tracker → MCU chưa có trong system/contracts: đề xuất bản tin (agv_id, x, y, thời điểm đo, LOST/RECOVERED), thêm schema + ví dụ valid/invalid, chạy `python contract.py` ra OK, rồi báo Ben duyệt trước khi code theo. Xong khi: lưu đồ được Ben nhận, chạy lại 3 sự kiện mẫu + ca 10 robot + ca mất tracker trên máy tính đúng với lưu đồ, có README ngắn.\n\nGợi ý prompt cho Antigravity: HUONG_DAN.md, mục C.8.\n\nBỔ SUNG 23/12 (Ben giao thêm): lõi C hiện bật beam ngay khi có cảnh báo, chưa có chính sách chọn lọc như thuyết minh mới. Cần thêm chính sách FINAL của mô phỏng Python (tools/rescue-spec/dyn_mcu_policy.py, khối FINAL, và engine.py mục mcu='netben_power'): (1) chờ T_det = 5 s mất sóng liên tục mới xét cứu; (2) chỉ bật beam khi lợi ròng > 0: điểm = số robot được cứu − 10 × số robot khác bị nhiễu tụt dưới 5 Mbps − phạt mềm 30/Mbps khi thông lượng dưới 8 Mbps, mục tiêu thông lượng 5% xấu nhất ≥ 4 Mbps; (3) giảm công suất beam vừa đủ: thử mức suy hao 0, 2, 4, 6, 8, 10, 13, 16, 20 dB (phạt nhỏ 0,05/dB) và chọn mức thấp nhất đưa robot được cứu tới SINR ≥ 2 dB. Lấy đúng số trong FINAL, không tự đặt số khác.\n\nHai điểm cần làm rõ trước khi code, ghi vào lưu đồ và hỏi Ben nếu chưa rõ: (a) MCU lấy từ đâu thông tin robot khác (vị trí, thông lượng trước/sau) để tính 'bị nhiễu': tracker chỉ báo robot mất sóng, nên có thể cần tracker báo cả đội hoặc một bảng tính sẵn theo ô; (b) giảm công suất cần phần cứng suy hao hoặc chỉnh công suất theo beam (hàm HAL mới, ví dụ att_set); Ben xác nhận board có làm được không. Làm trên nền PR #45 (đã sinh lại rescue_table.h và sửa test): git pull sau khi PR #45 được merge. Xong khi: lưu đồ và lõi C có đủ ba nhánh mới, test trên máy tính khớp hành vi của mô phỏng Python trên cùng sự kiện. Hạn đề xuất 27/12, Ben chưa chốt.",
     "owner": "tv3",
-    "status": "done",
+    "status": "doing",
     "priority": "high",
-    "due": "2026-12-26",
-    "progress": 100,
+    "due": "2026-12-27",
+    "progress": 54,
     "tags": [
       "MCU",
       "SP8T",
@@ -414,7 +414,7 @@
       "cứu sóng"
     ],
     "depends_on": [],
-    "updated": "2026-12-20",
+    "updated": "2026-12-23",
     "checklist": [
       {
         "text": "Vẽ lưu đồ giải thuật (Mermaid hoặc draw.io → PNG + SVG, bỏ vào system/rf/mcu-rescue/): nhận cảnh báo, tra bảng, hàng đợi, bật SP8T, kiểm tra SINR/beam hạng 2, nhả beam, lỗi/mất tracker; gửi Ben trước 23/12",
@@ -447,6 +447,26 @@
       {
         "text": "README ngắn (cách build, cách nối vào STM32, bảng cổng/mã SP8T), ghi log, báo Ben",
         "done": true
+      },
+      {
+        "text": "Đọc dyn_mcu_policy.py (FINAL) và engine.py (mcu='netben_power'), liệt kê đầu vào MCU cần cho 'lợi ròng' và 'giảm công suất'; hỏi Ben hai điểm (a), (b) trong mô tả; sửa lưu đồ: nhánh chờ 5 s, tính lợi ròng, chọn mức suy hao",
+        "done": false
+      },
+      {
+        "text": "Chờ 5 s: robot mất sóng liên tục T_det = 5 s mới đưa vào xét cứu (huỷ nếu tự hồi phục trong lúc chờ)",
+        "done": false
+      },
+      {
+        "text": "Lợi ròng > 0: tính điểm như engine (robot được cứu, robot khác tụt dưới 5 Mbps phạt ×10, phạt mềm dưới 8 Mbps ×30); chỉ bật beam khi điểm > 0, ngược lại không bật",
+        "done": false
+      },
+      {
+        "text": "Giảm công suất vừa đủ: hàm HAL att_set(node, pol, mức dB) và chọn mức suy hao thấp nhất đưa SINR dự đoán tới 2 dB (các mức 0…20 dB trong FINAL); nhả beam thì trả về 0 dB",
+        "done": false
+      },
+      {
+        "text": "Test trên máy tính cho ba nhánh mới (chờ 5 s, lợi ròng âm thì không bật, chọn mức suy hao), đối chiếu số liệu với kết quả final trong dyn_mcu_policy.json; cập nhật README, ghi log, báo Ben",
+        "done": false
       }
     ]
   },

@@ -99,6 +99,15 @@ Nếu lệnh /t017 không hiện, dán:
 Tôi là Phúc Khang (tv3). Pull repo aislebeam-tracker rồi đọc toàn bộ docs/T-017-antigravity.md và task T-017 trong data/tasks.json. Làm theo đúng các Việc 1 đến 4 trong file đó, trên repo app tk5309078-lgtm/aislebeam-3d-sim (nhánh feat/t017-pattern-that), mỗi việc một commit, npm run build phải pass. Pattern dùng là bản chốt g2 + Butler v9-g07 (mô phỏng). Sau mỗi việc: tick bước T-017, ghi log, validate, commit, push repo tracker theo AGENTS.md. Hỏi tôi chỉ khi file đầu vào thiếu.
 ```
 
+**9. Bổ sung T-016: chính sách MCU chọn lọc (chờ 5 s, lợi ròng, giảm công suất)**
+```
+Tôi là Phúc Khang (tv3). Pull bản mới (sau khi PR #45 đã merge), đọc phần "BỔ SUNG 23/12" của T-016 trong data/tasks.json, tools/rescue-spec/dyn_mcu_policy.py (khối FINAL), tools/rescue-spec/sim_core/engine.py (mcu='netben_power') và system/rf/mcu-rescue/. Việc 1: liệt kê đầu vào MCU cần cho "lợi ròng" và "giảm công suất", viết thành danh sách câu hỏi cho Ben (tôi sẽ chuyển), và sửa lưu đồ thêm 3 nhánh mới. Chưa viết code. Cho tôi xem rồi tick bước 9, ghi log, commit và push.
+```
+Sau khi Ben trả lời, dán tiếp:
+```
+Tôi là tv3, tiếp T-016 bước 10–13. Thêm vào lõi C (rescue_core.c): chờ T_det = 5 s, tính lợi ròng đúng công thức engine, chọn mức suy hao thấp nhất tới SINR 2 dB qua HAL att_set. Số lấy từ khối FINAL, không tự đặt số. Thêm test cho ba nhánh, chạy make test, tick bước, ghi log, commit và push.
+```
+
 ## D. Lỗi thường gặp
 
 | Lỗi | Cách xử lý |
