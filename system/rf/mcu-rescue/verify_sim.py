@@ -37,6 +37,9 @@ def verify_sample_events() -> None:
     nx = d["grid"]["nx"]
     nodes = d["grid"]["node"]
     beams = d["grid"]["beam"]
+    if not d.get("events"):   # bản anten chốt 23/12 không còn sự kiện mẫu của bản anten lý tưởng
+        print("[INFO] rescue.json không có sự kiện mẫu; bỏ qua bước đối chiếu sự kiện mẫu")
+        return
     for idx, ev in enumerate(d["events"]):
         x0, y0 = ev["x"][0], ev["y"][0]
         cell = int(y0) * nx + int(x0)
