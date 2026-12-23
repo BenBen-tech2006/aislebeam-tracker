@@ -12,6 +12,10 @@ Cài đặt: xem comment đầu file `gemini-proxy.gs`. URL triển khai (`…/e
 URL này công khai, nên trạm tự giới hạn 500 câu/ngày (`MAX_PER_DAY`) để người lạ không xài hết hạn mức miễn phí.
 Đổi khoá: Project Settings → Script Properties → sửa `GEMINI_API_KEY` (không cần deploy lại).
 
+## Ngân sách (tab "Ngân sách")
+
+Op `budget_set` lưu từng dòng linh kiện sửa trên web (`bg:<id>` trong Script Properties; `ticks_get` trả thêm khoá `budget`). Kiểm tra: id dạng `b-01`, mục `butler|mcu|conlai`, tên không rỗng, link http(s), số lượng 0–100000, giá 0–1e10, tiền tệ VND|USD; có rev để báo xung đột, dùng chung hạn mức ghi mỗi ngày. `scripts/pull_web_state.py` gộp vào `data/budget/budget.json`. **Sau khi sửa file này phải dán lại vào Apps Script và Deploy → Manage deployments → New version** (URL giữ nguyên); trước đó web tự lưu tạm trên máy người sửa.
+
 ## Tick hoàn thành task
 
 Cùng trạm này còn lưu trạng thái tick (op `ticks_get` / `ticks_set`) trong Script Properties (`tick:T-001`, `tick:T-015#3`), không đụng `data/tasks.json`.

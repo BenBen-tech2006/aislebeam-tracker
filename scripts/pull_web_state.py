@@ -16,6 +16,8 @@ Quy tắc hợp nhất (giống phần phủ trên web, assets/app.js > overlay)
   giá trị đó (cùng quy tắc với trạng thái). Task mới (create) được thêm nếu chưa có id; xoá (deleted) thì bỏ task.
 - Tick bước checklist (T-015#3) được áp dụng thẳng.
 - Nhật ký và hỏi–đáp ghi trên web được thêm nếu repo chưa có (so date+member+task+text / date+q).
+- Ngân sách (tab Ngân sách): mỗi dòng linh kiện sửa trên web là một mục `budget` {fields, base, create, deleted, section};
+  áp vào data/budget/budget.json theo cùng quy tắc `base` (repo đã đổi dòng đó sang giá trị khác thì repo thắng).
 - Chạy lại nhiều lần không sinh thay đổi thừa.
 """
 import argparse, json, sys, urllib.request, datetime as dt
@@ -150,6 +152,46 @@ def merge(tasks, log, state, qa=None):
     members.discard(None); members.discard("")
     return changes, members
 
+BG_FIELDS = ("block", "ref", "part", "store", "url", "pkg", "qty", "scale", "cur", "price", "tax", "conf", "note")
+
+def bg_canon(row):
+    if row is None:
+        return None
+    def norm(k):
+        v = row.get(k)
+        if k in ("qty", "price"):
+            return float(v or 0)
+        if k == "tax":
+            return int(bool(v))
+        return str(v if v is not None else "")
+    return tuple(norm(k) for k in BG_FIELDS)
+
+def merge_budget(doc, state):
+    """Áp các dòng ngân sách sửa trên web vào doc (data/budget/budget.json). Trả về danh sách thay đổi."""
+    changes = []
+    sections = {s["id"]: s for s in doc["sections"]}
+    where = {r["id"]: (s, r) for s in doc["sections"] for r in s["rows"]}
+    for rid, e in sorted((state.get("budget") or {}).items(), key=lambda kv: kv[1].get("at", "")):
+        f, base = e.get("fields") or {}, e.get("base")
+        sec = sections.get(e.get("section"))
+        if rid in where:
+            s, row = where[rid]
+            if e.get("deleted"):
+                if base is None or bg_canon(row) == bg_canon(base):
+                    s["rows"].remove(row); del where[rid]; changes.append(f"ngân sách {rid}: xoá \"{row.get('part', '')}\"")
+                continue
+            if bg_canon(row) == bg_canon(f) or not (base is None or bg_canon(row) == bg_canon(base)):
+                continue
+            for k in BG_FIELDS:
+                if k in f:
+                    row[k] = f[k]
+            changes.append(f"ngân sách {rid}: sửa \"{row.get('part', '')}\"")
+        elif e.get("create") and not e.get("deleted") and sec is not None:
+            row = {"id": rid, **{k: f.get(k, "") for k in BG_FIELDS}}
+            sec["rows"].append(row); where[rid] = (sec, row)
+            changes.append(f"ngân sách {rid}: thêm \"{row.get('part', '')}\" vào {sec['title']}")
+    return changes
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
@@ -171,15 +213,23 @@ def main():
     changes, members = merge(tasks, log, state, qa)
     if members - member_ids:
         sys.exit(f"Trạm có người lạ {sorted(members - member_ids)}, dừng để khỏi làm hỏng log.")
-    if not changes:
+    bp = ROOT / "data/budget/budget.json"
+    bdoc = json.loads(bp.read_text(encoding="utf-8")) if bp.exists() else None
+    bchanges = merge_budget(bdoc, state) if bdoc else []
+    if not changes and not bchanges:
         print("Không có thay đổi từ web."); return
-    print("\n".join(changes))
-    if not a.dry_run:
+    print("\n".join(changes + bchanges))
+    if bchanges and not a.dry_run:
+        if bdoc.get("updated"):
+            bdoc["updated"] = dt.datetime.now(VN).strftime("%Y-%m-%d")
+        bp.write_text(json.dumps(bdoc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if changes and not a.dry_run:
         tp.write_text(json.dumps(tasks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         lp.write_text(json.dumps(log, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         if len(qa) != qa_n:
             qp.write_text(json.dumps(qa[:200], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Đã ghi {len(changes)} thay đổi. Chạy tiếp: python scripts/validate.py")
+    if not a.dry_run:
+        print(f"Đã ghi {len(changes) + len(bchanges)} thay đổi. Chạy tiếp: python scripts/validate.py")
 
 if __name__ == "__main__":
     main()
