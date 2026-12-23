@@ -526,22 +526,9 @@
     </div>`;
   }
 
-  function memberCard(m) {
-    const mine = S.tasks.filter((t) => t.owner === m.id), done = mine.filter((t) => t.status === "done").length;
-    const now = mine.filter((t) => ["doing", "blocked", "review"].includes(t.status)).sort(sortTasks);
-    const next = mine.filter((t) => t.status === "todo").sort(sortTasks);
-    const show = [...now, ...next].slice(0, 3);
-    const last = S.log.filter((l) => l.member === m.id).sort((a, b) => b.date.localeCompare(a.date))[0];
-    return `<div class="card mem">
-      <div class="mem-h">${ring(mine.length ? (done / mine.length) * 100 : 0, m.color, `${done}/${mine.length}`, { ink: tok("neutral-ink"), fs: 9.5 })}
-        <div><div class="nm">${esc(m.name)}</div><div class="rl">${esc(m.role || "")}</div></div></div>
-      <div class="mem-now">${show.map((t) => `<div class="row-t" data-task="${esc(t.id)}">${tickBtn(t)}<span class="status st-${esc(t.status)}"><span class="sdot"></span></span><span class="tt"><span class="id">${esc(t.id)}</span> ${esc(t.title)}</span>${dueBadge(t)}</div>`).join("") || '<div class="empty">Không còn task mở.</div>'}</div>
-      <div class="mem-last">${last ? `Cập nhật <b>${rel(last.date)}</b>` : "Chưa có cập nhật"} · ${done} trên ${mine.length} task đã xong</div>
-    </div>`;
-  }
-
   function renderOverview() {
-    const today = todayStr(), ts = visibleTasks();
+    // Tổng quan luôn là toàn nhóm (ô lọc theo người chỉ có ở Việc và Nhật ký).
+    const today = todayStr(), ts = S.tasks;
     const open = ts.filter((t) => t.status !== "done"), done = ts.length - open.length;
     const doing = ts.filter((t) => t.status === "doing").length, blocked = ts.filter((t) => t.status === "blocked").length;
     const late = open.filter(isLate);
@@ -549,19 +536,17 @@
     const ms = S.team.milestones.slice().sort((a, b) => a.date.localeCompare(b.date));
     const nm = ms.find((m) => m.date >= today), dl = nm ? dayDiff(nm.date, today) : 0;
     const need = nm ? open.filter((t) => t.due && t.due <= nm.date).length : open.length;
-    const who = S.filter ? ` của ${member(S.filter).name}` : "";
     const title = !nm ? "Đã qua mọi mốc cuộc thi" : dl === 0 ? `Hôm nay: <em>${esc(lc1(shortMs(nm.title)))}</em>` : `Còn <em>${dl} ngày</em> tới ${esc(lc1(shortMs(nm.title)))}`;
-    const sub = nm ? `${need} task${who} cần xong trước ${fmtFull(nm.date)}${late.length ? `, ${late.length} task đang trễ hạn` : ""}.` : "";
-    const soon = open.filter((t) => t.due && dayDiff(t.due, today) <= 7).sort(sortTasks);
+    const sub = nm ? `${need} task cần xong trước ${fmtFull(nm.date)}${late.length ? `, ${late.length} đang trễ` : ""}.` : "";
+    const attn = open.filter((t) => t.due && dayDiff(t.due, today) <= 3).sort(sortTasks).slice(0, 5);
     $("#view-overview").innerHTML = `
       <section class="rescue" id="rescue">
         <div class="rs-head">
           <div>
             <h2>AisleBeam là lớp <em>cứu sóng</em> khi robot mất tín hiệu</h2>
-            <p>Mạng 5G hiện có phủ kho như bình thường. Khi một robot đi vào dải mất sóng giữa hai cell, hệ thống tracker có sẵn báo vị trí cuối của nó cho MCU của AisleBeam. MCU tra bảng, bật beam đúng vào chỗ đó để robot chạy lại, rồi nhả beam khi robot đã ra khỏi vùng mất sóng.</p>
-            <div class="rs-flow"><span>Robot mất sóng</span><i>→</i><span>Tracker báo (x, y)</span><i>→</i><span>MCU chọn nút + cổng</span><i>→</i><span>Beam bật, robot nối lại</span></div>
+            <p>Robot đi vào dải mất sóng giữa hai cell. Tracker có sẵn báo vị trí cuối, MCU bật beam đúng chỗ đó rồi nhả khi robot ra khỏi vùng.</p>
           </div>
-          <div class="rs-video"><video controls preload="metadata" poster="assets/video/aislebeam-cuu-song.jpg" aria-label="Video nguyên lý AisleBeam cứu sóng"><source src="assets/video/aislebeam-cuu-song.mp4" type="video/mp4"></video><small>Video nguyên lý, có lồng tiếng. Số liệu trong video là mô phỏng.</small></div>
+          <div class="rs-video"><video controls preload="metadata" poster="assets/video/aislebeam-cuu-song.jpg" aria-label="Video nguyên lý AisleBeam cứu sóng"><source src="assets/video/aislebeam-cuu-song.mp4" type="video/mp4"></video><small>Video nguyên lý. Số liệu là mô phỏng.</small></div>
         </div>
         <div class="rs-body" id="rescueMount"></div>
       </section>
@@ -578,14 +563,20 @@
         </div>
         ${ms.length ? metro(ms, today, nm, dl) : ""}
       </section>
-      ${roadmap(ts, today, nm)}
-      <div class="grid g3" style="margin-top:16px">${visibleMembers().map(memberCard).join("")}</div>
-      <div class="grid g2" style="margin-top:16px">
-        <div class="card"><div class="card-h"><h2>Hạn trong 7 ngày tới</h2><span class="hint">${soon.length} task</span></div><div class="rows">${soon.map(rowTask).join("") || '<div class="empty">Không có task nào sắp đến hạn.</div>'}</div></div>
-        <div class="card"><div class="card-h"><h2>Hoạt động gần đây</h2><a href="#log" data-goto="log" class="hint">Xem tất cả</a></div><div class="feed ov-feed">${feedItems(5).join("") || '<div class="empty">Chưa có hoạt động.</div>'}</div></div>
+      <div class="grid g2 ov-low">
+        <div class="card"><div class="card-h"><h2>Cần chú ý</h2><a href="#work" data-goto="work" class="hint">Tất cả việc →</a></div><div class="rows">${attn.map(rowTask).join("") || '<div class="empty">Không có việc trễ hay sắp tới hạn.</div>'}</div></div>
+        <a class="card ov-bud" id="ovBud" href="#budget" data-goto="budget" hidden></a>
       </div>`;
     if (window.ABRescue) window.ABRescue.mount($("#rescueMount"));
+    fillBudget();
   }
+  function fillBudget() {
+    const el = $("#ovBud"), B = window.ABBudget && window.ABBudget.summary();
+    if (!el || !B) return;
+    el.hidden = false; el.classList.toggle("over", B.over);
+    el.innerHTML = `<div class="card-h"><h2>Ngân sách</h2><span class="hint">Xem chi tiết →</span></div><b class="ov-bud-n">${esc(B.total)}</b><span class="hint">${esc(B.usd)} · ${B.pct}% của ${esc(B.budget)}</span><i class="ov-bud-bar"><u style="width:${Math.min(100, B.pct)}%"></u></i>`;
+  }
+  window.addEventListener("abbudget", fillBudget);
 
   // ---------- board ----------
   function renderBoardList(ts) {
@@ -594,13 +585,31 @@
     return `<div class="card tlist"><div class="tl-h"><span></span><span>Mã</span><span>Việc</span><span>Người làm</span><span>Trạng thái</span><span>Hạn</span></div>${rows.map((t) => `<div class="tl-r${t.status === "done" ? " done" : ""}" data-task="${esc(t.id)}">${tickBtn(t)}<span class="id">${esc(t.id)}</span><span class="tt">${esc(t.title)}${ckCount(t)}${tickBy(t)}</span><span class="own">${avatar(t.owner)}</span><span>${moveSel(t, true)}</span><span>${dueBadge(t) || "—"}</span></div>`).join("") || '<div class="empty">Không có task.</div>'}</div>`;
   }
   function boardBar() {
-    const m = localStorage.getItem(LS_BMODE) || "kanban";
-    return `<div class="board-bar"><div class="seg" role="group" aria-label="Kiểu hiển thị">${[["kanban", "Bảng"], ["list", "Danh sách"]].map(([v, l]) => `<button data-bmode="${v}" class="${v === m ? "on" : ""}">${l}</button>`).join("")}</div>
-      <span class="hint">${tickProxy() ? `Kéo thẻ sang cột khác hoặc chọn ô “Chuyển sang…” (dùng được trên điện thoại); tick ô vuông để đánh dấu xong. Ai trong nhóm cũng làm được. ${me() ? `Đang tick với tên <b>${esc(tickWho())}</b> · <a href="#" data-who>đổi</a>` : `<a href="#" data-who>Chọn tên của bạn</a>`}` : ""}</span></div>`;
+    return `<div class="board-bar">${tickProxy() ? `<span class="hint" title="Kéo thẻ sang cột khác hoặc chọn “Chuyển sang…” (dùng được trên điện thoại). Tick ô vuông để đánh dấu xong. Ai trong nhóm cũng làm được.">${me() ? `Tick với tên <b>${esc(tickWho())}</b> · <a href="#" data-who>đổi</a>` : `<a href="#" data-who>Chọn tên của bạn</a> để tick và chuyển cột`}</span>` : ""}</div>`;
+  }
+  const WORK = [["kanban", "Bảng"], ["list", "Danh sách"], ["road", "Lộ trình"], ["cal", "Lịch"], ["people", "Thành viên"]];
+  const WORK_SUB = { kanban: "board", list: "board", road: "road", cal: "timeline", people: "people" };
+  const LS_WORK = "abt_work";
+  S.work = localStorage.getItem(LS_WORK) || localStorage.getItem(LS_BMODE) || "kanban";
+  if (!WORK_SUB[S.work]) S.work = "kanban";
+  function renderWorkBar() {
+    $("#workBar").innerHTML = `<div class="seg work-seg" role="group" aria-label="Cách xem việc">${WORK.map(([v, l]) => `<button type="button" data-work="${v}" class="${v === S.work ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    document.querySelectorAll("#view-work > .sub").forEach((x) => x.classList.toggle("active", x.id === "view-" + WORK_SUB[S.work]));
+  }
+  function setWork(m, rerender = true) {
+    if (!WORK_SUB[m]) return;
+    S.work = m; localStorage.setItem(LS_WORK, m);
+    if (m === "kanban" || m === "list") localStorage.setItem(LS_BMODE, m);
+    renderWorkBar();
+    if (rerender) { if (m === "kanban" || m === "list") renderBoard(); window.scrollTo({ top: 0 }); }
+  }
+  function renderRoad() {
+    const today = todayStr(), nm = S.team.milestones.slice().sort((a, b) => a.date.localeCompare(b.date)).find((m) => m.date >= today);
+    $("#view-road").innerHTML = roadmap(visibleTasks(), today, nm);
   }
   function renderBoard() {
     const ts = visibleTasks().sort(sortTasks);
-    if ((localStorage.getItem(LS_BMODE) || "kanban") === "list") { $("#view-board").innerHTML = boardBar() + renderBoardList(ts); return; }
+    if (S.work === "list") { $("#view-board").innerHTML = boardBar() + renderBoardList(ts); return; }
     $("#view-board").innerHTML = boardBar() + `<div class="board">${STATUSES.map(([s, label]) => {
       const list = ts.filter((t) => t.status === s);
       return `<div class="col st-${s}" data-status="${s}"><h3><span class="sdot"></span>${label}<span class="n">${list.length}</span></h3>${list.map((t) => taskCard(t, { drag: true })).join("") || `<div class="ph">${token() || canMove() ? "Kéo thẻ vào đây" : "Trống"}</div>`}</div>`;
@@ -712,13 +721,16 @@
     const today = todayStr(), nm = S.team.milestones.slice().sort((a, b) => a.date.localeCompare(b.date)).find((m) => m.date >= today);
     $("#nextMilestone").innerHTML = nm ? `<b>${dayDiff(nm.date, today)}</b><span>ngày tới ${esc(lc1(shortMs(nm.title)))}</span><small>${fmtFull(nm.date)}</small>` : "";
     $("#filterChips").innerHTML = `<button class="fchip ${S.filter ? "" : "on"}" data-filter="">Cả nhóm</button>` + S.team.members.map((m) => `<button class="fchip ${S.filter === m.id ? "on" : ""}" data-filter="${esc(m.id)}">${avatar(m.id)}${esc(m.name)}</button>`).join("");
-    $("#btnSettings").innerHTML = tickProxy() ? `<i class="on"></i><span>${me() ? esc(member(me()).name) : "Chưa chọn tên"}<small>${me() ? "Sửa trực tiếp, không cần token" : "Bấm để chọn bạn là ai"}</small></span>`
-      : token() ? `<i class="on"></i><span>Đã kết nối GitHub<small>${me() ? esc(member(me()).name) : "chưa chọn tên"}</small></span>` : `<i></i><span>Chỉ xem<small>Bấm để kết nối GitHub</small></span>`;
+    const ci = `<em class="ci" aria-hidden="true">${me() ? esc(member(me()).name.trim().charAt(0).toUpperCase()) : "?"}</em>`;
+    $("#btnSettings").innerHTML = ci + (tickProxy() ? `<i class="on"></i><span>${me() ? esc(member(me()).name) : "Chưa chọn tên"}<small>${me() ? "Sửa trực tiếp, không cần token" : "Bấm để chọn bạn là ai"}</small></span>`
+      : token() ? `<i class="on"></i><span>Đã kết nối GitHub<small>${me() ? esc(member(me()).name) : "chưa chọn tên"}</small></span>` : `<i></i><span>Chỉ xem<small>Bấm để kết nối GitHub</small></span>`);
+    $("#btnSettings").setAttribute("aria-label", me() ? "Đang dùng với tên " + member(me()).name : "Chọn tên của bạn");
+    $("#btnSettings").classList.toggle("on-ci", !!me());
     $("#repoLink").innerHTML = repo() ? `<a href="https://github.com/${esc(repo())}" target="_blank" rel="noopener">${esc(repo())}</a>` : "";
   }
   function renderAll() {
     renderChrome();
-    renderOverview(); renderBoard(); renderPeople(); renderTimeline(); renderLog();
+    renderOverview(); renderWorkBar(); renderBoard(); renderRoad(); renderPeople(); renderTimeline(); renderLog();
   }
 
   // ---------- modal / forms ----------
@@ -903,6 +915,7 @@
   }
 
   // ---------- events ----------
+  const ALIAS = { board: ["work", "kanban"], list: ["work", "list"], roadmap: ["work", "road"], timeline: ["work", "cal"], people: ["work", "people"] };
   function go(view) {
     const b = document.querySelector(`.tabs button[data-view="${view}"]`);
     if (!b) return;
@@ -910,12 +923,12 @@
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
     $("#viewTitle").textContent = b.textContent.trim();
     document.title = `${b.textContent.trim()} · AisleBeam5G`;
+    $("#filterChips").hidden = !(view === "work" || view === "log"); // lọc theo người chỉ có nghĩa ở Việc và Nhật ký
     S.view = view;
   }
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
     go(b.dataset.view);
     if (location.hash.slice(1).split("?")[0] !== b.dataset.view) location.hash = b.dataset.view; // giữ "#antenna?real"
-    if (matchMedia("(max-width:760px)").matches) b.scrollIntoView({ inline: "center", block: "nearest" });
     window.scrollTo({ top: 0 });
   }));
   document.addEventListener("click", (e) => {
@@ -924,8 +937,10 @@
     const wh = e.target.closest("[data-who]");
     if (wh) { e.preventDefault(); tickIdentityForm(null); return; }
     if (e.target.closest("[data-mv]")) return;
-    const bm = e.target.closest("[data-bmode]");
-    if (bm) { localStorage.setItem(LS_BMODE, bm.dataset.bmode); renderBoard(); return; }
+    const tx = e.target.closest(".feed .txt");
+    if (tx && !e.target.closest("a")) { tx.classList.toggle("open"); return; } // nhật ký dài: chạm để mở/thu gọn
+    const wk = e.target.closest("[data-work]");
+    if (wk) { setWork(wk.dataset.work); return; }
     const g = e.target.closest("[data-goto]");
     if (g) { e.preventDefault(); const b = document.querySelector(`.tabs button[data-view="${g.dataset.goto}"]`); if (b) b.click(); return; }
     const f = e.target.closest("[data-filter]");
@@ -958,10 +973,21 @@
     tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; tip.style.top = y + "px";
   });
   window.addEventListener("scroll", hideTip, { passive: true });
+  // Nút "+" mở menu nhỏ: Cập nhật (nhật ký) / Task mới
+  const plusMenu = $("#plusMenu"), plusBtn = $("#btnPlus");
+  const plusOpen = (v) => { plusMenu.hidden = !v; plusBtn.setAttribute("aria-expanded", String(v)); };
+  plusBtn.addEventListener("click", (e) => { e.stopPropagation(); plusOpen(plusMenu.hidden); });
+  document.addEventListener("click", () => plusOpen(false));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && plusOpen(false));
   $("#btnNewTask").onclick = () => (canEdit() ? taskForm(null) : toast("Web chưa cấu hình trạm lưu (assistant.proxy trong data/team.json).", 5000));
   $("#btnNewLog").onclick = logForm;
   $("#btnSettings").onclick = () => settingsForm();
-  if (location.hash) { const b = document.querySelector(`.tabs button[data-view="${location.hash.slice(1).split("?")[0]}"]`); if (b) b.click(); }
+  if (location.hash) {
+    const h = location.hash.slice(1).split("?")[0], al = ALIAS[h];
+    if (al) setWork(al[1], false);
+    const b = document.querySelector(`.tabs button[data-view="${al ? al[0] : h}"]`); if (b) b.click();
+  }
+  go(S.view);
 
   // ---------- API cho tab Trợ lý (assets/assistant.js) ----------
   // Mỗi hàm đọc bản mới nhất trên GitHub rồi sửa (commitJson), lỗi thì throw để trợ lý báo lại.

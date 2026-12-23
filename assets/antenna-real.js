@@ -204,8 +204,8 @@ async function resultOf(e) {
 const pickLatest = (list) => list.filter((e) => !e._draft).find((e) => !e.sample) || list.filter((e) => !e._draft)[0] || null;
 
 // ---------------------------------------------------------------- render
-export async function renderReal(host) {
-  R.host = host;
+export async function renderReal(host, kind) {
+  R.host = host; if (kind) R.kind = kind;
   host.innerHTML = `<div class="card">Đang tải kết quả anten thực tế…</div>`;
   try {
     R.spec = await getJson(`${BASE}/spec.json`);
@@ -215,14 +215,37 @@ export async function renderReal(host) {
   } catch (e) { host.innerHTML = `<div class="card">Không tải được dữ liệu anten thực tế: ${esc(e.message)}</div>`; }
 }
 
-async function draw() {
-  const host = R.host, spec = R.spec;
+// Kết quả mới nhất của đơn phần tử và mảng, kèm điểm: dùng cho tab Tóm tắt và để biết có phải dữ liệu mẫu không.
+async function sysContext() {
   const latest = { element: pickLatest(await entries("element")), array: pickLatest(await entries("array")) };
   const repr = { element: await resultOf(latest.element), array: await resultOf(latest.array) };
   const aSpec = repr.array && (await specOf(repr.array));
   const sc = { element: repr.element && score(repr.element, await specOf(repr.element)), array: repr.array && score(repr.array, aSpec), aSpec };
   // spec rút gọn (có "parent"): nêu thêm điểm theo spec gốc để không ai đọc nhầm là đã đạt nhờ hạ spec
   if (aSpec && aSpec.parent && repr.array) { const ps = await loadSpec(aSpec.parent); sc.arrayParent = { ...score(repr.array, ps), file: aSpec.parent }; delete sc.arrayParent.rows; }
+  return { repr, sc, aSpec };
+}
+
+// Tab "Tóm tắt": kết luận cho hệ thống + 3 số chính của mảng. Bấm một dòng để sang tab chi tiết.
+export async function renderSummary(host) {
+  host.innerHTML = `<div class="card">Đang tải kết quả anten…</div>`;
+  try {
+    R.spec = await getJson(`${BASE}/spec.json`);
+    try { R.index = (await getJson(`${BASE}/index.json`)).results || []; } catch (_) { R.index = []; }
+    R.drafts = loadDrafts();
+    const { repr, sc } = await sysContext();
+    const m = (repr.array && repr.array.metrics) || {};
+    const gmin = num(m.gain_min_40_il_dbi) ? m.gain_min_40_il_dbi : m.gain_min_58_dbi;
+    const big = (v, u, l) => `<div class="ant-k"><b>${num(v) ? v.toLocaleString("vi-VN", { maximumFractionDigits: 1 }) : "—"}<small> ${u}</small></b><span>${l}</span></div>`;
+    host.innerHTML = `${systemCard(repr, sc)}
+      ${repr.array ? `<div class="ant-kpis">${big(gmin, "dBi", "Gain nhỏ nhất trong ±40°, đã trừ hao Butler")}${big(m.active_s11_max_db, "dB", "Active S11 xấu nhất")}${big(m.fleet_tp_p5_mbps, "Mbps", "Thông lượng 5% xấu nhất, 30 AGV")}</div>` : ""}`;
+    host.querySelectorAll(".real-line[data-kind]").forEach((b) => b.addEventListener("click", () => window.dispatchEvent(new CustomEvent("ant-goto", { detail: b.dataset.kind }))));
+  } catch (e) { host.innerHTML = `<div class="card">Không tải được dữ liệu anten thực tế: ${esc(e.message)}</div>`; }
+}
+
+async function draw() {
+  const host = R.host, spec = R.spec;
+  const { repr, sc, aSpec } = await sysContext();
   const list = await entries(R.kind);
   if (!R.sel[R.kind] || !list.some((e) => key(e) === R.sel[R.kind])) R.sel[R.kind] = list.length ? key(list[0]) : null;
   const cur = list.find((e) => key(e) === R.sel[R.kind]) || null;
@@ -231,16 +254,12 @@ async function draw() {
 
   host.innerHTML = `
   ${sampleOnly ? `<div class="card real-sample"><b>Đang hiển thị DỮ LIỆU MẪU GIẢ.</b> Các số dưới đây sinh bằng <code>make_sample.py</code> để thử đường ống, không phải kết quả HFSS. Khi Côsin đưa kết quả thật lên, phần kết luận tự dùng kết quả thật.</div>` : ""}
-  <div class="grid g2 real-top">
-    ${systemCard(repr, sc)}
-    ${uploadCard()}
-  </div>
   <div class="real-head">
-    <div class="seg" role="tablist" aria-label="Loại kết quả">${Object.entries(KIND).map(([k, l]) => `<button role="tab" data-kind="${k}" class="${R.kind === k ? "on" : ""}" aria-selected="${R.kind === k}">${l}</button>`).join("")}</div>
     ${list.length ? `<label class="real-ver">Phiên bản <select id="realSel">${list.map((e) => `<option value="${esc(key(e))}" ${key(e) === R.sel[R.kind] ? "selected" : ""}>${e._draft ? "[Bản nháp, chưa lưu] " : ""}${e.sample ? "[MẪU GIẢ] " : ""}${esc(e.title || e.id)} · ${fmtD(e.date)}${e._draft ? "" : ` · ${num(e.total_pct) ? e.total_pct.toFixed(0) + "%" : "—"}`}</option>`).join("")}</select></label>` : ""}
   </div>
   ${res ? resultView(res, s, cur, sp) : `<div class="card"><div class="empty">Chưa có kết quả ${KIND[R.kind].toLowerCase()} nào. Thả file vào ô bên trên, hoặc chạy <code>py tools/hfss/upload_aedt.py --aedt … --kind ${R.kind}</code> (xem hướng dẫn bên dưới).</div></div>`}
   ${specCard(sp, res)}
+  ${uploadCard()}
   ${howCard()}`;
   wire(res, s, cur);
   // nạp động: three.js chỉ tải khi mở mục này (và test node import file này không cần three)
@@ -252,6 +271,8 @@ const key = (e) => (e._draft ? "draft:" : "") + e.id;
 function verdictPill(v, label) { return `<span class="pill ${VCLS[v] || ""} real-pill">${esc(label)}</span>`; }
 function pctBar(p, v) { return `<div class="rbar ${VCLS[v] || ""}" role="img" aria-label="${num(p) ? p.toFixed(0) : 0}%"><i style="width:${num(p) ? Math.max(0, Math.min(100, p)) : 0}%"></i></div>`; }
 
+// Khung lưu ý vàng: chỉ hiện câu đầu (in đậm), phần còn lại gập sau "xem thêm" cho đỡ rối.
+const foldCaveat = (h) => h.replace(/<div class="real-caveat"><b>([^<]*)<\/b>([\s\S]*?)<\/div>/g, (m, head, rest) => (rest.trim() ? `<details class="real-caveat"><summary><b>${head}</b></summary>${rest}</details>` : m));
 function systemCard(repr, sc) {
   const a = sc.array, e = sc.element;
   let head, body;
@@ -270,13 +291,13 @@ function systemCard(repr, sc) {
     body = "";
   }
   const line = (k, r, s) => `<div class="real-line" data-kind="${k}"><span>${KIND[k]}</span>${s ? `${pctBar(s.total_pct, s.verdict)}<b>${num(s.total_pct) ? s.total_pct.toFixed(0) + "%" : "—"}</b>${verdictPill(s.verdict, s.verdict_label)}` : `<span class="hint">chưa có</span>`}</div>`;
-  return `<div class="card"><h2>Kết luận cho hệ thống AisleBeam</h2>${head}${body}<div class="real-lines">${line("element", repr.element, e)}${line("array", repr.array, a)}</div>
+  return `<div class="card"><h2>Kết luận cho hệ thống AisleBeam</h2>${head}${foldCaveat(body)}<div class="real-lines">${line("element", repr.element, e)}${line("array", repr.array, a)}</div>
     <p class="hint">Kết luận hệ thống dựa trên mảng 2×8 (thứ thật sự lắp lên tường). Khả thi khi tổng ≥ ${R.spec.scoring.verdicts.kha_thi.min_total}% và mọi tiêu chí bắt buộc đạt.</p></div>`;
 }
 
 function uploadCard() {
   const tokOk = ABT().token && ABT().token();
-  return `<div class="card"><h2>Đưa kết quả lên</h2>
+  return `<details class="card real-how" style="margin-top:16px"><summary><h2>Đưa kết quả lên</h2></summary>
     <label class="real-drop" id="realDrop" tabindex="0">
       <input type="file" id="realFile" multiple accept=".json,.csv,.s1p,.s2p,.png,.jpg,.jpeg,.svg" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
@@ -284,7 +305,7 @@ function uploadCard() {
       <small>result.json (từ upload_aedt.py, có cả mảng) · hoặc CSV/Touchstone HFSS của đơn phần tử · ảnh .png/.jpg kèm theo</small>
     </label>
     <div id="realMsg" class="hint" role="status"></div>
-    <p class="hint">${tokOk ? "Đã kết nối GitHub: bấm <b>Lưu lên web</b> ở bản nháp để mọi người cùng thấy." : "Chưa kết nối GitHub: file thả vào chỉ xem trước trên máy này (bản nháp). Muốn lưu thì kết nối GitHub ở góc dưới thanh bên, hoặc dùng script <code>upload_aedt.py</code> (tự push)."}</p></div>`;
+    <p class="hint">${tokOk ? "Đã kết nối GitHub: bấm <b>Lưu lên web</b> ở bản nháp để mọi người cùng thấy." : "Chưa kết nối GitHub: file thả vào chỉ xem trước trên máy này (bản nháp). Muốn lưu thì kết nối GitHub ở góc dưới thanh bên, hoặc dùng script <code>upload_aedt.py</code> (tự push)."}</p></details>`;
 }
 
 function resultView(res, s, entry, spec) {
@@ -358,16 +379,16 @@ function feedCard(res) {
   const f = res.feed;
   if (!f) return "";
   const table = (t) => `<h3>${esc(t.title)}</h3><div style="overflow-x:auto"><table class="spec il-tab"><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${t.hint ? `<p class="hint">${esc(t.hint)}</p>` : ""}`;
-  return `<div class="card il-card" style="margin-top:16px"><h2>${esc(f.title)}</h2>
+  return `<details class="card il-card real-how" style="margin-top:16px"><summary><h2>${esc(f.title)}</h2></summary>
     <div class="il-kpi">${f.kpi.map((k) => `<div><b>${esc(k.v)}</b><small>${esc(k.u)}</small><span>${esc(k.t)}</span></div>`).join("")}</div>
     <div class="real-caveat"><b>Điều kiện dùng</b><ul>${f.conditions.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>
     ${f.tables.map(table).join("")}
-  </div>`;
+  </details>`;
 }
 function sheetCard(res) {
   if (!res.sheet || !res.sheet.length) return "";
   const table = (t) => `<h3>${esc(t.title)}</h3><div style="overflow-x:auto"><table class="spec il-tab"><thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${t.hint ? `<p class="hint">${esc(t.hint)}</p>` : ""}`;
-  return `<div class="card il-card" style="margin-top:16px"><h2>Thông số đầy đủ (sim)</h2>${res.sheet.map(table).join("")}</div>`;
+  return `<details class="card il-card real-how" style="margin-top:16px"><summary><h2>Thông số đầy đủ (sim)</h2></summary>${res.sheet.map(table).join("")}</details>`;
 }
 function ilCard(res, spec) {
   const il = res.il, m = res.metrics || {};
@@ -435,7 +456,7 @@ function changesTable(spec) {
 }
 function specCard(spec, res) {
   const v = spec.scoring.verdicts, file = res && res.spec ? res.spec : "spec.json";
-  return `<details class="card real-how" style="margin-top:16px"${spec.changes ? " open" : ""}><summary><h2>Cách chấm điểm</h2></summary>${changesTable(spec)}
+  return `<details class="card real-how" style="margin-top:16px"><summary><h2>Cách chấm điểm</h2></summary>${changesTable(spec)}
     <p>Mỗi tiêu chí: đạt spec → 100%; chưa đạt → % giảm tuyến tính theo độ lệch, về 0% khi lệch bằng <code>tol</code> (vd S11 −7.5 dB với spec −10, tol 5 dB → 50%). Tổng % là trung bình có trọng số của các tiêu chí có dữ liệu.</p>
     <ul><li><b>${esc(v.kha_thi.label)}</b>: tổng ≥ ${v.kha_thi.min_total}%, mọi tiêu chí <span class="tag-hard">bắt buộc</span> đạt, độ phủ dữ liệu ≥ ${v.kha_thi.min_coverage}%.</li>
     <li><b>${esc(v.can_chinh.label)}</b>: tổng ≥ ${v.can_chinh.min_total}% và mọi tiêu chí bắt buộc ≥ ${v.can_chinh.min_hard_pct}%.</li>

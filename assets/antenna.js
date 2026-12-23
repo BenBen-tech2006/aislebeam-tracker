@@ -236,28 +236,35 @@ async function render() {
   });
 }
 
-// ---------------- khung tab: 2 mục con ----------------
-// "Thiết kế & spec" (lý thuyết + spec nhóm) và "Anten thiết kế thực tế" (kết quả HFSS của Côsin, tự chấm %).
+// ---------------- khung tab: 5 mục con ----------------
+// Tóm tắt (kết luận + 3 số chính) · Phần tử · Mảng 2×8 (kết quả HFSS của Côsin, tự chấm %) · Butler 8×8 · Lưu trữ (bản 8 beam cũ).
 const SUB_KEY = "abt_ant_sub";
-let sub = location.hash.includes("butler") ? "butler" : location.hash.includes("real") ? "real" : sessionStorage.getItem(SUB_KEY) || "design";
+const SUBS = [["summary", "Tóm tắt"], ["element", "Phần tử"], ["array", "Mảng 2×8"], ["butler", "Butler 8×8"], ["archive", "Lưu trữ"]];
+const subFromHash = () => { const h = location.hash.split("?")[1] || ""; return h === "real" ? "array" : SUBS.some(([k]) => k === h) ? h : ""; };
+let sub = subFromHash() || (SUBS.some(([k]) => k === sessionStorage.getItem(SUB_KEY)) ? sessionStorage.getItem(SUB_KEY) : "summary");
 const designHost = () => document.getElementById("antDesign");
 function frame() {
-  root.innerHTML = `<div class="ant-sub seg" role="tablist" aria-label="Mục trong tab Anten">
-      <button role="tab" data-sub="design">Thiết kế & spec</button>
-      <button role="tab" data-sub="real">Anten thiết kế thực tế</button>
-      <button role="tab" data-sub="butler">Butler 8×8</button></div>
-    <div id="antDesign"></div><div id="antReal" hidden></div><div id="antButler" hidden></div>`;
+  root.innerHTML = `<div class="ant-sub seg" role="tablist" aria-label="Mục trong tab Anten">${SUBS.map(([k, l]) => `<button role="tab" data-sub="${k}">${l}</button>`).join("")}</div>
+    <div id="antSummary" hidden></div><div id="antReal" hidden></div><div id="antButler" hidden></div>
+    <div id="antArchive" hidden><div class="card ant-old"><b>Bản cũ, chỉ để tham khảo.</b> Thiết kế 8 beam ±67° với taper B. Bản đang dùng là 7 beam ở mục Mảng 2×8 và Butler 8×8.</div><div id="antDesign"></div></div>`;
   root.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => setSub(b.dataset.sub)));
+  window.addEventListener("ant-goto", (e) => setSub(e.detail));
 }
-let designLoaded = false, realLoaded = false, butlerLoaded = false;
+let designLoaded = false, butlerLoaded = false;
 async function setSub(v) {
   sub = v; sessionStorage.setItem(SUB_KEY, v);
   root.querySelectorAll("[data-sub]").forEach((b) => { b.classList.toggle("on", b.dataset.sub === v); b.setAttribute("aria-selected", b.dataset.sub === v); });
-  document.getElementById("antDesign").hidden = v !== "design";
-  document.getElementById("antReal").hidden = v !== "real";
+  document.getElementById("antSummary").hidden = v !== "summary";
+  document.getElementById("antReal").hidden = v !== "element" && v !== "array";
   document.getElementById("antButler").hidden = v !== "butler";
-  history.replaceState(null, "", v === "real" ? "#antenna?real" : v === "butler" ? "#antenna?butler" : "#antenna");
-  if (v === "design" && !designLoaded) {
+  document.getElementById("antArchive").hidden = v !== "archive";
+  history.replaceState(null, "", v === "summary" ? "#antenna" : "#antenna?" + v);
+  if (v === "summary" || v === "element" || v === "array") {
+    const m = await import("./antenna-real.js?v=20261222w");
+    if (v === "summary") await m.renderSummary(document.getElementById("antSummary"));
+    else await m.renderReal(document.getElementById("antReal"), v);
+  }
+  if (v === "archive" && !designLoaded) {
     designLoaded = true;
     designHost().innerHTML = `<div class="card">Đang tải dữ liệu anten…</div>`;
     try {
@@ -265,11 +272,6 @@ async function setSub(v) {
       for (let i = 0; i < 30 && !(window.ABT_TASKS && window.ABT_TASKS().length); i++) await new Promise((r) => setTimeout(r, 100));
       await render();
     } catch (e) { designHost().innerHTML = `<div class="card">Không tải được ${SRC}: ${esc(e.message)}</div>`; designLoaded = false; }
-  }
-  if (v === "real" && !realLoaded) {
-    realLoaded = true;
-    const m = await import("./antenna-real.js?v=20261221r1");
-    await m.renderReal(document.getElementById("antReal"));
   }
   if (v === "butler" && !butlerLoaded) {
     butlerLoaded = true;

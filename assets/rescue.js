@@ -256,6 +256,8 @@
       const a = d.assumptions || {};
       root.innerHTML = `
         ${d.kpis ? `<div class="rs-kpis">${d.kpis.map((k) => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join("")}</div>` : ""}
+        <div class="rs-sys" id="sysDiagram"></div>
+        <details class="rs-fold" id="rsFold"><summary><b>Mô phỏng tương tác</b><span>bấm ô đỏ trên bản đồ để xem robot được cứu</span></summary>
         <div class="rs-grid">
           <div class="rs-left">
             <div class="rs-bar">
@@ -274,9 +276,9 @@
             <div id="rsInfo" class="rs-info"></div>
             <p class="rs-note">${esc(a.note || "Kết quả là mô phỏng (ray tracing), chưa đo thực tế.")}</p>
           </div>
-        </div>
-        <div class="rs-sys" id="sysDiagram"></div>`;
+        </div></details>`;
       if (window.ABDiagram) window.ABDiagram.mount($("#sysDiagram", root));
+      $("#rsFold", root).addEventListener("toggle", (e) => { if (e.target.open && d.events) setEv(buildFromSample(0), 4); });
       cv = $("#rsMap", root); ch = $("#rsChart", root);
       cv.addEventListener("click", (e) => { const r = cv.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * d.geometry.W, y = d.geometry.D - ((e.clientY - r.top) / r.height) * d.geometry.D; pick(cellAt(x, y)); });
       root.addEventListener("click", (e) => {

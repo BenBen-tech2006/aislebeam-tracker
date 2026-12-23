@@ -14,10 +14,13 @@
   const seasonal = month === 11 || month <= 1;
   const pref = {
     theme: get(K.theme) || (seasonal ? "winter" : "default"),
-    snow: get(K.snow) !== "off",
+    snow: get(K.snow) === "on",   // mặc định TẮT: tuyết và hình rừng thông làm khó đọc bảng
     amt: AMT[get(K.amt)] ? get(K.amt) : "vua",
   };
-  const applyTheme = () => { if (pref.theme === "default") delete root.dataset.theme; else root.dataset.theme = pref.theme; };
+  const applyTheme = () => {
+    if (pref.theme === "default") delete root.dataset.theme; else root.dataset.theme = pref.theme;
+    if (pref.theme === "winter" && pref.snow) root.dataset.snow = ""; else delete root.dataset.snow; // trang trí tuyết/thông chỉ khi bật tuyết
+  };
   applyTheme();
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
