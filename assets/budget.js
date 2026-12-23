@@ -78,5 +78,11 @@
   }
 
   fetch("data/budget/budget.json?v=" + VER).then((r) => (r.ok ? r.json() : null)).catch(() => null)
-    .then((j) => { D = j; P = j ? { ...j.params } : null; render(); });
+    .then((j) => { D = j; P = j ? { ...j.params } : null; render(); window.dispatchEvent(new Event("abbudget")); });
+  // Tóm tắt một dòng cho Tổng quan (assets/app.js). Dùng tham số mặc định trong file, không dùng ô đã chỉnh thử.
+  window.ABBudget = { summary() {
+    if (!D) return null;
+    const keep = P; P = { ...D.params }; const c = calc(), r = P.rate, b = P.budget; P = keep;
+    return { total: vnd(c.total), usd: usd(c.total / r), pct: Math.round((c.total / b) * 100), budget: vnd(b), over: c.left < 0 };
+  } };
 })();
