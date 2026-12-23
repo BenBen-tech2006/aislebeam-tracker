@@ -105,7 +105,7 @@ Tôi là Phúc Khang (tv3). Pull bản mới (sau khi PR #45 đã merge), đọc
 ```
 Sau khi Ben trả lời, dán tiếp:
 ```
-Tôi là tv3, tiếp T-016 bước 10–13. Thêm vào lõi C (rescue_core.c): chờ T_det = 5 s, tính lợi ròng đúng công thức engine, chọn mức suy hao thấp nhất tới SINR 2 dB qua HAL att_set. Số lấy từ khối FINAL, không tự đặt số. Thêm vào cùng lượt: đổi HAL sang SP8T PE42482 (V1–V4, LS nối GND) theo đoạn "ĐỔI LINH KIỆN 23/12" của T-016, dùng bảng mã trong mô tả và đối chiếu Table 5 trong datasheet một lần trước khi dùng. Thêm test cho ba nhánh, chạy make test, tick bước, ghi log, commit và push.
+Tôi là tv3, tiếp T-016 bước 10–13. Thêm vào lõi C (rescue_core.c): bật sớm 4 s (dự đoán vùng yếu, ở lại ≥ 10 s) kèm chờ T_det = 5 s cho robot không dự báo được, tính lợi ròng đúng công thức engine, chọn mức suy hao thấp nhất tới SINR 2 dB qua HAL att_set. Số lấy từ khối FINAL, không tự đặt số. Thêm vào cùng lượt: đổi HAL sang SP8T PE42482 (V1–V4, LS nối GND) theo đoạn "ĐỔI LINH KIỆN 23/12" của T-016, dùng bảng mã trong mô tả và đối chiếu Table 5 trong datasheet một lần trước khi dùng. Thêm test cho ba nhánh, chạy make test, tick bước, ghi log, commit và push.
 ```
 
 ## D. Lỗi thường gặp
