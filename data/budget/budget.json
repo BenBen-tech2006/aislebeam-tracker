@@ -1,7 +1,7 @@
 {
  "schema": "aislebeam-budget/1",
  "package": "B",
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "currency": "VND",
  "params": {
   "rate": 26300,
@@ -90,19 +90,19 @@
    "items": [
     {
      "stt": 6,
-     "name": "IC SP8T HMC321ALP4E (DC–8 GHz)",
-     "spec": "QFN 4×4: 1 cái hàn + 1 dự phòng. IC cuối do Khang chọn",
+     "name": "IC SP8T PE42482A-X (pSemi, 10 MHz–8 GHz)",
+     "spec": "QFN 24 chân 4×4 mm: 1 cái hàn + 1 dự phòng, board nhóm tự vẽ. Suy hao 1,6 dB, cách ly 30 dB (theo DigiKey)",
      "unit": "cái",
      "cur": "USD",
-     "price": 25,
+     "price": 6,
      "qty": 2,
-     "conf": "Ước tính",
-     "note": "Chưa đọc được giá DigiKey/Mouser. EV board EV1HMC321ALP4E 183,22 USD là phương án dự phòng.",
+     "conf": "Có nguồn DigiKey (bản lưu 10/2026)",
+     "note": "DigiKey US 5,97 USD (1 cái) và 4,58 USD (10 cái), bản lưu 5/10/2026; DigiKey IT 6,47 EUR; Octopart 4,38 USD. Giá dao động 4,4–7 USD, tồn kho lớn. Kiểm lại giá khi đặt. Ben chốt 22/12.",
      "tax": 1
     },
     {
      "stt": 7,
-     "name": "PCB mạng SP8T (board nhỏ)",
+     "name": "PCB mạng SP8T (board nhỏ, nhóm tự vẽ)",
      "spec": "~50×50 mm, 2 lớp, 5 tấm, giao cùng đơn Butler",
      "unit": "đơn 5 tấm",
      "cur": "USD",
@@ -188,7 +188,7 @@
   "Chỉ 1 phân cực. Mảng A9 hai phân cực cần thêm một Butler thứ hai, chưa tính.",
   "Butler cần 2 lớp đồng có mặt đất. Ghi chú lab chỉ có PCB 1 lớp nên đặt JLCPCB là hợp lý.",
   "MCU dùng ESP có sẵn của nhóm nên không tính tiền; firmware T-016 hiện viết cho STM32 (HAL), cần chuyển sang ESP. Vận chuyển chọn kiểu rẻ nhất, không cần gấp.",
-  "USRP B210 mới 2.483 USD (~65 triệu): không khả thi, PoC thuần mô phỏng hoặc mượn. EV board SP8T 183,22 USD là phương án dự phòng nếu hàn QFN không thành.",
+  "USRP B210 mới 2.483 USD (~65 triệu): không khả thi, PoC thuần mô phỏng hoặc mượn.",
   "V1 (nộp trước 31/12) không tốn chi phí phần cứng: chỉ thuyết minh + video."
  ],
  "todo": [
@@ -211,10 +211,10 @@
    "impact": "±10 USD, có thể bỏ đơn IC ~30 USD"
   },
   {
-   "item": "IC SP8T",
-   "do": "Khang chốt IC trong T-016; tra giá + tồn kho DigiKey/Mouser",
+   "item": "IC SP8T PE42482A-X",
+   "do": "Ben chốt. Đọc datasheet xác nhận giao diện điều khiển 3 bit và suy hao 1,6 dB tại 3,8 GHz; kiểm giá lúc đặt",
    "who": "Khang",
-   "impact": "±15 USD"
+   "impact": "±3 USD/cái"
   },
   {
    "item": "ESP",

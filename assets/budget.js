@@ -4,7 +4,7 @@
   "use strict";
   const $ = (q, el = document) => el.querySelector(q);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const VER = "20261222a";
+  const VER = "20261223a";
   const nf = new Intl.NumberFormat("vi-VN");
   const vnd = (x) => nf.format(Math.round(x)) + " đ";
   const usd = (x) => "$" + nf.format(Math.round(x));
