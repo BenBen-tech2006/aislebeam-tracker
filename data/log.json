@@ -2,6 +2,12 @@
   {
     "date": "2026-12-22",
     "member": "ben",
+    "task": "T-016",
+    "text": "Sửa nhãn cổng Butler theo số đo 19/12: beam 0 (−48°) = B2, beam 1 (−31°) = B6 (trước ghi ngược). Đã sửa lưu đồ + code/README mcu-rescue (mã SP8T đi theo cổng), web cứu sóng, video và mô tả T-016."
+  },
+  {
+    "date": "2026-12-22",
+    "member": "ben",
     "task": "T-017",
     "text": "Giao Khang T-017 (hạn 25/12): app 3D dùng pattern thật 7 beam (bản TẠM g2 + Butler v4e, sẽ thay khi chốt Butler cuối) và chế độ cứu sóng bật khi tracker giả định báo xe mất sóng. Hướng dẫn cho Antigravity: docs/T-017-antigravity.md."
   },

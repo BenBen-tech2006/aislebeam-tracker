@@ -107,4 +107,4 @@ Tick từng bước của T-017 trên web, ghi log, `git pull --rebase`, `python
 
 - Không có pattern thật (file thiếu): chưa merge PR tracker, hoặc chưa `git pull`. Hỏi Ben.
 - CSV nạp báo lỗi "không đủ dòng số": kiểm có chọn nhầm `manifest.json`; chỉ chọn `beam_*.csv`.
-- Cổng Butler trong T-016 (`system/rf/mcu-rescue`) ghi `beam 0 = B6`, `beam 1 = B2`, còn `manifest.json` (đo thật 19/12) ghi `beam 0 = B2`, `beam 1 = B6` (B2 chỉ −48°, B6 chỉ −31°). App không dùng cổng Butler nên không ảnh hưởng; dùng `manifest.json` nếu cần hiển thị, và báo Ben để sửa T-016.
+- Cổng Butler: đo thật 19/12 (`manifest.json`) cho `beam 0 = B2` (−48°) và `beam 1 = B6` (−31°). T-016 (`system/rf/mcu-rescue`), web và video cứu sóng đã sửa theo đó (22/12). App không dùng cổng Butler nên không ảnh hưởng; cần hiển thị thì dùng `manifest.json`.

@@ -25,7 +25,7 @@ flowchart TD
     FILT{"(2) Lọc đầu vào:<br/>eta_exit_s < 3 s HOẶC<br/>pos_age > 3 s (chờ chốt)?"}
     SKIP["Bỏ qua yêu cầu<br/>(robot sắp tự ra vùng / vị trí quá cũ)"]
 
-    LUT["(3) Tra bảng rescue_table.h (lưới 1 m, 60×40)<br/>(x, y) → (nút 0..2, beam 0..6)<br/>B6/B2/B4/B8/B1/B5/B3 (B7 nối tải)"]
+    LUT["(3) Tra bảng rescue_table.h (lưới 1 m, 60×40)<br/>(x, y) → (nút 0..2, beam 0..6)<br/>B2/B6/B4/B8/B1/B5/B3 (B7 nối tải)"]
     IN_RACK{"Ô hợp lệ?<br/>(không nằm trong kệ / null)"}
     ERR_RACK["Ghi lỗi INVALID_CELL<br/>(ô trong kệ) · Bỏ qua"]
 

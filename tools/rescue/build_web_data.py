@@ -8,7 +8,7 @@ from pathlib import Path
 # Nhãn góc danh định của 7 beam phương án B (Ben chốt 17/12): 0, ±15, ±30, ±49° tại 3,8 GHz; góc vẽ dùng đỉnh thực trên pattern
 NOMINAL = [-49, -30, -15, 0, 15, 30, 49]
 # Cổng Butler v4e theo thứ tự góc tăng (B7 nối tải 50 Ω)
-BUTLER_PORT = ["B6", "B2", "B4", "B8", "B1", "B5", "B3"]
+BUTLER_PORT = ["B2", "B6", "B4", "B8", "B1", "B5", "B3"]
 
 def flat(rows, nd=1):
     out = []
