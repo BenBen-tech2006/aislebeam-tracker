@@ -96,7 +96,7 @@ Tôi là tv3, tiếp T-016 bước 3–6. Sinh rescue_table.h từ data/rescue/r
 ```
 Nếu lệnh /t017 không hiện, dán:
 ```
-Tôi là Phúc Khang (tv3). Pull repo aislebeam-tracker rồi đọc toàn bộ docs/T-017-antigravity.md và task T-017 trong data/tasks.json. Làm theo đúng các Việc 1 đến 4 trong file đó, trên repo app tk5309078-lgtm/aislebeam-3d-sim (nhánh feat/t017-pattern-that), mỗi việc một commit, npm run build phải pass. Pattern đang dùng là bản tạm TAM-g2-v4e. Sau mỗi việc: tick bước T-017, ghi log, validate, commit, push repo tracker theo AGENTS.md. Hỏi tôi chỉ khi file đầu vào thiếu.
+Tôi là Phúc Khang (tv3). Pull repo aislebeam-tracker rồi đọc toàn bộ docs/T-017-antigravity.md và task T-017 trong data/tasks.json. Làm theo đúng các Việc 1 đến 4 trong file đó, trên repo app tk5309078-lgtm/aislebeam-3d-sim (nhánh feat/t017-pattern-that), mỗi việc một commit, npm run build phải pass. Pattern dùng là bản chốt g2 + Butler v9-g07 (mô phỏng). Sau mỗi việc: tick bước T-017, ghi log, validate, commit, push repo tracker theo AGENTS.md. Hỏi tôi chỉ khi file đầu vào thiếu.
 ```
 
 ## D. Lỗi thường gặp

@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-23",
+    "member": "ben",
+    "task": "T-017",
+    "text": "Ben chốt Butler FR4 v9-g07 (vòng 8) + mảng g2. Thay pattern tạm bằng pattern thật 7 beam ghép S-parameter: system/app-3d/pattern-g2-butler-v9g07/. Khang pull và thay file, cấu trúc không đổi. Hạn T-017 vẫn 25/12."
+  },
+  {
     "date": "2026-12-22",
     "member": "ben",
     "task": "T-016",
