@@ -3,7 +3,7 @@
     "date": "2026-12-23",
     "member": "ben",
     "task": "T-016",
-    "text": "Giao Khang bổ sung T-016: chính sách MCU chọn lọc theo thuyết minh mới (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất vừa đủ). Mở lại task, thêm 5 bước, hạn đề xuất 27/12. Chờ Ben xác nhận hai điểm: nguồn thông tin robot khác cho MCU và phần cứng giảm công suất."
+    "text": "Giao Khang bổ sung T-016: chính sách MCU chọn lọc theo thuyết minh mới (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất vừa đủ). Mở lại task, thêm 5 bước, hạn đề xuất 27/12. Chờ Ben xác nhận hai điểm: nguồn thông tin robot khác cho MCU và phần cứng giảm công suất. Ben chốt SP8T là PE42482 (V1–V4, LS nối GND, tắt hết = V4 cao); đã ghi vào T-016, bảng RF1..8 → B1..B8 chờ Ben chốt. Giữ PR #46 mở: Ben đang thử bật beam sớm nên bước 'chờ 5 s' có thể đổi."
   },
   {
     "date": "2026-12-23",
