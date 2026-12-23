@@ -13,7 +13,7 @@ def gidx(xy):
     ix=np.clip((xy[...,0]/GRID).astype(int),0,NX-1); iy=np.clip((xy[...,1]/GRID).astype(int),0,NY-1); return iy*NX+ix
 def sinr_to_rate(s): return np.minimum(0.6*np.log2(1+10**(np.asarray(s)/10)),5.5)*75.0   # Mbps toàn băng 100 MHz
 DEF=dict(T_det=1.0, T_rep=1.0, theta_loss=3.0, theta_rec=5.0, theta_succ=6.0, theta_rel=6.0, rel_hold=1.0, T_max=60.0,
-         K=1, share=1, prio='fifo', fallback='best', policy='off', pol_period=2.0, rescue=True, pos_err=0.0, fading=1.5, track=True, collat='count', mode='ceil', skip_s=3.0, rho=1.0, icic=0.0, mcu='base', att_set=(0.0,3.0,6.0,10.0), tp_thr=5.0, tp_guard=0.0, soft_w=0.0, tp_hi=6.0, review=True, cool=5.0, harm_w=1.0, tgt_db=None, att_w=0.0005, rev_dt=1.0)
+         K=1, share=1, prio='fifo', fallback='best', policy='off', pol_period=2.0, rescue=True, pos_err=0.0, fading=1.5, track=True, collat='count', mode='ceil', skip_s=3.0, rho=1.0, icic=0.0, mcu='base', att_set=(0.0,3.0,6.0,10.0), tp_thr=5.0, tp_guard=0.0, soft_w=0.0, tp_hi=6.0, review=True, pre=False, lead=4.0, lat_pre=0.5, pre_lag=0.5, pre_dwell_min=3.0, pre_pred='heading', hdg_err=0.0, cool=5.0, harm_w=1.0, tgt_db=None, att_w=0.0005, rev_dt=1.0)
 def fade_series(T,n,sig,tau,dt,seed):
     rng=np.random.default_rng(seed+99); r=np.exp(-dt/tau); x=rng.standard_normal(n)*sig; out=np.zeros((T,n))
     for k in range(T): x=r*x+np.sqrt(1-r*r)*sig*rng.standard_normal(n); out[k]=x
@@ -23,7 +23,7 @@ class Sim:
         s.ch=ch; s.cfg={**DEF,**cfg}; s.dt=float(tr['dt']); s.xy=tr['xy']; s.st=tr['st']; s.T,s.n=s.xy.shape[:2]
         s.G=gidx(s.xy); s.F=fade_series(s.T,s.n,s.cfg['fading'],2.0,s.dt,seed)
         s.SM=rc.static_maps_wide(ch,wide) if s.cfg['mode']=='wide' else rc.static_maps(ch); s.BS=ch.beam; s.O=wide; s.N=ch.noise_mw
-        s.rng=np.random.default_rng(seed+7); s.def_sw=0; s.att=np.zeros(s.n); s._cur=None; s.cool=np.zeros(s.n); s.n_review=0
+        s.rng=np.random.default_rng(seed+7); s.def_sw=0; s.att=np.zeros(s.n); s._cur=None; s.cool=np.zeros(s.n); s.n_review=0; s._pre=np.zeros(s.n,bool); s._ent=np.zeros(s.n,bool); s._pctx=None; s._perr={}; s.pre_stats=dict(trigger=0,expired=0,entered=0,cancel=0)
     # ---- dự đoán tĩnh (bảng tra từ khảo sát) ----
     def pred_after(s,g,j,b): return db((s.SM['S'][g]+s.BS[j,b,g])/(s.SM['I'][g]+s.N))
     def run(s):
@@ -32,7 +32,7 @@ class Sim:
         t0=np.full(n,-1.0); alert_at=np.full(n,np.inf); ghat=np.zeros(n,int)
         asg=[None]*n; t_asg=np.full(n,-1.0); served_since=np.full(n,-1.0); out_hold=np.zeros(n)
         lost=np.zeros(n,bool)                 # trạng thái mất sóng thực (có trễ hysteresis)
-        ev=[]; evid=np.full(n,-1)
+        ev=[]; evid=np.full(n,-1); pre=s._pre; entered=s._ent
         defb=[[-1]*K for _ in range(3)]; last_pol=-1e9
         sin_log=np.zeros((T,n),np.float32); sin0_log=np.zeros((T,n),np.float32); served_log=np.zeros((T,n),np.int8)
         qlen=np.zeros(T,int); nbeams=np.zeros(T,int)
@@ -89,23 +89,42 @@ class Sim:
                         else: e['end_by']='rời vùng'
             # ----- phát yêu cầu, gán beam -----
             for i in range(n):
-                if status[i]==1 and t>=alert_at[i]-1e-9:
+                if status[i]==1 and pre[i] and t>=alert_at[i]-1e-9: status[i]=2
+                elif status[i]==1 and t>=alert_at[i]-1e-9:
                     ev[evid[i]]['t_alert']=t
                     if s._exit_time(k,i)<c['skip_s']: status[i]=0; ev[evid[i]]['end_by']='bỏ qua (sắp rời vùng)'; ev[evid[i]]['skipped']=True
                     else: status[i]=2
+            if c['pre']:
+                for i in range(n):
+                    if status[i]==0 and not lost[i] and t>=s.cool[i] and s.st[k,i]!=4:
+                        fc=s._forecast(k,i)
+                        if fc is not None and fc[0]<=c['lead'] and fc[1]>=c['pre_dwell_min']:
+                            status[i]=1; alert_at[i]=t+c['lat_pre']; pre[i]=True; entered[i]=False; ghat[i]=fc[2]; s.pre_stats['trigger']+=1
+                    elif status[i] in (1,2) and pre[i]:
+                        fc=s._forecast(k,i)
+                        if fc is None or fc[0]>c['lead']+1.0: status[i]=0; pre[i]=False; s.pre_stats['cancel']+=1
+                        else: ghat[i]=fc[2]
             req=[i for i in range(n) if status[i]==2]
             if req:
                 key={'fifo':lambda i:ev[evid[i]]['t0'],'sev':lambda i:sin0[i],
                      'stay':lambda i:(0 if s.st[k,i]!=1 else 1, ev[evid[i]]['t0'])}[c['prio']]
-                for i in sorted(req,key=key): s._assign(i,k,ghat[i],asg,beams,status,t_asg,served_since,ev,evid,t,srv)
+                for i in sorted(req,key=key):
+                    if pre[i]: s._assign_pre(i,k,ghat[i],asg,beams,status,t_asg,served_since,ev,evid,t,srv,lost)
+                    else: s._assign(i,k,ghat[i],asg,beams,status,t_asg,served_since,ev,evid,t,srv)
             # ----- theo dõi + nhả beam -----
             for i in range(n):
                 if status[i]!=3: continue
                 zs=zone_static[g[i]]
+                if pre[i] and not entered[i]:
+                    if zs<c['theta_rel']: entered[i]=True; s.pre_stats['entered']+=1
+                    elif t-served_since[i]>c['lead']+3.0:
+                        status[i]=0; asg[i]=None; pre[i]=False; s.pre_stats['expired']+=1
+                        continue
+                    else: continue
                 out_hold[i]=out_hold[i]+dt if zs>=c['theta_rel'] else 0.0
                 rel=out_hold[i]>=c['rel_hold']; to=(t-served_since[i])>=c['T_max']
                 if rel or to:
-                    status[i]=0; asg[i]=None; out_hold[i]=0
+                    status[i]=0; asg[i]=None; out_hold[i]=0; pre[i]=False; entered[i]=False
                     e=ev[evid[i]] if evid[i]>=0 else None
                     if e is not None: e['released']='rời vùng' if rel else 'hết thời gian giữ'
                     if lost[i] and e is not None and to: e['end_by']=e['end_by'] or 'hết thời gian giữ'
@@ -123,6 +142,52 @@ class Sim:
             q=gidx(p+v*tau)
             if (not s.ch.inrack[q]) and zs[q]>=s.cfg['theta_rel']: return tau
         return 1e9
+    def _perror(s,i,k):
+        e=s.cfg['pos_err']
+        if e<=0: return np.zeros(2)
+        key=(i,k//10)
+        if key not in s._perr:
+            a=s.rng.uniform(0,2*np.pi); s._perr[key]=e*np.array([np.cos(a),np.sin(a)])
+        return s._perr[key]
+    def _forecast(s,k,i):
+        """Tracker liên tục: dự đoán robot i vào vùng mất sóng sau bao lâu. Trả (tau_vào, thời gian ở trong vùng, ô ngắm) hoặc None."""
+        c=s.cfg; dt=s.dt; zs=s.SM['base']; rack=s.ch.inrack; lead=c['lead']
+        taus=np.arange(0.0,lead+30.0+1e-9,dt); nl=int(round(c['pre_lag']/dt))
+        if c['pre_pred']=='oracle':
+            ks=np.minimum(k+np.round(taus/dt).astype(int),s.T-1); P=s.xy[ks,i].astype(float)
+        else:
+            kp=max(0,k-nl); eb=s._perror(i,k); p=s.xy[kp,i].astype(float)+eb; q=s.xy[max(0,kp-2),i].astype(float)+eb
+            v=(p-q)/(2*dt); sp=float(np.hypot(*v))
+            if sp<0.1: return None
+            if c['hdg_err']>0:
+                a=np.radians(s.rng.normal(0,c['hdg_err'])); v=np.array([v[0]*np.cos(a)-v[1]*np.sin(a),v[0]*np.sin(a)+v[1]*np.cos(a)])
+            P=p[None,:]+v[None,:]*(taus+c['pre_lag'])[:,None]
+        q=gidx(P); inz=(~rack[q])&(zs[q]<c['theta_loss']); out=(~rack[q])&(zs[q]>=c['theta_rel'])
+        idx=np.where(inz&(taus<=lead+1e-9))[0]
+        if len(idx)==0: return None
+        a=idx[0]; ex=np.where(out&(np.arange(len(taus))>a))[0]; dwell=(taus[ex[0]]-taus[a]) if len(ex) else 99.0
+        aim=q[min(a+int(round(1.0/dt)),len(q)-1)]
+        return float(taus[a]),float(dwell),int(aim)
+    def _assign_pre(s,i,k,gh,asg,beams,status,t_asg,served_since,ev,evid,t,srv,lost):
+        c=s.cfg; K=c['K']
+        if t<s.cool[i]: status[i]=0; s._pre[i]=False; return
+        if c['mcu']!='base' and s._cur is not None:
+            s._pctx=float(s.SM['base'][gh]); r=s._mcu_pick(i,gh,beams); s._pctx=None
+            if r is None: return
+            (j,b),a=r; s.att[i]=a
+        else:
+            cand=s._cands(gh); lst=cand[:1] if c['fallback']=='best' else cand[:3*NB]
+            okc=[x for x in lst if x[2]>=c['theta_succ']] or lst[:1]; pick=None
+            for (j,b,p) in okc:
+                if (j,b) in beams and len(beams[(j,b)]['tg'])<c['share']: pick=(j,b); break
+                if len({bb for (jj,bb) in beams if jj==j})<K and (j,b) not in beams: pick=(j,b); break
+            if pick is None: return
+            j,b=pick; s.att[i]=0.0
+        d=beams.setdefault((j,b),dict(tg=set(),relay=(j if c['mode']=='wide' else srv[i]))); d['tg'].add(i)
+        asg[i]=(j,b); status[i]=3; t_asg[i]=t; served_since[i]=t
+        if lost[i] and evid[i]>=0:
+            e=ev[evid[i]]
+            if e['t_beam'] is None: e['t_beam']=t; e['node']=j; e['beam']=b; e['wait']=t-(e['t_alert'] if e['t_alert'] is not None else e['t0']); e['pre']=True
     def _err(s):
         e=s.cfg['pos_err']
         if e<=0: return np.zeros(2)
@@ -138,7 +203,7 @@ class Sim:
         if cur is None: return
         Sg,Ig,sin,srv,g=cur['Sg'],cur['Ig'],cur['sinr'],cur['srv'],cur['g']; amax=max(c['att_set'])
         for (j,b),d in list(beams.items()):
-            tg=[x for x in d['tg'] if status[x]==3]
+            tg=[x for x in d['tg'] if status[x]==3 and not (s._pre[x] and not s._ent[x])]
             if not tg: continue
             a=float(s.att[tg].min()); P=s.BS[j,b,g]*10**(-a/10)
             isT=np.zeros(n,bool); isT[tg]=True; rel=(srv==j)&~isT; msig=isT|rel; mint=~msig
@@ -171,10 +236,11 @@ class Sim:
                 P=s.BS[j,b,g]*f; rel=(srv==j); oth=np.ones(n,bool); oth[i]=False
                 for r in tg: oth[r]=False
                 aft=np.where(rel,db((Sg+P)/(Ig+s.N)),db(Sg/(Ig+P+s.N)))
-                rec=((~s._tp_ok(sin))&s._tp_ok(aft)&oth&rel).sum()+(0 if s._tp_ok(sin[i]) else int(s._tp_ok(pt)))
+                sin_i=s._pctx if s._pctx is not None else sin[i]
+                rec=((~s._tp_ok(sin))&s._tp_ok(aft)&oth&rel).sum()+(0 if s._tp_ok(sin_i) else int(s._tp_ok(pt)))
                 gd=c['tp_guard']; harm=(s._tp_ok(sin,gd)&(~s._tp_ok(aft,gd))&oth&(~rel)).sum()
                 soft=(np.clip(np.minimum(sinr_to_rate(sin)/10,c['tp_hi'])-np.minimum(sinr_to_rate(aft)/10,c['tp_hi']),0,None)*(oth&(~rel))).sum() if c['soft_w']>0 else 0.0
-                U=rec-c['harm_w']*harm-c['soft_w']*soft+0.001*np.clip(pt-sin[i],0,12)-c['att_w']*a+(0.2 if pt>=(c['tgt_db'] if c['tgt_db'] is not None else c['theta_succ']) else 0.0)
+                U=rec-c['harm_w']*harm-c['soft_w']*soft+0.001*np.clip(pt-sin_i,0,12)-c['att_w']*a+(0.2 if pt>=(c['tgt_db'] if c['tgt_db'] is not None else c['theta_succ']) else 0.0)
                 if best is None or U>best[0]: best=(U,j,b,a)
             if mode=='power' and best is not None: break
         if best is None: return None
