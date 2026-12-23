@@ -1,4 +1,4 @@
-# PATTERN TAM TAM-g2-v4e: beam 5, beta=90.0 deg, cong Butler B5, f=3.8 GHz, truoc IL Butler+SMA (tru 0.00 dB)
+# PATTERN g2-butler-v9g07: beam 5, beta=90.0 deg, cong Butler B5, f=3.8 GHz, truoc IL Butler+SMA (tru 0.00 dB)
 # angle_deg, gain_dbi
 -90,-21.41
 -89,-21.02

@@ -1,0 +1,32 @@
+{
+ "xuyen_ke_6dB/mep_bang_8.4dBi/base": {
+  "mat_song": 51.1,
+  "tp_p5": 3.32,
+  "duoi4mbps_pct": 6.5
+ },
+ "xuyen_ke_6dB/mep_bang_8.4dBi/final": {
+  "mat_song": 77.6,
+  "tp_p5": 4.46,
+  "duoi4mbps_pct": 3.7
+ },
+ "xuyen_ke_12dB/mep_bang_8.4dBi/base": {
+  "mat_song": 39.5,
+  "tp_p5": 1.8,
+  "duoi4mbps_pct": 8.8
+ },
+ "xuyen_ke_12dB/mep_bang_8.4dBi/final": {
+  "mat_song": 68.3,
+  "tp_p5": 4.46,
+  "duoi4mbps_pct": 4.0
+ },
+ "xuyen_ke_18dB/mep_bang_8.4dBi/base": {
+  "mat_song": 46.7,
+  "tp_p5": 0.64,
+  "duoi4mbps_pct": 14.1
+ },
+ "xuyen_ke_18dB/mep_bang_8.4dBi/final": {
+  "mat_song": 72.1,
+  "tp_p5": 3.85,
+  "duoi4mbps_pct": 5.4
+ }
+}

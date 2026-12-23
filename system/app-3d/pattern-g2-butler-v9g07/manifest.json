@@ -1,0 +1,134 @@
+{
+ "version": "butler v9-g07 (vong 8) + mang g2",
+ "sim": true,
+ "f_ghz": 3.8,
+ "plane": "azimuth phi=0, trung binh cong suat 2 pol, co-pol, realized gain cho 1 W vao cong beam",
+ "includes": "IL Butler + 16 SMA, mach C1, phan xa va ghep; cap 22,5 do/cot va bo chia 1->2 gia dinh ly tuong; B7 noi tai 50 ohm",
+ "step_deg": 1,
+ "beams": [
+  {
+   "idx": 0,
+   "file": "beam_0_g2-butler-v9g07.csv",
+   "beta_deg": -135,
+   "port": "B2",
+   "peak_deg": -48,
+   "peak_dbi": 10.86,
+   "loss_il_db": 2.96,
+   "gain_band_dbi": [
+    9.57,
+    11.57
+   ],
+   "sll_worst_db": -8.46,
+   "xpd_min_db": 11.57,
+   "s11_worst_db": -16.23,
+   "iso_worst_db": -13.97
+  },
+  {
+   "idx": 1,
+   "file": "beam_1_g2-butler-v9g07.csv",
+   "beta_deg": -90,
+   "port": "B6",
+   "peak_deg": -31,
+   "peak_dbi": 13.14,
+   "loss_il_db": 3.08,
+   "gain_band_dbi": [
+    12.39,
+    13.27
+   ],
+   "sll_worst_db": -10.8,
+   "xpd_min_db": 21.74,
+   "s11_worst_db": -17.35,
+   "iso_worst_db": -17.13
+  },
+  {
+   "idx": 2,
+   "file": "beam_2_g2-butler-v9g07.csv",
+   "beta_deg": -45,
+   "port": "B4",
+   "peak_deg": -15,
+   "peak_dbi": 13.47,
+   "loss_il_db": 3.07,
+   "gain_band_dbi": [
+    13.17,
+    13.61
+   ],
+   "sll_worst_db": -12.14,
+   "xpd_min_db": 16.27,
+   "s11_worst_db": -19.45,
+   "iso_worst_db": -15.91
+  },
+  {
+   "idx": 3,
+   "file": "beam_3_g2-butler-v9g07.csv",
+   "beta_deg": 0,
+   "port": "B8",
+   "peak_deg": 0,
+   "peak_dbi": 13.47,
+   "loss_il_db": 3.05,
+   "gain_band_dbi": [
+    13.11,
+    13.51
+   ],
+   "sll_worst_db": -12.0,
+   "xpd_min_db": 14.29,
+   "s11_worst_db": -15.47,
+   "iso_worst_db": -20.85
+  },
+  {
+   "idx": 4,
+   "file": "beam_4_g2-butler-v9g07.csv",
+   "beta_deg": 45,
+   "port": "B1",
+   "peak_deg": 15,
+   "peak_dbi": 13.34,
+   "loss_il_db": 3.19,
+   "gain_band_dbi": [
+    13.09,
+    13.58
+   ],
+   "sll_worst_db": -11.04,
+   "xpd_min_db": 16.1,
+   "s11_worst_db": -16.79,
+   "iso_worst_db": -15.91
+  },
+  {
+   "idx": 5,
+   "file": "beam_5_g2-butler-v9g07.csv",
+   "beta_deg": 90,
+   "port": "B5",
+   "peak_deg": 31,
+   "peak_dbi": 13.08,
+   "loss_il_db": 3.11,
+   "gain_band_dbi": [
+    12.43,
+    13.23
+   ],
+   "sll_worst_db": -10.17,
+   "xpd_min_db": 18.22,
+   "s11_worst_db": -16.74,
+   "iso_worst_db": -17.13
+  },
+  {
+   "idx": 6,
+   "file": "beam_6_g2-butler-v9g07.csv",
+   "beta_deg": 135,
+   "port": "B3",
+   "peak_deg": 49,
+   "peak_dbi": 10.73,
+   "loss_il_db": 3.0,
+   "gain_band_dbi": [
+    9.66,
+    11.31
+   ],
+   "sll_worst_db": -8.92,
+   "xpd_min_db": 10.49,
+   "s11_worst_db": -15.32,
+   "iso_worst_db": -13.97
+  }
+ ],
+ "tag": "g2-butler-v9g07",
+ "sets": {
+  "sau-IL": "pattern that sau Butler v9-g07 + 16 SMA ghep S-parameter voi mang g2 (SIM), 1 W vao cong beam; chua gom hao ngoai Butler (cap, chia 1->2, SP8T) 2,7 dB",
+  "truoc-IL": "mang g2 + mach C1, truoc Butler (cung bo voi ban tam)"
+ }
+}

@@ -453,7 +453,7 @@
   {
     "id": "T-017",
     "title": "Mô phỏng lại nhà kho 3D bằng pattern thật của mảng AisleBeam và chế độ cứu sóng (web + app)",
-    "description": "App 3D (repo tk5309078-lgtm/aislebeam-3d-sim, web Pages + exe) phải mô phỏng bằng đúng anten của nhóm: (1) nạp pattern HFSS 7 beam của mảng FR4 g2 + Butler (BẢN TẠM TAM-g2-v4e, Ben sẽ gửi bản thay khi chốt Butler cuối, cùng cấu trúc file), (2) thêm chế độ cứu sóng: 3 cell trần omni làm mạng nền, AisleBeam mặc định KHÔNG phát beam, khi tracker báo xe mất tín hiệu (tín hiệu tracker là GIẢ ĐỊNH, không làm tracker) thì MCU tra bảng (x, y) → (nút, beam), bật beam, nhả khi xe ra vùng mất sóng; hàng đợi khi nhiều xe mất sóng. HƯỚNG DẪN ĐẦY ĐỦ cho Antigravity (đường dẫn từng file, việc từng bước, số Python đối chiếu): https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/docs/T-017-antigravity.md . Trong Antigravity gõ /t017 hoặc dán prompt C.9 ở HUONG_DAN.md. Pattern: system/app-3d/pattern-TAM-g2-v4e/ (CSV bước 1°, sau và trước IL Butler). Xong khi: bảng KPI app vs Python (g2, xuyên kệ 6/12/18 dB) lệch ≤ 5 điểm % ở mất sóng và ≤ 0,7 Mbps ở thông lượng 5% xấu nhất, có nguyên nhân nếu lệch hơn; Pages và exe chạy; Ben nhận clip 30–60 s.",
+    "description": "App 3D (repo tk5309078-lgtm/aislebeam-3d-sim, web Pages + exe) phải mô phỏng bằng đúng anten của nhóm: (1) nạp pattern HFSS 7 beam của mảng FR4 g2 + Butler (BẢN CHỐT 23/12: mảng g2 + Butler FR4 v9-g07 vòng 8, mô phỏng; thay bản tạm TAM-g2-v4e nếu đã chép), (2) thêm chế độ cứu sóng: 3 cell trần omni làm mạng nền, AisleBeam mặc định KHÔNG phát beam, khi tracker báo xe mất tín hiệu (tín hiệu tracker là GIẢ ĐỊNH, không làm tracker) thì MCU tra bảng (x, y) → (nút, beam), bật beam, nhả khi xe ra vùng mất sóng; hàng đợi khi nhiều xe mất sóng. HƯỚNG DẪN ĐẦY ĐỦ cho Antigravity (đường dẫn từng file, việc từng bước, số Python đối chiếu): https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/docs/T-017-antigravity.md . Trong Antigravity gõ /t017 hoặc dán prompt C.9 ở HUONG_DAN.md. Pattern: system/app-3d/pattern-g2-butler-v9g07/ (CSV bước 1°, sau và trước IL Butler). Xong khi: bảng KPI app vs Python (g2, xuyên kệ 6/12/18 dB) lệch ≤ 5 điểm % ở mất sóng và ≤ 0,7 Mbps ở thông lượng 5% xấu nhất, có nguyên nhân nếu lệch hơn; Pages và exe chạy; Ben nhận clip 30–60 s.",
     "owner": "tv3",
     "status": "todo",
     "priority": "high",
@@ -469,14 +469,14 @@
       "T-015",
       "T-016"
     ],
-    "updated": "2026-12-22",
+    "updated": "2026-12-23",
     "checklist": [
       {
-        "text": "git pull cả hai repo, tạo nhánh feat/t017-pattern-that ở repo app; chép system/app-3d/pattern-TAM-g2-v4e và data/rescue/rescue.json vào public/ của app",
+        "text": "git pull cả hai repo, tạo nhánh feat/t017-pattern-that ở repo app; chép system/app-3d/pattern-g2-butler-v9g07 và data/rescue/rescue.json vào public/ của app",
         "done": false
       },
       {
-        "text": "Việc 1: sửa parser (bước 1°), 7 beam thay vì 8 ở mọi chỗ, ánh xạ file → beam 1–1, chế độ 'AisleBeam thật (TAM-g2-v4e)', hao ngoài Butler 2,7 dB; kiểm chiều góc và đỉnh gain từng beam so manifest.json",
+        "text": "Việc 1: sửa parser (bước 1°), 7 beam thay vì 8 ở mọi chỗ, ánh xạ file → beam 1–1, chế độ 'AisleBeam thật (g2 + Butler v9-g07)', hao ngoài Butler 2,7 dB; kiểm chiều góc và đỉnh gain từng beam so manifest.json",
         "done": false
       },
       {

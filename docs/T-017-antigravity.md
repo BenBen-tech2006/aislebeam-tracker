@@ -2,7 +2,7 @@
 
 **Hạn: 25/12/2026.** Đọc hết file này rồi làm theo thứ tự, không cần hỏi lại Ben. Chỗ nào Ben chưa chốt thì file này đã ghi "giả định" và cách làm, cứ làm theo.
 
-> **PATTERN ĐANG DÙNG LÀ BẢN TẠM** (mảng FR4 g2 + Butler v4e). Ben sẽ gửi bản thay khi chốt Butler cuối, cùng cấu trúc file, chỉ thay CSV. Mọi chỗ trong code và báo cáo phải ghi rõ "pattern tạm TAM-g2-v4e".
+> **PATTERN CHỐT 23/12 (mô phỏng, chưa đo): mảng FR4 g2 + Butler FR4 v9-g07 (vòng 8).** Ben đã chốt cặp này, thay bản tạm `g2-butler-v9g07` (Butler v4e) đã giao lúc đầu. Nếu bạn đã chép bản tạm vào app thì xoá và chép bản chốt; cấu trúc file, tên cột, số beam và thứ tự beam không đổi. Mọi số Butler là mô phỏng HFSS, chưa quét dung sai FR4; trong app và báo cáo ghi "mô phỏng, pattern g2 + Butler v9-g07".
 
 ## 0. Hai repo, đừng nhầm
 
@@ -19,19 +19,19 @@ Thư mục gốc: https://github.com/BenBen-tech2006/aislebeam-tracker/tree/main
 
 | Cần | Đường dẫn trong tracker | Ghi chú |
 |---|---|---|
-| Pattern 7 beam SAU Butler (dùng chính) | [`system/app-3d/pattern-TAM-g2-v4e/sau-IL/`](https://github.com/BenBen-tech2006/aislebeam-tracker/tree/main/system/app-3d/pattern-TAM-g2-v4e/sau-IL) `beam_0..6_TAM-g2-v4e.csv` | cắt azimuth −90…90° bước **1°**, cột `angle_deg, gain_dbi`, f0 = 3,8 GHz, 1 W vào cổng Butler, đã trừ C1 + Butler + SMA |
-| Pattern TRƯỚC Butler (để đối chiếu) | [`system/app-3d/pattern-TAM-g2-v4e/truoc-IL/`](https://github.com/BenBen-tech2006/aislebeam-tracker/tree/main/system/app-3d/pattern-TAM-g2-v4e/truoc-IL) | cùng tên file |
-| Danh mục beam | [`system/app-3d/pattern-TAM-g2-v4e/manifest.json`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/system/app-3d/pattern-TAM-g2-v4e/manifest.json) | đỉnh từng beam, gain, hao IL, cổng Butler |
+| Pattern 7 beam SAU Butler (dùng chính) | [`system/app-3d/pattern-g2-butler-v9g07/sau-IL/`](https://github.com/BenBen-tech2006/aislebeam-tracker/tree/main/system/app-3d/pattern-g2-butler-v9g07/sau-IL) `beam_0..6_g2-butler-v9g07.csv` | cắt azimuth −90…90° bước **1°**, cột `angle_deg, gain_dbi`, f0 = 3,8 GHz, 1 W vào cổng Butler, đã gồm C1 + Butler v9-g07 + 16 SMA (ghép S-parameter thật, chưa gồm hao ngoài Butler 2,7 dB) |
+| Pattern TRƯỚC Butler (để đối chiếu) | [`system/app-3d/pattern-g2-butler-v9g07/truoc-IL/`](https://github.com/BenBen-tech2006/aislebeam-tracker/tree/main/system/app-3d/pattern-g2-butler-v9g07/truoc-IL) | cùng tên file |
+| Danh mục beam | [`system/app-3d/pattern-g2-butler-v9g07/manifest.json`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/system/app-3d/pattern-g2-butler-v9g07/manifest.json) | đỉnh từng beam, gain, hao IL, cổng Butler |
 | Bảng tra (x, y) → (nút, beam) và hình học kho | [`data/rescue/rescue.json`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/data/rescue/rescue.json) | `grid.node` 0..2, `grid.beam` 0..6, null = trong kệ; `geometry` có kệ, 3 nút, 3 cell |
 | Mô hình cứu sóng (8 dòng) + giả định | [`system/app-3d/rescue-ref/README-mo-phong-cuu-song.md`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/system/app-3d/rescue-ref/README-mo-phong-cuu-song.md) | đọc kỹ mục "Mô hình trong 8 dòng" |
 | Engine Python tham chiếu (KHÔNG sửa) | [`tools/rescue-spec/sim_core/engine.py`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/tools/rescue-spec/sim_core/engine.py), [`dyn_mcu_policy.py`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/tools/rescue-spec/dyn_mcu_policy.py) | ngưỡng `DEF`, chính sách `FINAL` |
 | MCU C đã viết ở T-016 | [`system/rf/mcu-rescue/`](https://github.com/BenBen-tech2006/aislebeam-tracker/tree/main/system/rf/mcu-rescue) (`rescue_core.c`, `README.md`) | cùng logic, port sang TS |
-| Số Python để đối chiếu | [`system/app-3d/rescue-ref/ket-qua-python-g2-dyn_g2.json`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/system/app-3d/rescue-ref/ket-qua-python-g2-dyn_g2.json) | xem bảng ở mục 5 |
+| Số Python để đối chiếu | [`system/app-3d/rescue-ref/ket-qua-python-g2-butler-v9g07.json`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/system/app-3d/rescue-ref/ket-qua-python-g2-butler-v9g07.json) | xem bảng ở mục 5 |
 | Ảnh pattern HFSS để so búp | [`data/antenna/real/mang-20261221-a9-c1-2x8-7beam/01-pattern-7beam.png`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/data/antenna/real/mang-20261221-a9-c1-2x8-7beam/01-pattern-7beam.png) | |
 | Kênh/suy hao gốc | [`ref/sim/rt.py`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/ref/sim/rt.py), [`ana.py`](https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/ref/sim/ana.py) | thông số kênh không đổi |
 
 **Chép vào repo app** (để cả web lẫn exe chạy không cần chọn file): từ thư mục `aislebeam-tracker` chạy
-`robocopy system\app-3d\pattern-TAM-g2-v4e <đường-dẫn-repo-app>\public\patterns\TAM-g2-v4e /E` (Windows) và chép thêm `data\rescue\rescue.json` vào `public\data\rescue.json`. App nạp bằng `fetch(import.meta.env.BASE_URL + 'patterns/TAM-g2-v4e/sau-IL/beam_0_TAM-g2-v4e.csv')`.
+`robocopy system\app-3d\pattern-g2-butler-v9g07 <đường-dẫn-repo-app>\public\patterns\g2-butler-v9g07 /E` (Windows) và chép thêm `data\rescue\rescue.json` vào `public\data\rescue.json`. App nạp bằng `fetch(import.meta.env.BASE_URL + 'patterns/g2-butler-v9g07/sau-IL/beam_0_g2-butler-v9g07.csv')`.
 
 ## 2. Việc 1: pattern thật, 7 beam (bắt buộc, làm trước)
 
@@ -42,10 +42,10 @@ Code hiện tại cứng 8 beam và bước 5°. Sửa:
    - `gainAisleBeam`: nhánh `customPattern` với nhiều file phải ánh xạ **1–1**: `beamGainsDb[beamIdx]`. Bỏ công thức `mappedIdx = floor(beamIdx*nFiles/8)` (sai với 7 file: beam 0 và 1 dùng chung file).
    - `BUTLER_SIN`, `BUTLER_ANGLES_DEG` (8 beam) → thêm bộ 7 beam của nhóm. Lý thuyết 7 beam B: β = 0, ±45, ±90, ±135° → `sinθ = (β/360)·λ/dx` ra ±15,3 / ±31,8 / ±52,1°. Pattern HFSS có đỉnh thật −49, −31, −15, 0, +15, +31, +48° (xem `manifest.json`).
 2. Thay mọi số `8` là số beam: `src/rf/simWorker.ts` (vòng `for (let b = 0; b < 8; ...)` quanh dòng 344, `nodeBeamCounts` và `Float32Array(... 8 ...)` quanh 520–526, `nB` quanh 797, `tmpPow = new Float64Array(8)`), `src/scene/antennaVisuals.ts` (quanh 68, 248, 376–377, 393), `src/scene/agvSystem.ts` (≈636), `src/main.ts` (≈549, 711, 718, 732). Dùng một hằng `N_BEAMS = 7` thay vì rải số.
-3. Thêm chế độ anten "AisleBeam thật (TAM-g2-v4e)": nút nạp sẵn 7 file từ `public/patterns/…`, không bắt chọn file; vẫn giữ nút chọn file tay. Có công tắc "sau Butler / trước Butler".
+3. Thêm chế độ anten "AisleBeam thật (g2-butler-v9g07)": nút nạp sẵn 7 file từ `public/patterns/…`, không bắt chọn file; vẫn giữ nút chọn file tay. Có công tắc "sau Butler / trước Butler".
 4. **Hao ngoài Butler 2,7 dB** (cáp, chia 1→2, SP8T): nhập vào `circuitLossDb` khi dùng pattern sau-IL (pattern đã gồm C1 + Butler + SMA, KHÔNG gồm 2,7 dB này). Ghi rõ trên giao diện "pattern tạm, đã gồm IL Butler, thêm 2,7 dB ngoài Butler".
 5. Elevation: giữ công thức giả `gElAtt` ở vòng này (HPBW đứng thật 35–38°, đủ gần), ghi chú "elevation chưa phải pattern thật".
-6. **Kiểm đạt:** (a) vẽ 7 búp 3D, đối chiếu `01-pattern-7beam.png`: beam 0 chỉ về phía ph âm ≈ −49°, beam 6 ≈ +48°; nếu hai bên bị đảo thì chiều góc của app ngược với HFSS, đổi dấu ở bước nạp. (b) đỉnh gain mỗi beam trong app (sau IL) khớp cột `peak_dbi_sau_IL` ở `manifest.json` ±0,1 dBi. (c) `npm run build` sạch.
+6. **Kiểm đạt:** (a) vẽ 7 búp 3D, đối chiếu `01-pattern-7beam.png`: beam 0 chỉ về phía ph âm ≈ −49°, beam 6 ≈ +48°; nếu hai bên bị đảo thì chiều góc của app ngược với HFSS, đổi dấu ở bước nạp. (b) đỉnh gain mỗi beam trong app (sau IL) khớp cột `peak_dbi` ở `manifest.json` (sau-IL: 10,86 / 13,14 / 13,47 / 13,47 / 13,34 / 13,08 / 10,73 dBi) ±0,1 dBi. (c) `npm run build` sạch.
 
 ## 3. Việc 2: chế độ cứu sóng (bắt buộc)
 
@@ -80,22 +80,22 @@ Chạy 30 AGV ≥ 8 lần (seed khác nhau, 1 giờ mô phỏng hoặc quy đổ
 | thông lượng 5% xấu nhất cả đội xe (Mbps) | từ `0,6·log2(1+SINR)`, trần 5,5 b/s/Hz, 100 MHz, ×0,75, chia 10 robot/cell |
 | % robot < 4 Mbps | |
 
-Hai hàng: (a) pattern lý thuyết 7 beam B, (b) pattern thật TAM-g2-v4e sau-IL + 2,7 dB. Thêm hàng (c) trước-IL nếu kịp.
+Hai hàng: (a) pattern lý thuyết 7 beam B, (b) pattern thật g2-butler-v9g07 sau-IL + 2,7 dB. Thêm hàng (c) trước-IL nếu kịp.
 
-## 5. Số Python để đối chiếu (pattern g2, xuyên kệ 6 / 12 / 18 dB; đường bao ±40° sau IL = 7,64 dBi cả băng, hao ngoài Butler 2,7 dB)
+## 5. Số Python để đối chiếu (pattern chốt g2 + Butler v9-g07, xuyên kệ 6 / 12 / 18 dB; đường bao ±40° sau IL = 8,4 dBi ở mép băng, hao ngoài Butler 2,7 dB; 12 seed × 30 AGV)
 
 | Chính sách | mất sóng trong dãy (%) | thông lượng 5% xấu nhất (Mbps) | % robot < 4 Mbps |
 |---|---|---|---|
-| Mức 1 (`base`, như T-016) | 54,9 / 41,0 / 47,7 | 3,60 / 2,13 / 0,79 | 5,9 / 8,3 / 12,8 |
-| Mức 2 (`final`) | 79,7 / 69,4 / 72,4 | 4,47 / 4,53 / 3,92 | 3,7 / 3,9 / 5,2 |
+| Mức 1 (`base`, như T-016) | 51,1 / 39,5 / 46,7 | 3,32 / 1,80 / 0,64 | 6,5 / 8,8 / 14,1 |
+| Mức 2 (`final`) | 77,6 / 68,3 / 72,1 | 4,46 / 4,46 / 3,85 | 3,7 / 4,0 / 5,4 |
 
-Chú ý: ở bảng này "mất sóng" là % thời gian vẫn còn SINR < 3 dB sau cứu, nên mức 2 cao hơn mức 1 vì chờ 5 s và chỉ bật khi có lợi; thông lượng 5% xấu nhất mới là chỉ số mức 2 tối ưu. Nguồn: `ket-qua-python-g2-dyn_g2.json`.
+Chú ý: ở bảng này "mất sóng" là % thời gian vẫn còn SINR < 3 dB sau cứu, nên mức 2 cao hơn mức 1 vì chờ 5 s và chỉ bật khi có lợi; thông lượng 5% xấu nhất mới là chỉ số mức 2 tối ưu. Mức 1 có thông lượng 5% thấp hơn mức 2 vì beam bật vô điều kiện mà không xét nhiễu lên robot khác. Nguồn: `system/app-3d/rescue-ref/ket-qua-python-g2-butler-v9g07.json` (chạy `tools/rescue-spec/dyn_g2.py` với `result.json` của bản chốt). Dùng số này, không dùng số cũ của bản tạm.
 
 **Nghiệm thu:** app và Python lệch ≤ 5 điểm % ở cột mất sóng và ≤ 0,7 Mbps ở cột thông lượng 5%. Lệch hơn thì KHÔNG chỉnh tham số cho khớp: ghi nguyên nhân (ví dụ app dội nhiều lần khác rt.py, fading khác) vào `docs/T-017-ket-qua.md`. Không tự đặt số kênh khác `ref/sim`.
 
 ## 6. Việc 4: deploy và quay clip
 
-1. `npm run build` pass, merge `main`, kiểm Pages https://tk5309078-lgtm.github.io/aislebeam-3d-sim/ có kịch bản "Kho cứu sóng" và nút pattern TAM.
+1. `npm run build` pass, merge `main`, kiểm Pages https://tk5309078-lgtm.github.io/aislebeam-3d-sim/ có kịch bản "Kho cứu sóng" và nút pattern thật.
 2. `npm run build:exe` → `dist-electron/`; tạo GitHub Release `t017` ở repo app và đính kèm file exe portable (nếu không đính được thì báo Ben lấy ở máy bạn).
 3. Quay 30–60 s: xe mất sóng, cảnh báo, beam bật, xe ra vùng, nhả; tiếp một cảnh 5 xe cùng mất sóng cho thấy hàng đợi. Gửi Ben.
 

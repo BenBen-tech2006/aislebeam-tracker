@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Xuất pattern 7 beam của mảng nhóm từ result.json (tab Anten) thành CSV cho app 3D của Khang (T-017).
 
-Dùng: python3 tools/app-pattern/export_pattern_for_app.py <result.json> <thu_muc_ra> [--tag TAM-g2-v4e]
+Dùng: python3 tools/app-pattern/export_pattern_for_app.py <result.json> <thu_muc_ra> [--tag g2-butler-v9g07]
 Ra hai bộ trong <thu_muc_ra>:
   sau-IL/    beam_0_<tag>.csv .. beam_6_<tag>.csv  gain SAU C1 + Butler + SMA (mỗi beam trừ loss_il_db của chính nó, f0 3,8 GHz),
                                                    tính cho 1 W vào cổng Butler
@@ -28,7 +28,7 @@ def main(src, out, tag):
             ang = np.arange(-90, 91); gg = np.interp(ang, th, g) - loss
             fn = f"beam_{b['idx']}_{tag}.csv"
             with open(os.path.join(out, sub, fn), 'w') as f:
-                f.write(f"# PATTERN TAM {tag}: beam {b['idx']}, beta={b['beta_deg']} deg, cong Butler {b.get('port')}, f=3.8 GHz, "
+                f.write(f"# PATTERN {tag}: beam {b['idx']}, beta={b['beta_deg']} deg, cong Butler {b.get('port')}, f=3.8 GHz, "
                         f"{'sau' if il else 'truoc'} IL Butler+SMA (tru {loss:.2f} dB)\n# angle_deg, gain_dbi\n")
                 for a, v in zip(ang, gg): f.write(f"{a},{v:.2f}\n")
             if il:
@@ -41,5 +41,5 @@ def main(src, out, tag):
 
 if __name__ == '__main__':
     import argparse
-    ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--tag', default='TAM')
+    ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--tag', default="pattern")
     a = ap.parse_args(); main(a.src, a.out, a.tag)
