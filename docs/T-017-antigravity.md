@@ -89,7 +89,7 @@ Hai hàng: (a) pattern lý thuyết 7 beam B, (b) pattern thật g2-butler-v9g07
 | Mức 1 (`base`, như T-016) | 51,1 / 39,5 / 46,7 | 3,32 / 1,80 / 0,64 | 6,5 / 8,8 / 14,1 |
 | Mức 2 (`final`) | 77,6 / 68,3 / 72,1 | 4,46 / 4,46 / 3,85 | 3,7 / 4,0 / 5,4 |
 
-Chú ý: ở bảng này "mất sóng" là % thời gian vẫn còn SINR < 3 dB sau cứu, nên mức 2 cao hơn mức 1 vì chờ 5 s và chỉ bật khi có lợi; thông lượng 5% xấu nhất mới là chỉ số mức 2 tối ưu. Mức 1 có thông lượng 5% thấp hơn mức 2 vì beam bật vô điều kiện làm nhiễu robot khác (đã biết, mô tả ở `rescue-sim`). Nguồn: `system/app-3d/rescue-ref/ket-qua-python-g2-butler-v9g07.json` (chạy `tools/rescue-spec/dyn_g2.py` với `result.json` của bản chốt). Dùng số này, không dùng số cũ của bản tạm.
+Chú ý: ở bảng này "mất sóng" là % thời gian vẫn còn SINR < 3 dB sau cứu, nên mức 2 cao hơn mức 1 vì chờ 5 s và chỉ bật khi có lợi; thông lượng 5% xấu nhất mới là chỉ số mức 2 tối ưu. Mức 1 có thông lượng 5% thấp hơn mức 2 vì beam bật vô điều kiện mà không xét nhiễu lên robot khác. Nguồn: `system/app-3d/rescue-ref/ket-qua-python-g2-butler-v9g07.json` (chạy `tools/rescue-spec/dyn_g2.py` với `result.json` của bản chốt). Dùng số này, không dùng số cũ của bản tạm.
 
 **Nghiệm thu:** app và Python lệch ≤ 5 điểm % ở cột mất sóng và ≤ 0,7 Mbps ở cột thông lượng 5%. Lệch hơn thì KHÔNG chỉnh tham số cho khớp: ghi nguyên nhân (ví dụ app dội nhiều lần khác rt.py, fading khác) vào `docs/T-017-ket-qua.md`. Không tự đặt số kênh khác `ref/sim`.
 
