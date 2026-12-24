@@ -4,6 +4,8 @@
 
 > **PATTERN CHỐT 23/12 (mô phỏng, chưa đo): mảng FR4 g2 + Butler FR4 v9-g07 (vòng 8).** Ben đã chốt cặp này, thay bản tạm `g2-butler-v9g07` (Butler v4e) đã giao lúc đầu. Nếu bạn đã chép bản tạm vào app thì xoá và chép bản chốt; cấu trúc file, tên cột, số beam và thứ tự beam không đổi. Mọi số Butler là mô phỏng HFSS, chưa quét dung sai FR4; trong app và báo cáo ghi "mô phỏng, pattern g2 + Butler v9-g07".
 
+> **CẬP NHẬT 24/12 (Khang hết token, Claude làm tiếp):** phần việc của file này đã được làm xong trên bản sao app, chưa đẩy vào repo của Khang vì không có quyền ghi. Bản vá nằm ở [`system/app-3d/t017-patch/`](https://github.com/BenBen-tech2006/aislebeam-tracker/tree/main/system/app-3d/t017-patch) (đọc `README.md` ở đó): pattern chốt + **chính sách mặc định mới "bật beam trước ~4 s, chỉ khi có lợi và robot ở trong vùng ≥ 10 s"** (`preempt`, chốt 24/12) + engine khớp Python + `scripts/engine_harness.mjs` + `docs/T-017-ket-qua.md`. **Nếu bạn (Antigravity) đọc file này: kiểm xem repo app đã có commit `T-017: chính sách bật trước 4 s` chưa. Có rồi thì chỉ cần kiểm `npm run build`, deploy, quay clip, tick task; chưa có thì áp bản vá (`git am`) thay vì viết lại.**
+
 ## 0. Hai repo, đừng nhầm
 
 | Repo | Việc | Quyền |
@@ -68,6 +70,8 @@ Code hiện tại cứng 8 beam và bước 5°. Sửa:
 
 **Hiển thị:** màu robot theo trạng thái (bình thường / mất sóng / chờ hàng đợi / được cứu), tia tới nút và beam đang bật, danh sách hàng đợi từng nút, đồng hồ trễ. Bản đồ nhiệt nền và bản đồ sau cứu (đủ để quay clip).
 
+**Mức 3 (chính sách MẶC ĐỊNH chốt 24/12, `preempt`):** như mức 2 nhưng tracker báo vị trí liên tục (giả định), MCU đi thẳng theo hướng 2 mẫu gần nhất (vị trí cũ 0,5 s, trễ bật beam 0,5 s), nếu dự đoán robot vào vùng SINR nền < 3 dB trong ≤ 4 s và ở trong vùng ≥ 10 s thì đặt sẵn khe beam; beam chỉ phát khi SINR nền < 6 dB; vẫn chỉ đặt khi lợi ròng > 0. Cài đặt tham chiếu: `rescueEngine.ts` trong bản vá (hàm `forecast`, `mcuPick`, `reviewBeams`) và `rev-wic/sim/rescue/code/engine_preempt.py` (khóa Python `pn_L4_dw10`).
+
 **Mức 2 (làm nếu còn thời gian, sau khi mục 4–6 xong):** chính sách `FINAL` của Python để giữ thông lượng 5% xấu nhất ≥ 4 Mbps: chờ 5 s mới bật, chỉ bật khi lợi ròng > 0 (số robot được cứu nhiều hơn số robot khác bị nhiễu tụt dưới 4 + 1 Mbps), giảm công suất beam vừa đủ tới SINR 2 dB. Tham số đúng như dict `FINAL` trong `tools/rescue-spec/dyn_mcu_policy.py`.
 
 ## 4. Việc 3: đối chiếu Python và lập bảng (bắt buộc)
@@ -88,6 +92,7 @@ Hai hàng: (a) pattern lý thuyết 7 beam B, (b) pattern thật g2-butler-v9g07
 |---|---|---|---|
 | Mức 1 (`base`, như T-016) | 51,1 / 39,5 / 46,7 | 3,32 / 1,80 / 0,64 | 6,5 / 8,8 / 14,1 |
 | Mức 2 (`final`) | 77,6 / 68,3 / 72,1 | 4,46 / 4,46 / 3,85 | 3,7 / 4,0 / 5,4 |
+| Mức 3 (`preempt`, mặc định 24/12) | 77,9 / 71,4 / 75,9 | 4,38 / 4,02 / 3,43 | 3,9 / 5,0 / 6,3 |
 
 Chú ý: ở bảng này "mất sóng" là % thời gian vẫn còn SINR < 3 dB sau cứu, nên mức 2 cao hơn mức 1 vì chờ 5 s và chỉ bật khi có lợi; thông lượng 5% xấu nhất mới là chỉ số mức 2 tối ưu. Mức 1 có thông lượng 5% thấp hơn mức 2 vì beam bật vô điều kiện mà không xét nhiễu lên robot khác. Nguồn: `system/app-3d/rescue-ref/ket-qua-python-g2-butler-v9g07.json` (chạy `tools/rescue-spec/dyn_g2.py` với `result.json` của bản chốt). Dùng số này, không dùng số cũ của bản tạm.
 

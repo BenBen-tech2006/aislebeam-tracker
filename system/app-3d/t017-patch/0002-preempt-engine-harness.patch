@@ -1,0 +1,1479 @@
+From d4ecac7f0ff40317d78acca3a66f6c4614594a5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 16:28:39 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?T-017:=20ch=C3=ADnh=20s=C3=A1ch=20b?=
+ =?UTF-8?q?=E1=BA=ADt=20tr=C6=B0=E1=BB=9Bc=204=20s=20(ch=E1=BB=91t=2024/12?=
+ =?UTF-8?q?),=20engine=20kh=E1=BB=9Bp=20Python,=20harness=20ki=E1=BB=83m?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- rescueEngine.ts: thêm chính sách 'preempt' (mặc định): dự đoán đường đi, đặt sẵn khe beam, chỉ phát khi SINR nền < 6 dB;
+  chọn beam theo lợi ròng toàn đội (mcuPick) và xem lại mỗi giây (reviewBeams) như dyn_mcu_policy/engine_preempt của Python;
+  sự kiện mất sóng theo SINR hiệu dụng (3/5 dB), exitTimeS theo vận tốc, beam cùng cell cộng vào tín hiệu, hàng đợi thử lại từng robot.
+- UI: chọn chính sách 'Bật trước 4 s (chốt 24/12)' mặc định, robot đặt sẵn màu tím "SẴN SÀNG".
+- scripts/engine_harness.mjs: chạy engine thật trên kênh + quỹ đạo của Python; scripts/check_pattern.mjs thay t017_benchmark.mjs (cũ lệch Python).
+- docs/T-017-ket-qua.md viết lại với pattern chốt g2 + Butler v9-g07 và số đối chiếu Python.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TH5BysdryyDXXHGQAfTUY6
+---
+ docs/T-017-ket-qua.md                         |  95 ++-
+ index.html                                    |   7 +-
+ package.json                                  |   4 +-
+ .../{t017_benchmark.mjs => check_pattern.mjs} |  31 +-
+ scripts/engine_harness.mjs                    |  65 ++
+ scripts/t017_benchmark_result.json            | 154 -----
+ src/main.ts                                   |  14 +-
+ src/rescue/rescueEngine.ts                    | 635 +++++++++++++++---
+ src/scene/agvSystem.ts                        |  29 +-
+ src/types.ts                                  |   2 +-
+ 10 files changed, 667 insertions(+), 369 deletions(-)
+ rename scripts/{t017_benchmark.mjs => check_pattern.mjs} (92%)
+ create mode 100644 scripts/engine_harness.mjs
+ delete mode 100644 scripts/t017_benchmark_result.json
+
+diff --git a/docs/T-017-ket-qua.md b/docs/T-017-ket-qua.md
+index e0d1db1..da49267 100644
+--- a/docs/T-017-ket-qua.md
++++ b/docs/T-017-ket-qua.md
+@@ -1,67 +1,50 @@
+-# Báo cáo kết quả T-017 — Pattern thật tạm `TAM-g2-v4e` & Kho cứu sóng (Web)
++# Báo cáo kết quả T-017 — anten chốt g2 + Butler v9-g07 & Kho cứu sóng (web + app)
+ 
+-> **Lưu ý bắt buộc về nguồn pattern:**
+-> Toàn bộ kết quả dùng **pattern tạm `TAM-g2-v4e`** (mảng A9 + C1 + Butler v4e; Butler v9 chưa chốt).
+-> Bộ `sau-IL` **đã gồm IL Butler + 2,7 dB hao ngoài Butler** (cáp, chia 1→2, SP8T). Bộ `truoc-IL` cộng ước tính **6,0 dB hao tổng** (~3,3 dB Butler + 2,7 dB ngoài Butler).
+-> **Góc ngẩng (elevation) chưa phải pattern 3D thật** (đang dùng gần đúng HPBW đứng 36°, suy giảm mặt sau 20 dB).
++> **Nguồn pattern:** anten CHỐT 23/12 (mảng FR4 g2 + Butler FR4 v9-g07 vòng 8), `public/patterns/g2-butler-v9g07/`. Toàn bộ là **mô phỏng HFSS 2018.2, chưa đo**.
++> `sau-IL` đã gồm C1 + Butler + 16 SMA (ghép S-param thật) và trừ thêm **2,7 dB hao ngoài Butler (SP8T + cáp + chia 1→2, GIẢ ĐỊNH)**. `truoc-IL` chỉ có mảng + C1, cộng `lossBeforeButlerDb = 5,8 dB` (IL Butler trung bình 3,07 + 2,7).
++> **Góc ngẩng (elevation)** vẫn là xấp xỉ (HPBW đứng 36°), pattern chỉ có cắt azimuth φ=0°.
++> Cổng theo góc tăng: B2 −48°, B6 −31°, B4 −15°, B8 0°, B1 +15°, B5 +31°, B3 +49°.
+ 
+-## 1. Đối chiếu peak 7 beam `TAM-g2-v4e` vs `manifest.json`
++## 1. Chính sách MCU mặc định (chốt 24/12): "bật beam trước ~4 s"
+ 
+-Đọc từ `public/patterns/TAM-g2-v4e/{sau-IL,truoc-IL}/beam_0..6_TAM-g2-v4e.csv` (bước góc 1°, 181 điểm −90°…+90°, ánh xạ 1–1 theo `beamIdx`):
++Chọn `Bật trước 4 s (chốt 24/12)` trong thẻ *Kho cứu sóng*. Tracker báo vị trí liên tục (giả định); MCU đi thẳng theo hướng 2 mẫu gần nhất (vị trí cũ 0,5 s, trễ bật beam 0,5 s):
+ 
+-| Beam | Cổng Butler (đo 19/12) | Góc đỉnh | `sau-IL` app / manifest (dBi) | `truoc-IL` app / manifest (dBi) | Lệch |
+-|---:|:---:|---:|---:|---:|---:|
+-| 0 | B2 | −49° | 10,54 / 10,54 | 13,82 / 13,82 | 0,000 |
+-| 1 | B6 | −31° | 12,97 / 12,97 | 16,22 / 16,22 | 0,000 |
+-| 2 | B4 | −15° | 13,21 / 13,21 | 16,54 / 16,54 | 0,000 |
+-| 3 | B8 | 0° | 13,28 / 13,28 | 16,53 / 16,53 | 0,000 |
+-| 4 | B1 | +15° | 13,40 / 13,40 | 16,53 / 16,53 | 0,000 |
+-| 5 | B5 | +31° | 13,05 / 13,05 | 16,19 / 16,19 | 0,000 |
+-| 6 | B3 | +48° | 10,13 / 10,13 | 13,73 / 13,73 | 0,000 |
++- Dự đoán robot vào vùng SINR nền < 3 dB trong ≤ 4 s **và** ở trong vùng ≥ 10 s thì đặt sẵn khe beam (robot màu tím, nhãn `SẴN SÀNG`). Beam chỉ thật sự phát khi SINR nền < 6 dB.
++- Chỉ đặt khi **lợi ròng > 0** (số robot được cứu qua 4 Mbps trừ phạt nhiễu robot khác, chọn mức giảm công suất 0…20 dB), xem lại mỗi giây: nhiễu quá thì giảm 3 dB, hết mức thì nhả và chờ 5 s.
++- Robot mất sóng mà chưa được đặt trước: chờ 5 s rồi vào hàng đợi, thử lại mỗi bước tới khi hết mất sóng (không chặn đầu hàng).
++- `final` = như trên nhưng không dự đoán (chờ 5 s). `base` = bật ngay khi mất sóng (Mức 1, T-016).
+ 
+-## 2. Kiểm tra chiều góc azimuth (fix quan trọng)
++## 2. Kiểm engine: chạy `RescueEngine` THẬT trên kênh và quỹ đạo của Python
+ 
+-Khi đối chiếu `makeFrame(90, 25)` với `public/data/rescue.json` (1.896 ô hợp lệ ngoài kệ):
+-- Trước khi sửa: `h = (-sin az, cos az, 0) = (-1, 0, 0)` khiến `beam 0` (−49°, B2) chiếu sang `+X`, ngược chiều với bảng tra `rescue.json` (`beam 1` −31° nằm phía `−X` của nút N2).
+-- Sau khi sửa trong `src/rf/pattern.ts` (`h = (sin az, -cos az, 0)`, `v = h × n`):
+-  - **Trùng nút (node):** `1.812 / 1.896` (**95,6%**)
+-  - **Trùng đúng cặp `(node, beam)`:** `1.552 / 1.896` (**81,9%**)
++`scripts/engine_harness.mjs` nạp đúng `src/rescue/rescueEngine.ts` (esbuild) và đẩy vào đó công suất 3 cell trần, 3 nút × 7 beam (lưới 0,5 m) và quỹ đạo 30 AGV × 1 giờ của mô phỏng Python (`tools/app-pattern/export_channel_for_harness.py` ở repo tracker). Cùng định nghĩa: vùng = SINR nền < 3 dB và y ≥ 5 m; "mất sóng" = tỷ lệ mẫu trong vùng còn SINR hiệu dụng < 3 dB; `tp_p5` và `< 4 Mbps` tính trên toàn đội. **4 seed (1–4), không fading** (engine app không có fading chậm σ 1,5 dB nên Python cũng chạy `fading=0` để so cùng điều kiện).
+ 
+-## 3. So sánh động 30 AGV × 8 seed (`scripts/t017_benchmark.mjs`) vs Python (`ket-qua-python-g2-dyn_g2.json`)
++| Xuyên kệ | Chính sách | Python: mất sóng / tp_p5 / <4 Mbps | Engine app: mất sóng / tp_p5 / <4 Mbps | Lệch (điểm %, Mbps) |
++|---:|---|---|---|---|
++| 12 dB | nền (không mảng) | 100 / 4,65 / 0,0 | 100 / 4,65 / 0,0 | 0 / 0 |
++| 12 dB | `base` | 43,9 / 1,76 / 8,5 | 43,8 / 1,14 / 11,0 | −0,1 / −0,62 |
++| 12 dB | `final` | 69,3 / 4,67 / 2,7 | 76,7 / 4,68 / 2,2 | **+7,4** / +0,01 |
++| **12 dB** | **`preempt` (mặc định)** | **74,8 / 4,59 / 3,3** | **75,5 / 4,63 / 2,9** | **+0,7 / +0,04** |
++| 6 dB | `preempt` | 79,5 / 4,71 / 2,0 | 81,8 / 4,72 / 1,7 | +2,3 / +0,01 |
++| 18 dB | `preempt` | 80,1 / 3,89 / 5,2 | 83,6 / 4,18 / 3,9 | +3,5 / +0,29 |
+ 
+-Thông số: kho `60×40×10 m`, bước lưới `1 m`, 3 cell trần nền + 3 AisleBeam `y=0,3 m`, `30 AGV` chạy **1 chiều xen kẽ chống va chạm** ở `1,5 m/s`, `240 s × 8 seed` (bỏ 20 s khởi động), tải `load = 10 xe/cell`. Python tham chiếu dùng mép băng `7,64 dBi`. **Không chỉnh tay hằng số kênh để ép khớp số.**
++Mục tiêu giao (lệch ≤ 5 điểm % mất sóng và ≤ 0,7 Mbps p5): đạt cho `preempt` ở 6/12/18 dB và `base` ở 12 dB; **`final` ở 12 dB lệch 7,4 điểm** (rescue ít hơn Python), p5 vẫn khớp. Chưa tìm ra nguyên nhân chắc chắn (nghi ngờ khác biệt nhỏ ở bước `_retrack` theo dõi beam mỗi giây và thứ tự thử lại hàng đợi); không chỉnh tay hằng số để ép khớp.
+ 
+-| Xuyên kệ | Chính sách | Nguồn | Mất sóng sau cứu (%) | `tp_p5` (Mbps) | `< 4 Mbps` (%) | Ghi chú |
+-|---:|:---:|---|---:|---:|---:|---|
+-| 6 dB | `base` | Python ref | 54,9 | 3,60 | 5,9 | |
+-| 6 dB | `base` | Lý thuyết 7B | 69,5 | 0,09 | 18,1 | Lệch do `base` không lọc nhiễu chéo & khác quỹ đạo |
+-| 6 dB | `base` | `TAM sau-IL` (+2,7 dB) | 65,5 | 0,19 | 9,1 | |
+-| 6 dB | `base` | `TAM truoc-IL` (+6,0 dB) | 66,9 | 0,15 | 11,7 | |
+-| 6 dB | `final` | Python ref | 79,7 | 4,47 | 3,7 | |
+-| 6 dB | `final` | Lý thuyết 7B | 82,8 | 0,06 | 18,5 | |
+-| 6 dB | `final` | `TAM sau-IL` (+2,7 dB) | 71,8 | 0,17 | 9,2 | Lệch do quỹ đạo liên tục & `xuyên 6 dB` nhiễu xuyên kệ cao |
+-| 6 dB | `final` | `TAM truoc-IL` (+6,0 dB) | 73,1 | 0,16 | 11,4 | |
+-| 12 dB | `base` | Python ref | 41,0 | 2,13 | 8,3 | |
+-| 12 dB | `base` | Lý thuyết 7B | 64,1 | 0,03 | 16,0 | |
+-| 12 dB | `base` | `TAM sau-IL` (+2,7 dB) | 68,1 | 0,02 | 12,0 | |
+-| 12 dB | `base` | `TAM truoc-IL` (+6,0 dB) | 61,8 | 0,03 | 10,6 | |
+-| **12 dB** | **`final`** | **Python ref** | **69,4** | **4,53** | **3,9** | |
+-| 12 dB | `final` | Lý thuyết 7B | 85,7 | 0,31 | 8,6 | |
+-| **12 dB** | **`final`** | **`TAM sau-IL` (+2,7 dB)** | **73,4** | **4,49** | **1,3** | **Đạt (lệch +4,0 pp, −0,04 Mbps)** |
+-| **12 dB** | **`final`** | **`TAM truoc-IL` (+6,0 dB)** | **71,2** | **4,35** | **4,6** | **Đạt (lệch +1,8 pp, −0,18 Mbps)** |
+-| 18 dB | `base` | Python ref | 47,7 | 0,79 | 12,8 | |
+-| 18 dB | `base` | Lý thuyết 7B | 71,3 | 0,05 | 16,4 | |
+-| 18 dB | `base` | `TAM sau-IL` (+2,7 dB) | 78,2 | 0,25 | 12,5 | |
+-| 18 dB | `base` | `TAM truoc-IL` (+6,0 dB) | 69,5 | 0,81 | 9,8 | |
+-| **18 dB** | **`final`** | **Python ref** | **72,4** | **3,92** | **5,2** | |
+-| 18 dB | `final` | Lý thuyết 7B | 85,3 | 3,43 | 11,1 | |
+-| **18 dB** | **`final`** | **`TAM sau-IL` (+2,7 dB)** | **62,7** | **3,77** | **8,2** | **`tp_p5` đạt (−0,15 Mbps), mất sóng −9,7 pp** |
+-| 18 dB | `final` | `TAM truoc-IL` (+6,0 dB) | 62,7 | 3,77 | 8,1 | |
++Tham chiếu Python đầy đủ (12 seed, có fading σ 1,5 dB, `rescue_summary_preempt.json`): `pn_L4_dw10` 6/12/18 dB mất sóng 77,9/71,4/75,9 %, tp_p5 4,38/4,02/3,43 Mbps, <4 Mbps 3,9/5,0/6,3 %. Bốn seed không fading nên ra số cao hơn một chút (p5 4,59 so 4,02 ở 12 dB), cùng xu hướng.
+ 
+-## 4. Giải thích trung thực các sai lệch so với Python
++Chạy lại: `node scripts/engine_harness.mjs <thư_mục_dữ_liệu> <6|12|18> <nen|base|final|preempt> 1,2,3,4`.
+ 
+-1. **Ở cấu hình chính (`12 dB`, `final`, `TAM sau-IL`):** kết quả khớp rất sát (`73,4%` vs `69,4%`, `tp_p5 = 4,49` vs `4,53 Mbps`).
+-2. **Quỹ đạo AGV khác nhau:** Python dùng quỹ đạo `system/sim-agv` (có dừng chờ tại trạm lấy hàng 5–20 s trong vùng chết và thời lượng 1 giờ/seed); app web dùng quỹ đạo chạy liên tục 1 chiều xen kẽ chống va chạm ở 1,5 m/s.
+-3. **Không có fading chậm `σ = 1,5 dB`** trong bản web và benchmark (giữ kết quả tất định theo hình học).
+-4. **Ở `6 dB` và `base`:** tia xuyên kệ yếu (6 dB) khiến beam cứu sóng không có phạt nhiễu chéo (`base`) gây giao thoa mạnh lên robot cell khác khi đi gần đầu tường `y = 0,3 m`, làm `tp_p5` tụt sâu hơn so với thống kê 1 giờ + fading trong Python.
+-5. **Chưa có pattern 3D thật (elevation):** đang xấp xỉ HPBW đứng 36°; chỉ cập nhật lại số khi Ben cung cấp pattern Butler v9 cuối và cut elevation thật.
++## 3. Những gì đã sửa trong engine so với bản T-016/T-017 vòng 1
++
++1. Thêm chính sách `preempt` (dự đoán đường đi, đặt sẵn khe, phát khi vào vùng), mặc định.
++2. Sự kiện mất sóng tính theo **SINR hiệu dụng** (bắt đầu < 3 dB, kết thúc ≥ 5 dB, như Python) thay vì SINR nền: robot lúc đầu bị bỏ qua vì đang rẽ ở hành lang vẫn được xét lại.
++3. Ước lượng thời gian ra vùng (`exitTimeS`) đi thẳng theo vận tốc 1 s gần nhất, thay cho quy tắc cứng theo toạ độ y (trước đó bỏ qua 87 % sự kiện).
++4. Beam của nút phục vụ cùng cell cộng vào **tín hiệu** robot khác (cộng hưởng cùng cell), beam nút khác là nhiễu.
++5. Chọn beam `final`/`preempt` theo lợi ròng toàn đội (`mcuPick`, `reviewBeams`) giống `_mcu_pick`/`_review` của Python; hàng đợi thử lại từng robot.
++6. Bảng tra `rescue.json` thiếu ô (hành lang ngang, sát kệ) thì dự phòng tính (nút, beam) từ công suất.
++
++## 4. Còn lệch giữa app và Python (trung thực)
++
++- **Kênh của app ≠ kênh Python.** Đối chiếu bảng tra `rescue.json` với kênh riêng của app (`scripts/check_pattern.mjs`): trùng nút 95,3 %, trùng đúng (nút, beam) 79,2 %. Số hiển thị trong app (ví dụ KPI ở thẻ *Kho cứu sóng*) dùng kênh và quỹ đạo của app (1 chiều xen kẽ chống va chạm 1,5 m/s, 30 AGV), **không dùng làm số báo cáo**; số báo cáo là bảng mục 2.
++- Không có fading chậm; chưa có pattern 3D thật (elevation).
++- `final` ở 12 dB lệch 7,4 điểm so với Python (mục 2).
++- Số trên là mô phỏng với pattern HFSS, hao ngoài Butler 2,7 dB và giả định tracker báo vị trí liên tục; chưa đo thật.
+diff --git a/index.html b/index.html
+index bd0717c..11e54bf 100644
+--- a/index.html
++++ b/index.html
+@@ -250,13 +250,14 @@
+       <div class="form-row">
+         <span>Chính sách</span>
+         <select id="selRescuePolicy" class="mini-select">
+-          <option value="base" selected>Mức 1 (T-016 cơ bản)</option>
+-          <option value="final">Mức 2 (FINAL ≥4 Mbps)</option>
++          <option value="preempt" selected>Bật trước 4 s (chốt 24/12)</option>
++          <option value="final">Mức 2 (chờ 5 s, lợi ròng)</option>
++          <option value="base">Mức 1 (T-016 cơ bản)</option>
+         </select>
+       </div>
+       <div class="rescue-inputs-2">
+         <label class="rescue-lbl">Trễ cảnh báo (s)
+-          <input type="number" id="inpAlertDelay" value="1.0" min="0" max="15" step="0.5" />
++          <input type="number" id="inpAlertDelay" value="5.0" min="0" max="15" step="0.5" />
+         </label>
+         <label class="rescue-lbl">Tuổi vị trí (s)
+           <input type="number" id="inpPosAge" value="1.0" min="0" max="5" step="0.5" />
+diff --git a/package.json b/package.json
+index cdd72f5..9652538 100644
+--- a/package.json
++++ b/package.json
+@@ -10,7 +10,9 @@
+     "build": "tsc --noEmit && vite build",
+     "preview": "vite preview",
+     "electron:start": "npm run build && electron .",
+-    "build:exe": "npm run build && electron-builder --win portable"
++    "build:exe": "npm run build && electron-builder --win portable",
++    "check:pattern": "node scripts/check_pattern.mjs",
++    "check:engine": "node scripts/engine_harness.mjs"
+   },
+   "build": {
+     "appId": "com.aislebeam5g.studio",
+diff --git a/scripts/t017_benchmark.mjs b/scripts/check_pattern.mjs
+similarity index 92%
+rename from scripts/t017_benchmark.mjs
+rename to scripts/check_pattern.mjs
+index 41ae59a..1e38071 100644
+--- a/scripts/t017_benchmark.mjs
++++ b/scripts/check_pattern.mjs
+@@ -3,9 +3,8 @@ import path from 'node:path';
+ 
+ const APP_ROOT = path.resolve(import.meta.dirname, '..');
+ const PUB_DIR = path.join(APP_ROOT, 'public');
+-const TRACKER_ROOT = 'c:/Users/Admin/Documents/aislebeam-tracker';
++const TRACKER_ROOT = process.env.TRACKER_ROOT || 'c:/Users/Admin/Documents/aislebeam-tracker';
+ const MANIFEST_PATH = path.join(TRACKER_ROOT, 'system/app-3d/pattern-g2-butler-v9g07/manifest.json');
+-const PY_REF_PATH = path.join(TRACKER_ROOT, 'system/app-3d/rescue-ref/ket-qua-python-g2-dyn_g2.json');
+ 
+ const N_BEAMS = 7;
+ const DEG2RAD = Math.PI / 180;
+@@ -579,7 +578,6 @@ function runDynamicBenchmark(field, policy, rescueGrid, seeds = 8, durationS = 3
+ 
+ // ===== MAIN =====
+ const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+-const pyRef = JSON.parse(fs.readFileSync(PY_REF_PATH, 'utf8'));
+ const rescueGridJson = JSON.parse(fs.readFileSync(path.join(PUB_DIR, 'data/rescue.json'), 'utf8'));
+ 
+ console.log('=== 1. KIEM TRA PEAK g2-butler-v9g07 SO VOI MANIFEST ===');
+@@ -589,9 +587,9 @@ for (const variant of ['sau-IL', 'truoc-IL']) {
+   for (const b of manifest.beams) {
+     const txt = fs.readFileSync(path.join(PUB_DIR, 'patterns/g2-butler-v9g07', variant, b.file), 'utf8');
+     const parsed = parseCsv1Deg(txt);
+-    const exp = variant === 'sau-IL' ? b.peak_dbi_sau_IL : b.peak_dbi_truoc_IL;
++    const exp = variant === 'sau-IL' ? b.peak_dbi : +(b.peak_dbi + b.loss_il_db).toFixed(2);
+     const diff = parsed.peak - exp;
+-    console.log(`  [${variant}] beam_${b.idx} (${b.butler_port}): peak=${parsed.peak.toFixed(2)} dBi (manifest ${exp}, diff ${diff.toFixed(3)}), peakAng=${parsed.peakAng}° (manifest ${b.peak_deg_truoc_IL}°), n=${parsed.n}`);
++    console.log(`  [${variant}] beam_${b.idx} (${b.port}): peak=${parsed.peak.toFixed(2)} dBi (manifest ${exp}, diff ${diff.toFixed(3)}), peakAng=${parsed.peakAng}° (manifest ${b.peak_deg}°), n=${parsed.n}`);
+     if (variant === 'sau-IL') tamSau.push(parsed.gains);
+     else tamTruoc.push(parsed.gains);
+   }
+@@ -624,26 +622,3 @@ for (let iy = 0; iy < 40; iy++) {
+   }
+ }
+ console.log(`  So o hop le: ${totalValid} · Trung node: ${matchNode}/${totalValid} (${((matchNode/totalValid)*100).toFixed(1)}%) · Trung dung (node,beam): ${matchNodeAndBeam}/${totalValid} (${((matchNodeAndBeam/totalValid)*100).toFixed(1)}%)`);
+-
+-console.log('\n=== 3. BENCHMARK 30 AGV × 8 SEED (120-300s) ===');
+-const out = { peaksOk: true, signCheck: { totalValid, matchNode, matchNodeAndBeam }, rows: [] };
+-for (const pen of [6, 12, 18]) {
+-  const fTheory = pen === 12 ? field12Theory : computeField(pen, 5.4, null);
+-  const fTamSau = computeField(pen, 2.7, tamSau);
+-  const fTamTruoc = computeField(pen, 6.0, tamTruoc);
+-  for (const pol of ['base', 'final']) {
+-    const ref = pyRef[`xuyen_ke_${pen}dB/mep_bang_7.64dBi/${pol}`];
+-    const rTheory = runDynamicBenchmark(fTheory, pol, rescueGridJson.grid, 8, 240);
+-    const rTamSau = runDynamicBenchmark(fTamSau, pol, null, 8, 240);
+-    const rTamTruoc = runDynamicBenchmark(fTamTruoc, pol, null, 8, 240);
+-    console.log(`  pen=${pen}dB policy=${pol}:`);
+-    console.log(`    Python ref : mat_song=${ref.mat_song}% | tp_p5=${ref.tp_p5} | <4Mbps=${ref.duoi4mbps_pct}%`);
+-    console.log(`    Theory 7B  : mat_song=${rTheory.mat_song}% | tp_p5=${rTheory.tp_p5} | <4Mbps=${rTheory.duoi4mbps_pct}%`);
+-    console.log(`    TAM sau-IL : mat_song=${rTamSau.mat_song}% | tp_p5=${rTamSau.tp_p5} | <4Mbps=${rTamSau.duoi4mbps_pct}%`);
+-    console.log(`    TAM truoc  : mat_song=${rTamTruoc.mat_song}% | tp_p5=${rTamTruoc.tp_p5} | <4Mbps=${rTamTruoc.duoi4mbps_pct}%`);
+-    out.rows.push({ pen, pol, ref, rTheory, rTamSau, rTamTruoc });
+-  }
+-}
+-
+-fs.writeFileSync(path.join(APP_ROOT, 'scripts/t017_benchmark_result.json'), JSON.stringify(out, null, 2));
+-console.log('\nSaved scripts/t017_benchmark_result.json');
+diff --git a/scripts/engine_harness.mjs b/scripts/engine_harness.mjs
+new file mode 100644
+index 0000000..d2b4b0b
+--- /dev/null
++++ b/scripts/engine_harness.mjs
+@@ -0,0 +1,65 @@
++// Chạy RescueEngine THẬT (TypeScript của app) trên kênh + quỹ đạo của mô phỏng Python để đối chiếu số.
++// Cách dùng: node scripts/engine_harness.mjs <thư_mục_dữ_liệu> <lp_db> <policy:nen|base|final|preempt> <seed1,seed2,...> [fading_db=0]
++// Thư mục dữ liệu do tools/app-pattern/export_channel_for_harness.py tạo (O_<lp>.bin, B_<lp>.bin, inrack.bin, traj<seed>.bin, meta.json).
++import { build } from 'esbuild';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '..');
++const [dir, lpArg, policy, seedsArg, fadArg] = process.argv.slice(2);
++if (!dir || !lpArg || !policy) { console.error('thiếu tham số, xem đầu file'); process.exit(1); }
++const lp = Number(lpArg); const seeds = (seedsArg || '1').split(',').map(Number); const fading = Number(fadArg || 0);
++
++const out = path.join(root, 'node_modules', '.cache', 'rescue_engine_bundle.mjs');
++fs.mkdirSync(path.dirname(out), { recursive: true });
++await build({ entryPoints: [path.join(root, 'src/rescue/rescueEngine.ts')], bundle: true, format: 'esm', platform: 'node', outfile: out,
++  define: { 'import.meta.env.BASE_URL': '"/"' }, logLevel: 'error' });
++const { RescueEngine } = await import(pathToFileURL(out).href);
++
++const f64 = (f) => { const b = fs.readFileSync(f); return new Float64Array(b.buffer, b.byteOffset, b.byteLength / 8); };
++const meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
++const G = meta.G, NB = 7, NOISE = meta.N;
++const O = f64(path.join(dir, `O_${lp}.bin`)), B = f64(path.join(dir, `B_${lp}.bin`));
++const inRack = fs.readFileSync(path.join(dir, 'inrack.bin'));
++const nx = 120, ny = 80, step = 0.5;
++const ceil = new Float32Array(3 * G); for (let i = 0; i < 3 * G; i++) ceil[i] = O[i];
++const beam = new Float32Array(3 * NB * G); for (let i = 0; i < beam.length; i++) beam[i] = B[i];
++const sinrBase = new Float32Array(G); const zoneBase = new Float32Array(G);
++for (let g = 0; g < G; g++) {
++  const p = [O[g], O[G + g], O[2 * G + g]]; const S = Math.max(...p); const I = p[0] + p[1] + p[2] - S;
++  sinrBase[g] = 10 * Math.log10(S / (I + NOISE));
++}
++const sim = { nx, ny, step, width: 60, depth: 40, inRack, aisleMask: new Uint8Array(G), rsrp: new Float32Array(G), sinr: sinrBase, sinrBase,
++  ceilPowers: ceil, beamPowers: beam, throughput: new Float32Array(G), srvNode: new Int16Array(G), srvBeam: new Int16Array(G), nodeIds: [], nodeBeamCounts: [] };
++
++const grid = JSON.parse(fs.readFileSync(path.join(root, 'public/data/rescue.json'), 'utf8'));
++// AR(1) fading như Python (sigma dB, tau 2 s) — chỉ cộng vào tín hiệu phục vụ; engine app không có fading nên chỉ dùng khi fading>0 để so cùng điều kiện
++const tot = { za: 0, lost: 0, tp: [], gn: 0 };
++const T0 = Date.now();
++for (const seed of seeds) {
++  const b = fs.readFileSync(path.join(dir, `traj${seed}.bin`)); const xy = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
++  const T = xy.length / (30 * 2); const dt = 0.5;
++  const eng = new RescueEngine(); eng.setGridData(grid);
++  eng.setConfig({ policy: policy === 'nen' ? 'base' : policy, alertDelayS: policy === 'base' ? 1.0 : 5.0 });
++  const lat = []; let za = 0, lost = 0; const tps = [];
++  for (let k = 0; k < T; k++) {
++    const veh = []; for (let i = 0; i < 30; i++) veh.push({ id: i, x: xy[(k * 30 + i) * 2], y: xy[(k * 30 + i) * 2 + 1], speed: 1.5 });
++    let snaps;
++    if (policy === 'nen') {
++      snaps = veh.map((v) => { const g = Math.min(ny - 1, Math.floor(v.y / step)) * nx + Math.min(nx - 1, Math.floor(v.x / step)); return { sinrBaseDb: sinrBase[g], sinrEffDb: sinrBase[g] }; });
++    } else snaps = eng.step(dt, veh, sim).robots;
++    for (let i = 0; i < 30; i++) {
++      const s = snaps[i]; const e = s.sinrEffDb;
++      tps.push(Math.min(0.6 * Math.log2(1 + Math.pow(10, e / 10)), 5.5) * 75 / 10);
++      if (s.sinrBaseDb < 3 && veh[i].y >= 5) { za++; if (e < 3) lost++; }
++    }
++  }
++  const sorted = Float64Array.from(tps).sort(); const p5 = sorted[Math.floor(0.05 * (sorted.length - 1))] ;
++  const lt4 = tps.filter((x) => x < 4).length / tps.length;
++  console.log(JSON.stringify({ policy, lp, seed, za, lost, mat_song_pct: +(100 * lost / za).toFixed(1), p5: +p5.toFixed(3), lt4_pct: +(100 * lt4).toFixed(2) }));
++  tot.za += za; tot.lost += lost; tot.tp.push([p5, lt4]);
++}
++const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
++console.log('TỔNG', JSON.stringify({ policy, lp, seeds: seeds.length, mat_song_pct: +(100 * tot.lost / tot.za).toFixed(1), p5_tb: +mean(tot.tp.map((x) => x[0])).toFixed(3), lt4_pct_tb: +(100 * mean(tot.tp.map((x) => x[1]))).toFixed(2), giay: Math.round((Date.now() - T0) / 1000) }));
+diff --git a/scripts/t017_benchmark_result.json b/scripts/t017_benchmark_result.json
+deleted file mode 100644
+index d97127a..0000000
+--- a/scripts/t017_benchmark_result.json
++++ /dev/null
+@@ -1,154 +0,0 @@
+-{
+-  "peaksOk": true,
+-  "signCheck": {
+-    "totalValid": 1896,
+-    "matchNode": 1812,
+-    "matchNodeAndBeam": 1552
+-  },
+-  "rows": [
+-    {
+-      "pen": 6,
+-      "pol": "base",
+-      "ref": {
+-        "mat_song": 54.9,
+-        "tp_p5": 3.6,
+-        "duoi4mbps_pct": 5.9
+-      },
+-      "rTheory": {
+-        "mat_song": 69.5,
+-        "tp_p5": 0.09,
+-        "duoi4mbps_pct": 18.1
+-      },
+-      "rTamSau": {
+-        "mat_song": 65.5,
+-        "tp_p5": 0.19,
+-        "duoi4mbps_pct": 9.1
+-      },
+-      "rTamTruoc": {
+-        "mat_song": 66.9,
+-        "tp_p5": 0.15,
+-        "duoi4mbps_pct": 11.7
+-      }
+-    },
+-    {
+-      "pen": 6,
+-      "pol": "final",
+-      "ref": {
+-        "mat_song": 79.7,
+-        "tp_p5": 4.47,
+-        "duoi4mbps_pct": 3.7
+-      },
+-      "rTheory": {
+-        "mat_song": 82.8,
+-        "tp_p5": 0.06,
+-        "duoi4mbps_pct": 18.5
+-      },
+-      "rTamSau": {
+-        "mat_song": 71.8,
+-        "tp_p5": 0.17,
+-        "duoi4mbps_pct": 9.2
+-      },
+-      "rTamTruoc": {
+-        "mat_song": 73.1,
+-        "tp_p5": 0.16,
+-        "duoi4mbps_pct": 11.4
+-      }
+-    },
+-    {
+-      "pen": 12,
+-      "pol": "base",
+-      "ref": {
+-        "mat_song": 41,
+-        "tp_p5": 2.13,
+-        "duoi4mbps_pct": 8.3
+-      },
+-      "rTheory": {
+-        "mat_song": 64.1,
+-        "tp_p5": 0.03,
+-        "duoi4mbps_pct": 16
+-      },
+-      "rTamSau": {
+-        "mat_song": 68.1,
+-        "tp_p5": 0.02,
+-        "duoi4mbps_pct": 12
+-      },
+-      "rTamTruoc": {
+-        "mat_song": 61.8,
+-        "tp_p5": 0.03,
+-        "duoi4mbps_pct": 10.6
+-      }
+-    },
+-    {
+-      "pen": 12,
+-      "pol": "final",
+-      "ref": {
+-        "mat_song": 69.4,
+-        "tp_p5": 4.53,
+-        "duoi4mbps_pct": 3.9
+-      },
+-      "rTheory": {
+-        "mat_song": 85.7,
+-        "tp_p5": 0.31,
+-        "duoi4mbps_pct": 8.6
+-      },
+-      "rTamSau": {
+-        "mat_song": 73.4,
+-        "tp_p5": 4.49,
+-        "duoi4mbps_pct": 1.3
+-      },
+-      "rTamTruoc": {
+-        "mat_song": 71.2,
+-        "tp_p5": 4.35,
+-        "duoi4mbps_pct": 4.6
+-      }
+-    },
+-    {
+-      "pen": 18,
+-      "pol": "base",
+-      "ref": {
+-        "mat_song": 47.7,
+-        "tp_p5": 0.79,
+-        "duoi4mbps_pct": 12.8
+-      },
+-      "rTheory": {
+-        "mat_song": 71.3,
+-        "tp_p5": 0.05,
+-        "duoi4mbps_pct": 16.4
+-      },
+-      "rTamSau": {
+-        "mat_song": 78.2,
+-        "tp_p5": 0.25,
+-        "duoi4mbps_pct": 12.5
+-      },
+-      "rTamTruoc": {
+-        "mat_song": 69.5,
+-        "tp_p5": 0.81,
+-        "duoi4mbps_pct": 9.8
+-      }
+-    },
+-    {
+-      "pen": 18,
+-      "pol": "final",
+-      "ref": {
+-        "mat_song": 72.4,
+-        "tp_p5": 3.92,
+-        "duoi4mbps_pct": 5.2
+-      },
+-      "rTheory": {
+-        "mat_song": 85.3,
+-        "tp_p5": 3.43,
+-        "duoi4mbps_pct": 11.1
+-      },
+-      "rTamSau": {
+-        "mat_song": 62.7,
+-        "tp_p5": 3.77,
+-        "duoi4mbps_pct": 8.2
+-      },
+-      "rTamTruoc": {
+-        "mat_song": 62.7,
+-        "tp_p5": 3.77,
+-        "duoi4mbps_pct": 8.1
+-      }
+-    }
+-  ]
+-}
+\ No newline at end of file
+diff --git a/src/main.ts b/src/main.ts
+index abe4fdf..b41e806 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1369,14 +1369,16 @@ document.getElementById('selRescuePolicy')!.addEventListener('change', (e) => {
+   const policy = (e.target as HTMLSelectElement).value as RescuePolicyMode;
+   agvMgr.rescueEngine.setConfig({
+     policy,
+-    alertDelayS: policy === 'final' ? 5.0 : 1.0,
++    alertDelayS: policy === 'base' ? 1.0 : 5.0,
+   });
+   agvMgr.rescueEngine.reset();
+   syncRescueControlsUI();
+   showToast(
+-    policy === 'final'
+-      ? 'Đã bật chính sách Mức 2 (FINAL ≥4 Mbps, trễ 5s)'
+-      : 'Đã bật chính sách Mức 1 (T-016 cơ bản, trễ 1s)',
++    policy === 'preempt'
++      ? 'Đã bật chính sách bật trước 4 s: tracker báo liên tục, MCU đặt beam trước khi robot vào vùng ≥ 10 s, chỉ khi có lợi ròng'
++      : policy === 'final'
++        ? 'Đã bật chính sách Mức 2 (chờ 5 s, chỉ bật khi lợi ròng > 0)'
++        : 'Đã bật chính sách Mức 1 (T-016 cơ bản, trễ 1 s)',
+     'info'
+   );
+ });
+@@ -1762,11 +1764,11 @@ function animate(now: number): void {
+       rescueUnder4PctEl.textContent = `${rs.pctUnder4Mbps.toFixed(1)}%`;
+       rescueFifoEl.textContent = String(rs.fifoCount);
+       rescueCountsEl.textContent =
+-        `Bình thường: ${rs.counts.normal} · Mất: ${rs.counts.lost} · Chờ: ${rs.counts.queued} · Cứu: ${rs.counts.rescued}`;
++        `Bình thường: ${rs.counts.normal} · Sẵn sàng: ${rs.counts.armed} · Mất: ${rs.counts.lost} · Chờ: ${rs.counts.queued} · Cứu: ${rs.counts.rescued}`;
+       rescueNodesBoxEl.textContent = rs.nodes
+         .map((n) => {
+           const active = n.activeSlots
+-            .map((s) => `B${s.beamIdx}(${s.butlerPort}, ${s.robotCount}xe${s.attDb > 0 ? `, -${s.attDb}dB` : ''})`)
++            .map((s) => `B${s.beamIdx}(${s.butlerPort}, ${s.robotCount}xe${s.attDb > 0 ? `, -${s.attDb}dB` : ''}${s.armed ? ', đặt sẵn' : ''})`)
+             .join('+');
+           return `N${n.nodeIdx + 1}: ${active || 'nghỉ'}`;
+         })
+diff --git a/src/rescue/rescueEngine.ts b/src/rescue/rescueEngine.ts
+index 331f837..b59da3f 100644
+--- a/src/rescue/rescueEngine.ts
++++ b/src/rescue/rescueEngine.ts
+@@ -2,10 +2,15 @@ import { ARRAY_SPEC, N_BEAMS } from '../config';
+ import { throughputMbps } from '../rf/pattern';
+ import type { RescuePolicyMode, SimResult } from '../types';
+ 
+-export type RobotRescueState = 'normal' | 'lost' | 'queued' | 'rescued';
++export type RobotRescueState = 'normal' | 'lost' | 'queued' | 'rescued' | 'armed';
+ 
+ export interface RescueConfig {
++  /** 'base' = Mức 1 (T-016), 'final' = Mức 2 (chờ 5 s, lợi ròng), 'preempt' = bật trước 4 s (Ben chốt 23–24/12) */
+   policy: RescuePolicyMode;
++  /** Chính sách 'preempt': bật trước khi robot vào vùng mất sóng (s) */
++  leadS: number;
++  /** Chính sách 'preempt': chỉ bật nếu dự đoán ở trong vùng ≥ giá trị này (s) */
++  dwellMinS: number;
+   /** Trễ từ lúc mất sóng tới lúc sinh cảnh báo (s) — mặc định 1.0 s (Mức 1), FINAL dùng 5.0 s */
+   alertDelayS: number;
+   /** Độ cũ tối đa của vị trí (x, y) từ tracker giả định (s) */
+@@ -35,7 +40,7 @@ export interface RobotRescueSnapshot {
+ 
+ export interface RescueNodeStatus {
+   nodeIdx: number;
+-  activeSlots: { pol: number; beamIdx: number; butlerPort: string; robotCount: number; attDb: number }[];
++  activeSlots: { pol: number; beamIdx: number; butlerPort: string; robotCount: number; attDb: number; armed: boolean }[];
+ }
+ 
+ export interface RescueStepStats {
+@@ -43,7 +48,7 @@ export interface RescueStepStats {
+   robots: RobotRescueSnapshot[];
+   nodes: RescueNodeStatus[];
+   fifoCount: number;
+-  counts: { normal: number; lost: number; queued: number; rescued: number };
++  counts: { normal: number; lost: number; queued: number; rescued: number; armed: number };
+   /** % thời gian SINR < 3 dB của robot nằm trong vùng mất sóng nền sau cứu */
+   lostTimePct: number;
+   p5TputMbps: number;
+@@ -61,8 +66,21 @@ interface BeamSlot {
+ 
+ interface RobotTracker {
+   id: number;
++  /** Bật trước: đã dự đoán sẽ vào vùng mất sóng, khe beam đã đặt sẵn nhưng chưa phát (chờ SINR nền < 6 dB) */
++  pre: boolean;
++  entered: boolean;
++  preSinceS: number;
++  preAssignedS: number | null;
++  preAimX: number;
++  preAimY: number;
++  cooldownUntilS: number;
++  nextForecastS: number;
+   state: RobotRescueState;
+   lostSinceS: number | null;
++  /** Cờ sự kiện mất sóng theo SINR hiệu dụng (có hysteresis 3/5 dB như Python) */
++  lostFlag: boolean;
++  /** SINR hiệu dụng ở bước trước (đã gồm beam đang bật) */
++  lastEffDb: number | null;
+   alertSent: boolean;
+   aboveRelSinceS: number | null;
+   rescueStartS: number;
+@@ -84,13 +102,32 @@ const RESCUE_TIMEOUT_S = 60.0;
+ const MIN_ETA_EXIT_S = 3.0;
+ const MAX_STALE_POS_S = 3.0;
+ const FINAL_ATT_SET = [0, 2, 4, 6, 8, 10, 13, 16, 20];
++const PRE_LAT_S = 0.5; // trễ MCU/SP8T từ lúc dự đoán tới lúc đặt beam (Python lat_pre)
++const PRE_LAG_S = 0.5; // vị trí tracker cũ 0,5 s (Python pre_lag)
++const PRE_HOLD_EXTRA_S = 3.0; // quá lead + 3 s mà chưa vào vùng thì nhả (Python expired)
++const FC_STEP_S = 0.5;
++const FC_HORIZON_EXTRA_S = 30;
++const SINR_ENTER_DB = 6.0; // SINR nền < 6 dB = robot đã vào vùng yếu, beam bắt đầu phát (Python theta_rel)
++const PRE_COOLDOWN_S = 0.0; // Python không nghỉ sau khi hủy dự đoán
++const REVIEW_COOL_S = 5.0; // robot bị nhả vì gây nhiễu: chờ 5 s mới được xét lại
++const FINAL_TP_THR = 4.0; // Mbps/robot (mục tiêu 5% xấu nhất cả đội)
++const FINAL_GUARD = 1.0;
++const FINAL_HARM_W = 10;
++const FINAL_SOFT_W = 30;
++const FINAL_TP_HI = 8.0;
++const FINAL_TGT_DB = 2.0;
++const FINAL_ATT_W = 0.05;
++const REVIEW_DT_S = 1.0;
++const ATT_STEP_DB = 3.0;
+ const NOISE_MW = Math.pow(10, (-174 + 10 * Math.log10(100e6) + 9) / 10);
+ 
+ export class RescueEngine {
+   private grid: RescueGridData | null = null;
+   private config: RescueConfig = {
+-    policy: 'base',
+-    alertDelayS: 1.0,
++    policy: 'preempt',
++    leadS: 4.0,
++    dwellMinS: 10.0,
++    alertDelayS: 5.0,
+     maxPosAgeS: 1.0,
+     trackerLost: false,
+   };
+@@ -98,6 +135,8 @@ export class RescueEngine {
+   private slots: BeamSlot[][] = [];
+   private robots = new Map<number, RobotTracker>();
+   private fifo: { id: number; x: number; y: number; enqueuedS: number }[] = [];
++  /** SINR hiệu dụng từng robot ở bước trước, MCU dùng để tính lợi ích ròng (như _cur của Python) */
++  private cur: { idxOf: Map<number, number>; sg: Float64Array; ig: Float64Array; sin: Float64Array; cell: Int16Array; gi: Int32Array } | null = null;
+ 
+   // Thống kê tích luỹ phục vụ KPI cứu sóng thời gian thực
+   private zoneSamples = 0;
+@@ -109,8 +148,14 @@ export class RescueEngine {
+     void this.loadGrid();
+   }
+ 
++  /** Nạp bảng tra (x,y)→(nút,beam) trực tiếp (dùng cho kiểm thử không có trình duyệt) */
++  public setGridData(d: { grid: { nx: number; ny: number; step: number; node: number[]; beam: number[] } }): void {
++    this.grid = { nx: d.grid.nx, ny: d.grid.ny, step: d.grid.step, node: d.grid.node, beam: d.grid.beam };
++  }
++
+   public async loadGrid(): Promise<void> {
+     try {
++      if (typeof fetch === 'undefined' || typeof location === 'undefined') return;
+       const res = await fetch(`${import.meta.env.BASE_URL}data/rescue.json`);
+       if (!res.ok) return;
+       const d = await res.json();
+@@ -151,6 +196,7 @@ export class RescueEngine {
+     );
+     this.robots.clear();
+     this.fifo = [];
++    this.cur = null;
+     this.zoneSamples = 0;
+     this.zoneStillLost = 0;
+     this.tputSamples = [];
+@@ -161,8 +207,18 @@ export class RescueEngine {
+     if (!r) {
+       r = {
+         id,
++        pre: false,
++        entered: false,
++        preSinceS: 0,
++        preAssignedS: null,
++        preAimX: 0,
++        preAimY: 0,
++        cooldownUntilS: 0,
++        nextForecastS: 0,
+         state: 'normal',
+         lostSinceS: null,
++        lostFlag: false,
++        lastEffDb: null,
+         alertSent: false,
+         aboveRelSinceS: null,
+         rescueStartS: 0,
+@@ -195,13 +251,40 @@ export class RescueEngine {
+         if (n !== null && b !== null && n >= 0 && b >= 0 && n < NUM_NODES && b < N_BEAMS) {
+           return { node: n, beam: b };
+         }
+-        return null;
++        return this.bestBeamAt(sim, this.sampleGridIdx(sim, x, y));
+       }
+     }
+-    const idx = this.sampleGridIdx(sim, x, y);
++    return this.bestBeamAt(sim, this.sampleGridIdx(sim, x, y));
++  }
++
++  /**
++   * Dự phòng khi bảng tra rescue.json không có ô (hành lang ngang, ô sát kệ): chọn (nút, beam) cho SINR sau cứu lớn nhất,
++   * nút j chuyển tiếp cell j, giống _cands/aft_all của Python.
++   */
++  private bestBeamAt(sim: SimResult, idx: number): { node: number; beam: number } | null {
+     if (sim.inRack[idx]) return null;
+-    const n = sim.srvNode[idx];
+-    const b = sim.srvBeam[idx];
++    if (sim.ceilPowers && sim.beamPowers) {
++      const N = sim.nx * sim.ny;
++      let sum = 0;
++      for (let c = 0; c < NUM_NODES; c++) sum += sim.ceilPowers[c * N + idx];
++      let best = -1;
++      let bn = -1;
++      let bb = -1;
++      for (let nd = 0; nd < NUM_NODES; nd++) {
++        const pc = sim.ceilPowers[nd * N + idx];
++        for (let b = 0; b < N_BEAMS; b++) {
++          const v = (pc + sim.beamPowers[(nd * N_BEAMS + b) * N + idx]) / (sum - pc + NOISE_MW);
++          if (v > best) {
++            best = v;
++            bn = nd;
++            bb = b;
++          }
++        }
++      }
++      if (bn >= 0) return { node: bn, beam: bb };
++    }
++    const n = sim.srvNode?.[idx] ?? -1;
++    const b = sim.srvBeam?.[idx] ?? -1;
+     if (n >= 0 && n < NUM_NODES && b >= 0 && b < N_BEAMS) return { node: n, beam: b };
+     return null;
+   }
+@@ -217,6 +300,9 @@ export class RescueEngine {
+     }
+     this.fifo = [];
+     for (const r of this.robots.values()) {
++      r.pre = false;
++      r.entered = false;
++      r.preAssignedS = null;
+       if (r.state === 'rescued' || r.state === 'queued') {
+         r.state = 'lost';
+         r.alertSent = false;
+@@ -247,66 +333,311 @@ export class RescueEngine {
+     r.alertSent = false;
+     r.lostSinceS = null;
+     r.state = 'normal';
++    r.pre = false;
++    r.entered = false;
++    r.preAssignedS = null;
+   }
+ 
+-  /** Đánh giá chính sách FINAL (Mức 2) giống tools/rescue-spec/dyn_mcu_policy.py */
+-  private pickAttFinal(
+-    sim: SimResult,
+-    robotIdx: number,
+-    node: number,
+-    beam: number,
+-    otherRobotIdxs: number[]
+-  ): number | null {
+-    if (!sim.ceilPowers || !sim.beamPowers) return 0;
++  /**
++   * Ước lượng thời gian tới khi robot ra khỏi vùng yếu (SINR nền >= 6 dB hoặc vào kệ), đi thẳng theo vận tốc
++   * tính từ vị trí cách đây ~1 s (giống _exit_time của Python). Trả về 1e9 nếu đứng yên / không ra trong 30 s.
++   */
++  private exitTimeS(r: RobotTracker, x: number, y: number, sim: SimResult): number {
++    const h = r.history;
++    let q = h.length ? h[0] : { t: this.simTimeS, x, y };
++    for (let i = h.length - 1; i >= 0; i--) {
++      if (h[i].t <= this.simTimeS - 1.0 + 1e-9) {
++        q = h[i];
++        break;
++      }
++    }
++    const dt = this.simTimeS - q.t;
++    if (dt <= 0) return 1e9;
++    const vx = (x - q.x) / dt;
++    const vy = (y - q.y) / dt;
++    if (Math.hypot(vx, vy) < 0.1) return 1e9;
++    const sinrBase = sim.sinrBase;
++    for (let tau = 0.5; tau < 30; tau += 0.5) {
++      const idx = this.sampleGridIdx(sim, x + vx * tau, y + vy * tau);
++      if (!sim.inRack[idx] && sinrBase && sinrBase[idx] >= SINR_RELEASE_DB) return tau;
++    }
++    return 1e9;
++  }
++
++  /** Hủy khe đã đặt trước (dự đoán sai hoặc quá hạn), nghỉ 5 s rồi mới dự đoán lại */
++  private cancelPre(r: RobotTracker): void {
++    this.releaseRobot(r);
++    r.cooldownUntilS = this.simTimeS + PRE_COOLDOWN_S;
++  }
++
++  /** Beam có phát thật không: ít nhất một robot trong khe đã vào vùng (khe đặt trước chưa có robot vào thì chưa phát) */
++  private slotRadiates(sl: BeamSlot): boolean {
++    if (!sl.active || sl.beamIdx < 0) return false;
++    for (const id of sl.robotIds) {
++      const r = this.robots.get(id);
++      if (!r || !r.pre || r.entered) return true;
++    }
++    return false;
++  }
++
++  /**
++   * Tracker báo vị trí liên tục (giả định): đi thẳng theo hướng 2 mẫu gần nhất (vị trí cũ PRE_LAG_S),
++   * trả về thời điểm vào vùng mất sóng (SINR nền < 3 dB), thời gian ở trong vùng và ô ngắm, giống _forecast của Python.
++   */
++  private forecast(r: RobotTracker, sim: SimResult): { tau: number; dwell: number; aimX: number; aimY: number } | null {
++    const sinrBase = sim.sinrBase;
++    if (!sinrBase) return null;
++    const h = r.history;
++    if (h.length < 3) return null;
++    const tp = this.simTimeS - PRE_LAG_S;
++    let pi = -1;
++    for (let i = h.length - 1; i >= 0; i--) {
++      if (h[i].t <= tp) {
++        pi = i;
++        break;
++      }
++    }
++    if (pi < 0) return null;
++    let qi = -1;
++    for (let i = pi; i >= 0; i--) {
++      if (h[i].t <= h[pi].t - 1.0 + 1e-9) {
++        qi = i;
++        break;
++      }
++    }
++    if (qi < 0) return null;
++    const p = h[pi];
++    const q = h[qi];
++    const dtq = p.t - q.t;
++    const vx = (p.x - q.x) / dtq;
++    const vy = (p.y - q.y) / dtq;
++    if (Math.hypot(vx, vy) < 0.1) return null;
++    const lead = this.config.leadS;
++    const nSteps = Math.round((lead + FC_HORIZON_EXTRA_S) / FC_STEP_S);
++    const W = sim.nx * sim.step;
++    const D = sim.ny * sim.step;
++    const px: number[] = [];
++    const py: number[] = [];
++    let a = -1;
++    let out = -1;
++    for (let k = 0; k <= nSteps; k++) {
++      const tau = k * FC_STEP_S;
++      const x = Math.max(0, Math.min(W - 1e-6, p.x + vx * (tau + PRE_LAG_S)));
++      const y = Math.max(0, Math.min(D - 1e-6, p.y + vy * (tau + PRE_LAG_S)));
++      px.push(x);
++      py.push(y);
++      const idx = this.sampleGridIdx(sim, x, y);
++      if (sim.inRack[idx]) continue;
++      const sb = sinrBase[idx];
++      if (a < 0 && tau <= lead + 1e-9 && sb < SINR_LOST_DB) a = k;
++      else if (a >= 0 && out < 0 && sb >= SINR_ENTER_DB) out = k;
++    }
++    if (a < 0) return null;
++    const dwell = out >= 0 ? (out - a) * FC_STEP_S : 99;
++    const aim = Math.min(a + Math.round(1.0 / FC_STEP_S), px.length - 1);
++    return { tau: a * FC_STEP_S, dwell, aimX: px[aim], aimY: py[aim] };
++  }
++
++  private static tpMbps(sinrDb: number): number {
++    return Math.min(0.6 * Math.log2(1 + Math.pow(10, sinrDb / 10)), 5.5) * 7.5; // 100 MHz x 0.75 / 10 robot
++  }
++
++  private static tpOk(sinrDb: number, guard = 0): boolean {
++    return RescueEngine.tpMbps(sinrDb) >= FINAL_TP_THR + guard;
++  }
++
++  /**
++   * Chọn (nút, beam, mức giảm công suất) theo lợi ích ròng, giống _mcu_pick (netben_power) của Python:
++   * số robot được cứu qua ngưỡng 4 Mbps trừ phạt nhiễu robot khác (cứng 10/robot tụt dưới ngưỡng, mềm 30/Mbps dưới 8 Mbps).
++   */
++  private mcuPick(r: RobotTracker, gh: number, sim: SimResult, asPre: boolean): { node: number; beam: number; att: number } | null {
++    if (!sim.ceilPowers || !sim.beamPowers) return null;
+     const N = sim.nx * sim.ny;
+-    const pCellJ = sim.ceilPowers[node * N + robotIdx];
+-    let sumCell = 0;
+-    for (let c = 0; c < NUM_NODES; c++) sumCell += sim.ceilPowers[c * N + robotIdx];
+-    const iOtherCells = sumCell - pCellJ;
+-    const pBeamFull = sim.beamPowers[(node * N_BEAMS + beam) * N + robotIdx];
+-
+-    const tpBase = throughputMbps(sim.sinrBase?.[robotIdx] ?? 0, 100) / 10;
+-    let bestScore = 0;
+-    let bestAtt: number | null = null;
+-
+-    for (const att of FINAL_ATT_SET) {
+-      const scale = Math.pow(10, -att / 10);
+-      const sTarget = 10 * Math.log10(Math.max(pCellJ + pBeamFull * scale, 1e-18) / (iOtherCells + NOISE_MW));
+-      if (sTarget < 2.0) continue; // tgt_db = 2.0 dB
+-      const tpNew = throughputMbps(sTarget, 100) / 10;
+-      const gained = tpNew >= 4.0 && tpBase < 4.0 ? 12 : Math.max(0, tpNew - tpBase) * 2;
+-
+-      let penalty = att * 0.05; // att_w
+-      for (const oIdx of otherRobotIdxs) {
+-        let sumO = 0;
+-        let maxO = 0;
+-        let bestOC = 0;
+-        for (let c = 0; c < NUM_NODES; c++) {
+-          const pc = sim.ceilPowers[c * N + oIdx];
+-          sumO += pc;
+-          if (pc > maxO) {
+-            maxO = pc;
+-            bestOC = c;
++    let sumO = 0;
++    for (let c = 0; c < NUM_NODES; c++) sumO += sim.ceilPowers[c * N + gh];
++    const cands: { j: number; b: number; sc: number }[] = [];
++    for (let j = 0; j < NUM_NODES; j++) {
++      const pc = sim.ceilPowers[j * N + gh];
++      for (let b = 0; b < N_BEAMS; b++) {
++        cands.push({ j, b, sc: (pc + sim.beamPowers[(j * N_BEAMS + b) * N + gh]) / (sumO - pc + NOISE_MW) });
++      }
++    }
++    cands.sort((a, b) => b.sc - a.sc);
++    const cur = this.cur;
++    const ri = cur ? (cur.idxOf.get(r.id) ?? -1) : -1;
++    let best: { U: number; node: number; beam: number; att: number } | null = null;
++
++    for (const { j, b } of cands) {
++      let sameSlot: BeamSlot | null = null;
++      let usedSlots = 0;
++      for (let p = 0; p < K_BEAMS_PER_NODE; p++) {
++        const sl = this.slots[j][p];
++        if (sl.active) {
++          usedSlots++;
++          if (sl.beamIdx === b) sameSlot = sl;
++        }
++      }
++      if (sameSlot) {
++        if (sameSlot.robotIds.length >= MAX_ROBOTS_PER_BEAM) continue;
++      } else if (usedSlots >= K_BEAMS_PER_NODE) continue;
++      if (!cur || ri < 0) return { node: j, beam: b, att: 0 }; // chưa có SINR bước trước: chọn ứng viên tốt nhất còn khe
++      const tg = new Set<number>(sameSlot ? sameSlot.robotIds : []);
++      const Sj = sim.ceilPowers[j * N + gh];
++      const Ij = sumO - Sj;
++      const sinI = asPre ? (sim.sinrBase?.[gh] ?? 0) : cur.sin[ri];
++      for (const a of FINAL_ATT_SET) {
++        const f = Math.pow(10, -a / 10);
++        const pt = 10 * Math.log10((Sj + sim.beamPowers[(j * N_BEAMS + b) * N + gh] * f) / (Ij + NOISE_MW));
++        let rec = 0;
++        let harm = 0;
++        let soft = 0;
++        for (const [id, m] of cur.idxOf) {
++          if (m === ri || tg.has(id)) continue;
++          const P = sim.beamPowers[(j * N_BEAMS + b) * N + cur.gi[m]] * f;
++          const rel = cur.cell[m] === j;
++          const aft = rel
++            ? 10 * Math.log10((cur.sg[m] + P) / (cur.ig[m] + NOISE_MW))
++            : 10 * Math.log10(cur.sg[m] / (cur.ig[m] + P + NOISE_MW));
++          if (rel) {
++            if (!RescueEngine.tpOk(cur.sin[m]) && RescueEngine.tpOk(aft)) rec++;
++          } else {
++            if (RescueEngine.tpOk(cur.sin[m], FINAL_GUARD) && !RescueEngine.tpOk(aft, FINAL_GUARD)) harm++;
++            const d = Math.min(RescueEngine.tpMbps(cur.sin[m]), FINAL_TP_HI) - Math.min(RescueEngine.tpMbps(aft), FINAL_TP_HI);
++            if (d > 0) soft += d;
+           }
+         }
+-        if (bestOC === node) continue;
+-        const pInterf = sim.beamPowers[(node * N_BEAMS + beam) * N + oIdx] * scale;
+-        const sO0 = 10 * Math.log10(Math.max(maxO, 1e-18) / (sumO - maxO + NOISE_MW));
+-        const sO1 = 10 * Math.log10(Math.max(maxO, 1e-18) / (sumO - maxO + pInterf + NOISE_MW));
+-        const tp0 = throughputMbps(sO0, 100) / 10;
+-        const tp1 = throughputMbps(sO1, 100) / 10;
+-        // harm_w = 10 if drops below 4 + 1 Mbps, soft_w = 30/Mbps below 8 Mbps
+-        if (tp0 >= 5.0 && tp1 < 5.0) penalty += 10;
+-        if (tp1 < 8.0 && tp1 < tp0) penalty += (Math.min(tp0, 8.0) - tp1) * 3.0;
++        if (!RescueEngine.tpOk(sinI) && RescueEngine.tpOk(pt)) rec++;
++        const U =
++          rec - FINAL_HARM_W * harm - FINAL_SOFT_W * soft + 0.001 * Math.min(Math.max(pt - sinI, 0), 12) - FINAL_ATT_W * a + (pt >= FINAL_TGT_DB ? 0.2 : 0);
++        if (best === null || U > best.U) best = { U, node: j, beam: b, att: a };
++      }
++    }
++    if (best === null || best.U <= 0) return null;
++    return { node: best.node, beam: best.beam, att: best.att };
++  }
++
++  /** Gán beam theo chính sách final/preempt (ứng viên theo SINR sau cứu tại ô ngắm gh) */
++  private assignMcu(r: RobotTracker, gh: number, sim: SimResult, asPre: boolean): boolean {
++    if (this.simTimeS < r.cooldownUntilS) return false;
++    const pick = this.mcuPick(r, gh, sim, asPre);
++    if (!pick) return false;
++    let target: BeamSlot | null = null;
++    let polIdx = -1;
++    for (let p = 0; p < K_BEAMS_PER_NODE; p++) {
++      const sl = this.slots[pick.node][p];
++      if (sl.active && sl.beamIdx === pick.beam) {
++        target = sl;
++        polIdx = p;
++        break;
++      }
++    }
++    if (target) {
++      target.robotIds.push(r.id);
++      target.attDb = Math.min(target.attDb, pick.att);
++    } else {
++      for (let p = 0; p < K_BEAMS_PER_NODE; p++) {
++        const sl = this.slots[pick.node][p];
++        if (!sl.active) {
++          sl.active = true;
++          sl.beamIdx = pick.beam;
++          sl.attDb = pick.att;
++          sl.robotIds = [r.id];
++          target = sl;
++          polIdx = p;
++          break;
++        }
+       }
++    }
++    if (!target) return false;
++    r.nodeIdx = pick.node;
++    r.polIdx = polIdx;
++    r.beamIdx = pick.beam;
++    this.markAssigned(r, asPre);
++    return true;
++  }
+ 
+-      const score = gained - penalty;
+-      if (score > bestScore) {
+-        bestScore = score;
+-        bestAtt = att;
++  /**
++   * Xem lại beam mỗi giây (giống _review của Python): nếu số robot khác bị nhiễu tụt dưới ngưỡng nhân trọng số
++   * lớn hơn số robot được cứu thì giảm công suất 3 dB, hết mức giảm thì nhả beam, robot chờ 5 s rồi xét lại.
++   */
++  private reviewBeams(sim: SimResult): void {
++    const cur = this.cur;
++    if (!cur || !sim.beamPowers) return;
++    const N = sim.nx * sim.ny;
++    const attMax = FINAL_ATT_SET[FINAL_ATT_SET.length - 1];
++    for (let n = 0; n < NUM_NODES; n++) {
++      for (let p = 0; p < K_BEAMS_PER_NODE; p++) {
++        const sl = this.slots[n][p];
++        if (!sl.active || sl.beamIdx < 0) continue;
++        const members = sl.robotIds.filter((id) => {
++          const rr = this.robots.get(id);
++          return rr && (!rr.pre || rr.entered);
++        });
++        if (members.length === 0) continue;
++        const isT = new Set(members);
++        const a = sl.attDb;
++        const f = Math.pow(10, -a / 10);
++        let rec = 0;
++        let harm = 0;
++        for (const [id, m] of cur.idxOf) {
++          const P = sim.beamPowers[(n * N_BEAMS + sl.beamIdx) * N + cur.gi[m]] * f;
++          const target = isT.has(id);
++          const rel = cur.cell[m] === n && !target;
++          const msig = target || rel;
++          const Sw = msig ? cur.sg[m] - P : cur.sg[m];
++          const Iw = msig ? cur.ig[m] : cur.ig[m] - P;
++          const sw = 10 * Math.log10(Math.max(Sw, 1e-30) / (Math.max(Iw, 1e-30) + NOISE_MW));
++          if (msig && !RescueEngine.tpOk(sw) && RescueEngine.tpOk(cur.sin[m])) rec++;
++          if (!msig && RescueEngine.tpOk(sw) && !RescueEngine.tpOk(cur.sin[m])) harm++;
++        }
++        if (FINAL_HARM_W * harm > rec) {
++          if (a + ATT_STEP_DB <= attMax) {
++            sl.attDb = a + ATT_STEP_DB;
++          } else {
++            for (const id of members) {
++              const rr = this.robots.get(id);
++              if (!rr) continue;
++              sl.robotIds = sl.robotIds.filter((x) => x !== id);
++              rr.nodeIdx = -1;
++              rr.polIdx = -1;
++              rr.beamIdx = -1;
++              rr.cooldownUntilS = this.simTimeS + REVIEW_COOL_S;
++              rr.aboveRelSinceS = null;
++              rr.pre = false;
++              rr.entered = false;
++              rr.preAssignedS = null;
++              if (rr.lostFlag) {
++                rr.state = 'queued';
++                const last = rr.history[rr.history.length - 1];
++                this.fifo.push({ id, x: last?.x ?? 0, y: last?.y ?? 0, enqueuedS: this.simTimeS });
++              } else {
++                rr.state = 'normal';
++              }
++            }
++            if (sl.robotIds.length === 0) {
++              sl.active = false;
++              sl.beamIdx = -1;
++              sl.attDb = 0;
++            }
++          }
++        }
+       }
+     }
+-    return bestAtt;
++  }
++
++  private markAssigned(r: RobotTracker, asPre: boolean): void {
++    r.rescueStartS = this.simTimeS;
++    r.lastSteerS = this.simTimeS;
++    r.triedBeam2 = false;
++    if (asPre) {
++      r.pre = true;
++      r.entered = false;
++      r.preAssignedS = this.simTimeS;
++    } else {
++      r.state = 'rescued';
++      r.pre = false;
++      r.entered = true;
++    }
+   }
+ 
+   private tryAssignBeam(
+@@ -314,8 +645,15 @@ export class RescueEngine {
+     prefNode: number,
+     prefBeam: number,
+     sim: SimResult,
+-    allPositions: { id: number; idx: number }[]
++    allPositions: { id: number; idx: number }[],
++    asPre = false,
++    aimIdx = -1
+   ): boolean {
++    if (this.config.policy === 'final' || this.config.policy === 'preempt') {
++      const myIdx = aimIdx >= 0 ? aimIdx : (allPositions.find((q) => q.id === r.id)?.idx ?? -1);
++      return myIdx >= 0 ? this.assignMcu(r, myIdx, sim, asPre) : false;
++    }
++
+     // 1. Gộp vào beam đang bật trên nút chính (≤ 4 robot/beam)
+     for (let p = 0; p < K_BEAMS_PER_NODE; p++) {
+       const sl = this.slots[prefNode][p];
+@@ -324,18 +662,13 @@ export class RescueEngine {
+         r.nodeIdx = prefNode;
+         r.polIdx = p;
+         r.beamIdx = prefBeam;
+-        r.state = 'rescued';
+-        r.rescueStartS = this.simTimeS;
+-        r.lastSteerS = this.simTimeS;
+-        r.triedBeam2 = false;
++        this.markAssigned(r, asPre);
+         return true;
+       }
+     }
+ 
+     // 2. Trên nút chính và dự phòng: gộp vào beam trùng trước khi mở khe rảnh mới
+     const order = [prefNode, (prefNode + 1) % NUM_NODES, (prefNode + 2) % NUM_NODES];
+-    const myPos = allPositions.find((p) => p.id === r.id);
+-    const otherIdxs = allPositions.filter((p) => p.id !== r.id).map((p) => p.idx);
+ 
+     for (const nd of order) {
+       for (let p = 0; p < K_BEAMS_PER_NODE; p++) {
+@@ -345,33 +678,21 @@ export class RescueEngine {
+           r.nodeIdx = nd;
+           r.polIdx = p;
+           r.beamIdx = prefBeam;
+-          r.state = 'rescued';
+-          r.rescueStartS = this.simTimeS;
+-          r.lastSteerS = this.simTimeS;
+-          r.triedBeam2 = false;
++          this.markAssigned(r, asPre);
+           return true;
+         }
+       }
+       for (let p = 0; p < K_BEAMS_PER_NODE; p++) {
+         const sl = this.slots[nd][p];
+         if (!sl.active) {
+-          let attDb = 0;
+-          if (this.config.policy === 'final' && myPos) {
+-            const picked = this.pickAttFinal(sim, myPos.idx, nd, prefBeam, otherIdxs);
+-            if (picked === null) return false; // lợi ròng <= 0 -> không bật
+-            attDb = picked;
+-          }
+           sl.active = true;
+           sl.beamIdx = prefBeam;
+-          sl.attDb = attDb;
++          sl.attDb = 0;
+           sl.robotIds = [r.id];
+           r.nodeIdx = nd;
+           r.polIdx = p;
+           r.beamIdx = prefBeam;
+-          r.state = 'rescued';
+-          r.rescueStartS = this.simTimeS;
+-          r.lastSteerS = this.simTimeS;
+-          r.triedBeam2 = false;
++          this.markAssigned(r, asPre);
+           return true;
+         }
+       }
+@@ -402,7 +723,7 @@ export class RescueEngine {
+         })),
+         nodes: Array.from({ length: NUM_NODES }, (_, i) => ({ nodeIdx: i, activeSlots: [] })),
+         fifoCount: 0,
+-        counts: { normal: vehicles.length, lost: 0, queued: 0, rescued: 0 },
++        counts: { normal: vehicles.length, lost: 0, queued: 0, rescued: 0, armed: 0 },
+         lostTimePct: 0,
+         p5TputMbps: 0,
+         pctUnder4Mbps: 0,
+@@ -412,7 +733,11 @@ export class RescueEngine {
+ 
+     const N = sim.nx * sim.ny;
+     const positions = vehicles.map((v) => ({ id: v.id, idx: this.sampleGridIdx(sim, v.x, v.y) }));
+-    const effAlertDelay = this.config.policy === 'final' ? Math.max(this.config.alertDelayS, 5.0) : this.config.alertDelayS;
++    const effAlertDelay =
++      this.config.policy === 'final' || this.config.policy === 'preempt'
++        ? Math.max(this.config.alertDelayS, 5.0)
++        : this.config.alertDelayS;
++    const preempt = this.config.policy === 'preempt';
+ 
+     // 1. Ghi lịch sử vị trí (để tạo vị trí cũ 0..maxPosAgeS) & phát hiện mất sóng / hồi phục
+     for (const v of vehicles) {
+@@ -432,6 +757,44 @@ export class RescueEngine {
+         continue;
+       }
+ 
++      // Bật trước (preempt): khe đã đặt hoặc đang chờ đặt, robot chưa vào vùng yếu
++      if (r.pre && !r.entered) {
++        if (sBase < SINR_ENTER_DB) {
++          // Đã vào vùng yếu: beam phát từ lúc này (nếu khe đã đặt xong), chuyển sang luồng cứu bình thường
++          if (r.preAssignedS !== null) {
++            r.entered = true;
++            r.state = 'rescued';
++            r.rescueStartS = tNow;
++            r.lastSteerS = tNow;
++            r.aboveRelSinceS = null;
++            r.alertSent = true;
++            continue;
++          }
++        }
++        // Hết hạn chỉ tính từ lúc đã đặt khe (như Python); chưa đặt được thì tiếp tục thử mỗi bước, kể cả khi robot đã vào vùng
++        if (r.preAssignedS !== null && tNow - r.preAssignedS > this.config.leadS + PRE_HOLD_EXTRA_S) {
++          this.cancelPre(r); // dự đoán sai: không vào vùng
++          continue;
++        }
++        if (tNow >= r.nextForecastS) {
++          r.nextForecastS = tNow + FC_STEP_S;
++          const fc = this.forecast(r, sim);
++          if (!fc || fc.tau > this.config.leadS + 1.0) {
++            this.cancelPre(r);
++            continue;
++          }
++          r.preAimX = fc.aimX;
++          r.preAimY = fc.aimY;
++        }
++        if (r.preAssignedS === null && tNow - r.preSinceS >= PRE_LAT_S) {
++          const lut = this.lookupTable(sim, r.preAimX, r.preAimY);
++          if (!lut || !this.tryAssignBeam(r, lut.node, lut.beam, sim, positions, true, this.sampleGridIdx(sim, r.preAimX, r.preAimY))) {
++            // chưa có khe hoặc lợi ròng <= 0: thử lại ở bước sau, cho tới khi quá hạn
++          }
++        }
++        continue;
++      }
++
+       // Đang được cứu: kiểm tra điều kiện nhả (>= 6 dB giữ 1 s, hoặc timeout 60 s)
+       if (r.state === 'rescued') {
+         if (tNow - r.rescueStartS >= RESCUE_TIMEOUT_S) {
+@@ -475,15 +838,40 @@ export class RescueEngine {
+         continue;
+       }
+ 
++      // Chính sách bật trước: tracker liên tục, đoán robot sắp vào vùng mất sóng và ở lại đủ lâu
++      if (preempt && r.state === 'normal' && !r.pre && !r.lostFlag && tNow >= r.cooldownUntilS && tNow >= r.nextForecastS) {
++        r.nextForecastS = tNow + FC_STEP_S;
++        const fc = this.forecast(r, sim);
++        if (fc && fc.tau <= this.config.leadS && fc.dwell >= this.config.dwellMinS) {
++          r.pre = true;
++          r.entered = false;
++          r.preSinceS = tNow;
++          r.preAssignedS = null;
++          r.preAimX = fc.aimX;
++          r.preAimY = fc.aimY;
++          continue;
++        }
++      }
++
++      // Sự kiện mất sóng theo SINR hiệu dụng bước trước (như Python: bắt đầu < 3 dB, kết thúc >= 5 dB)
++      const effPrev = r.lastEffDb ?? sBase;
++      if (!r.lostFlag && effPrev < SINR_LOST_DB) {
++        r.lostFlag = true;
++        r.lostSinceS = tNow;
++        r.alertSent = false;
++      } else if (r.lostFlag && effPrev >= 5.0) {
++        r.lostFlag = false;
++      }
++
+       // Đang xếp hàng FIFO hoặc bình thường / mất sóng
+-      if (sBase < SINR_LOST_DB) {
++      if (r.lostFlag) {
+         if (r.lostSinceS === null) r.lostSinceS = tNow;
+         if (r.state === 'normal') r.state = 'lost';
+ 
+         if (!r.alertSent && tNow - r.lostSinceS >= effAlertDelay) {
+           r.alertSent = true;
+           // Ước lượng thời gian ra vùng mất sóng (nếu ở hành lang ngang y<5 hoặc y>33 thì ~2 s < 3 s -> bỏ qua)
+-          const etaExitS = v.y < 5.5 || v.y > 32.5 ? 2.0 : 25.0;
++          const etaExitS = this.exitTimeS(r, v.x, v.y, sim);
+           const posAgeS = Math.random() * this.config.maxPosAgeS;
+           if (etaExitS < MIN_ETA_EXIT_S || posAgeS > MAX_STALE_POS_S) {
+             continue;
+@@ -497,43 +885,52 @@ export class RescueEngine {
+             }
+           }
+           const lut = this.lookupTable(sim, sample.x, sample.y);
+-          if (!lut) continue;
+-          const ok = this.tryAssignBeam(r, lut.node, lut.beam, sim, positions);
+-          if (!ok && this.config.policy === 'base') {
++          const mcu = this.config.policy !== 'base';
++          if (!lut && !mcu) continue;
++          const ok = this.tryAssignBeam(r, lut?.node ?? 0, lut?.beam ?? 0, sim, positions, false, this.sampleGridIdx(sim, sample.x, sample.y));
++          if (!ok) {
++            // chưa có khe (hoặc lợi ròng <= 0): chờ trong hàng, thử lại mỗi bước tới khi hết mất sóng
+             r.state = 'queued';
+             this.fifo.push({ id: r.id, x: sample.x, y: sample.y, enqueuedS: tNow });
+           }
+         }
+-      } else if (sBase >= 5.0) {
++      } else if (r.state === 'queued' || r.state === 'lost') {
+         // Hết mất sóng (>= 5 dB)
+-        if (r.state === 'queued' || r.state === 'lost') {
+-          this.releaseRobot(r);
+-        }
++        this.releaseRobot(r);
+       }
+     }
+ 
+-    // 2. Rút hàng đợi FIFO nếu còn khe beam rảnh
++    // 2. Rút hàng đợi FIFO: thử lần lượt từng robot (không chặn đầu hàng, như Python)
+     if (!this.config.trackerLost && this.fifo.length > 0) {
+-      let guard = this.fifo.length;
+-      while (guard-- > 0 && this.fifo.length > 0) {
+-        const item = this.fifo.shift()!;
++      const pending = this.fifo;
++      this.fifo = [];
++      for (const item of pending) {
+         const r = this.getRobot(item.id);
+         if (r.state !== 'queued') continue;
+         const lut = this.lookupTable(sim, item.x, item.y);
+-        if (!lut) {
++        const mcu = this.config.policy !== 'base';
++        if (!lut && !mcu) {
+           r.state = 'lost';
+           continue;
+         }
+-        if (!this.tryAssignBeam(r, lut.node, lut.beam, sim, positions)) {
++        if (!this.tryAssignBeam(r, lut?.node ?? 0, lut?.beam ?? 0, sim, positions, false, this.sampleGridIdx(sim, item.x, item.y))) {
+           this.fifo.push(item);
+-          break;
+         }
+       }
+     }
+ 
+     // 3. Tính SINR thực tế sau cứu (gồm cả nhiễu liên cell và nhiễu beam của robot khác)
+     const snapshots: RobotRescueSnapshot[] = [];
+-    const counts = { normal: 0, lost: 0, queued: 0, rescued: 0 };
++    const nVeh = vehicles.length;
++    const curNext = {
++      idxOf: new Map<number, number>(),
++      sg: new Float64Array(nVeh),
++      ig: new Float64Array(nVeh),
++      sin: new Float64Array(nVeh),
++      cell: new Int16Array(nVeh),
++      gi: new Int32Array(nVeh),
++    };
++    const counts = { normal: 0, lost: 0, queued: 0, rescued: 0, armed: 0 };
+ 
+     for (let vi = 0; vi < vehicles.length; vi++) {
+       const v = vehicles[vi];
+@@ -571,18 +968,29 @@ export class RescueEngine {
+         void bestC;
+       }
+ 
+-      // Cộng nhiễu từ các beam đang bật của nút khác
++      // Beam đang bật: của nút phục vụ robot (cùng cell) thì cộng vào tín hiệu, của nút khác là nhiễu (như 'collat' của Python)
++      const myCell = myNode >= 0 ? myNode : bestC;
+       for (let n = 0; n < NUM_NODES; n++) {
+-        if (n === (myNode >= 0 ? myNode : bestC)) continue;
+         for (let p = 0; p < K_BEAMS_PER_NODE; p++) {
+           const sl = this.slots[n][p];
+-          if (sl.active && sl.beamIdx >= 0) {
+-            interf += sim.beamPowers[(n * N_BEAMS + sl.beamIdx) * N + idx] * Math.pow(10, -sl.attDb / 10);
++          if (!this.slotRadiates(sl)) continue;
++          const pb = sim.beamPowers[(n * N_BEAMS + sl.beamIdx) * N + idx] * Math.pow(10, -sl.attDb / 10);
++          if (n === myCell) {
++            if (!(myNode >= 0 && p === r.polIdx)) sig += pb; // beam của chính robot đã cộng ở trên
++          } else {
++            interf += pb;
+           }
+         }
+       }
+ 
+       const sinrEffDb = 10 * Math.log10(Math.max(sig, 1e-18) / (interf + NOISE_MW));
++      r.lastEffDb = sinrEffDb;
++      curNext.idxOf.set(r.id, vi);
++      curNext.sg[vi] = sig;
++      curNext.ig[vi] = interf;
++      curNext.sin[vi] = sinrEffDb;
++      curNext.cell[vi] = myCell;
++      curNext.gi[vi] = idx;
+ 
+       // Bước (6) lưu đồ T-016: nếu đang cứu mà SINR < 3 dB -> thử beam hạng 2
+       if (r.state === 'rescued' && sinrEffDb < SINR_LOST_DB && !r.triedBeam2 && r.nodeIdx >= 0 && r.polIdx >= 0) {
+@@ -605,19 +1013,25 @@ export class RescueEngine {
+       this.tputSamples.push(tput);
+       if (this.tputSamples.length > 3600) this.tputSamples.shift();
+ 
+-      counts[r.state]++;
++      const shownState: RobotRescueState = r.pre && !r.entered && r.nodeIdx >= 0 ? 'armed' : r.state;
++      counts[shownState]++;
+       snapshots.push({
+         id: v.id,
+-        state: r.state,
++        state: shownState,
+         sinrBaseDb: sBase,
+         sinrEffDb,
+         tputMbps: tput,
+-        nodeIdx: myNode,
+-        beamIdx: myBeam,
++        nodeIdx: shownState === 'armed' ? r.nodeIdx : myNode,
++        beamIdx: shownState === 'armed' ? r.beamIdx : myBeam,
+         attDb: myAtt,
+       });
+     }
+ 
++    this.cur = curNext;
++    if (this.config.policy !== 'base' && tNow > 0 && Math.abs(tNow / REVIEW_DT_S - Math.round(tNow / REVIEW_DT_S)) < dtSec / 2 / REVIEW_DT_S) {
++      this.reviewBeams(sim);
++    }
++
+     const sortedTp = [...this.tputSamples].sort((a, b) => a - b);
+     const p5TputMbps = sortedTp.length ? sortedTp[Math.floor(0.05 * (sortedTp.length - 1))] : 0;
+     const pctUnder4Mbps = sortedTp.length
+@@ -635,10 +1049,11 @@ export class RescueEngine {
+           butlerPort: ARRAY_SPEC.butlerPorts[sl.beamIdx],
+           robotCount: sl.robotIds.length,
+           attDb: sl.attDb,
++          armed: !this.slotRadiates(sl),
+         })),
+     }));
+ 
+-    const nodeActiveBeams = nodes.map((n) => n.activeSlots.map((s) => s.beamIdx));
++    const nodeActiveBeams = nodes.map((n) => n.activeSlots.filter((s) => !s.armed).map((s) => s.beamIdx));
+ 
+     return {
+       simTimeS: tNow,
+diff --git a/src/scene/agvSystem.ts b/src/scene/agvSystem.ts
+index c94bf15..4554984 100644
+--- a/src/scene/agvSystem.ts
++++ b/src/scene/agvSystem.ts
+@@ -560,19 +560,23 @@ export class AgvSystem {
+         const hex =
+           snap.state === 'rescued'
+             ? 0x22d3ee
+-            : snap.state === 'queued'
+-              ? 0xf59e0b
+-              : snap.state === 'lost'
+-                ? 0xef4444
+-                : 0x22c55e;
++            : snap.state === 'armed'
++              ? 0xa78bfa
++              : snap.state === 'queued'
++                ? 0xf59e0b
++                : snap.state === 'lost'
++                  ? 0xef4444
++                  : 0x22c55e;
+         const cssHex =
+           snap.state === 'rescued'
+             ? '#22d3ee'
+-            : snap.state === 'queued'
+-              ? '#f59e0b'
+-              : snap.state === 'lost'
+-                ? '#ef4444'
+-                : '#22c55e';
++            : snap.state === 'armed'
++              ? '#a78bfa'
++              : snap.state === 'queued'
++                ? '#f59e0b'
++                : snap.state === 'lost'
++                  ? '#ef4444'
++                  : '#22c55e';
+ 
+         v.ledMat.color.setHex(hex);
+         v.haloMat.color.setHex(hex);
+@@ -583,6 +587,11 @@ export class AgvSystem {
+           v.haloMat.opacity = flashOn ? 0.95 : 0.2;
+           v.haloMesh.scale.setScalar(flashOn ? 1.25 : 0.95);
+           this.drawRobotBadge(v, `AGV-${v.id}`, `MẤT SÓNG ${snap.sinrEffDb.toFixed(1)} dB`, cssHex);
++        } else if (snap.state === 'armed') {
++          v.haloMat.opacity = 0.6;
++          v.haloMesh.scale.setScalar(1.05);
++          const portA = ARRAY_SPEC.butlerPorts[snap.beamIdx] ?? '';
++          this.drawRobotBadge(v, `AGV-${v.id}`, `SẴN SÀNG ${portA}`.trim(), cssHex);
+         } else if (snap.state === 'queued') {
+           v.haloMat.opacity = 0.72;
+           v.haloMesh.scale.setScalar(1.08);
+diff --git a/src/types.ts b/src/types.ts
+index f76cacb..1c4e540 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -42,7 +42,7 @@ export interface SceneBoxObject {
+ export type AntennaType = 'aislebeam' | 'ceiling' | 'macro';
+ export type TaperMode = 'taperB' | 'uniform';
+ export type PatternSource = 'final_sau_il' | 'final_truoc_il' | 'taperB' | 'uniform' | 'custom_csv';
+-export type RescuePolicyMode = 'base' | 'final';
++export type RescuePolicyMode = 'base' | 'final' | 'preempt';
+ 
+ export interface AntennaNode {
+   id: string;
+-- 
+2.43.0
+
