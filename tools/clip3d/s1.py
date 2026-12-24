@@ -1,4 +1,5 @@
 """Cảnh 1 (12 s): robot dừng giữa lối vì mất sóng, hai robot phía sau dừng theo."""
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from wh import *
 A=args();S=reset();FPS=24;N=12*FPS;S.frame_start=1;S.frame_end=N
 M=materials();build(M,ceiling=True);LD=[m for m in bpy.data.meshes if m.name.startswith('load')]

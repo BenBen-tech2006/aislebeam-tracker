@@ -1,4 +1,5 @@
 """Mô hình anten nhóm theo kích thước HFSS (đơn vị 1 = 10 mm)."""
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 U=.1;C4=math.sqrt(.5)
 V=dict(px=26.825/2,py=33.575/2,cp=7.9,dx=25.3/2,dy=29.3/2,cd=8.2,W=37.5,L=48,rf=7.375,rp=.45,ra=.95,rs=.65,wg1=3.5,wg2=2.825,go=2.05,lg=1.975,rim=4.35,tr=.475)

@@ -1,4 +1,5 @@
 """Cảnh 4c (6 s): board điều khiển (MCU + SP8T) 142×122 mm, mặt in từ Gerber; linh kiện là khối minh họa."""
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ant import *
 A=args();S=reset();FPS=24;N=6*FPS;S.frame_start=1;S.frame_end=N
 M=mats();stage(.75,z=-1.4);root=empty();W,H=14.2,12.25;PX,PY=1100,949

@@ -1,4 +1,5 @@
 """Cảnh 4b (9 s): mạch Butler 8×8 v9-g07, đồng lấy từ file DXF; sóng sáng vào cổng B8 (búp 0°)."""
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ant import *
 from wh import lin
 A=args();S=reset();FPS=24;N=9*FPS;S.frame_start=1;S.frame_end=N

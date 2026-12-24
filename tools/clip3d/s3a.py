@@ -1,4 +1,5 @@
 """Cảnh 3a (4,5 s): cận cảnh nút AisleBeam trên cột, cao 9,5 m."""
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from wh import *
 A=args();S=reset();FPS=24;N=108;S.frame_start=1;S.frame_end=N
 M=materials();build(M);X,Y,Z=NODES[1];area((X-1.2,2.2,9.3),(.8,.8),35,'#ffffff',aim=(X,Y,Z))

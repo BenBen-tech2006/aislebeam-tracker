@@ -110,6 +110,8 @@ def setup_render(A,s,fps=24):
         s.render.engine='CYCLES';c=s.cycles;c.samples=int(A.get('spp',32));c.use_denoising=True;c.max_bounces=int(A.get('b',5));c.diffuse_bounces=3;c.glossy_bounces=3;c.transparent_max_bounces=16;c.use_adaptive_sampling=True;c.adaptive_threshold=.05;c.caustics_reflective=c.caustics_refractive=False;s.render.use_persistent_data=True
     else:
         s.render.engine='BLENDER_EEVEE';e=s.eevee;e.taa_render_samples=int(A.get('spp',24))
+        try:e.shadow_pool_size='1024'
+        except Exception as x:print('pool',x)
         e.use_raytracing=A.get('rt','1')=='1';e.use_shadows=True;e.shadow_ray_count=1;e.shadow_step_count=4
         try:e.fast_gi_method='GLOBAL_ILLUMINATION';e.ray_tracing_options.resolution_scale='2'
         except Exception as x:print('eevee',x)

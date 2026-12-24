@@ -1,4 +1,5 @@
 """Cảnh 4a (13 s): mảng 2×8 xoay, rồi tách ba lớp mạch."""
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ant import *
 from wh import lin
 A=args();S=reset();FPS=24;N=13*FPS;S.frame_start=1;S.frame_end=N

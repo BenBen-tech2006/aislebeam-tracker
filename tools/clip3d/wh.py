@@ -1,4 +1,5 @@
 """Kho 60×40×10 m đúng hình học mô phỏng: 12 kệ cao 8 m, 3 nút ở y=0,3 z=9,5, 3 cell trần y=19."""
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import random
 RX=[4+4.5*i for i in range(12)];NODES=[(11.35,.3,9.5),(29.35,.3,9.5),(47.35,.3,9.5)];CELLS=[(11.35,19),(29.35,19),(47.35,19)];TILT=25

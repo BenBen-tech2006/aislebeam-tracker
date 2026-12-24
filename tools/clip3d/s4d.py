@@ -1,4 +1,5 @@
 """Cảnh 4d (8 s): bảy búp mở lần lượt từ mảng, dạng búp lấy từ pattern mô phỏng (công suất tuyến tính)."""
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ant import *
 import wh
 A=args();S=reset();FPS=24;N=8*FPS;S.frame_start=1;S.frame_end=N
