@@ -162,16 +162,16 @@
      "block": "Nguồn 12V",
      "ref": "U1, U2",
      "part": "TI TPS54302DDCR (Buck 4.5–28V, 3A)",
-     "store": "Mouser",
-     "url": "",
+     "store": "LCSC",
+     "url": "https://www.lcsc.com/product-detail/C311983.html",
      "pkg": "SOT-23-6",
      "qty": 2,
      "scale": "node",
-     "cur": "VND",
-     "price": 44000,
-     "tax": 0,
-     "conf": "Từ bảng của Ben",
-     "note": "~$1.75; U1→+5V, U2→+3.3V_DIG",
+     "cur": "USD",
+     "price": 0.1465,
+     "tax": 1,
+     "conf": "Giá LCSC 22/12 (C311983, còn 31.975 cái)",
+     "note": "U1→+5V, U2→+3.3V_DIG. Bảng của Ben ghi Mouser ~1,75 USD/cái (44.000 đ/2 cái, đã thay bằng giá LCSC để gộp đơn). LCSC dùng vỏ TSOT-23-6.",
      "qty3": ""
     },
     {
@@ -281,17 +281,17 @@
      "block": "MCU",
      "ref": "U6",
      "part": "STM32F407VET6 (LQFP-100, Cortex-M4 168 MHz) – MCU phụ",
-     "store": "Future Electronics",
-     "url": "https://www.futureelectronics.com/p/semiconductors--microcontrollers--32-bit/stm32f407vet6-stmicroelectronics-3012643",
+     "store": "LCSC",
+     "url": "https://www.lcsc.com/product-detail/C28730.html",
      "pkg": "LQFP-100",
      "qty": 1,
      "qty3": "",
      "scale": "node",
      "cur": "USD",
-     "price": 6.76,
+     "price": 3.3255,
      "tax": 1,
-     "conf": "Giá Future Electronics 24/12 (mua từ 4 cái: 6,76 USD/cái)",
-     "note": "Quét LED 7 đoạn, nút, DIP, ADC đo rail; UART 921600 bps với ESP. Ben xác nhận 24/12: có mua, 3 con cho 3 node, nhưng trước mắt chỉ chế tạo 1 node nên ngân sách tính 1 con. Mua tối thiểu 4 cái, đủ cho 3 node. LCSC C28730 niêm yết 'từ 3,30 USD' nhưng chỉ còn 10 cái, không dùng vì chưa rõ hàng chính hãng."
+     "conf": "Giá LCSC 24/12 (C28730, giá niêm yết thấp nhất; kiểm lại ở giỏ)",
+     "note": "Quét LED 7 đoạn, nút, DIP, ADC đo rail; UART 921600 bps với ESP. Ben xác nhận 24/12: mua 3 con cho 3 node, trước mắt chỉ chế tạo 1 node nên tính 1 con. LCSC niêm yết từ 3,33 USD (còn 3.007 cái); Future Electronics 6,76 USD (mua từ 4 cái) là tham chiếu, giá LCSC có thể cao hơn ở số lượng ít."
     },
     {
      "id": "m-12",
@@ -570,34 +570,34 @@
      "block": "SP8T",
      "ref": "U7, U8",
      "part": "IC SP8T PE42482A-X ×2 (Pol-H, Pol-V) (pSemi, 10 MHz–8 GHz, suy hao 1,6 dB, cách ly 30 dB)",
-     "store": "DigiKey",
-     "url": "https://www.digikey.com.au/en/products/detail/psemi/PE42482A-X/22251040",
+     "store": "LCSC",
+     "url": "https://www.lcsc.com/product-detail/C5121458.html",
      "pkg": "QFN-24 4×4",
      "qty": 2,
      "qty3": "",
      "scale": "node",
      "cur": "USD",
-     "price": 6,
+     "price": 4.5981,
      "tax": 1,
-     "conf": "Có nguồn DigiKey (bản lưu 10/2026)",
-     "note": "Ben chốt lại PE42482A-X (24/12 04:41Z) để tiết kiệm: DigiKey US 5,97 USD (1 cái), 4,58 USD (10 cái); Octopart 4,38 USD. Board Khang vẽ PE42582 nên cần sửa schematic: PE42482 khác ở chân 7 (VSS_EXT của PE42582 → GND của PE42482), chân 20 đều NC."
+     "conf": "Giá LCSC 22/12 (C5121458, còn 291 cái)",
+     "note": "Ben chốt PE42482A-X (24/12), mua ở LCSC để gộp đơn, bỏ đơn DigiKey. LCSC C5121458 (pSemi, QFN-24) từ 4,60 USD; DigiKey US 5,97 USD là tham chiếu. Board Khang vẽ PE42582 nên cần sửa schematic: PE42482 khác ở chân 7 (VSS_EXT của PE42582 → GND của PE42482), chân 20 đều NC."
     },
     {
      "id": "m-29",
      "block": "SP8T",
      "ref": "U7, U8",
      "part": "IC SP8T PE42482A-X dự phòng (mua dư 1 cái cho cả nhóm)",
-     "store": "DigiKey",
-     "url": "https://www.digikey.com.au/en/products/detail/psemi/PE42482A-X/22251040",
+     "store": "LCSC",
+     "url": "https://www.lcsc.com/product-detail/C5121458.html",
      "pkg": "QFN-24 4×4",
      "qty": 1,
      "qty3": "",
      "scale": "fixed",
      "cur": "USD",
-     "price": 6,
+     "price": 4.5981,
      "tax": 1,
-     "conf": "Có nguồn DigiKey (bản lưu 10/2026)",
-     "note": ""
+     "conf": "Giá LCSC 22/12 (C5121458, còn 291 cái)",
+     "note": "Mua dư 1 cái cho cả nhóm, cùng đơn LCSC."
     },
     {
      "id": "m-30",
@@ -711,7 +711,7 @@
      "id": "r-01",
      "block": "Vận chuyển",
      "ref": "",
-     "part": "JLCPCB giao đơn gộp Butler + 3 lớp mảng + board SP8T (kiểu giao rẻ nhất, ~2,7 kg)",
+     "part": "JLCPCB giao đơn gộp Butler + 3 lớp mảng + PCB board điều khiển + IC LCSC (kiểu giao rẻ nhất, ~2,7 kg)",
      "store": "JLCPCB",
      "url": "",
      "pkg": "",
@@ -728,17 +728,17 @@
      "id": "r-02",
      "block": "Vận chuyển",
      "ref": "",
-     "part": "Vận chuyển đơn IC (DigiKey/Mouser)",
-     "store": "DigiKey",
+     "part": "Vận chuyển đơn LCSC (IC): giả định gộp chung đơn JLCPCB",
+     "store": "LCSC",
      "url": "",
      "pkg": "",
      "qty": 1,
      "scale": "fixed",
      "cur": "USD",
-     "price": 30,
-     "tax": 1,
-     "conf": "Ước tính",
-     "note": "Hỏi xem SP8T có trong kho LCSC để gộp cùng đơn JLCPCB (có thể bỏ khoản này).",
+     "price": 0,
+     "tax": 0,
+     "conf": "Ước tính (giả định gộp chung, chưa xác nhận)",
+     "note": "Phương án 1 của Ben: bỏ đơn DigiKey/Mouser (trước đây ước tính 30 USD ≈ 0,95 triệu), mua IC ở LCSC. Đang giả định đơn LCSC giao cùng đơn JLCPCB nên không tính thêm; trang LCSC không nói rõ có gộp được không. Nếu LCSC giao riêng thì cộng thêm phí ship LCSC (cần đọc ở giỏ). Cân thêm vài chục gam IC nên phí ship JLCPCB gần như không đổi.",
      "qty3": ""
     }
    ]
@@ -753,7 +753,7 @@
   "Mảng 2×8 giả định 3 lớp FR4 (stacked patch + khe khí). Số lớp thật phụ thuộc cấu trúc A9 chốt cuối.",
   "Danh sách linh kiện mục MCU và linh kiện lấy từ sơ đồ board Khang v2 (24/12): ESP32-S3 + STM32F407, 2× SP8T PE42482A-X (Ben chốt 24/12; board Khang vẽ PE42582, cần sửa chân 7), 2× 74HC138D, LED, nút, DIP. Butler KHÔNG nằm trên board này: mỗi node có 2 Butler riêng (Pol-H, Pol-V), nối bằng 14 sợi RG316.",
   "Năm dòng Nguồn 12V lấy từ bảng của Ben; link mua hàng chưa có URL, dán vào ô Link.",
-  "Giá linh kiện tra ngày 24/12 trên LCSC, DigiKey, Future Electronics (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển 150×150 mm 4 lớp là ước tính 45 USD, cần báo giá thật JLCPCB."
+  "Giá linh kiện tra ngày 24/12 trên LCSC (cả IC chính: PE42482A-X, STM32F407, TPS54302; phương án 1 của Ben: gộp một đơn LCSC + JLCPCB, bỏ DigiKey/Mouser) (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển 150×150 mm 4 lớp là ước tính 45 USD, cần báo giá thật JLCPCB."
  ],
  "todo": [
   {
@@ -761,6 +761,12 @@
    "do": "Nhập 150×150 mm, 4 lớp, 1,6 mm, ENIG, 5 tấm vào jlcpcb.com/quote, đọc giá thật và sửa dòng PCB (đang ước tính 45 USD)",
    "who": "Ben",
    "impact": "±15 USD"
+  },
+  {
+   "item": "Vận chuyển gộp",
+   "do": "Bỏ PCB vào giỏ JLCPCB và IC vào giỏ LCSC, đọc phí ship thật cho Việt Nam, hỏi LCSC có gộp chung đơn JLCPCB không (đang giả định gộp, 20 USD cho cả hai)",
+   "who": "Ben",
+   "impact": "±10–15 USD"
   },
   {
    "item": "Mã linh kiện cần kiểm",
@@ -779,12 +785,6 @@
    "do": "Chốt cấu trúc A9 cuối (số lớp, khe khí); mỗi lớp 21 USD",
    "who": "Côsin / Ben",
    "impact": "±21 USD mỗi lớp"
-  },
-  {
-   "item": "Vận chuyển gộp",
-   "do": "Bỏ 4 board vào giỏ JLCPCB, chọn kiểu giao rẻ nhất cho Việt Nam và đọc phí thật (đang ước ~20 USD); hỏi xem SP8T có trong kho LCSC để gộp cùng đơn không",
-   "who": "Ben",
-   "impact": "±10 USD, có thể bỏ đơn IC ~30 USD"
   },
   {
    "item": "SMA-KWE",
