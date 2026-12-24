@@ -8,6 +8,12 @@
   {
     "date": "2026-12-23",
     "member": "ben",
+    "task": "T-016",
+    "text": "Giao Khang bổ sung T-016: chính sách MCU chọn lọc theo thuyết minh mới (chờ 5 s, chỉ bật khi lợi ròng > 0, giảm công suất vừa đủ). Mở lại task, thêm 5 bước, hạn đề xuất 27/12. Chờ Ben xác nhận hai điểm: nguồn thông tin robot khác cho MCU và phần cứng giảm công suất. Ben chốt SP8T là PE42482 (V1–V4, LS nối GND, tắt hết = V4 cao); đã ghi vào T-016, bảng RF1..8 → B1..B8 chờ Ben chốt. Ben đồng ý bật beam sớm 4 s (chỉ khi có lợi và robot ở lại ≥ 10 s): đã thay bước chờ 5 s trong T-016 (robot không dự báo được vẫn chờ 5 s)."
+  },
+  {
+    "date": "2026-12-23",
+    "member": "ben",
     "task": "T-017",
     "text": "Ben chốt Butler FR4 v9-g07 (vòng 8) + mảng g2. Thay pattern tạm bằng pattern thật 7 beam ghép S-parameter: system/app-3d/pattern-g2-butler-v9g07/. Khang pull và thay file, cấu trúc không đổi. Hạn T-017 vẫn 25/12."
   },
