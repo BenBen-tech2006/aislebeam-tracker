@@ -7,7 +7,7 @@
   "use strict";
   const $ = (q, el = document) => el.querySelector(q);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const VER = "20261224f";
+  const VER = "20261224i";
   const LS_ME = "abt_me", LS_KEY = "abt_team_key", LS_LOCAL = "abt_budget_local";
   const SUBS = [["tong", "Tổng hợp"], ["butler", "Butler + anten"], ["mcu", "MCU và linh kiện"], ["conlai", "Còn lại"]];
   const EF = ["block", "ref", "part", "store", "url", "pkg", "qty", "qty3", "scale", "cur", "price", "tax", "conf", "note"];
