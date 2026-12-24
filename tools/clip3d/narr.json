@@ -1,0 +1,23 @@
+[
+["n1","s1","Trong kho kệ cao, robot nhận lệnh qua sóng 5G. Mất sóng, nó dừng ngay giữa lối, và các xe phía sau cũng phải dừng theo.",null],
+["n2a","s2","Đây là mô phỏng một kho rộng 60 × 40 mét, có ba trạm 5G trên trần.","Đây là mô phỏng một kho rộng sáu mươi nhân bốn mươi mét, có ba trạm 5G trên trần."],
+["n2b","s2","Ở chỗ hai trạm giáp nhau xuất hiện hai dải sóng yếu, màu đỏ.",null],
+["n2c","s2","Vì thế, mỗi robot mất sóng hơn bốn phút trong mỗi giờ hoạt động.",null],
+["n3a","s3a","AisleBeam 5G xử lý đúng chỗ đó, bằng nút anten gắn ở đầu dãy kệ.","Aisle Beam 5G xử lý đúng chỗ đó, bằng nút anten gắn ở đầu dãy kệ."],
+["n3b","s3b","Hệ thống theo dõi có sẵn của kho báo vị trí robot. Khoảng bốn giây trước khi robot vào vùng yếu, bộ điều khiển tra bảng, chọn hướng, rồi chiếu sẵn búp sóng.",null],
+["n3c","s3c","Robot chạy qua mà vẫn giữ được kết nối.",null],
+["n3d","s3d","Khi robot ra khỏi vùng yếu, búp sóng tự tắt.",null],
+["n4a","s4a","Mỗi nút có một mảng anten 2×8, phân cực kép, do nhóm tự thiết kế. Ba lớp mạch FR4 xếp chồng trên hốc phản xạ kim loại, phủ băng tần từ 3,7 đến 3,9 GHz.","Mỗi nút có một mảng anten hai nhân tám, phân cực kép, do nhóm tự thiết kế. Ba lớp mạch F R 4 xếp chồng trên hốc phản xạ kim loại, phủ băng tần từ ba phẩy bảy đến ba phẩy chín gigahertz."],
+["n4b","s4b","Mạch Butler 8×8 tạo sẵn độ lệch pha cho từng hướng, nên không cần bộ dịch pha chủ động.","Mạch Butler tám nhân tám tạo sẵn độ lệch pha cho từng hướng, nên không cần bộ dịch pha chủ động."],
+["n4c","s4c","Vi điều khiển chỉ việc chọn cổng, qua một chuyển mạch cao tần.",null],
+["n4d","s4d","Mỗi cổng cho một hướng. Bảy búp sóng trải từ −49° đến +49°.","Mỗi cổng cho một hướng. Bảy búp sóng trải từ âm bốn mươi chín đến dương bốn mươi chín độ."],
+["n5a","s5","Nhóm đã kiểm thử bằng mô phỏng, từ anten đến giao thức mạng.",null],
+["n5b","s5","Cho robot đi qua vùng khuất hai mươi giây: không có búp sóng, kết nối chỉ giữ được 5 trên 20 lần.","Cho robot đi qua vùng khuất hai mươi giây: không có búp sóng, kết nối chỉ giữ được năm trên hai mươi lần."],
+["n5c","s5","Bật sau khi đã mất sóng một giây, được 6 lần. Bật sẵn từ trước, đủ cả 20 lần.","Bật sau khi đã mất sóng một giây, được sáu lần. Bật sẵn từ trước, đủ cả hai mươi lần."],
+["n6a","s6","Với 30 robot chạy cùng lúc, thời gian mất sóng của mỗi robot giảm từ 259 xuống 192 giây mỗi giờ, tức 26%.","Với ba mươi robot chạy cùng lúc, thời gian mất sóng của mỗi robot giảm từ hai trăm năm mươi chín xuống một trăm chín mươi hai giây mỗi giờ, tức hai mươi sáu phần trăm."],
+["n6b","s6","Mạng 5G trên trần vẫn giữ nguyên.",null],
+["n7a","s7","Phạm Hoàng Huy thiết kế mạch Butler, mô phỏng hệ thống và thử nghiệm giao thức.",null],
+["n7b","s7","Trần Lê Phúc Khang làm ứng dụng 3D và bộ điều khiển. Nguyễn Đỗ Côsin thiết kế phần tử và mảng anten.","Trần Lê Phúc Khang làm ứng dụng ba đê và bộ điều khiển. Nguyễn Đỗ Cô Sin thiết kế phần tử và mảng anten."],
+["n7c","s7","Một nút thử nghiệm tốn khoảng 9 triệu đồng. Bước tiếp theo, nhóm sẽ chế tạo một nút và đo kiểm.","Một nút thử nghiệm tốn khoảng chín triệu đồng. Bước tiếp theo, nhóm sẽ chế tạo một nút và đo kiểm."],
+["n7d","s7","AisleBeam 5G: sóng đến đúng chỗ, trước khi robot cần.","Aisle Beam 5G. Sóng đến đúng chỗ, trước khi robot cần."]
+]
