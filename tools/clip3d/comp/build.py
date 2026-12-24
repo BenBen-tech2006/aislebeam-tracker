@@ -18,7 +18,7 @@ if sys.argv[1]=='plan':
         c=max(t+lead,pe+.3) # lời cảnh trước được phép tràn nhẹ sang cảnh sau
         for i,q,txt,_ in N:
             if q!=s:continue
-            if i=='n7d':c=max(c,cue['n7c']+9.5) # đủ thời gian đọc chi phí và kế hoạch
+            if i=='n7d':c=max(c,cue['n7c']+11.3) # đủ thời gian đọc chi phí và kế hoạch
             a,sr=trim(f'{V}/{i}.wav');d=len(a)/sr;cue[i]=c
             # phụ đề dài tách theo câu, chia thời gian theo số chữ
             import re
