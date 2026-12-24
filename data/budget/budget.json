@@ -280,18 +280,18 @@
      "id": "m-11",
      "block": "MCU",
      "ref": "U6",
-     "part": "STM32F407VET6 (LQFP-100, Cortex-M4 168 MHz) – MCU phụ",
+     "part": "STM32H743VIT6 (LQFP-100, Cortex-M7 480 MHz) – MCU phụ của Khang",
      "store": "LCSC",
-     "url": "https://www.lcsc.com/product-detail/C28730.html",
+     "url": "https://www.lcsc.com/product-detail/C114409.html",
      "pkg": "LQFP-100",
      "qty": 1,
      "qty3": "",
      "scale": "node",
      "cur": "USD",
-     "price": 3.3255,
+     "price": 8.2682,
      "tax": 1,
-     "conf": "Giá LCSC 24/12 (C28730, giá niêm yết thấp nhất; kiểm lại ở giỏ)",
-     "note": "Quét LED 7 đoạn, nút, DIP, ADC đo rail; UART 921600 bps với ESP. Ben xác nhận 24/12: mua 3 con cho 3 node, trước mắt chỉ chế tạo 1 node nên tính 1 con. LCSC niêm yết từ 3,33 USD (còn 3.007 cái); Future Electronics 6,76 USD (mua từ 4 cái) là tham chiếu, giá LCSC có thể cao hơn ở số lượng ít."
+     "conf": "Giá LCSC (C114409, bản lưu 22/12), chỉ còn 5 cái",
+     "note": "Ben chọn MCU của Khang (24/12): STM32H743VIT6 theo README Gerber (thay STM32F407VET6 trong sơ đồ v2). Quét LED 7 đoạn, nút, DIP, ADC đo rail; UART 921600 bps với ESP. Mua 3 con cho 3 node, trước mắt chỉ chế tạo 1 node nên tính 1 con. LCSC niêm yết từ 8,27 USD nhưng chỉ còn 5 cái, kiểm tồn kho ở giỏ. README ghi phần STM32H743 có thể DNP nếu không dán."
     },
     {
      "id": "m-12",
@@ -654,18 +654,18 @@
      "id": "m-33",
      "block": "PCB",
      "ref": "",
-     "part": "PCB board điều khiển Khang: 150×150 mm, 4 lớp FR-4 1,6 mm (7628), ENIG, CPWG 50 Ω W 0,36 / G 0,15 mm, 5 tấm/đơn",
+     "part": "PCB board điều khiển Khang: 142×122 mm, 4 lớp FR-4 1,6 mm (7628), ENIG, CPWG 50 Ω W 0,36 / G 0,15 mm, 5 tấm/đơn",
      "store": "JLCPCB",
-     "url": "",
+     "url": "https://cart.jlcpcb.com/quote",
      "pkg": "PCB 4 lớp",
      "qty": 1,
      "qty3": "",
      "scale": "fixed",
      "cur": "USD",
-     "price": 45,
+     "price": 94.42,
      "tax": 1,
-     "conf": "Ước tính (chưa đọc được báo giá JLCPCB, trang báo giá cần trình duyệt)",
-     "note": "Ben chốt 150×150 mm (24/12). Giá 45 USD là ước tính cho 5 tấm 4 lớp ENIG, chưa phải báo giá thật: JLCPCB niêm yết 4 lớp cơ bản ~70,6 USD/m² (đơn lớn), đơn 5 tấm đắt hơn theo m² và còn phí kỹ thuật. Ben vào jlcpcb.com/quote nhập 150×150, 4 lớp, 1,6 mm, ENIG, 5 tấm để lấy giá thật. 5 tấm đủ cho 3 node."
+     "conf": "Báo giá thật JLCPCB 24/12 (nhập tay thông số, chưa upload Gerber)",
+     "note": "JLCPCB Instant Quote 24/12, 5 tấm 142×122 mm, 4 lớp, 1,6 mm, ENIG: phí kỹ thuật 25 + ENIG 18,60 + board 10,70 + lỗ via nhỏ 0,2 mm 18,69 + 4-Wire Kelvin Test 17,69 + vật liệu TG155 3,74 = 94,42 USD. Gerber của Khang có 193 lỗ khoan 0,20 mm và 581 lỗ 0,25 mm nên phải chọn via 0,2 mm (tự thêm Kelvin test và TG155); chọn 0,25 mm chỉ rẻ hơn 0,72 USD. Nếu Khang đổi toàn bộ via lên ≥0,3 mm thì chỉ 54,30 USD (rẻ hơn 40 USD). 5 tấm đủ cho 3 node."
     },
     {
      "id": "m-35",
@@ -718,10 +718,10 @@
      "qty": 1,
      "scale": "fixed",
      "cur": "USD",
-     "price": 20,
+     "price": 10,
      "tax": 1,
-     "conf": "Ước tính (ngoại suy)",
-     "note": "Chưa đọc được bảng giá từng kiểu giao cho Việt Nam. Ước theo tỷ lệ rẻ ≈ 1/3 UPS Express (UPS báo ~60 USD cho 2,7 kg). Thay bằng số thật khi bỏ vào giỏ.",
+     "conf": "Báo giá thật JLCPCB 24/12 (UPS Worldwide Express Saver, ngoại suy theo cân nặng)",
+     "note": "Đọc trên jlcpcb.com/quote, địa chỉ Việt Nam: UPS Worldwide Express Saver 9,39 USD (0,42 kg) và 9,66 USD (1,93 kg), 4–5 ngày, rẻ nhất. Các kiểu khác: S.F. Express Economy 10,37, FedEx 18,14, DHL 23,00 USD (0,42 kg). Cả đơn Butler + mảng + board ~3 kg, giá gần như không đổi theo cân nặng nên ghi 10 USD. Không phải DDP nên thuế nhập khẩu trả khi nhận hàng (đã tính ở cột thuế).",
      "qty3": ""
     },
     {
@@ -751,28 +751,28 @@
   "Vận chuyển JLCPCB chọn kiểu rẻ nhất, không cần gấp; thuế nhập khẩu trả khi nhận hàng nên tính thuế 10% cho dòng đánh dấu Thuế.",
   "USRP B210 mới 2.483 USD (~65 triệu): không khả thi, PoC thuần mô phỏng hoặc mượn. V1 (nộp trước 31/12) không tốn chi phí phần cứng.",
   "Mảng 2×8 giả định 3 lớp FR4 (stacked patch + khe khí). Số lớp thật phụ thuộc cấu trúc A9 chốt cuối.",
-  "Danh sách linh kiện mục MCU và linh kiện lấy từ sơ đồ board Khang v2 (24/12): ESP32-S3 + STM32F407, 2× SP8T PE42582A-X (Ben chốt lại 24/12 05:39Z, theo board Khang), 2× 74HC138D, LED, nút, DIP. Butler KHÔNG nằm trên board này: mỗi node có 2 Butler riêng (Pol-H, Pol-V), nối bằng 14 sợi RG316.",
+  "Danh sách linh kiện mục MCU và linh kiện lấy từ sơ đồ board Khang v2 (24/12): ESP32-S3 + STM32H743, 2× SP8T PE42582A-X (Ben chốt lại 24/12 05:39Z, theo board Khang), 2× 74HC138D, LED, nút, DIP. Butler KHÔNG nằm trên board này: mỗi node có 2 Butler riêng (Pol-H, Pol-V), nối bằng 14 sợi RG316.",
   "Năm dòng Nguồn 12V lấy từ bảng của Ben; link mua hàng chưa có URL, dán vào ô Link.",
-  "Giá linh kiện tra ngày 24/12 trên LCSC (cả IC chính: PE42582A-X, STM32F407, TPS54302; phương án 1 của Ben: gộp một đơn LCSC + JLCPCB, bỏ DigiKey/Mouser) (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển 150×150 mm 4 lớp là ước tính 45 USD, cần báo giá thật JLCPCB."
+  "Giá linh kiện tra ngày 24/12 trên LCSC (cả IC chính: PE42582A-X, STM32H743, TPS54302; phương án 1 của Ben: gộp một đơn LCSC + JLCPCB, bỏ DigiKey/Mouser) (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển 150×150 mm 4 lớp là ước tính 45 USD, cần báo giá thật JLCPCB."
  ],
  "todo": [
+  {
+   "item": "Via board điều khiển",
+   "do": "Gerber có 193 lỗ khoan 0,20 mm và 581 lỗ 0,25 mm, buộc JLCPCB tính thêm ~40 USD (via nhỏ + Kelvin test + TG155). Khang xem đổi via lên ≥0,3 mm được không (54,30 USD thay vì 94,42)",
+   "who": "Khang",
+   "impact": "−40 USD ≈ −1,2 triệu"
+  },
+  {
+   "item": "Vận chuyển gộp",
+   "do": "Ship JLCPCB đã đọc thật (UPS 9,39–9,66 USD, ghi 10 USD). Còn cần hỏi LCSC có gộp chung đơn JLCPCB không (đang giả định gộp, ship IC = 0)",
+   "who": "Ben",
+   "impact": "+? nếu LCSC giao riêng"
+  },
   {
    "item": "Tồn kho PE42582A-X",
    "do": "LCSC C500479 chỉ còn 1 cái (bản lưu 22/12), cần 3 cái cho 1 node. Kiểm tồn kho ở giỏ LCSC; nếu hết thì mua DigiKey (thêm phí ship ~30 USD)",
    "who": "Ben",
    "impact": "+1,6 triệu nếu phải mua DigiKey"
-  },
-  {
-   "item": "PCB board điều khiển",
-   "do": "Nhập 150×150 mm, 4 lớp, 1,6 mm, ENIG, 5 tấm vào jlcpcb.com/quote, đọc giá thật và sửa dòng PCB (đang ước tính 45 USD)",
-   "who": "Ben",
-   "impact": "±15 USD"
-  },
-  {
-   "item": "Vận chuyển gộp",
-   "do": "Bỏ PCB vào giỏ JLCPCB và IC vào giỏ LCSC, đọc phí ship thật cho Việt Nam, hỏi LCSC có gộp chung đơn JLCPCB không (đang giả định gộp, 20 USD cho cả hai)",
-   "who": "Ben",
-   "impact": "±10–15 USD"
   },
   {
    "item": "Mã linh kiện cần kiểm",
