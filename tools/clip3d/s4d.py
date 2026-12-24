@@ -16,5 +16,5 @@ area((-10,55,30),(40,30),9000,'#fff4e2',aim=(0,0,0));C=camera(35);K=[(0,(-22,38,
 for f in range(1,N+1):t=(f-1)/FPS;cam_at(C,f,path(K,t),path(T,t))
 setup_render(A,S)
 if A.get('track'):
-    pk=[max(wh.pattern(k),key=wh.pattern(k).get) for k in range(7)];print(pk);track(S,{f'b{k}':(math.sin(math.radians(a))*(31 if k in(1,2,3,4,5) else 21),math.cos(math.radians(a))*(31 if k in(1,2,3,4,5) else 21),0) for k,a in enumerate(pk)},A['track'],1,N)
+    pk=[max(wh.pattern(k),key=wh.pattern(k).get) for k in range(7)];print(pk);track(S,{f'b{k}':(math.sin(math.radians(a))*(18.5 if k in(1,2,3,4,5) else 15),math.cos(math.radians(a))*(18.5 if k in(1,2,3,4,5) else 15),0) for k,a in enumerate(pk)},A['track'],1,N)
 render(A,S,'s4d')
