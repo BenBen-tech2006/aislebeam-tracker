@@ -51,10 +51,10 @@
     "title": "Mô phỏng HFSS mảng 2×8 với 8 beam Butler",
     "description": "Dùng phần tử từ T-003 (H-slot crossed dipole), d = 37.5 mm, taper B [0.8 0.8 1 1 1 1 0.8 0.8]. Kiểm active S11 ≤ −10 dB ở cả 8 beam; gain ≥ 16.9 dBi (±7.6°), ≥ 13.3 dBi (±41.1°); SLL 6 beam trong ≤ −13 dB; điểm giao beam ≈ −4 dB. HPBW phần tử 76.6° hẹp hơn 80° giả định trong mô hình AF, nên chú ý gain beam ±41.1°. Xuất CSV đưa lên tab Anten.",
     "owner": "tv2",
-    "status": "doing",
+    "status": "done",
     "priority": "high",
     "due": "2026-12-22",
-    "progress": 0,
+    "progress": 100,
     "tags": [
       "HFSS",
       "mảng",
@@ -63,7 +63,7 @@
     "depends_on": [
       "T-003"
     ],
-    "updated": "2026-12-14"
+    "updated": "2026-12-24"
   },
   {
     "id": "T-005",
