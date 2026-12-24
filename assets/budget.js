@@ -7,10 +7,11 @@
   "use strict";
   const $ = (q, el = document) => el.querySelector(q);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const VER = "20261224a";
+  const VER = "20261224f";
   const LS_ME = "abt_me", LS_KEY = "abt_team_key", LS_LOCAL = "abt_budget_local";
   const SUBS = [["tong", "Tổng hợp"], ["butler", "Butler + anten"], ["mcu", "MCU và linh kiện"], ["conlai", "Còn lại"]];
-  const EF = ["block", "ref", "part", "store", "url", "pkg", "qty", "scale", "cur", "price", "tax", "conf", "note"];
+  const EF = ["block", "ref", "part", "store", "url", "pkg", "qty", "qty3", "scale", "cur", "price", "tax", "conf", "note"];
+  const NOPRICE = /^Chưa có giá/;
   const nf = new Intl.NumberFormat("vi-VN");
   const vnd = (x) => nf.format(Math.round(x)) + " đ";
   const usd = (x) => "$" + nf.format(Math.round(x));
@@ -21,7 +22,7 @@
   const status = {}, chain = {}, timers = {};
 
   // ---------- so khớp dòng (giống scripts/pull_web_state.py) ----------
-  const canon = (r) => (r ? JSON.stringify(EF.map((k) => (k === "qty" || k === "price" ? +r[k] || 0 : k === "tax" ? (r[k] ? 1 : 0) : String(r[k] ?? "")))) : null);
+  const canon = (r) => (r ? JSON.stringify(EF.map((k) => (k === "qty" || k === "price" ? +r[k] || 0 : k === "qty3" ? (r[k] === "" || r[k] == null ? "" : +r[k]) : k === "tax" ? (r[k] ? 1 : 0) : String(r[k] ?? "")))) : null);
   const pick = (r) => { const o = {}; EF.forEach((k) => (o[k] = r[k] ?? (k === "qty" || k === "price" || k === "tax" ? 0 : ""))); return o; };
 
   // Dòng hiệu lực = dòng trong repo + phần sửa từ web (nếu còn áp dụng được)
@@ -52,16 +53,17 @@
     const nodes = P.nodes || 3; let taxBase1 = 0, taxBase3 = 0;
     const secs = S.map((s) => {
       const rows = s.rows.map((r) => {
-        const unit = (r.cur === "USD" ? 1 * r.price * P.rate : +r.price || 0), q1 = +r.qty || 0, q3 = r.scale === "fixed" ? q1 : q1 * nodes;
+        const unit = (r.cur === "USD" ? 1 * r.price * P.rate : +r.price || 0), q1 = +r.qty || 0, auto3 = r.scale === "fixed" ? q1 : q1 * nodes, q3 = r.qty3 === "" || r.qty3 == null ? auto3 : +r.qty3 || 0;
         const c1 = unit * q1, c3 = unit * q3;
         if (r.tax) { taxBase1 += c1; taxBase3 += c3; }
-        return { r, unit, q1, q3, c1, c3 };
+        return { r, unit, q1, q3, auto3, c1, c3 };
       });
       return { id: s.id, title: s.title, rows, s1: rows.reduce((a, x) => a + x.c1, 0), s3: rows.reduce((a, x) => a + x.c3, 0) };
     });
     const sub1 = secs.reduce((a, s) => a + s.s1, 0), sub3 = secs.reduce((a, s) => a + s.s3, 0);
     const tax1 = taxBase1 * P.tax, tax3 = taxBase3 * P.tax, res1 = (sub1 + tax1) * P.reserve, res3 = (sub3 + tax3) * P.reserve;
-    return { secs, tax1, tax3, res1, res3, t1: sub1 + tax1 + res1, t3: sub3 + tax3 + res3 };
+    const missing = secs.reduce((a, s) => a + s.rows.filter((x) => NOPRICE.test(x.r.conf || "")).length, 0);
+    return { missing, secs, tax1, tax3, res1, res3, t1: sub1 + tax1 + res1, t3: sub3 + tax3 + res3 };
   }
 
   // ---------- trạm lưu ----------
@@ -130,20 +132,20 @@
   function rowHtml(x, i) {
     const r = x.r, id = r.id, st = status[id] || ["", ""];
     const link = r.url ? `<a class="bg-open" href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.url)}">Mở link ${esc(r.store || "")}</a>` : "";
-    return `<tr data-row="${id}">
+    return `<tr data-row="${id}"${NOPRICE.test(r.conf || "") ? ' class="nop"' : ""}>
       <td class="c"><span class="bg-st ${st[0]}" data-st="${id}" title="${esc(st[1])}">${st[0] === "ok" ? "✓" : st[0] === "busy" ? "…" : st[0] === "warn" ? "!" : ""}</span>${i + 1}</td>
       <td>${cell(id, "block", r.block, 'placeholder="Khối"')}</td>
       <td>${cell(id, "ref", r.ref, 'class="mono" placeholder="Ký hiệu"')}</td>
-      <td>${cell(id, "part", r.part, 'class="wide" placeholder="Linh kiện / mã tham chiếu"')}</td>
+      <td><textarea rows="3" data-id="${id}" data-f="part" class="wide" placeholder="Linh kiện / mã tham chiếu">${esc(r.part)}</textarea></td>
       <td><input data-id="${id}" data-f="store" list="bgStores" value="${esc(r.store)}" class="store s${hue(r.store)}" placeholder="Nơi mua"></td>
       <td class="lk">${cell(id, "url", r.url, 'placeholder="Dán link mua hàng"')}${link}</td>
       <td>${cell(id, "pkg", r.pkg, 'placeholder="Gói"')}</td>
       <td class="n"><input type="number" min="0" step="1" data-id="${id}" data-f="qty" value="${esc(r.qty)}"><select data-id="${id}" data-f="scale" title="Nhân theo số node hay cố định"><option value="node"${r.scale !== "fixed" ? " selected" : ""}>theo node</option><option value="fixed"${r.scale === "fixed" ? " selected" : ""}>cố định</option></select></td>
-      <td class="n ro" data-q3="${id}">${num(x.q3)}</td>
+      <td class="n"><input type="number" min="0" step="1" data-id="${id}" data-f="qty3" value="${r.qty3 === "" || r.qty3 == null ? "" : esc(r.qty3)}" placeholder="${num(x.auto3)}" title="Để trống = tự tính (SL × số node, hoặc bằng SL/1 node nếu cố định). Nhập số để ghi đè, ví dụ 2 đơn PCB."></td>
       <td class="n"><input type="number" min="0" step="any" data-id="${id}" data-f="price" value="${esc(r.price)}"><select data-id="${id}" data-f="cur"><option${r.cur !== "USD" ? " selected" : ""}>VND</option><option${r.cur === "USD" ? " selected" : ""}>USD</option></select><small data-usd="${id}">${r.cur === "USD" ? "≈ " + vnd(x.unit) : ""}</small></td>
       <td class="n ro b" data-c1="${id}">${num(x.c1)}</td>
       <td class="n ro b" data-c3="${id}">${num(x.c3)}</td>
-      <td>${cell(id, "note", r.note, 'class="note" placeholder="Ghi chú"')}<small class="cf">${esc(r.conf || "")}</small></td>
+      <td><textarea rows="3" data-id="${id}" data-f="note" class="note" placeholder="Ghi chú">${esc(r.note)}</textarea><small class="cf">${esc(r.conf || "")}</small></td>
       <td class="act"><label title="Tính thuế nhập khẩu + VAT cho dòng này"><input type="checkbox" data-id="${id}" data-f="tax"${r.tax ? " checked" : ""}> Thuế</label><button type="button" class="bg-del" data-del="${id}" title="Xoá dòng">✕</button></td></tr>`;
   }
 
@@ -179,12 +181,12 @@
     const parts = [...c.secs.map((s) => [s.title, s.s1, s.s3]), ["Thuế NK + VAT", c.tax1, c.tax3], ["Dự phòng", c.res1, c.res3]];
     const max = Math.max(...parts.map((p) => Math.max(p[1], p[2])), 1);
     return `<section class="bg-hero"><div><h2>Dự toán <em>chế tạo</em> gói B</h2>
-      <p>Butler 8×8 FR4 đặt JLCPCB + SP8T + mảng 2×8 FR4, MCU dùng ESP có sẵn. Bảng chia 3 mục (Butler + anten, MCU và linh kiện, Còn lại), có cột 1 node và ${nodes} node. Không tính đi lại, VNA và thiết bị mượn của lab.</p>
+      <p>Butler 8×8 FR4 đặt JLCPCB + SP8T + mảng 2×8 FR4, MCU dùng ESP có sẵn. Ngân sách chế tạo trước mắt tính <b>1 node</b>; cột ${nodes} node là phương án mở rộng. Bảng chia 3 mục (Butler + anten, MCU và linh kiện, Còn lại). Không tính đi lại, VNA và thiết bị mượn của lab.</p>
       <p class="bg-sub">Cập nhật ${esc(D.updated)} · <a href="#budget?butler" data-go="butler">Sửa linh kiện</a> · <button type="button" class="bg-link" data-csv>Tải CSV</button></p></div>
       <div class="bg-meter ${over1 ? "over" : ""}" role="img" aria-label="Đã dùng ${Math.round(pct * 100)}% ngân sách">
         <span>1 node</span><b>${vnd(c.t1)}</b><span>${usd(c.t1 / P.rate)} · ${Math.round(pct * 100)}% ngân sách ${vnd(P.budget)}</span>
         <i class="bg-track"><u style="width:${Math.min(100, pct * 100).toFixed(1)}%"></u></i>
-        <small>${over1 ? "Vượt " + vnd(c.t1 - P.budget) : "Còn dư " + vnd(P.budget - c.t1)} · ${nodes} node: <b class="${over3 ? "bad" : ""}">${vnd(c.t3)}</b> (${over3 ? "vượt " + vnd(c.t3 - P.budget) : "dưới ngân sách"})</small>
+        ${c.missing ? `<small class="bad">Chưa gồm ${c.missing} dòng chưa có giá (đang tính 0 đ), tổng thật sẽ cao hơn.</small>` : ""}<small>${over1 ? "Vượt " + vnd(c.t1 - P.budget) : "Còn dư " + vnd(P.budget - c.t1)} · ${nodes} node: <b class="${over3 ? "bad" : ""}">${vnd(c.t3)}</b> (${over3 ? "vượt " + vnd(c.t3 - P.budget) : "dưới ngân sách"})</small>
       </div></section>
     <section class="bg-cols">
       <div class="card"><div class="card-h"><h2>Cơ cấu chi phí</h2><span class="bg-lab">VND · 1 node / ${nodes} node</span></div>
@@ -226,7 +228,7 @@
     c.secs.forEach((s) => {
       set(`[data-s1="${s.id}"]`, s.s1); set(`[data-s3="${s.id}"]`, s.s3);
       s.rows.forEach((x) => {
-        const id = x.r.id; set(`[data-q3="${id}"]`, x.q3); set(`[data-c1="${id}"]`, x.c1); set(`[data-c3="${id}"]`, x.c3);
+        const id = x.r.id; { const q = document.querySelector(`[data-id="${id}"][data-f="qty3"]`); if (q) q.placeholder = num(x.auto3); } set(`[data-c1="${id}"]`, x.c1); set(`[data-c3="${id}"]`, x.c3);
         const u = document.querySelector(`[data-usd="${id}"]`); if (u) u.textContent = x.r.cur === "USD" ? "≈ " + vnd(x.unit) : "";
       });
     });
@@ -247,7 +249,7 @@
     if (needName()) { return; }
     const [, row] = findRow(t.dataset.id); if (!row) return;
     const f = t.dataset.f;
-    row[f] = t.type === "checkbox" ? (t.checked ? 1 : 0) : t.type === "number" ? (t.value === "" ? 0 : +t.value) : t.value;
+    row[f] = t.type === "checkbox" ? (t.checked ? 1 : 0) : t.type === "number" ? (t.value === "" ? (f === "qty3" ? "" : 0) : +t.value) : t.value;
     if (f === "store") t.className = "store s" + hue(t.value);
     refreshTotals();
     schedule(row.id);
@@ -265,7 +267,7 @@
     if (add) {
       if (needName()) return;
       const sec = S.find((x) => x.id === add.dataset.add), id = "n-" + Date.now().toString(36);
-      sec.rows.push({ id, block: "", ref: "", part: "", store: "", url: "", pkg: "", qty: 1, scale: "node", cur: "VND", price: 0, tax: 0, conf: "", note: "", _base: null });
+      sec.rows.push({ id, block: "", ref: "", part: "", store: "", url: "", pkg: "", qty: 1, qty3: "", scale: "node", cur: "VND", price: 0, tax: 0, conf: "", note: "", _base: null });
       render(); const el = document.querySelector(`[data-id="${id}"][data-f="part"]`); if (el) el.focus();
       setStatus(id, "warn", "Nhập tên linh kiện thì mới lưu."); return;
     }

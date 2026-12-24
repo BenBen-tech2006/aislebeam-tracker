@@ -148,6 +148,7 @@ if bg_p.exists():
                 seen_ids.add(r.get("id"))
                 if not str(r.get("part", "")).strip(): errs.append(f"{w}: thiếu tên linh kiện")
                 if not isinstance(r.get("qty"), (int, float)) or r["qty"] < 0: errs.append(f"{w}: qty phải là số ≥ 0")
+                if r.get("qty3") not in (None, "") and (not isinstance(r["qty3"], (int, float)) or r["qty3"] < 0): errs.append(f"{w}: qty3 để trống hoặc là số ≥ 0")
                 if not isinstance(r.get("price"), (int, float)) or r["price"] < 0: errs.append(f"{w}: price phải là số ≥ 0")
                 if r.get("cur") not in ("VND", "USD"): errs.append(f"{w}: cur phải VND|USD")
                 if r.get("scale") not in ("node", "fixed"): errs.append(f"{w}: scale phải node|fixed")

@@ -9,7 +9,7 @@
   const B = {
     gnb:     { x: 30,  y: 270, name: "Cell 5G",      comp: "nhà mạng", have: true,
                does: "Phát sóng nền cho cả kho và cấp tín hiệu RF cho nút.", note: "Mạng nền: 3 cell trần omni." },
-    sp8t:    { x: 222, y: 270, name: "SP8T",          comp: "PE42482A-X",
+    sp8t:    { x: 222, y: 270, name: "SP8T",          comp: "PE42582",
                does: "Công tắc RF 8 cổng: đưa tín hiệu vào đúng cổng Butler.", note: "Nhận mã 3 bit từ MCU." },
     butler:  { x: 414, y: 270, name: "Butler 8×8",    comp: "FR4 · 7 beam",
                does: "Mỗi cổng vào cho một beam: 0°, ±15°, ±30°, ±49°.", note: "Cổng B7 nối tải 50 Ω. Bản chốt (vòng 8, mô phỏng, có SMA): suy hao 3,43 dB, lệch biên độ 0,93 dB, pha 5,6°." },

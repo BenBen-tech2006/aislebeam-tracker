@@ -278,6 +278,7 @@ function budgetRow_(f) {
   o.qty = num(f.qty, 100000); o.price = num(f.price, 1e10);
   if (o.qty === null) return { error: 'Số lượng không hợp lệ.' };
   if (o.price === null) return { error: 'Đơn giá không hợp lệ.' };
+  if (f.qty3 === null || f.qty3 === undefined || f.qty3 === '') o.qty3 = ''; else { o.qty3 = num(f.qty3, 100000); if (o.qty3 === null) return { error: 'Số lượng 3 node không hợp lệ.' }; }
   o.cur = f.cur === 'USD' ? 'USD' : 'VND';
   o.scale = f.scale === 'fixed' ? 'fixed' : 'node';
   o.tax = f.tax ? 1 : 0;
