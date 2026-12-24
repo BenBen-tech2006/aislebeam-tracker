@@ -23,6 +23,7 @@
  * Sửa task từ web (op task_set): lưu "ed:T-004" = {f: các trường đã sửa (tiến độ, hạn, tiêu đề...), b: giá trị trong
  * data/tasks.json lúc sửa, c: 1 nếu là task mới, x: 1 nếu xoá, by, at, r}. Web phủ lên tasks.json giống trạng thái.
  * Ghi nhật ký (op log_add) và lưu hỏi–đáp (op qa_add): mỗi mục một khoá "lg:..." / "qa:...", tự dọn mục cũ khi quá trần.
+ * Sửa dòng linh kiện ở tab Ngân sách (op budget_set): lưu "bg:<id dòng>" = {s: mục, f: dòng, b: dòng trong budget.json lúc sửa, c: mới, x: xoá, by, at, r}.
  * Không ai phải tạo token GitHub. Khoá Gemini vẫn chỉ nằm trong Script Properties.
  */
 const GEM = 'https://generativelanguage.googleapis.com/v1beta';
@@ -55,6 +56,7 @@ function doPost(e) {
     if (req.op === 'task_set') return taskSet_(req);
     if (req.op === 'log_add') return logAdd_(req);
     if (req.op === 'qa_add') return qaAdd_(req);
+    if (req.op === 'budget_set') return budgetSet_(req);
     const key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
     if (!key) return out_({ error: { code: 500, message: 'Trạm chưa có khoá: thêm GEMINI_API_KEY trong Project Settings → Script Properties.' } });
 
@@ -77,19 +79,20 @@ function doPost(e) {
 // Mỗi khoá một Script Property "tick:<key>" = {d:1|0, by, at, r}. r = số phiên bản, tăng mỗi lần ghi;
 // web gửi rev nó đã thấy, lệch rev (người khác vừa đổi) thì trả conflict thay vì ghi đè.
 function ticksGet_() {
-  const all = PropertiesService.getScriptProperties().getProperties(), ticks = {}, status = {}, edits = {}, logs = [], qa = [];
+  const all = PropertiesService.getScriptProperties().getProperties(), ticks = {}, status = {}, edits = {}, logs = [], qa = [], budget = {};
   Object.keys(all).forEach(function (k) {
     if (k.indexOf('tick:') === 0) { const e = parseTick_(all[k]); if (e) ticks[k.slice(5)] = e; }
     else if (k.indexOf('st:') === 0) { const s = parseStatus_(all[k]); if (s) status[k.slice(3)] = s; }
     else if (k.indexOf('ed:') === 0) { const d = parseEdit_(all[k]); if (d) edits[k.slice(3)] = d; }
     else if (k.indexOf('lg:') === 0) { try { const o = JSON.parse(all[k]); o.id = k.slice(3); logs.push(o); } catch (_) {} }
     else if (k.indexOf('qa:') === 0) { try { const o = JSON.parse(all[k]); o.id = k.slice(3); qa.push(o); } catch (_) {} }
+    else if (k.indexOf('bg:') === 0) { const b = parseBudget_(all[k]); if (b) budget[k.slice(3)] = b; }
   });
   logs.sort(function (a, b) { return a.id < b.id ? 1 : -1; });
   qa.sort(function (a, b) { return a.id < b.id ? 1 : -1; });
   let log = [];
   try { log = JSON.parse(all.tick_log || '[]'); } catch (_) {}
-  return out_({ ok: true, ticks: ticks, status: status, edits: edits, logs: logs, qa: qa, log: log });
+  return out_({ ok: true, ticks: ticks, status: status, edits: edits, logs: logs, qa: qa, budget: budget, log: log });
 }
 
 function ticksSet_(req) {
@@ -258,6 +261,59 @@ function qaAdd_(req) {
   if (!q || !a) return out_({ error: { code: 400, message: 'Thiếu câu hỏi hoặc câu trả lời.' } });
   const date = DATE_RE.test(String(req.date || '')) ? String(req.date) : Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
   return addEntry_('qa:', QA_KEEP, { date: date, member: by, from: String(req.from || 'web').slice(0, 10), q: q.slice(0, 1500), a: a.slice(0, 6000), model: String(req.model || '').slice(0, 60) });
+}
+
+// ---------- Ngân sách (tab Ngân sách): sửa từng dòng linh kiện từ web ----------
+// Khoá "bg:<id dòng>" = {s: mục, f: các trường của dòng, b: dòng trong data/budget/budget.json lúc sửa (null nếu dòng mới),
+// c: 1 nếu dòng mới, x: 1 nếu xoá, by, at, r}. Web phủ lên budget.json (chỉ khi repo chưa đổi dòng đó sang giá trị khác b);
+// scripts/pull_web_state.py ghi vào repo. ticks_get trả thêm "budget".
+const BG_ID_RE = /^[a-z]{1,2}-[a-z0-9]{2,18}$/;
+const BG_SECTIONS = { butler: 1, mcu: 1, conlai: 1 };
+function budgetRow_(f) {
+  const str = function (v, n) { return String(v == null ? '' : v).trim().slice(0, n); };
+  const num = function (v, max) { const n = Number(v); return isFinite(n) && n >= 0 && n <= max ? n : null; };
+  const o = { block: str(f.block, 60), ref: str(f.ref, 60), part: str(f.part, 220), store: str(f.store, 60), url: str(f.url, 400), pkg: str(f.pkg, 60), conf: str(f.conf, 80), note: str(f.note, 500) };
+  if (!o.part) return { error: 'Tên linh kiện không được trống.' };
+  if (o.url && !/^https?:\/\//i.test(o.url)) return { error: 'Link phải bắt đầu bằng http:// hoặc https://' };
+  o.qty = num(f.qty, 100000); o.price = num(f.price, 1e10);
+  if (o.qty === null) return { error: 'Số lượng không hợp lệ.' };
+  if (o.price === null) return { error: 'Đơn giá không hợp lệ.' };
+  o.cur = f.cur === 'USD' ? 'USD' : 'VND';
+  o.scale = f.scale === 'fixed' ? 'fixed' : 'node';
+  o.tax = f.tax ? 1 : 0;
+  return { v: o };
+}
+function budgetSet_(req) {
+  const p = PropertiesService.getScriptProperties();
+  const key = String(req.key || ''), by = String(req.by || ''), sec = String(req.section || '');
+  if (!BG_ID_RE.test(key)) return out_({ error: { code: 400, message: 'Mã dòng ngân sách không hợp lệ.' } });
+  if (MEMBERS.indexOf(by) < 0 || !TICK_BY_RE.test(by)) return out_({ error: { code: 400, message: 'Chưa chọn bạn là ai.' } });
+  if (!BG_SECTIONS[sec]) return out_({ error: { code: 400, message: 'Mục ngân sách không hợp lệ.' } });
+  const del = !!req.deleted, create = !!req.create;
+  const f = del ? { v: {} } : budgetRow_(req.fields || {});
+  if (f.error) return out_({ error: { code: 400, message: f.error } });
+  let base = null;
+  if (!create && req.base) { const b = budgetRow_(req.base); base = b.v || null; }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(8000);
+  try {
+    const cur = parseBudget_(p.getProperty('bg:' + key));
+    if ((cur ? cur.rev : 0) !== (Number(req.rev) || 0)) return out_({ ok: false, conflict: true, key: key, entry: cur });
+    const day = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyyMMdd');
+    const n = p.getProperty('tick_day') === day ? Number(p.getProperty('tick_n') || 0) : 0;
+    if (n >= MAX_TICKS_PER_DAY) return out_({ error: { code: 429, message: 'Hôm nay đã ghi quá nhiều lượt, thử lại ngày mai.' } });
+    const at = new Date().toISOString();
+    const entry = { section: sec, fields: f.v, base: base, create: create, deleted: del, by: by, at: at, rev: (cur ? cur.rev : 0) + 1 };
+    const raw = JSON.stringify({ s: sec, f: f.v, b: base, c: create ? 1 : 0, x: del ? 1 : 0, by: by, at: at, r: entry.rev });
+    if (raw.length > PROP_MAX) return out_({ error: { code: 413, message: 'Dòng quá dài để lưu trên web.' } });
+    p.setProperties({ ['bg:' + key]: raw, tick_day: day, tick_n: String(n + 1) });
+    return out_({ ok: true, key: key, entry: entry });
+  } finally { lock.releaseLock(); }
+}
+function parseBudget_(raw) {
+  if (!raw) return null;
+  try { const o = JSON.parse(raw); return { section: String(o.s || ''), fields: o.f || {}, base: o.b || null, create: !!o.c, deleted: !!o.x, by: String(o.by || ''), at: String(o.at || ''), rev: Number(o.r) || 0 }; }
+  catch (_) { return null; }
 }
 
 function parseStatus_(raw) {

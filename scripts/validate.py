@@ -130,6 +130,31 @@ if qa_p.exists():
     except Exception as e:
         errs.append(f"qa.json: JSON lỗi – {e}")
 
+# Tab Ngân sách: data/budget/budget.json (schema aislebeam-budget/2)
+bg_p = ROOT / "data" / "budget" / "budget.json"
+if bg_p.exists():
+    try:
+        bg = json.loads(bg_p.read_text(encoding="utf-8"))
+        if bg.get("schema") != "aislebeam-budget/2": errs.append("budget.json: schema phải là aislebeam-budget/2")
+        for k in ("rate", "tax", "reserve", "budget", "nodes"):
+            if not isinstance(bg.get("params", {}).get(k), (int, float)): errs.append(f"budget.json: params.{k} phải là số")
+        seen_ids = set()
+        for sec in bg.get("sections", []):
+            if sec.get("id") not in ("butler", "mcu", "conlai"): errs.append(f"budget.json: mục '{sec.get('id')}' không hợp lệ")
+            for r in sec.get("rows", []):
+                w = f"budget.json {r.get('id')}"
+                if not re.fullmatch(r"[a-z]{1,2}-[a-z0-9]{2,18}", str(r.get("id", ""))): errs.append(f"{w}: id phải dạng b-01")
+                if r.get("id") in seen_ids: errs.append(f"{w}: trùng id")
+                seen_ids.add(r.get("id"))
+                if not str(r.get("part", "")).strip(): errs.append(f"{w}: thiếu tên linh kiện")
+                if not isinstance(r.get("qty"), (int, float)) or r["qty"] < 0: errs.append(f"{w}: qty phải là số ≥ 0")
+                if not isinstance(r.get("price"), (int, float)) or r["price"] < 0: errs.append(f"{w}: price phải là số ≥ 0")
+                if r.get("cur") not in ("VND", "USD"): errs.append(f"{w}: cur phải VND|USD")
+                if r.get("scale") not in ("node", "fixed"): errs.append(f"{w}: scale phải node|fixed")
+                if r.get("url") and not re.match(r"https?://", r["url"]): errs.append(f"{w}: url phải bắt đầu bằng http(s)://")
+    except Exception as e:
+        errs.append(f"budget.json: JSON lỗi – {e}")
+
 if errs:
     print("\n".join(errs)); sys.exit(1)
 print(f"OK – {len(tasks)} task, {len(log)} dòng log, {len(members)} thành viên")
