@@ -26,7 +26,7 @@ if sys.argv[1]=='plan':
             P=re.split(r'(?<=[.!?])\s+(?=[A-ZĐÂÊÔƠƯÁÀẢÃẠ])',txt);P2=[]
             for p in P:
                 if len(p)>78 and ', ' in p:
-                    m=min((k for k in range(len(p)) if p[k]==','),key=lambda k:abs(k-len(p)/2));P2+=[p[:m+1],p[m+1:].strip()]
+                    m=min((k for k in range(len(p)) if p[k:k+2]==', '),key=lambda k:abs(k-len(p)/2));P2+=[p[:m+1],p[m+1:].strip()]
                 else:P2.append(p)
             L=sum(map(len,P2));u=c
             for p in P2:e=u+d*len(p)/L;subs.append([round(u,3),round(e,3),p]);u=e
