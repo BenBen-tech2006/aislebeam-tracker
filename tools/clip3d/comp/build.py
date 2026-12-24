@@ -4,7 +4,7 @@ import json,sys,os,wave,glob,subprocess,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));W=os.environ.get('WORK','/home/user/out');os.makedirs(W,exist_ok=True)
 N=json.load(open(H+'/../src/narr.json'))
 # cảnh: độ dài tối thiểu (s), trễ trước câu đầu, thư mục khung, ngắt/mờ
-SC=[('s1',12,.9),('s2',19,.6),('s3a',4.5,.3),('s3b',10,.25),('s3c',5,.9),('s3d',5.5,.6),('s4a',13,.5),('s4b',9,.4),('s4c',6,.4),('s4d',8,.4),('s5',20,.5),('s6',16,.5),('s8',9.5,.4),('s7',26,.5)]
+SC=[('s1',12,.9),('s2',19,.6),('s3a',4.5,.3),('s3b',10,.25),('s3c',5,.9),('s3d',5.5,.6),('s4a',13,.5),('s4b',9,.4),('s4c',6,.4),('s4d',8,.4),('s5',19,.5),('s6',15.5,.5),('s8',9.5,.4),('s7',26,.5)]
 FIRST={'s1','s2','s3a','s4a','s5','s6','s8','s7'};LAST={'s1','s2','s3d','s4d','s5','s6','s8','s7'};GAP=.38
 def dur(p):
     with wave.open(p) as w:return w.getnframes()/w.getframerate()
@@ -13,9 +13,9 @@ def trim(p):
     with wave.open(p) as w:sr=w.getframerate();a=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768;a=a[::w.getnchannels()]
     k=np.flatnonzero(np.abs(a)>.012);i,j=max(0,k[0]-int(.04*sr)),min(len(a),k[-1]+int(.12*sr));return a[i:j],sr
 if sys.argv[1]=='plan':
-    V,F=sys.argv[2:4];t=0;sc=[];cue={};subs=[]
+    V,F=sys.argv[2:4];t=0;pe=-9;sc=[];cue={};subs=[]
     for s,mn,lead in SC:
-        c=t+lead
+        c=max(t+lead,pe+.3) # lời cảnh trước được phép tràn nhẹ sang cảnh sau
         for i,q,txt,_ in N:
             if q!=s:continue
             if i=='n7d':c=max(c,cue['n7c']+7.5) # đủ thời gian đọc chi phí và kế hoạch
@@ -29,9 +29,9 @@ if sys.argv[1]=='plan':
                 else:P2.append(p)
             L=sum(map(len,P2));u=c
             for p in P2:e=u+d*len(p)/L;subs.append([round(u,3),round(e,3),p]);u=e
-            c+=d+GAP
-        d=max(mn,round((c-GAP+.45-t)*24)/24);d=round(d*24)/24
-        n=len(glob.glob(f'{F}/{s}/*.jpg'));o=dict(id=s,t0=round(t*24)/24,d=d,first=s in FIRST,last=s in LAST)
+            c+=d+GAP;pe=c-GAP
+        n=len(glob.glob(f'{F}/{s}/*.jpg'));d=n/24 if s[:2] in('s1','s3','s4') else round(max(mn,c-GAP+.45-t)*24)/24 # cảnh Blender giữ đúng số khung
+        o=dict(id=s,t0=round(t*24)/24,d=d,first=s in FIRST,last=s in LAST)
         if s in('s5','s8','s7'):o.update(dir='s1',still={'s5':30,'s8':30,'s7':270}[s])
         else:o.update(dir=s,n=n)
         print(s,round(t,2),d,'khung',n,'cần',round(d*24),'lời tới',round(c-GAP-t,2));sc.append(o);t+=d
