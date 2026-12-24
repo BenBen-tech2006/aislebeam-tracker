@@ -579,7 +579,7 @@
      "cur": "USD",
      "price": 6,
      "tax": 1,
-     "conf": "Chưa có giá PE42582, tạm lấy giá PE42482A-X",
+     "conf": "Giá tạm của PE42482A-X (chưa có giá PE42582)",
      "note": "Ben chốt PE42582 (24/12, thay PE42482A-X chốt 23/12). Giá 6 USD là giá PE42482A-X (DigiKey US 5,97), cần thay bằng giá PE42582 khi báo giá. PE42582 khác PE42482 ở chân 7 (VSS_EXT nối GND)."
     },
     {
@@ -596,7 +596,7 @@
      "cur": "USD",
      "price": 6,
      "tax": 1,
-     "conf": "Chưa có giá PE42582, tạm lấy giá PE42482A-X",
+     "conf": "Giá tạm của PE42482A-X (chưa có giá PE42582)",
      "note": ""
     },
     {
