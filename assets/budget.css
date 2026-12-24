@@ -104,3 +104,9 @@
 .bg-meter small{display:block;line-height:1.5}
 .bg-meter small b{font:700 15px var(--display);color:var(--lime)}
 .bg-meter small b.bad{color:var(--coral)}
+.bg-edit tr.nop td{background:color-mix(in srgb,var(--ab-feedback-warn-bg) 55%,transparent)}
+.bg-meter small.bad{color:var(--coral)}
+.bg-edit textarea{width:100%;font:inherit;font-size:13px;line-height:1.4;padding:5px 7px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink);resize:vertical;min-height:62px}
+.bg-edit textarea:hover{border-color:var(--line)}
+.bg-edit textarea:focus{border-color:var(--g);background:var(--card);outline:0}
+.bg-edit textarea.wide{min-width:260px}.bg-edit textarea.note{min-width:240px}

@@ -152,7 +152,7 @@ def merge(tasks, log, state, qa=None):
     members.discard(None); members.discard("")
     return changes, members
 
-BG_FIELDS = ("block", "ref", "part", "store", "url", "pkg", "qty", "scale", "cur", "price", "tax", "conf", "note")
+BG_FIELDS = ("block", "ref", "part", "store", "url", "pkg", "qty", "qty3", "scale", "cur", "price", "tax", "conf", "note")
 
 def bg_canon(row):
     if row is None:
@@ -161,6 +161,8 @@ def bg_canon(row):
         v = row.get(k)
         if k in ("qty", "price"):
             return float(v or 0)
+        if k == "qty3":
+            return "" if v in (None, "") else float(v)
         if k == "tax":
             return int(bool(v))
         return str(v if v is not None else "")
