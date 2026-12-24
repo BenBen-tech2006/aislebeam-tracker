@@ -1,6 +1,12 @@
 [
   {
     "date": "2026-12-24",
+    "member": "ben",
+    "task": "T-016",
+    "text": "Ben đổi SP8T từ PE42482 sang PE42582 (V1–V4, LS và VSS_EXT nối GND). Đã đọc Table 5 từ PDF gốc và ghi bảng mã vào T-016; bảng khác PE42482 ở RF2/RF3 và RF6/RF7. Bảng RF1..8 → B1..B8 vẫn chờ Ben chốt."
+  },
+  {
+    "date": "2026-12-24",
     "member": "tv2",
     "task": "T-004",
     "text": "Chuyển Đang làm → Xong (đổi trên web)"
