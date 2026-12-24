@@ -12,4 +12,4 @@ python3 make_rescue_clip.py still /tmp 12 45 58  # xem thử vài khung
 python3 make_rescue_clip.py video out.mp4        # dựng (~1 phút)
 ```
 
-Cần ffmpeg và model piper `vits-piper-vi_VN-vais1000-medium` (đường dẫn trong `tts.py`). Video 103 s, 1280×720; mọi số liệu là mô phỏng, mạng nền là giả định chưa xác nhận.
+Cần ffmpeg và model piper `vits-piper-vi_VN-vais1000-medium` (đường dẫn trong `tts.py`). Video 105 s, 1280×720; mọi số liệu là mô phỏng, mạng nền là giả định chưa xác nhận.

@@ -16,11 +16,11 @@
     array:   { x: 606, y: 270, name: "Mảng 2×8",      comp: "patch ±45° · FR4",
                does: "8 cột patch phát beam theo cổng Butler đã chọn.", note: "Hai phân cực: hai beam mỗi nút. Ghép Butler vòng 8 (mô phỏng): đỉnh búp 12,8–16,8 dBi trước và 9,6–13,6 sau suy hao Butler + SMA; thấp nhất ±40° là 11,8 trước, 8,4 sau." },
     robot:   { x: 798, y: 270, name: "Robot AGV",     comp: "anten omni · 5G", have: true,
-               does: "Chạy bình thường. Vào dải mất sóng thì rớt kết nối.", note: "Được beam cứu thì nối lại." },
+               does: "Chạy bình thường. Không có beam thì rớt kết nối khi vào dải mất sóng.", note: "Beam bật trước thì vẫn đủ sóng." },
     tracker: { x: 798, y: 76,  h: 110, name: "Tracker", comp: "có sẵn của kho", have: true,
-               does: "Biết vị trí cuối của robot, báo (x, y) cho MCU.", note: "Nhóm không làm. Tín hiệu là giả định." },
+               does: "Biết vị trí robot, báo (x, y) liên tục cho MCU.", note: "Nhóm không làm. Tín hiệu là giả định." },
     mcu:     { x: 222, y: 76,  w: 328, h: 110, name: "MCU", comp: "ESP có sẵn",
-               does: "Tra bảng (x, y) → nút + beam, đổi SP8T. Nhả beam khi robot ra khỏi vùng.", note: "Bảng tra sinh từ mô phỏng." },
+               does: "Đoán robot sắp vào vùng mất sóng (~4 s), chỉ bật khi có lợi ròng: tra bảng (x, y) → nút + beam, đổi SP8T. Nhả beam khi robot ra khỏi vùng.", note: "Bảng tra sinh từ mô phỏng. Cần vị trí liên tục từ tracker." },
     load:    { x: 414, y: 396, h: 44, name: "Tải 50 Ω", comp: "cổng B7", mini: true,
                does: "Hấp thụ cổng Butler không dùng.", note: "Tránh phản xạ về mạch." },
   };
@@ -41,13 +41,13 @@
 
   /* ---- kịch bản tự chạy ---- */
   const PHASES = [
-    { cap: "Robot vào dải mất sóng", blocks: ["robot"], edges: [], robot: "lost" },
-    { cap: "Tracker báo vị trí cuối", blocks: ["robot", "tracker"], edges: ["robot-tracker"], robot: "lost" },
-    { cap: "Tracker gửi (x, y) cho MCU", blocks: ["tracker", "mcu"], edges: ["tracker-mcu"], robot: "lost" },
-    { cap: "MCU tra bảng: nút + beam", blocks: ["mcu"], edges: [], robot: "lost" },
-    { cap: "MCU đổi SP8T sang cổng beam", blocks: ["mcu", "sp8t"], edges: ["mcu-sp8t"], robot: "lost" },
-    { cap: "Tín hiệu đi qua SP8T, Butler, mảng", blocks: ["gnb", "sp8t", "butler", "array"], edges: ["gnb-sp8t", "sp8t-butler", "butler-array"], robot: "lost" },
-    { cap: "Beam chiếu vào robot, nối lại", blocks: ["array", "robot"], edges: ["array-robot"], robot: "ok", beam: true },
+    { cap: "Robot chạy, sắp vào dải mất sóng", blocks: ["robot"], edges: [], robot: "ok" },
+    { cap: "Tracker báo vị trí robot liên tục", blocks: ["robot", "tracker"], edges: ["robot-tracker"], robot: "ok" },
+    { cap: "Tracker gửi (x, y) cho MCU", blocks: ["tracker", "mcu"], edges: ["tracker-mcu"], robot: "ok" },
+    { cap: "MCU đoán trước ~4 s, tính lợi ròng, tra bảng", blocks: ["mcu"], edges: [], robot: "ok" },
+    { cap: "MCU đổi SP8T sang cổng beam", blocks: ["mcu", "sp8t"], edges: ["mcu-sp8t"], robot: "ok" },
+    { cap: "Tín hiệu đi qua SP8T, Butler, mảng", blocks: ["gnb", "sp8t", "butler", "array"], edges: ["gnb-sp8t", "sp8t-butler", "butler-array"], robot: "ok" },
+    { cap: "Beam chiếu vào vùng, robot đi qua vẫn đủ sóng", blocks: ["array", "robot"], edges: ["array-robot"], robot: "ok", beam: true },
     { cap: "Robot ra khỏi vùng, MCU nhả beam", blocks: ["robot", "mcu"], edges: [], robot: "ok" },
   ];
   const STEP_MS = 2000, PAUSE_MS = 1400;

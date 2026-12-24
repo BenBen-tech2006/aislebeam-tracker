@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Đổi đầu ra mô phỏng cứu sóng (rev-wic/sim/rescue/) sang data/rescue/rescue.json cho web (assets/rescue.js).
 Chạy:  python tools/rescue/build_web_data.py --grid rescue_grid.json [--summary rescue_summary.json] [--out data/rescue/rescue.json]
+(bản anten chốt 23/12: --grid rescue_grid_v9g07.json --summary rescue_summary_v9g07.json [--preempt rescue_summary_preempt.json cho chính sách bật trước 4 s]; kệ, nút, cell, vùng mất sóng lấy lại từ --out hiện có)
 Không tự bịa số: thứ gì không có trong file nguồn thì bỏ trống và web hiện "chờ số liệu"."""
 import argparse, json, math
 from pathlib import Path
@@ -66,9 +67,47 @@ def from_summary(s, events_path):
                                   "x": e["x"], "y": e["y"], "sinr_cuu": e["sinr_co_cuu"], "sinr_khong": e["sinr_khong_cuu"]})
     return out
 
+def from_summary_v9g07(s, prev, pre=None):
+    """Định dạng rescue_summary_v9g07.json (anten chốt 23/12, chính sách MCU chọn lọc, xuyên kệ 12 dB).
+    Vùng mất sóng (zones) không có trong file này nên lấy lại từ bản rescue.json trước đó."""
+    f = s["fleet_30AGV_12seed"]["xuyen_ke_12dB"]; st = s["tang_dB_tai_o_mat_song_tinh"]["xuyen_ke_12dB"]
+    nen, fin = f["nen"], f["final"]
+    lead = None
+    if pre:   # chính sách bật trước 4 s, chọn lọc (lợi ròng), chỉ khi dự đoán ở trong vùng ≥ 10 s (rescue_summary_preempt.json, khoá pn_L4_dw10)
+        p = pre["xuyen_ke_12dB/pn_L4_dw10"]; pn = pre["xuyen_ke_12dB/nen"]
+        fin = {"mat_song_trong_day_pct": p["mat_song_trong_day_pct"], "tp_p5_mbps": p["tp_p5"]}
+        nen = {"mat_song_trong_day_pct": pn["mat_song_trong_day_pct"], "tp_p5_mbps": pn["tp_p5"]}
+        lead = 4.0
+    out = {}
+    out["assumptions"] = {"v_agv_mps": 1.5, "tre_tong_s": 1.0, "xuyen_ke_db": 12, "hao_ngoai_butler_db": 2.7,
+                          "mang_nen": "3 cell trần omni, tái dùng tần số 1, đủ tải (giả định, nhóm chốt giữ)",
+                          "nguong": {"mat_song_db": 3.0, "cuu_duoc_db": 6.0},
+                          "note": "Kết quả là mô phỏng ray tracing với anten đã chốt (Butler vòng 8 + mảng g2), mạng nền 3 cell trần và xuyên kệ 12 dB; hao ngoài Butler 2,7 dB và việc tracker báo vị trí liên tục là giả định, chưa đo."}
+    if lead:
+        out["timing"] = {"lead_s": lead, "delay_s": 1.0, "chi_tiet": {"vi_tri_cu_s": 0.5, "tre_bat_beam_s": 0.5, "bat_truoc_s": lead, "chi_bat_khi_o_trong_vung_s": 10}}
+    else:
+        out["timing"] = {"detect_s": 0.8, "mcu_s": 0.151, "reattach_s": 0, "chi_tiet": {"phat_hien_mat_ket_noi": 0.5, "tracker_dinh_vi_va_bao": 0.3, "MCU_tra_bang_va_lap_lich": 0.15, "SP8T_chuyen_cong": 0.001, "tong_dung_trong_mo_phong": 1.0}}
+    if prev.get("zones"): out["zones"] = prev["zones"]
+    out["kpis"] = [
+        {"v": pct(st["o_mat_song_pct"]), "l": "ô trong dãy kệ mất sóng (SINR < 3 dB), gom thành 2 dải giữa các cell"},
+        {"v": pct(st["cuu_ge3_pct"], 0), "l": f"ô mất sóng lên ≥ 3 dB sau khi beam (≥ 6 dB: {pct(st['cuu_ge6_pct'], 0)}; SINR tăng trung vị {num(st['tang_sinr_db']['median'])} dB)"},
+        {"v": f"{pct(nen['mat_song_trong_day_pct'])} → {pct(fin['mat_song_trong_day_pct'])}", "l": "thời gian SINR < 3 dB trong dãy kệ (30 AGV), không có AisleBeam → bật trước, chọn lọc"},
+        {"v": f"{num(fin['tp_p5_mbps'], 2)} Mbps", "l": f"thông lượng của 5% xấu nhất cả đội 30 AGV (mục tiêu 4 Mbps; không có AisleBeam: {num(nen['tp_p5_mbps'], 2)})"},
+    ]
+    out["chinh_sach"] = {"bat_truoc_s": lead, "chi_bat_khi": "lợi ròng dương và dự đoán ở trong vùng ≥ 10 s"} if lead else {"cho_s": 5.0, "chi_bat_khi": "lợi ròng dương", "cho_tb_s": fin["cho_tb_s"], "su_kien_duoc_beam": fin["su_kien_duoc_beam"]}
+    return out
+
+def mk_beam(b):
+    if "dinh_thuc_deg" in b:   # định dạng 18/12 (AF + taper B lý tưởng)
+        return {"idx": b["beam_idx"], "angle_deg": b["dinh_thuc_deg"], "geom_deg": b["huong_hinh_hoc_deg"], "hpbw_deg": b["hpbw_deg"], "gain_dbi": b.get("gain_ngang_dbi_xap_xi"),
+                "label_deg": NOMINAL[b["beam_idx"]], "butler": BUTLER_PORT[b["beam_idx"]]}
+    # định dạng 23/12 (pattern sau Butler vòng 8 + SMA): file nguồn không có HPBW nên bỏ trống
+    return {"idx": b["beam_idx"], "angle_deg": b["dinh_deg"], "geom_deg": None, "hpbw_deg": None, "gain_dbi": b.get("gain_dbi_sau_butler"),
+            "label_deg": NOMINAL[b["beam_idx"]], "butler": b.get("cong_butler", BUTLER_PORT[b["beam_idx"]])}
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--grid", required=True); ap.add_argument("--summary"); ap.add_argument("--events")
+    ap.add_argument("--grid", required=True); ap.add_argument("--summary"); ap.add_argument("--events"); ap.add_argument("--preempt")
     ap.add_argument("--out", default="data/rescue/rescue.json")
     a = ap.parse_args()
     g = json.load(open(a.grid, encoding="utf-8"))
@@ -76,20 +115,25 @@ def main():
     before = flat(g["sinr_truoc"]); after = flat(g["sinr_sau"])
     node = [(-1 if b is None else n) for row_b, row_n in zip(g["sinr_truoc"], g["best_node"]) for b, n in zip(row_b, row_n)]
     beam = [(-1 if b is None else n) for row_b, row_n in zip(g["sinr_truoc"], g["best_beam"]) for b, n in zip(row_b, row_n)]
-    beams = [{"idx": b["beam_idx"], "angle_deg": b["dinh_thuc_deg"], "geom_deg": b["huong_hinh_hoc_deg"], "hpbw_deg": b["hpbw_deg"], "gain_dbi": b.get("gain_ngang_dbi_xap_xi"),
-              "label_deg": NOMINAL[b["beam_idx"]], "butler": BUTLER_PORT[b["beam_idx"]]} for b in g["beams"]]
+    beams = [mk_beam(b) for b in g["beams"]]
+    prev = json.load(open(a.out, encoding="utf-8")) if Path(a.out).exists() else {}
+    if "racks" in g:
+        geometry = {"W": gi["W"], "D": gi["D"], "racks": [[r["x0"], r["y0"], r["x1"], r["y1"]] for r in g["racks"]],
+                    "racks_y": [min(r["y0"] for r in g["racks"]), max(r["y1"] for r in g["racks"])],
+                    "nodes": [{"id": n["id"], "name": n["id"], "x": n["x"], "y": n["y"], "z": n["z"]} for n in g["nodes"]],
+                    "cells": [{"id": c["id"], "x": c["x"], "y": c["y"]} for c in g["cells_nen"]], "beams": beams}
+    else:   # grid v9g07 không kèm hình học kho: giữ kệ, nút, cell từ bản trước, chỉ thay 7 beam
+        geometry = dict(prev["geometry"]); geometry["beams"] = beams
     out = {
         "status": g.get("status", ""), "source": "rev-wic/sim/rescue (" + Path(a.grid).name + ")",
         "note": g.get("note", ""), "threshold_db": th["mat_song_db"], "thresholds": th,
-        "geometry": {"W": gi["W"], "D": gi["D"], "racks": [[r["x0"], r["y0"], r["x1"], r["y1"]] for r in g["racks"]],
-                     "racks_y": [min(r["y0"] for r in g["racks"]), max(r["y1"] for r in g["racks"])],
-                     "nodes": [{"id": n["id"], "name": n["id"], "x": n["x"], "y": n["y"], "z": n["z"]} for n in g["nodes"]],
-                     "cells": [{"id": c["id"], "x": c["x"], "y": c["y"]} for c in g["cells_nen"]], "beams": beams},
+        "geometry": geometry,
         "grid": {"nx": gi["nx"], "ny": gi["ny"], "step": gi["dx"], "x0": 0.0, "y0": 0.0, "before": before, "after": after, "node": node, "beam": beam},
         "sensitivity": {k: {"before": flat(v["sinr_truoc"]), "after": flat(v["sinr_sau"])} for k, v in g.get("sensitivity", {}).items()},
     }
     if a.summary:
-        out.update(from_summary(json.load(open(a.summary, encoding="utf-8")), a.events))
+        sm = json.load(open(a.summary, encoding="utf-8"))
+        out.update(from_summary_v9g07(sm, prev, json.load(open(a.preempt, encoding="utf-8")) if a.preempt else None) if "fleet_30AGV_12seed" in sm else from_summary(sm, a.events))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     json.dump(out, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     n_lost = sum(1 for b in before if b is not None and b < th["mat_song_db"]); n_all = sum(1 for b in before if b is not None)
