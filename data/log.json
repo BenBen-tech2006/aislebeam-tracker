@@ -3,6 +3,12 @@
     "date": "2026-12-24",
     "member": "ben",
     "task": "T-016",
+    "text": "Khang gửi bộ file gia công board MCU + SP8T (Gerber + khoan, 4 lớp 142 × 122 mm). Đã đưa lên web ở tab Anten, mục Board MCU: ảnh Top/Bottom dựng từ Gerber, thông số, ghi chú kiểm tra, nút tải zip. Ben chọn MCU phụ là STM32H743VIT6 theo board của Khang (thay STM32F407); đã ghi vào T-016."
+  },
+  {
+    "date": "2026-12-24",
+    "member": "ben",
+    "task": "T-016",
     "text": "Ben chốt giữ SP8T PE42582 (không dùng PE42482). Bảng mã chọn cổng không đổi vì hai IC cùng Table 5; PE42582 có VSS_EXT (chân 7) nối GND."
   },
   {

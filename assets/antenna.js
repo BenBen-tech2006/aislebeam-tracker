@@ -236,27 +236,28 @@ async function render() {
   });
 }
 
-// ---------------- khung tab: 5 mục con ----------------
-// Tóm tắt (kết luận + 3 số chính) · Phần tử · Mảng 2×8 (kết quả HFSS của Côsin, tự chấm %) · Butler 8×8 · Lưu trữ (bản 8 beam cũ).
+// ---------------- khung tab: 6 mục con ----------------
+// Tóm tắt (kết luận + 3 số chính) · Phần tử · Mảng 2×8 (kết quả HFSS của Côsin, tự chấm %) · Butler 8×8 · Board MCU (file gia công của Khang) · Lưu trữ (bản 8 beam cũ).
 const SUB_KEY = "abt_ant_sub";
-const SUBS = [["summary", "Tóm tắt"], ["element", "Phần tử"], ["array", "Mảng 2×8"], ["butler", "Butler 8×8"], ["archive", "Lưu trữ"]];
+const SUBS = [["summary", "Tóm tắt"], ["element", "Phần tử"], ["array", "Mảng 2×8"], ["butler", "Butler 8×8"], ["board", "Board MCU"], ["archive", "Lưu trữ"]];
 const subFromHash = () => { const h = location.hash.split("?")[1] || ""; return h === "real" ? "array" : SUBS.some(([k]) => k === h) ? h : ""; };
 let sub = subFromHash() || (SUBS.some(([k]) => k === sessionStorage.getItem(SUB_KEY)) ? sessionStorage.getItem(SUB_KEY) : "summary");
 const designHost = () => document.getElementById("antDesign");
 function frame() {
   root.innerHTML = `<div class="ant-sub seg" role="tablist" aria-label="Mục trong tab Anten">${SUBS.map(([k, l]) => `<button role="tab" data-sub="${k}">${l}</button>`).join("")}</div>
-    <div id="antSummary" hidden></div><div id="antReal" hidden></div><div id="antButler" hidden></div>
+    <div id="antSummary" hidden></div><div id="antReal" hidden></div><div id="antButler" hidden></div><div id="antBoard" hidden></div>
     <div id="antArchive" hidden><div class="card ant-old"><b>Bản cũ, chỉ để tham khảo.</b> Thiết kế 8 beam ±67° với taper B. Bản đang dùng là 7 beam ở mục Mảng 2×8 và Butler 8×8.</div><div id="antDesign"></div></div>`;
   root.querySelectorAll("[data-sub]").forEach((b) => b.addEventListener("click", () => setSub(b.dataset.sub)));
   window.addEventListener("ant-goto", (e) => setSub(e.detail));
 }
-let designLoaded = false, butlerLoaded = false;
+let designLoaded = false, butlerLoaded = false, boardLoaded = false;
 async function setSub(v) {
   sub = v; sessionStorage.setItem(SUB_KEY, v);
   root.querySelectorAll("[data-sub]").forEach((b) => { b.classList.toggle("on", b.dataset.sub === v); b.setAttribute("aria-selected", b.dataset.sub === v); });
   document.getElementById("antSummary").hidden = v !== "summary";
   document.getElementById("antReal").hidden = v !== "element" && v !== "array";
   document.getElementById("antButler").hidden = v !== "butler";
+  document.getElementById("antBoard").hidden = v !== "board";
   document.getElementById("antArchive").hidden = v !== "archive";
   history.replaceState(null, "", v === "summary" ? "#antenna" : "#antenna?" + v);
   if (v === "summary" || v === "element" || v === "array") {
@@ -277,6 +278,11 @@ async function setSub(v) {
     butlerLoaded = true;
     const m = await import("./antenna-butler.js?v=20261223a");
     await m.renderButler(document.getElementById("antButler"));
+  }
+  if (v === "board" && !boardLoaded) {
+    boardLoaded = true;
+    const m = await import("./antenna-board.js?v=20261224a");
+    await m.renderBoard(document.getElementById("antBoard"));
   }
 }
 let loaded = false;

@@ -1,0 +1,21 @@
+/* Mục "Board MCU" trong tab Anten: ảnh xem trước Gerber, thông số, tải file gia công. */
+.bd-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.bd-head h2{margin:0 0 4px}
+.bd-dl{display:inline-flex;align-items:center;border-radius:9px;padding:8px 14px;background:var(--g);border:1px solid var(--g);color:var(--ab-on-brand-text);text-decoration:none;font-weight:600}
+.bd-dl:hover{background:var(--g2)}
+.bd-stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.bd-stat div{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.bd-stat b{display:block;font:700 26px/1.1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bd-stat span{font-size:13px;color:var(--mute)}
+.bd-view{display:block}
+.bd-view img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:var(--ab-neutral-surface)}
+.bd-mcu{background:var(--ab-feedback-note-bg);border:1px solid var(--ab-feedback-note-bar);color:var(--ab-feedback-warn-ink);border-radius:12px;padding:9px 14px;font-size:14px;margin-bottom:16px}
+.bd-chk{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;line-height:1.5}
+.bd-chk li{display:grid;grid-template-columns:22px 1fr;gap:8px}
+.bd-chk i{font-style:normal;font-weight:700;text-align:center;border-radius:99px;width:22px;height:22px;line-height:22px;font-size:13px}
+.bd-chk .ok i{background:var(--ab-feedback-ok-bg);color:var(--ab-feedback-ok-ink)}
+.bd-chk .chk i{background:var(--ab-feedback-warn-bg);color:var(--ab-feedback-warn-ink)}
+table.kv.bd-spec td:first-child{width:160px}
+table.kv.bd-spec tr.grp td{font-weight:700;color:var(--ink);border-bottom:2px solid var(--line);padding-top:14px}
+@media (max-width:760px){table.kv.bd-spec td:first-child{width:110px}}
+@media (max-width:760px){table.kv.bd-files td:first-child{width:42%;overflow-wrap:anywhere}}
