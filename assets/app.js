@@ -544,9 +544,9 @@
         <div class="rs-head">
           <div>
             <h2>AisleBeam là lớp <em>cứu sóng</em> khi robot mất tín hiệu</h2>
-            <p>Robot đi vào dải mất sóng giữa hai cell. Tracker có sẵn báo vị trí cuối, MCU bật beam đúng chỗ đó rồi nhả khi robot ra khỏi vùng.</p>
+            <p>Robot đi vào dải mất sóng giữa hai cell. Tracker có sẵn báo vị trí liên tục, MCU đoán robot sắp vào dải đó và bật beam trước, rồi nhả khi robot ra khỏi vùng.</p>
           </div>
-          <div class="rs-video"><video controls preload="metadata" poster="assets/video/aislebeam-cuu-song.jpg" aria-label="Video nguyên lý AisleBeam cứu sóng"><source src="assets/video/aislebeam-cuu-song.mp4" type="video/mp4"></video><small>Video nguyên lý. Số liệu là mô phỏng.</small></div>
+          <div class="rs-video"><video controls preload="metadata" poster="assets/video/aislebeam-cuu-song.jpg" aria-label="Video nguyên lý AisleBeam cứu sóng"><source src="assets/video/aislebeam-cuu-song.mp4?v=20261223c" type="video/mp4"></video><small>Video nguyên lý. Số liệu là mô phỏng.</small></div>
         </div>
         <div class="rs-body" id="rescueMount"></div>
       </section>

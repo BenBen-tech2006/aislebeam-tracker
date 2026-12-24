@@ -7,7 +7,7 @@
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const f1 = (x, n = 1) => (x == null || Number.isNaN(x) ? "—" : Number(x).toFixed(n).replace(".", ",").replace("-", "−"));
-  const VER = "20261222b";
+  const VER = "20261223c";
 
   let D = null, loading = null;
   const load = () => (loading ||= fetch("data/rescue/rescue.json?v=" + VER).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (D = j)));
@@ -35,14 +35,16 @@
     // hướng chạy: dọc lối đi (trục y) hoặc dọc lối ngang
     const horiz = y < D.geometry.racks_y[0] || y > D.geometry.racks_y[1];
     const dir = horiz ? [1, 0] : [0, 1];
-    const pre = 4; // giây chạy bình thường trước khi vào vùng mất sóng (chỉ để minh họa)
+    const pre = 6; // giây chạy bình thường trước khi vào vùng mất sóng (chỉ để minh họa)
     const sp = v || 1.5;
     const p0 = [x - dir[0] * sp * pre, y - dir[1] * sp * pre];
     const n = g.node[k], b = g.beam[k];
-    const t1 = pre;                         // bắt đầu mất sóng, tracker có vị trí cuối
-    const t2 = t1 + (T.detect_s ?? 0);      // hệ thống tracker phát hiện + gửi (x,y) cho MCU
-    const t3 = t2 + (T.mcu_s ?? 0);         // MCU tra bảng + đổi SP8T
-    const t4 = t3 + (T.reattach_s ?? 0);    // robot nối lại xong
+    const t1 = pre;                         // robot vào vùng mất sóng (không có beam thì SINR rơi từ đây)
+    const lead = T.lead_s ?? 0;
+    // bật trước: MCU đoán robot sắp vào vùng trong lead giây, bật beam sau độ trễ delay_s; nếu không có số thì chạy kiểu cũ (báo sau khi mất sóng)
+    const t2 = lead ? Math.max(0.3, t1 - lead) : t1 + (T.detect_s ?? 0);
+    const t3 = t2 + (lead ? (T.delay_s ?? 0) : (T.mcu_s ?? 0));
+    const t4 = t3 + (T.reattach_s ?? 0);
     const pos = (t) => [p0[0] + dir[0] * sp * t, p0[1] + dir[1] * sp * t];
     // nhả beam: robot ra khỏi vùng mất sóng (SINR trước beam ≥ ngưỡng)
     let t5 = t4 + 0.5;
@@ -138,7 +140,7 @@
       const sv = sinrAt(ev, Math.min(t, ev.tEnd)), down = t >= ev.t1 && (sv == null || sv < thr()), ok = !down;
       if (lastSeen) { c.strokeStyle = tok("viz-status-critical"); c.lineWidth = 2 * dpr; c.setLineDash([3 * dpr, 3 * dpr]); const [lx, ly] = [ev.x, ev.y];
         c.beginPath(); c.arc(X(lx), Y(ly), 8 * dpr, 0, 7); c.stroke(); c.setLineDash([]);
-        c.fillStyle = tok("neutral-ink"); c.font = `600 ${10.5 * dpr}px ${tok("font-body")}`; c.fillText("vị trí cuối", X(lx) + 11 * dpr, Y(ly) + 4 * dpr); }
+        c.fillStyle = tok("neutral-ink"); c.font = `600 ${10.5 * dpr}px ${tok("font-body")}`; c.fillText("điểm vào vùng", X(lx) + 11 * dpr, Y(ly) + 4 * dpr); }
       if (t >= ev.t3 && t <= ev.t5) { const nd = nodeOf(ev.n); c.strokeStyle = tok("scene-beam-active"); c.lineWidth = 1.4 * dpr; c.beginPath(); c.moveTo(X(nd.x), Y(nd.y)); c.lineTo(X(q[0]), Y(q[1])); c.stroke(); }
       c.fillStyle = down ? tok("viz-status-critical") : tok("scene-agv-served"); const w = 11 * dpr; c.fillRect(X(q[0]) - w / 2, Y(q[1]) - w / 2, w, w);
       c.strokeStyle = tok("neutral-ink"); c.lineWidth = 1.2 * dpr; c.strokeRect(X(q[0]) - w / 2, Y(q[1]) - w / 2, w, w);
@@ -162,7 +164,7 @@
     c.strokeStyle = tok("viz-grid"); c.lineWidth = 1 * dpr; c.fillStyle = tok("neutral-mute");
     for (let v = lo; v <= hi; v += 5) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - R, Y(v)); c.stroke(); c.fillText(String(v), 8 * dpr, Y(v) + 3 * dpr); }
     const step = ev.tEnd > 30 ? 10 : 2; for (let t = 0; t <= ev.tEnd; t += step) c.fillText(t + " s", X(t) - 6 * dpr, H - 6 * dpr);
-    c.fillStyle = alpha(tok("viz-status-critical"), 0.14); c.fillRect(X(ev.t1), T, Math.max(1, X(ev.t3) - X(ev.t1)), H - T - B);
+    if (ev.t3 > ev.t1) { c.fillStyle = alpha(tok("viz-status-critical"), 0.14); c.fillRect(X(ev.t1), T, Math.max(1, X(ev.t3) - X(ev.t1)), H - T - B); }
     c.fillStyle = alpha(tok("scene-beam-active"), 0.16); c.fillRect(X(ev.t3), T, X(ev.t5) - X(ev.t3), H - T - B);
     c.strokeStyle = tok("viz-limit"); c.setLineDash([5 * dpr, 4 * dpr]); c.beginPath(); c.moveTo(L, Y(thr())); c.lineTo(W - R, Y(thr())); c.stroke(); c.setLineDash([]);
     c.fillStyle = tok("neutral-ink-2"); c.fillText("ngưỡng " + thr() + " dB", W - R - 70 * dpr, Y(thr()) - 4 * dpr);
@@ -176,12 +178,12 @@
 
   /* ---- khung giao diện ---- */
   const STEPS = [
-    ["Mất sóng", "Robot đi vào vùng nhiễu giữa hai cell, SINR rơi dưới ngưỡng."],
-    ["Tracker báo vị trí", "Hệ thống tracker có sẵn báo vị trí cuối (x, y) cho MCU."],
-    ["MCU tra bảng", "MCU đọc (x, y), tra bảng ra nút và beam, đổi SP8T."],
-    ["Beam bật, rồi nhả", "Beam chiếu vào vị trí đó; nhả khi robot ra khỏi vùng."],
+    ["Tracker báo vị trí", "Hệ thống tracker có sẵn báo vị trí robot (x, y) liên tục cho MCU."],
+    ["MCU đoán trước", "Robot sắp vào vùng mất sóng (khoảng 4 s nữa): MCU tra bảng ra nút và beam. Chỉ bật khi có lợi ròng và robot ở trong vùng ≥ 10 s."],
+    ["Beam bật trước", "MCU đổi SP8T, beam chiếu vào vùng trước khi robot tới."],
+    ["Robot đi qua, rồi nhả", "Robot vào vùng khi SINR vẫn đủ; beam nhả khi robot ra khỏi vùng."],
   ];
-  function stepIdx() { const ev = st.ev; if (!ev) return -1; const t = st.t; return t < ev.t1 ? -1 : t < ev.t2 ? 0 : t < ev.t3 ? (t < (ev.t2 + ev.t3) / 2 ? 1 : 2) : t < ev.t5 ? 3 : 4; }
+  function stepIdx() { const ev = st.ev; if (!ev) return -1; const t = st.t; return t < ev.t2 ? 0 : t < ev.t3 ? 1 : t < ev.t1 ? 2 : t < ev.t5 ? 3 : 4; }
   const med = (a) => { const b = a.filter((x) => x != null).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : null; };
 
   function info() {
@@ -189,7 +191,7 @@
     if (!ev) { el.innerHTML = `<p class="rs-hint">Bấm vào một ô <b class="rs-lost">đỏ</b> trên bản đồ, hoặc chọn một sự kiện mẫu, để xem hệ thống cứu như thế nào.</p>`; return; }
     const g = G(), nd = nodeOf(ev.n), bm = D.geometry.beams[ev.b];
     const row = (a, b) => `<div class="rs-kv"><span>${a}</span><b>${b}</b></div>`;
-    const beamTxt = `${beamName(ev.n, ev.b)} (${bm.hpbw_deg ? "HPBW " + f1(bm.hpbw_deg) + "°" : ""})`;
+    const beamTxt = `${beamName(ev.n, ev.b)}${bm.hpbw_deg ? " (HPBW " + f1(bm.hpbw_deg) + "°)" : ""}`;
     if (ev.sample != null) {
       const a = [], b = []; for (let t = ev.t3; t <= ev.t5; t += 0.5) { a.push(ev.sin(t)); b.push(ev.sinNo(t)); }
       const mc = med(a), mn = med(b), ok = mc != null && mc >= okDb();
@@ -202,11 +204,11 @@
       return;
     }
     const k = ev.k, after = sb(k, ev.n, ev.b) ?? g.after[k], ok = after != null && after >= okDb();
-    el.innerHTML = `${row("Vị trí cuối", `x ${f1(ev.x)} m, y ${f1(ev.y)} m`)}
-      ${row("SINR trước khi beam", `${f1(g.before[k])} dB`)}
+    el.innerHTML = `${row("Điểm vào vùng", `x ${f1(ev.x)} m, y ${f1(ev.y)} m`)}
+      ${row("SINR không có beam", `${f1(g.before[k])} dB`)}
       ${row("MCU chọn", `${beamTxt} từ ${nd.name || "N" + (ev.n + 1)}`)}
-      ${row("SINR sau khi beam", `<span class="${ok ? "rs-ok" : "rs-bad"}">${f1(after)} dB ${ok ? "✓ cứu được" : "· chưa tới " + f1(okDb(), 0) + " dB"}</span>`)}
-      ${row("Trễ từ mất sóng đến bật beam", `≈ ${f1(ev.t3 - ev.t1)} s (giả định)`)}`;
+      ${row("SINR có beam", `<span class="${ok ? "rs-ok" : "rs-bad"}">${f1(after)} dB ${ok ? "✓ đủ sóng" : "· chưa tới " + f1(okDb(), 0) + " dB"}</span>`)}
+      ${row("Beam bật trước khi vào vùng", `≈ ${f1(Math.max(0, ev.t1 - ev.t3))} s (MCU đoán trước ${f1(D.timing && D.timing.lead_s || 0, 0)} s, trễ bật ${f1(D.timing && D.timing.delay_s || 0)} s)`)}`;
   }
 
   function stepsHtml() {
@@ -277,14 +279,13 @@
             <p class="rs-note">${esc(a.note || "Kết quả là mô phỏng (ray tracing), chưa đo thực tế.")}</p>
           </div>
         </div></details>
-        <details class="rs-fold" id="rsPoc"><summary><b>Kiểm chứng giao thức (PoC srsRAN)</b><span>mô phỏng 5 lần mỗi nhóm: có beam cứu sóng thì UE giữ được kết nối</span></summary>
+        <details class="rs-fold" id="rsPoc"><summary><b>Kiểm chứng giao thức (PoC srsRAN)</b><span>mô phỏng 20 lần mỗi nhóm: bật beam sớm hay muộn, ở mức +9,3 dB</span></summary>
           <div class="rs-kpis rs-poc-k">
-            <div><b>0/5</b><span>lần giữ được UE khi tắt cứu sóng (rớt sau 10 đến 17 s, không vào lại mạng)</span></div>
-            <div><b>3/5</b><span>lần giữ được UE khi bật cứu sóng (beam +8 dB sau 1 s kể từ lúc tracker báo)</span></div>
-            <div><b>0,01 đến 0,14 s</b><span>ping thông lại sau khi bật beam, RTT về khoảng 30 ms như bình thường</span></div>
+            <div><b>20/20</b><span>lần UE giữ được kết nối khi beam +9,3 dB bật sẵn lúc UE vào vùng khuất; RTT 32 ms (bình thường 28 ms), không lần nào mất ping</span></div>
+            <div><b>6/20 · 11/20</b><span>khi beam bật sau 1,0 s và sau 0,5 s (cùng +9,3 dB)</span></div>
+            <div><b>5/20</b><span>khi tắt cứu sóng (RTT trung vị trong vùng khuất 533 ms ở những lần còn kết nối)</span></div>
           </div>
-          <figure class="rs-poc"><img src="assets/img/poc-cuu-song.png?v=20261223" alt="Ba cột: tắt cứu sóng UE rớt; bật cứu sóng giữ được UE; bật cứu sóng nhưng UE rớt. Hàng trên SINR, giữa RTT ping, dưới tốc độ gNB" loading="lazy"><figcaption>Cột giữa là lần giữ được, cột phải là lần rớt: hai lần rớt do srsUE bỏ cuộc sau khoảng 1,3 s không gửi được yêu cầu cấp phát, trước khi beam lên.</figcaption></figure>
-          <p class="rs-note">Chưa thể nói beam giữ liên lạc chắc chắn trong 1 s gián đoạn: kết quả là 3/5 lần chạy mô phỏng. Giới hạn: kênh mô phỏng, tracker giả lập, không phát RF; băng n3 10 MHz khác băng dự án; thời gian là thời gian mô phỏng. Kết quả phản ánh hành vi giao thức của srsUE và srsRAN, không phải hiệu năng anten.</p>
+          <p class="rs-note">Vì vậy MCU dùng vị trí liên tục để bật beam trước khi robot vào vùng. Mức +9,3 dB là trung vị tăng SINR tại ô mất sóng trong mô phỏng hệ thống; kết quả chỉ áp dụng cho mức này. Giới hạn: kênh mô phỏng, tracker giả lập báo vị trí liên tục, không phát RF; băng n3 10 MHz khác băng dự án; ngưỡng nhả RRC khoảng 1,3 s là của srsUE, UE thương mại có thể khác; thời gian là thời gian mô phỏng.</p>
         </details>`;
       if (window.ABDiagram) window.ABDiagram.mount($("#sysDiagram", root));
       $("#rsFold", root).addEventListener("toggle", (e) => { if (e.target.open && d.events) setEv(buildFromSample(0), 4); });
