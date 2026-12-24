@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-24",
+    "member": "ben",
+    "task": "T-016",
+    "text": "Ben chốt đẩy mọi via board MCU + SP8T lên 0,30 mm. Đã làm bản file khoan sửa (797 lỗ 0,20/0,25/0,28 mm thành 0,30 mm, bản gốc của Khang giữ nguyên), kiểm pad và khe hở, đưa lên tab Anten > Board MCU. Ngân sách: PCB board 94,42 → 54,30 USD (báo giá JLCPCB 24/12 với via ≥0,3 mm), 1 node còn dư 1,03 triệu so với ngân sách 10 triệu. Chưa upload Gerber sửa lên JLCPCB."
+  },
+  {
     "date": "2026-12-20",
     "member": "tv2",
     "task": "T-016",
