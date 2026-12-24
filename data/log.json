@@ -3,6 +3,12 @@
     "date": "2026-12-24",
     "member": "ben",
     "task": "T-016",
+    "text": "Ben chốt giữ SP8T PE42582 (không dùng PE42482). Bảng mã chọn cổng không đổi vì hai IC cùng Table 5; PE42582 có VSS_EXT (chân 7) nối GND."
+  },
+  {
+    "date": "2026-12-24",
+    "member": "ben",
+    "task": "T-016",
     "text": "Ben quay về SP8T PE42482. Đã đọc Table 5 từ PDF gốc: bảng mã giống PE42582 và KHÁC bảng ghi hôm 23/12 ở RF2/RF3 và RF6/RF7 (bảng 23/12 sai); đã sửa vào T-016. PE42482 không có VSS_EXT."
   },
   {
