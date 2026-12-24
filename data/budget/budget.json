@@ -654,18 +654,18 @@
      "id": "m-33",
      "block": "PCB",
      "ref": "",
-     "part": "PCB board điều khiển Khang: 4 lớp FR-4 1,6 mm (7628), ENIG, CPWG 50 Ω W 0,36 / G 0,15 mm, 5 tấm/đơn",
+     "part": "PCB board điều khiển Khang: 150×150 mm, 4 lớp FR-4 1,6 mm (7628), ENIG, CPWG 50 Ω W 0,36 / G 0,15 mm, 5 tấm/đơn",
      "store": "JLCPCB",
      "url": "",
      "pkg": "PCB 4 lớp",
      "qty": 1,
      "qty3": "",
      "scale": "fixed",
-     "cur": "VND",
-     "price": 0,
-     "tax": 0,
-     "conf": "Chưa có giá",
-     "note": "Chưa có kích thước board nên chưa có báo giá JLCPCB 4 lớp. Thay cho dòng PCB SP8T 2 lớp cũ."
+     "cur": "USD",
+     "price": 45,
+     "tax": 1,
+     "conf": "Ước tính (chưa đọc được báo giá JLCPCB, trang báo giá cần trình duyệt)",
+     "note": "Ben chốt 150×150 mm (24/12). Giá 45 USD là ước tính cho 5 tấm 4 lớp ENIG, chưa phải báo giá thật: JLCPCB niêm yết 4 lớp cơ bản ~70,6 USD/m² (đơn lớn), đơn 5 tấm đắt hơn theo m² và còn phí kỹ thuật. Ben vào jlcpcb.com/quote nhập 150×150, 4 lớp, 1,6 mm, ENIG, 5 tấm để lấy giá thật. 5 tấm đủ cho 3 node."
     },
     {
      "id": "m-35",
@@ -753,14 +753,14 @@
   "Mảng 2×8 giả định 3 lớp FR4 (stacked patch + khe khí). Số lớp thật phụ thuộc cấu trúc A9 chốt cuối.",
   "Danh sách linh kiện mục MCU và linh kiện lấy từ sơ đồ board Khang v2 (24/12): ESP32-S3 + STM32F407, 2× SP8T PE42482A-X (Ben chốt 24/12; board Khang vẽ PE42582, cần sửa chân 7), 2× 74HC138D, LED, nút, DIP. Butler KHÔNG nằm trên board này: mỗi node có 2 Butler riêng (Pol-H, Pol-V), nối bằng 14 sợi RG316.",
   "Năm dòng Nguồn 12V lấy từ bảng của Ben; link mua hàng chưa có URL, dán vào ô Link.",
-  "Giá linh kiện tra ngày 24/12 trên LCSC, DigiKey, Future Electronics (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. Chưa có giá: PCB board điều khiển 4 lớp (chờ kích thước)."
+  "Giá linh kiện tra ngày 24/12 trên LCSC, DigiKey, Future Electronics (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển 150×150 mm 4 lớp là ước tính 45 USD, cần báo giá thật JLCPCB."
  ],
  "todo": [
   {
    "item": "PCB board điều khiển",
-   "do": "Báo kích thước board để báo giá JLCPCB 4 lớp, 1,6 mm, ENIG",
-   "who": "Khang",
-   "impact": "Dòng PCB đang 0 đ"
+   "do": "Nhập 150×150 mm, 4 lớp, 1,6 mm, ENIG, 5 tấm vào jlcpcb.com/quote, đọc giá thật và sửa dòng PCB (đang ước tính 45 USD)",
+   "who": "Ben",
+   "impact": "±15 USD"
   },
   {
    "item": "Mã linh kiện cần kiểm",
