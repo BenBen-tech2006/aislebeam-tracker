@@ -4,15 +4,21 @@
   "updated": "2026-12-24",
   "owner": "tv3",
   "task": "T-016",
-  "status": "Bộ file gia công (Gerber + khoan) do Khang xuất từ Altium ngày 24/12. Chưa đặt in, chưa có báo giá.",
+  "status": "Bộ file gia công (Gerber + khoan) do Khang xuất từ Altium ngày 24/12. Ben yêu cầu đẩy mọi via nhỏ lên 0,30 mm để bỏ phụ phí via nhỏ của JLCPCB: đã làm bản sửa riêng (bên dưới). Chưa đặt in.",
   "summary": "Board điều khiển nút AisleBeam: hai SP8T PE42582 chọn cổng Butler theo lệnh của MCU, kèm ESP32-S3 (đẩy dữ liệu lên web) và STM32H743VIT6. 16 đầu nối SMA cạnh phải: H_B1..B8 và V_B1..B8, mỗi phân cực một Butler.",
   "download": {
     "path": "data/board/mcu-sp8t/Fabrication_Outputs.zip",
-    "label": "Tải bộ file gia công (zip)",
+    "label": "Tải bản gốc của Khang (zip)",
     "size_kb": 351,
     "contains": [
-      ["README_FAB_SPECS.txt", "Thông số gia công Khang ghi (xếp lớp, lớp phủ, khoan, danh sách kiểm tra trước khi đặt)"],
-      ["Hardware_MCU+SP8T_Gerber_NCDrill.zip", "Gói để tải thẳng lên nhà sản xuất: 11 lớp Gerber RS-274X và 3 file khoan Excellon"]
+      [
+        "README_FAB_SPECS.txt",
+        "Thông số gia công Khang ghi (xếp lớp, lớp phủ, khoan, danh sách kiểm tra trước khi đặt)"
+      ],
+      [
+        "Hardware_MCU+SP8T_Gerber_NCDrill.zip",
+        "Gói để tải thẳng lên nhà sản xuất: 11 lớp Gerber RS-274X và 3 file khoan Excellon"
+      ]
     ]
   },
   "mcu": {
@@ -21,48 +27,238 @@
     "note": "Thay cho STM32F407VET6 ghi trong sơ đồ và dự toán cũ. Theo README của Khang phần H743 có thể không hàn (DNP) nếu chưa dùng. Dự toán do thread ngân sách cập nhật."
   },
   "specs": [
-    {"group": "Kích thước và xếp lớp", "rows": [
-      ["Kích thước", "142,00 × 122,00 mm (đo từ lớp viền .GKO, khớp README)"],
-      ["Số lớp", "4: L1 Top (RF CPWG và đi dây chính), L2 GND đặc, L3 nguồn chia vùng và đường V1–V3, L4 Bottom"],
-      ["Độ dày", "1,6 mm FR-4 (±10%)"],
-      ["Đồng", "Lớp ngoài 1 oz (35 µm), lớp trong 0,5 oz (17,5 µm)"],
-      ["Điện môi", "L1–L2 và L3–L4: prepreg 7628, εr ≈ 4,3, 0,21 mm. L2–L3: core εr ≈ 4,5, 1,075 mm"],
-      ["Hoàn thiện bề mặt", "ENIG (Khang khuyên dùng cho 3,8 GHz và QFN-24 của PE42582)"],
-      ["Mặt nạ hàn / lụa", "Xanh dương đậm / trắng. Lụa mặt trên có logo HAMRT và dòng \"Designed by Kang\""]
-    ]},
-    {"group": "Khoan", "rows": [
-      ["Tổng số lỗ", "1.081 = 1.075 lỗ tròn mạ + 4 rãnh mạ (vỏ USB-C) + 2 lỗ tròn không mạ"],
-      ["Lỗ nhỏ nhất", "0,20 mm, 193 lỗ. Cỡ khác: 0,25 mm (581), 0,28 (23), 0,30 (77), 0,80 (8), 1,00 (109), 1,50 (16), 1,60 (64), 3,00 mm (4)"],
-      ["Đếm lại từ file khoan", "Khớp README: 1.075 + 4 + 2"]
-    ]},
-    {"group": "RF", "rows": [
-      ["Đường RF", "CPWG 50 Ω trên L1, tham chiếu L2: rộng 0,36 mm, khe 0,15 mm (Khang ghi, chưa thấy tính lại bằng bộ tính trở kháng của nhà sản xuất)"],
-      ["Băng", "Vùng RF 3,8 GHz"],
-      ["Đầu nối", "16 SMA gắn cạnh phải board: H_B1..B8 và V_B1..B8"]
-    ]},
-    {"group": "Linh kiện chính (theo README)", "rows": [
-      ["SP8T", "2 × PE42582 (QFN-24): U7 và U8"],
-      ["MCU chính", "STM32H743VIT6 (LQFP-100), giữa board"],
-      ["Mạng / web", "ESP32-S3-WROOM-1, góc trên trái, khuyết viền cho vùng anten"],
-      ["Giao tiếp", "USB Type-C"],
-      ["Lắp ráp (PCBA)", "188 linh kiện theo Khang. File pick and place (CSV/TXT) nằm ngoài zip nên chưa kèm"]
-    ]},
-    {"group": "Nhà sản xuất gợi ý", "rows": [
-      ["JLCPCB", "JLC04161H-7628 (xếp lớp gần với prepreg 7628). Báo giá chưa làm"]
-    ]}
+    {
+      "group": "Kích thước và xếp lớp",
+      "rows": [
+        [
+          "Kích thước",
+          "142,00 × 122,00 mm (đo từ lớp viền .GKO, khớp README)"
+        ],
+        [
+          "Số lớp",
+          "4: L1 Top (RF CPWG và đi dây chính), L2 GND đặc, L3 nguồn chia vùng và đường V1–V3, L4 Bottom"
+        ],
+        [
+          "Độ dày",
+          "1,6 mm FR-4 (±10%)"
+        ],
+        [
+          "Đồng",
+          "Lớp ngoài 1 oz (35 µm), lớp trong 0,5 oz (17,5 µm)"
+        ],
+        [
+          "Điện môi",
+          "L1–L2 và L3–L4: prepreg 7628, εr ≈ 4,3, 0,21 mm. L2–L3: core εr ≈ 4,5, 1,075 mm"
+        ],
+        [
+          "Hoàn thiện bề mặt",
+          "ENIG (Khang khuyên dùng cho 3,8 GHz và QFN-24 của PE42582)"
+        ],
+        [
+          "Mặt nạ hàn / lụa",
+          "Xanh dương đậm / trắng. Lụa mặt trên có logo HAMRT và dòng \"Designed by Kang\""
+        ]
+      ]
+    },
+    {
+      "group": "Khoan",
+      "rows": [
+        [
+          "Tổng số lỗ",
+          "1.081 = 1.075 lỗ tròn mạ + 4 rãnh mạ (vỏ USB-C) + 2 lỗ tròn không mạ"
+        ],
+        [
+          "Lỗ nhỏ nhất",
+          "Bản gốc: 0,20 mm (193 lỗ), 0,25 (581), 0,28 (23), 0,30 (77), 0,80 (8), 1,00 (109), 1,50 (16), 1,60 (64), 3,00 mm (4). Bản via 0,30 mm: mọi lỗ nhỏ lên 0,30 mm (874 lỗ), phần còn lại giữ nguyên"
+        ],
+        [
+          "Đếm lại từ file khoan",
+          "Khớp README: 1.075 + 4 + 2"
+        ]
+      ]
+    },
+    {
+      "group": "RF",
+      "rows": [
+        [
+          "Đường RF",
+          "CPWG 50 Ω trên L1, tham chiếu L2: rộng 0,36 mm, khe 0,15 mm (Khang ghi, chưa thấy tính lại bằng bộ tính trở kháng của nhà sản xuất)"
+        ],
+        [
+          "Băng",
+          "Vùng RF 3,8 GHz"
+        ],
+        [
+          "Đầu nối",
+          "16 SMA gắn cạnh phải board: H_B1..B8 và V_B1..B8"
+        ]
+      ]
+    },
+    {
+      "group": "Linh kiện chính (theo README)",
+      "rows": [
+        [
+          "SP8T",
+          "2 × PE42582 (QFN-24): U7 và U8"
+        ],
+        [
+          "MCU chính",
+          "STM32H743VIT6 (LQFP-100), giữa board"
+        ],
+        [
+          "Mạng / web",
+          "ESP32-S3-WROOM-1, góc trên trái, khuyết viền cho vùng anten"
+        ],
+        [
+          "Giao tiếp",
+          "USB Type-C"
+        ],
+        [
+          "Lắp ráp (PCBA)",
+          "188 linh kiện theo Khang. File pick and place (CSV/TXT) nằm ngoài zip nên chưa kèm"
+        ]
+      ]
+    },
+    {
+      "group": "Nhà sản xuất gợi ý",
+      "rows": [
+        [
+          "JLCPCB",
+          "JLC04161H-7628 (xếp lớp gần với prepreg 7628). Báo giá 24/12: bản gốc 94,42 USD (5 tấm), bản via 0,30 mm 54,30 USD. Chưa upload Gerber sửa lên JLCPCB để báo giá lại"
+        ]
+      ]
+    }
   ],
   "layers": [
-    ["GTL", "Đồng L1 Top"], ["G1", "Đồng L2 (GND đặc)"], ["G2", "Đồng L3 (nguồn, V1–V3)"], ["GBL", "Đồng L4 Bottom"],
-    ["GTS / GBS", "Mặt nạ hàn trên / dưới"], ["GTO / GBO", "Lụa trên / dưới"], ["GTP / GBP", "Paste trên / dưới (stencil)"], ["GKO", "Viền board"],
-    ["RoundHoles-Plated, -NonPlated, SlotHoles-Plated", "Khoan Excellon (inch 2:5)"]
+    [
+      "GTL",
+      "Đồng L1 Top"
+    ],
+    [
+      "G1",
+      "Đồng L2 (GND đặc)"
+    ],
+    [
+      "G2",
+      "Đồng L3 (nguồn, V1–V3)"
+    ],
+    [
+      "GBL",
+      "Đồng L4 Bottom"
+    ],
+    [
+      "GTS / GBS",
+      "Mặt nạ hàn trên / dưới"
+    ],
+    [
+      "GTO / GBO",
+      "Lụa trên / dưới"
+    ],
+    [
+      "GTP / GBP",
+      "Paste trên / dưới (stencil)"
+    ],
+    [
+      "GKO",
+      "Viền board"
+    ],
+    [
+      "RoundHoles-Plated, -NonPlated, SlotHoles-Plated",
+      "Khoan Excellon (inch 2:5)"
+    ]
   ],
   "checks": [
-    {"ok": true, "text": "Đủ 11 lớp Gerber và 3 file khoan, đọc được hết. Viền 142,0 × 122,0 mm khớp README; có một khuyết ở góc trên trái (khoảng 21,6 × 7,8 mm) cho anten ESP32, đúng ý thiết kế."},
-    {"ok": true, "text": "Số lỗ đếm lại từ file khoan khớp README (1.081, nhỏ nhất 0,20 mm)."},
-    {"ok": null, "text": "Hai cảnh báo định dạng nhỏ khi đọc: lớp viền .GKO bỏ toạ độ Y ở lệnh đầu, file rãnh có dòng G90 sau phần đầu. Không ảnh hưởng ảnh dựng; nếu viewer của nhà sản xuất báo lỗi thì Khang xuất lại."},
-    {"ok": true, "text": "Huy hiệu logo ở lụa mặt trên đọc ra \"AMRT\" kèm \"HCMUT\" và dòng \"Designed by Kang\", giống logo AMRT của nhóm ở đầu web (README gọi là logo HAMRT). Nên xem lại trong bộ xem Gerber của JLCPCB vì ảnh dựng ở đây không phải bản chính thức."},
-    {"ok": null, "text": "README ghi lớp L3 chứa đường V1–V3. PE42582 điều khiển bằng V1–V4 (LS và VSS_EXT nối GND, xem T-016), nên Khang kiểm tra V4 của hai chip đã được nối và đi dây đúng."},
-    {"ok": null, "text": "Thiếu file pick and place dù README liệt kê. Cần xuất thêm nếu đặt lắp ráp."}
+    {
+      "ok": true,
+      "text": "Đủ 11 lớp Gerber và 3 file khoan, đọc được hết. Viền 142,0 × 122,0 mm khớp README; có một khuyết ở góc trên trái (khoảng 21,6 × 7,8 mm) cho anten ESP32, đúng ý thiết kế."
+    },
+    {
+      "ok": true,
+      "text": "Số lỗ đếm lại từ file khoan khớp README (1.081, nhỏ nhất 0,20 mm ở bản gốc)."
+    },
+    {
+      "ok": null,
+      "text": "Hai cảnh báo định dạng nhỏ khi đọc: lớp viền .GKO bỏ toạ độ Y ở lệnh đầu, file rãnh có dòng G90 sau phần đầu. Không ảnh hưởng ảnh dựng; nếu viewer của nhà sản xuất báo lỗi thì Khang xuất lại."
+    },
+    {
+      "ok": true,
+      "text": "Huy hiệu logo ở lụa mặt trên đọc ra \"AMRT\" kèm \"HCMUT\" và dòng \"Designed by Kang\", giống logo AMRT của nhóm ở đầu web (README gọi là logo HAMRT). Nên xem lại trong bộ xem Gerber của JLCPCB vì ảnh dựng ở đây không phải bản chính thức."
+    },
+    {
+      "ok": null,
+      "text": "README ghi lớp L3 chứa đường V1–V3. PE42582 điều khiển bằng V1–V4 (LS và VSS_EXT nối GND, xem T-016), nên Khang kiểm tra V4 của hai chip đã được nối và đi dây đúng."
+    },
+    {
+      "ok": null,
+      "text": "Thiếu file pick and place dù README liệt kê. Cần xuất thêm nếu đặt lắp ráp."
+    }
   ],
-  "render_note": "Ảnh dựng lại từ Gerber bằng gerbonara (tools/board/render_gerber.py), chỉ để xem nhanh. Màu chỉ phân biệt lớp, không phải màu thật của board. Không thay cho bộ xem Gerber của nhà sản xuất."
+  "render_note": "Ảnh dựng lại từ Gerber bằng gerbonara (tools/board/render_gerber.py), chỉ để xem nhanh. Màu chỉ phân biệt lớp, không phải màu thật của board. Không thay cho bộ xem Gerber của nhà sản xuất.",
+  "download_fix": {
+    "path": "data/board/mcu-sp8t/Fabrication_Outputs_via0p3.zip",
+    "label": "Tải bản via 0,30 mm (dùng để đặt)",
+    "size_kb": 350,
+    "note": "Chỉ sửa file khoan RoundHoles-Plated: 797 lỗ 0,20/0,25/0,28 mm thành 0,30 mm, gộp với 77 lỗ 0,30 mm sẵn có (874 lỗ, một cỡ). Gerber, mặt nạ, viền và hai file khoan kia giữ nguyên. Vị trí lỗ và pad đồng không đổi. File Altium chưa sửa: Khang cần đổi rule via trong Altium, nếu không lần xuất sau sẽ quay về lỗ nhỏ."
+  },
+  "via_fix": {
+    "title": "Đẩy via lên 0,30 mm: kiểm tra pad và khe hở",
+    "intro": "Tính từ Gerber gốc, trước và sau khi đổi, trên 797 via bị đổi. Pad đồng giữ nguyên nên khe giữa các lớp đồng (kể cả khe CPWG 0,15 mm) không đổi; thứ thay đổi là vòng đồng quanh lỗ (annular ring) và khoảng cách từ thành lỗ tới đồng khác.",
+    "ring_head": [
+      "Lỗ (mm)",
+      "Số via",
+      "Đường kính pad (mm)",
+      "Ring trước (mm)",
+      "Ring sau (mm)"
+    ],
+    "ring": [
+      [
+        "0,20 → 0,30",
+        "193",
+        "0,45 (102), 0,42 (79), 0,40 (12)",
+        "0,125 / 0,11 / 0,10",
+        "0,075 / 0,06 / 0,05"
+      ],
+      [
+        "0,25 → 0,30",
+        "581",
+        "0,50",
+        "0,125",
+        "0,10"
+      ],
+      [
+        "0,28 → 0,30",
+        "23",
+        "0,55",
+        "0,135",
+        "0,125"
+      ]
+    ],
+    "findings": [
+      {
+        "ok": true,
+        "text": "JLCPCB ghi đường kính via tối thiểu bằng lỗ + 0,10 mm (nên +0,15 mm). Cả 797 via đạt mức tối thiểu; 102 via pad 0,45 đạt mức nên dùng; 79 via pad 0,42 nằm giữa; 12 via pad 0,40 đúng bằng mức tối thiểu (ring 0,05 mm). Số liệu quy cách đọc từ trang năng lực JLCPCB bản lưu 21/12."
+      },
+      {
+        "ok": null,
+        "text": "91 via pad 0,40 và 0,42 mỏng nhất (ring 0,05 và 0,06 mm). Muốn dư hơn, Khang nới pad lên 0,45 mm trong Altium nếu khe hở cho phép; tôi chưa tự sửa đồng của Khang."
+      },
+      {
+        "ok": true,
+        "text": "Khe CPWG và đường RF: đồng không đổi nên khe 0,15 mm và bề rộng 0,36 mm giữ nguyên. Trừ một via nằm ngay trên đường RF (khoảng x 87,2 y 57,7 mm, có từ bản gốc), các via khác cách mép đường RF từ 0,37 mm sau khi đổi."
+      },
+      {
+        "ok": true,
+        "text": "Dưới QFN: hai miếng EP 2,75 × 2,75 mm (U7, U8 theo vị trí) mỗi miếng 16 via lưới 4 × 4, bước 0,65 mm. Lỗ 0,25 → 0,30 mm: khe giữa hai lỗ còn 0,35 mm, khe giữa hai pad 0,15 mm. Via trong EP vẫn hở mặt nạ như bản gốc."
+      },
+      {
+        "ok": null,
+        "text": "Thành lỗ tới đồng khác net (mặt trên và dưới): nhỏ nhất 0,10 mm sau khi đổi (trước 0,125). Số via dưới 0,20 mm tăng từ 4 lên 8 (trên) và từ 13 lên 21 (dưới); mặt trong 12 via chạm đúng ngưỡng 0,20 mm, không dưới."
+      },
+      {
+        "ok": null,
+        "text": "Khe giữa hai lỗ khoan: có 2 cặp chồng lên nhau từ bản gốc, ở khoảng x 93,4 y 56,5 mm (hai via 0,25 mm cách nhau 0,2 mm) và x 95,6 y 54,2 mm (via 0,25 mm cách tâm lỗ 1,0 mm 0,5 mm). Thêm 6 cặp via cũ 0,20 mm bước 0,5 mm nay khe đúng 0,20 mm. Nhờ Khang xem 2 cặp chồng nhau."
+      }
+    ],
+    "method": "Dựng hình đồng từ Gerber (gerbonara + shapely, tools/board/), pad lấy từ flash trùng tọa độ lỗ. Không biết net, nên 'đồng khác' là các mảng đồng không dính vào pad của via. Số liệu là ước tính để Khang chạy lại DRC trong Altium, không thay DRC."
+  }
 }

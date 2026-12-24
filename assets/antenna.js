@@ -281,7 +281,7 @@ async function setSub(v) {
   }
   if (v === "board" && !boardLoaded) {
     boardLoaded = true;
-    const m = await import("./antenna-board.js?v=20261224a");
+    const m = await import("./antenna-board.js?v=20261224b");
     await m.renderBoard(document.getElementById("antBoard"));
   }
 }

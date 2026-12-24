@@ -19,3 +19,10 @@ table.kv.bd-spec td:first-child{width:160px}
 table.kv.bd-spec tr.grp td{font-weight:700;color:var(--ink);border-bottom:2px solid var(--line);padding-top:14px}
 @media (max-width:760px){table.kv.bd-spec td:first-child{width:110px}}
 @media (max-width:760px){table.kv.bd-files td:first-child{width:42%;overflow-wrap:anywhere}}
+.bd-dls{display:flex;gap:8px;flex-wrap:wrap}
+.bd-dl.alt{background:var(--ab-neutral-surface);color:var(--ink);border-color:var(--line)}
+.bd-dl.alt:hover{background:var(--tint)}
+table.bd-ring td,table.bd-ring th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+table.bd-ring th{color:var(--mute);font-weight:600}
+table.bd-ring td:first-child{width:auto;color:var(--ink)}
+.tbl-wrap{overflow-x:auto}
