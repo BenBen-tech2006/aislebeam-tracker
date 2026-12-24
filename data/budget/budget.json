@@ -569,35 +569,35 @@
      "id": "m-28",
      "block": "SP8T",
      "ref": "U7, U8",
-     "part": "IC SP8T PE42482A-X ×2 (Pol-H, Pol-V) (pSemi, 10 MHz–8 GHz, suy hao 1,6 dB, cách ly 30 dB)",
+     "part": "IC SP8T PE42582A-X ×2 (Pol-H, Pol-V) (pSemi, 9 kHz–8 GHz, 33 dBm)",
      "store": "LCSC",
-     "url": "https://www.lcsc.com/product-detail/C5121458.html",
+     "url": "https://www.lcsc.com/product-detail/C500479.html",
      "pkg": "QFN-24 4×4",
      "qty": 2,
      "qty3": "",
      "scale": "node",
      "cur": "USD",
-     "price": 4.5981,
+     "price": 12.8117,
      "tax": 1,
-     "conf": "Giá LCSC 22/12 (C5121458, còn 291 cái)",
-     "note": "Ben chốt PE42482A-X (24/12), mua ở LCSC để gộp đơn, bỏ đơn DigiKey. LCSC C5121458 (pSemi, QFN-24) từ 4,60 USD; DigiKey US 5,97 USD là tham chiếu. Board Khang vẽ PE42582 nên cần sửa schematic: PE42482 khác ở chân 7 (VSS_EXT của PE42582 → GND của PE42482), chân 20 đều NC."
+     "conf": "Giá LCSC 22/12 (C500479) nhưng chỉ còn 1 cái",
+     "note": "Ben quyết định lại: giữ PE42582A-X (24/12 05:39Z). LCSC C500479 (QFN-24) 12,81 USD nhưng bản lưu 22/12 chỉ còn 1 cái, không đủ cho 2 con/node + 1 dự phòng; cần kiểm tồn kho thật. Nếu LCSC hết: DigiKey €18,36/cái (≈20 USD, còn 439 cái, mua 10 cái €14,62), Octopart 15,24 USD, khi đó phải cộng lại phí ship đơn DigiKey (~30 USD, dòng vận chuyển) và tổng tăng khoảng 1,6 triệu. PE42582A-X đắt hơn PE42482A-X (4,60 USD LCSC) ~2,8 lần."
     },
     {
      "id": "m-29",
      "block": "SP8T",
      "ref": "U7, U8",
-     "part": "IC SP8T PE42482A-X dự phòng (mua dư 1 cái cho cả nhóm)",
+     "part": "IC SP8T PE42582A-X dự phòng (mua dư 1 cái cho cả nhóm)",
      "store": "LCSC",
-     "url": "https://www.lcsc.com/product-detail/C5121458.html",
+     "url": "https://www.lcsc.com/product-detail/C500479.html",
      "pkg": "QFN-24 4×4",
      "qty": 1,
      "qty3": "",
      "scale": "fixed",
      "cur": "USD",
-     "price": 4.5981,
+     "price": 12.8117,
      "tax": 1,
-     "conf": "Giá LCSC 22/12 (C5121458, còn 291 cái)",
-     "note": "Mua dư 1 cái cho cả nhóm, cùng đơn LCSC."
+     "conf": "Giá LCSC 22/12 (C500479) nhưng chỉ còn 1 cái",
+     "note": "Mua dư 1 cái cho cả nhóm; cùng lưu ý tồn kho LCSC."
     },
     {
      "id": "m-30",
@@ -751,11 +751,17 @@
   "Vận chuyển JLCPCB chọn kiểu rẻ nhất, không cần gấp; thuế nhập khẩu trả khi nhận hàng nên tính thuế 10% cho dòng đánh dấu Thuế.",
   "USRP B210 mới 2.483 USD (~65 triệu): không khả thi, PoC thuần mô phỏng hoặc mượn. V1 (nộp trước 31/12) không tốn chi phí phần cứng.",
   "Mảng 2×8 giả định 3 lớp FR4 (stacked patch + khe khí). Số lớp thật phụ thuộc cấu trúc A9 chốt cuối.",
-  "Danh sách linh kiện mục MCU và linh kiện lấy từ sơ đồ board Khang v2 (24/12): ESP32-S3 + STM32F407, 2× SP8T PE42482A-X (Ben chốt 24/12; board Khang vẽ PE42582, cần sửa chân 7), 2× 74HC138D, LED, nút, DIP. Butler KHÔNG nằm trên board này: mỗi node có 2 Butler riêng (Pol-H, Pol-V), nối bằng 14 sợi RG316.",
+  "Danh sách linh kiện mục MCU và linh kiện lấy từ sơ đồ board Khang v2 (24/12): ESP32-S3 + STM32F407, 2× SP8T PE42582A-X (Ben chốt lại 24/12 05:39Z, theo board Khang), 2× 74HC138D, LED, nút, DIP. Butler KHÔNG nằm trên board này: mỗi node có 2 Butler riêng (Pol-H, Pol-V), nối bằng 14 sợi RG316.",
   "Năm dòng Nguồn 12V lấy từ bảng của Ben; link mua hàng chưa có URL, dán vào ô Link.",
-  "Giá linh kiện tra ngày 24/12 trên LCSC (cả IC chính: PE42482A-X, STM32F407, TPS54302; phương án 1 của Ben: gộp một đơn LCSC + JLCPCB, bỏ DigiKey/Mouser) (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển 150×150 mm 4 lớp là ước tính 45 USD, cần báo giá thật JLCPCB."
+  "Giá linh kiện tra ngày 24/12 trên LCSC (cả IC chính: PE42582A-X, STM32F407, TPS54302; phương án 1 của Ben: gộp một đơn LCSC + JLCPCB, bỏ DigiKey/Mouser) (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển 150×150 mm 4 lớp là ước tính 45 USD, cần báo giá thật JLCPCB."
  ],
  "todo": [
+  {
+   "item": "Tồn kho PE42582A-X",
+   "do": "LCSC C500479 chỉ còn 1 cái (bản lưu 22/12), cần 3 cái cho 1 node. Kiểm tồn kho ở giỏ LCSC; nếu hết thì mua DigiKey (thêm phí ship ~30 USD)",
+   "who": "Ben",
+   "impact": "+1,6 triệu nếu phải mua DigiKey"
+  },
   {
    "item": "PCB board điều khiển",
    "do": "Nhập 150×150 mm, 4 lớp, 1,6 mm, ENIG, 5 tấm vào jlcpcb.com/quote, đọc giá thật và sửa dòng PCB (đang ước tính 45 USD)",
