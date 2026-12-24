@@ -18,7 +18,7 @@ if sys.argv[1]=='plan':
         c=max(t+lead,pe+.3) # lời cảnh trước được phép tràn nhẹ sang cảnh sau
         for i,q,txt,_ in N:
             if q!=s:continue
-            if i=='n7d':c=max(c,cue['n7c']+7.5) # đủ thời gian đọc chi phí và kế hoạch
+            if i=='n7d':c=max(c,cue['n7c']+9.5) # đủ thời gian đọc chi phí và kế hoạch
             a,sr=trim(f'{V}/{i}.wav');d=len(a)/sr;cue[i]=c
             # phụ đề dài tách theo câu, chia thời gian theo số chữ
             import re
@@ -70,7 +70,7 @@ if sys.argv[1]=='audio':
         if s['first'] and s['t0']>0:whoosh(s['t0']-.25,.6,.035)
     e=np.convolve(np.abs(v[::48]),np.ones(400)/400,'same');duck=1-.62*np.clip(e/.03,0,1);duck=np.interp(np.arange(n),np.arange(len(duck))*48,duck)
     g=np.clip(t/1.5,0,1)*np.clip((tl['total']-t)/2.5,0,1)
-    o=np.stack([v,v],1)+(m*.8*duck[:,None]+fx[:,None])*g[:,None];o=np.tanh(o*1.1)/1.1;o=o[:int(tl['total']*sr)]
+    o=np.stack([v,v],1)+(m*.55*duck[:,None]+fx[:,None])*g[:,None];o=np.tanh(o*1.1)/1.1;o=o[:int(tl['total']*sr)]
     with wave.open(W+'/mix.wav','wb') as w:w.setnchannels(2);w.setsampwidth(2);w.setframerate(sr);w.writeframes((np.clip(o,-1,1)*32767).astype(np.int16).tobytes())
     f=lambda x:'%02d:%02d:%02d,%03d'%(x//3600,x//60%60,x%60,round(x%1*1000)%1000)
     open(W+'/clip.srt','w').write('\n'.join(f'{i+1}\n{f(a)} --> {f(b)}\n{s}\n' for i,(a,b,s) in enumerate(tl['subs'])))
