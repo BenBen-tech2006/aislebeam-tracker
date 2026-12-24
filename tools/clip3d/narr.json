@@ -16,6 +16,7 @@
 ["n5c","s5","Bật sau khi đã mất sóng một giây, được 6 lần. Bật sẵn từ trước, đủ cả 20 lần.","Bật sau khi đã mất sóng một giây, được sáu lần. Bật sẵn từ trước, đủ cả hai mươi lần."],
 ["n6a","s6","Với 30 robot chạy cùng lúc, thời gian mất sóng của mỗi robot giảm từ 259 xuống 192 giây mỗi giờ, tức 26%.","Với ba mươi robot chạy cùng lúc, thời gian mất sóng của mỗi robot giảm từ hai trăm năm mươi chín xuống một trăm chín mươi hai giây mỗi giờ, tức hai mươi sáu phần trăm."],
 ["n6b","s6","Mạng 5G trên trần vẫn giữ nguyên.",null],
+["n8","s8","Nhóm chọn 5G riêng vì khi nhiều robot cùng truyền, độ trễ vẫn ổn định, và chuẩn 5G đã có sẵn cơ chế điều khiển búp sóng cho bộ lặp.",null],
 ["n7a","s7","Phạm Hoàng Huy thiết kế mạch Butler, mô phỏng hệ thống và thử nghiệm giao thức.",null],
 ["n7b","s7","Trần Lê Phúc Khang làm ứng dụng 3D và bộ điều khiển. Nguyễn Đỗ Côsin thiết kế phần tử và mảng anten.","Trần Lê Phúc Khang làm ứng dụng ba đê và bộ điều khiển. Nguyễn Đỗ Cô Sin thiết kế phần tử và mảng anten."],
 ["n7c","s7","Một nút thử nghiệm tốn khoảng 9 triệu đồng. Bước tiếp theo, nhóm sẽ chế tạo một nút và đo kiểm.","Một nút thử nghiệm tốn khoảng chín triệu đồng. Bước tiếp theo, nhóm sẽ chế tạo một nút và đo kiểm."],
