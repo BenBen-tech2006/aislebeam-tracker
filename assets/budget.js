@@ -7,7 +7,7 @@
   "use strict";
   const $ = (q, el = document) => el.querySelector(q);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const VER = "20261224e";
+  const VER = "20261224f";
   const LS_ME = "abt_me", LS_KEY = "abt_team_key", LS_LOCAL = "abt_budget_local";
   const SUBS = [["tong", "Tổng hợp"], ["butler", "Butler + anten"], ["mcu", "MCU và linh kiện"], ["conlai", "Còn lại"]];
   const EF = ["block", "ref", "part", "store", "url", "pkg", "qty", "qty3", "scale", "cur", "price", "tax", "conf", "note"];
@@ -181,7 +181,7 @@
     const parts = [...c.secs.map((s) => [s.title, s.s1, s.s3]), ["Thuế NK + VAT", c.tax1, c.tax3], ["Dự phòng", c.res1, c.res3]];
     const max = Math.max(...parts.map((p) => Math.max(p[1], p[2])), 1);
     return `<section class="bg-hero"><div><h2>Dự toán <em>chế tạo</em> gói B</h2>
-      <p>Butler 8×8 FR4 đặt JLCPCB + SP8T + mảng 2×8 FR4, MCU dùng ESP có sẵn. Bảng chia 3 mục (Butler + anten, MCU và linh kiện, Còn lại), có cột 1 node và ${nodes} node. Không tính đi lại, VNA và thiết bị mượn của lab.</p>
+      <p>Butler 8×8 FR4 đặt JLCPCB + SP8T + mảng 2×8 FR4, MCU dùng ESP có sẵn. Ngân sách chế tạo trước mắt tính <b>1 node</b>; cột ${nodes} node là phương án mở rộng. Bảng chia 3 mục (Butler + anten, MCU và linh kiện, Còn lại). Không tính đi lại, VNA và thiết bị mượn của lab.</p>
       <p class="bg-sub">Cập nhật ${esc(D.updated)} · <a href="#budget?butler" data-go="butler">Sửa linh kiện</a> · <button type="button" class="bg-link" data-csv>Tải CSV</button></p></div>
       <div class="bg-meter ${over1 ? "over" : ""}" role="img" aria-label="Đã dùng ${Math.round(pct * 100)}% ngân sách">
         <span>1 node</span><b>${vnd(c.t1)}</b><span>${usd(c.t1 / P.rate)} · ${Math.round(pct * 100)}% ngân sách ${vnd(P.budget)}</span>

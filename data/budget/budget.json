@@ -291,7 +291,7 @@
      "price": 0,
      "tax": 0,
      "conf": "Chưa có giá",
-     "note": "Quét LED 7 đoạn, nút, DIP, ADC đo rail; UART 921600 bps với ESP. Board Khang có cả ESP lẫn STM32, trước đó Ben nói chỉ dùng ESP có sẵn: LỆCH, cần xác nhận."
+     "note": "Quét LED 7 đoạn, nút, DIP, ADC đo rail; UART 921600 bps với ESP. Ben xác nhận 24/12: có mua, 3 con cho 3 node, nhưng trước mắt chỉ chế tạo 1 node nên ngân sách tính 1 con."
     },
     {
      "id": "m-12",
@@ -763,7 +763,7 @@
  ],
  "assumptions": [
   "Phạm vi: chỉ chi phí chế tạo (Ben 21/12). Không tính đi lại chung kết, VNA, tải 50 Ω, logic analyzer (mượn lab), license HFSS/CST, laptop, công sức.",
-  "Cột 1 node là một bộ; 3 node nhân SL với 3 cho dòng theo node. PCB JLCPCB (5 tấm/đơn) và vận chuyển là chi phí cố định, không nhân 3.",
+  "Ngân sách chế tạo trước mắt chỉ tính 1 node (Ben 24/12, để giảm chi phí). Cột 3 node là phương án mở rộng: dòng theo node nhân 3, PCB JLCPCB (5 tấm/đơn) và vận chuyển là chi phí cố định, riêng PCB Butler cần 2 đơn.",
   "Butler giữ FR4 v4e. Rogers v5k không chọn: IL chỉ giảm ~1,7 dB (3,66 → 1,92) nhưng lệch biên độ, S11, sai pha chưa đạt spec, cách ly xấu hơn, giá 282,75 USD/5 tấm (gấp ~18 lần).",
   "Vận chuyển JLCPCB chọn kiểu rẻ nhất, không cần gấp; thuế nhập khẩu trả khi nhận hàng nên tính thuế 10% cho dòng đánh dấu Thuế.",
   "USRP B210 mới 2.483 USD (~65 triệu): không khả thi, PoC thuần mô phỏng hoặc mượn. V1 (nộp trước 31/12) không tốn chi phí phần cứng.",
@@ -778,12 +778,6 @@
    "do": "Báo giá PE42582A-X (DigiKey/Mouser) và thay giá tạm 6 USD; đọc datasheet xác nhận giao diện 3 bit + LS",
    "who": "Khang",
    "impact": "±3 USD/cái"
-  },
-  {
-   "item": "MCU",
-   "do": "Board có cả ESP32-S3 và STM32F407; xác nhận có dùng cả hai không và ESP có sẵn có đúng loại N16R8 không",
-   "who": "Ben / Khang",
-   "impact": "~0,8–2 triệu"
   },
   {
    "item": "Báo giá các dòng nền vàng",
