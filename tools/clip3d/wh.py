@@ -52,7 +52,7 @@ def rack(M):
     for x in(.05,1.15):b.box((x,L/2,.06),(.05,L,.1),M.beam)
     for x in(-.12,1.32):b.box((x,-.12,.22),(.1,.3,.44),M.yel)
     return b.mesh('rack')
-def build(M,ceiling=True,wall0=True,seed=3,fill=.93):
+def build(M,ceiling=True,wall0=True,seed=3,fill=.93,wall1=True):
     rng=random.Random(seed);S=bpy.context.scene
     f=MB();f.box((30,20,-.05),(90,70,.1),M.floor);f.obj('floor')
     ln=MB()
@@ -61,16 +61,17 @@ def build(M,ceiling=True,wall0=True,seed=3,fill=.93):
     for y in(.9,4.2,33.9,38.9):ln.box((30,y,.002),(58,.1,.004),M.yel)
     ln.obj('lines')
     W=MB()
-    if wall0:W.box((30,-.1,5),(60,.2,10),M.wall)
-    W.box((30,40.1,5),(60,.2,10),M.wall);W.box((-.1,20,5),(.2,40,10),M.wall);W.box((60.1,20,5),(.2,40,10),M.wall)
-    W.box((30,40-.02,.8),(60,.05,1.6),M.wall2)
+    if wall0:W.box((30,-.1,5.25),(60.4,.2,10.5),M.wall)
+    if wall1:W.box((30,40.1,5.25),(60.4,.2,10.5),M.wall);W.box((30,40-.02,.8),(60,.05,1.6),M.wall2)
+    W.box((-.1,20,5.25),(.2,40,10.5),M.wall);W.box((60.1,20,5.25),(.2,40,10.5),M.wall)
     for x in range(0,61,3):
-        W.box((x,39.93,5),(.08,.1,10),M.wall2)
+        if wall1:W.box((x,39.93,5),(.08,.1,10),M.wall2)
         if wall0:W.box((x,.05,5),(.08,.1,10),M.wall2)
     W.obj('wall')
     C=MB()
     for x in(2.35,11.35,20.35,29.35,38.35,47.35,56.35):
-        C.box((x,.02,5),(.28,.3,10),M.steel);C.box((x,39.9,5),(.28,.3,10),M.steel)
+        C.box((x,.02,5),(.28,.3,10),M.steel)
+        if wall1:C.box((x,39.9,5),(.28,.3,10),M.steel)
     C.obj('col')
     if ceiling:
         r=MB();r.box((30,20,10.4),(60,40,.1),M.roof)
@@ -83,7 +84,7 @@ def build(M,ceiling=True,wall0=True,seed=3,fill=.93):
         for i in range(11):area((LANE(i),19.5,9.6),(.5,34),1100,'#fff4e2',rot=(0,0,0),spread=150)
         for y in(2.5,36.5):area((30,y,9.6),(56,.6),1500,'#fff4e2',rot=(0,0,0),spread=150)
     else:
-        area((30,20,26),(60,40),9000,'#fff6ea',rot=(0,0,0));area((-10,-12,22),(20,20),3500,'#dcebff',aim=(25,15,0))
+        area((30,20,26),(60,40),14000,'#fff6ea',rot=(0,0,0));area((-10,-12,22),(20,20),6000,'#dcebff',aim=(25,15,0))
     R=rack(M);LD=loads(M,rng)
     for x in RX:
         place(R,(x,5,0))
@@ -108,6 +109,15 @@ def node(M,p):
     for i in range(8):
         for j in range(2):a.cyl((-.13125+.0375*i,.009,-.024+.048*j),.0135,.0006,M.cu,8,'y')
     a.obj('arr',parent=e)
+    q=MB()
+    for x in(-.17,.17):
+        for z in(-.108,.108):q.cyl((x,-.007,z),.0055,.006,M.alu,6,'y')
+    q.cyl((.12,-.012,-.135),.011,.05,M.dark,20);q.cyl((-.12,-.012,-.135),.011,.05,M.dark,20);q.box((0,-.009,.088),(.07,.003,.014),M.green);q.obj('scr',parent=e)
+    cb=bpy.data.curves.new('cab','CURVE');cb.dimensions='3D';cb.bevel_depth=.007
+    for sx in(-.12,.12):
+        sp=cb.splines.new('BEZIER');sp.bezier_points.add(2)
+        for bp,c in zip(sp.bezier_points,((sx,-.076,-.125),(sx*.97,-.1,-.3),(sx*.8,-.118,-9.3))):bp.co=c;bp.handle_left_type=bp.handle_right_type='AUTO'
+    cb.materials.append(M.rub);co=bpy.data.objects.new('cab',cb);bpy.context.scene.collection.objects.link(co);co.location=p
     g=MB();g.box((0,-.13,-.02),(.05,.14,.05),M.alu);g.obj('br',parent=e,bevel=.004);return e
 def agv(M,name,load=None):
     """AGV nâng pallet 1,2×0,8 m; anten omni cao 0,5 m."""
@@ -130,13 +140,13 @@ def led_key(led,f,col,es):
     i['Emission Color'].keyframe_insert('default_value',frame=f);i['Emission Strength'].keyframe_insert('default_value',frame=f)
 def pattern(k):
     import glob;p=[l.split(',') for l in open(sorted(glob.glob(DATA+'/pat/beam_%d*.csv'%k))[0]) if l.strip() and l[0] in '-0123456789'];return {int(float(a)):float(g) for a,g in p}
-def lobe(k,R=14,col='#7ee2a8',name=None,floor_db=16,na=121,ne=33):
+def lobe(k,R=14,col='#7ee2a8',name=None,floor_db=11,na=121,ne=33):
     """Búp k từ pattern mô phỏng (cắt ngang) × dạng đứng HPBW 36°; bán kính theo dB."""
     G=pattern(k);mx=max(G.values());v=[];f=[];cols=[]
     for i in range(na):
         ph=-88+176*i/(na-1);g=G[int(round(ph))]-mx
         for j in range(ne):
-            th=-60+120*j/(ne-1);d=g-min(12*(th/36)**2,40);r=R*max(0,1+d/floor_db)**1.0
+            th=-60+120*j/(ne-1);d=g-min(12*(th/36)**2,40);r=R*10**(max(d,-40)/floor_db)
             p,t=math.radians(ph),math.radians(th);v.append((r*math.sin(p)*math.cos(t),r*math.cos(p)*math.cos(t),r*math.sin(t)))
     for i in range(na-1):
         for j in range(ne-1):a=i*ne+j;f.append((a,a+ne,a+ne+1,a+1))
@@ -156,7 +166,7 @@ def lobe(k,R=14,col='#7ee2a8',name=None,floor_db=16,na=121,ne=33):
     tv=n.new('ShaderNodeValue');tv.name='time';st=n.new('ShaderNodeValue');st.name='str'
     dist=ln.outputs['Value'];wave=M2('SINE',M2('MULTIPLY',M2('SUBTRACT',dist,tv.outputs[0]),2*math.pi/1.5),0);wave=M2('MULTIPLY',M2('POWER',M2('ADD',M2('MULTIPLY',wave,.5),.5),4),.16)
     front=M2('LESS_THAN',dist,M2('MULTIPLY',st.outputs[0],R*1.05));fade=M2('SUBTRACT',1.05,M2('DIVIDE',dist,R*1.25))
-    fac=M2('MULTIPLY',M2('ADD',M2('ADD',M2('MULTIPLY',lw.outputs['Facing'],.30),.05),wave),M2('MULTIPLY',fade,M2('MULTIPLY',front,st.outputs[0])))
+    fac=M2('MULTIPLY',M2('ADD',M2('ADD',M2('MULTIPLY',lw.outputs['Facing'],.34),.035),wave),M2('MULTIPLY',fade,M2('MULTIPLY',front,st.outputs[0])))
     L.new(fac,mix.inputs[0]);L.new(tr.outputs[0],mix.inputs[1]);L.new(em.outputs[0],mix.inputs[2]);L.new(mix.outputs[0],out.inputs[0])
     try:m.surface_render_method='BLENDED';m.use_transparent_shadow=True
     except Exception as e:print(e)
@@ -189,3 +199,24 @@ def zone(z=.012,es=1.5):
     try:m.surface_render_method='BLENDED'
     except Exception:pass
     me=bpy.data.meshes.new('zone');me.from_pydata([(0,0,z),(60,0,z),(60,40,z),(0,40,z)],[],[(0,1,2,3)]);u=me.uv_layers.new();u.data.foreach_set('uv',[0,0,1,0,1,1,0,1]);me.materials.append(m);o=place(me);o.visible_shadow=False;return o,m
+
+def aim_lobe(o,node):o.location=NODES[node];o.rotation_euler=(-math.radians(TILT),0,0)
+def drive(r,pts,t,v=1.5):
+    """Chạy theo đường gấp khúc bo góc 1,2 m; trả vị trí và hướng."""
+    P=[Vector(p) for p in pts];s=v*t;Rr=1.2;seg=[]
+    cur=P[0]
+    for i in range(1,len(P)):
+        d=(P[i]-P[i-1]).normalized()
+        if i<len(P)-1:
+            e=(P[i+1]-P[i]).normalized();a=P[i]-d*Rr;seg.append(('l',cur,a));seg.append(('c',a,P[i],P[i]+e*Rr));cur=P[i]+e*Rr
+        else:seg.append(('l',cur,P[i]))
+    for g in seg:
+        L=(g[2]-g[1]).length if g[0]=='l' else math.pi/2*Rr
+        if s<=L or g is seg[-1]:
+            u=min(s/L,1)
+            if g[0]=='l':p=g[1].lerp(g[2],u);d=(g[2]-g[1]).normalized()
+            else:
+                w=u*math.pi/2;d0=(g[2]-g[1]).normalized();d1=(g[3]-g[2]).normalized();p=g[1]+d0*Rr*math.sin(w)+d1*Rr*(1-math.cos(w));d=d0*math.cos(w)+d1*math.sin(w)
+            break
+        s-=L
+    r.location=(p.x,p.y,0);r.rotation_euler=(0,0,math.atan2(-d.x,d.y));return p
