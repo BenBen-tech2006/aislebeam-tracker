@@ -2,6 +2,18 @@
   {
     "date": "2026-12-24",
     "member": "ben",
+    "task": "T-006",
+    "text": "Chuyển Cần làm → Xong (đổi trên web)"
+  },
+  {
+    "date": "2026-12-24",
+    "member": "ben",
+    "task": "T-007",
+    "text": "Chuyển Cần làm → Xong (đổi trên web)"
+  },
+  {
+    "date": "2026-12-24",
+    "member": "ben",
     "task": "T-017",
     "text": "Khang hết token nên làm tiếp T-017 trên bản sao app 3D: pattern chốt g2 + Butler v9-g07, chính sách mặc định mới bật beam trước ~4 s (chốt 24/12), engine chạy thật trên kênh và quỹ đạo Python: preempt lệch ≤3,5 điểm mất sóng và ≤0,3 Mbps p5 ở 6/12/18 dB (4 seed, không fading), base khớp, final 12 dB lệch 7,4 điểm (chưa rõ nguyên nhân). Không có quyền ghi repo Khang nên bản vá ở system/app-3d/t017-patch/ (git am 2 commit, build sạch). Còn: Khang/Ben áp bản vá, deploy Pages + exe, quay clip 30–60 s, tick T-017."
   },

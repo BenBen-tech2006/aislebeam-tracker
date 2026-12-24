@@ -88,27 +88,27 @@
     "title": "Dự toán ngân sách linh kiện và gia công (3–10 triệu)",
     "description": "Front-end mỗi nút, mỗi phân cực ước tính 2.5–5 triệu (mảng, Butler + chia, SP8T, STM32, cáp/SMA). PoC chỉ cần 1 nút 1 phân cực, trong ngân sách 3–10 triệu. Lab chỉ gia công PCB 1 lớp.",
     "owner": "ben",
-    "status": "todo",
+    "status": "done",
     "priority": "medium",
     "due": "2026-12-20",
-    "progress": 0,
+    "progress": 100,
     "tags": [
       "ngân sách"
     ],
     "depends_on": [
       "T-005"
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-24"
   },
   {
     "id": "T-007",
     "title": "Viết thuyết minh ≤5 trang",
     "description": "Bắt buộc trả lời 3 câu: yêu cầu định lượng, giá trị so với 4G/Wi-Fi/NB-IoT, phương án dự phòng. Dùng hình ray tracing + kết quả HFSS. Phụ lục giải thích thông số/viết tắt.",
     "owner": "ben",
-    "status": "todo",
+    "status": "done",
     "priority": "high",
     "due": "2026-12-26",
-    "progress": 0,
+    "progress": 100,
     "tags": [
       "hồ sơ vòng 1"
     ],
@@ -117,7 +117,7 @@
       "T-004",
       "T-005"
     ],
-    "updated": "2026-12-08"
+    "updated": "2026-12-24"
   },
   {
     "id": "T-008",
