@@ -1,7 +1,7 @@
 {
  "schema": "aislebeam-budget/2",
  "package": "B",
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "currency": "VND",
  "params": {
   "rate": 26300,
@@ -70,33 +70,33 @@
      "id": "b-04",
      "block": "Kết nối",
      "ref": "",
-     "part": "Đầu nối SMA female chân thẳng (SMA-KWE): Butler 16 + mảng 8 + 8 dự phòng",
+     "part": "Đầu nối SMA female chân thẳng (SMA-KWE): 2 Butler × 16 + mảng 16 (8 cột × 2 phân cực) + 8 dự phòng",
      "store": "icdayroi.com",
      "url": "",
      "pkg": "SMA chân thẳng",
-     "qty": 32,
+     "qty": 56,
      "scale": "node",
      "cur": "VND",
      "price": 6000,
      "tax": 0,
      "conf": "Có nguồn (15/12)",
-     "note": "6.000đ/cái. SMA-KE-17 (kẹp mép) KHÔNG dùng. Mua 2 cái đo kích thước trước. LỆCH BOARD: số 32 chưa tính 2 Butler/node và mảng 2 phân cực, chờ Khang/Côsin chốt số cổng.",
+     "note": "6.000đ/cái. SMA-KE-17 (kẹp mép) KHÔNG dùng. Mua 2 cái đo kích thước trước. 25/12: tính đủ 2 Butler/node và mảng 2 phân cực, mỗi cột một cổng cho mỗi phân cực (bộ chia 1→2 tới hai hàng nằm sau cổng này, chưa thiết kế).",
      "qty3": ""
     },
     {
      "id": "b-05",
      "block": "Kết nối",
      "ref": "",
-     "part": "Cáp RG316 SMA–SMA đồng pha, 8 sợi cùng cuộn (Butler → 8 cột mảng)",
+     "part": "Cáp RG316 SMA–SMA đồng pha, cùng cuộn (2 Butler → 8 cột mảng × 2 phân cực)",
      "store": "",
      "url": "",
      "pkg": "",
-     "qty": 8,
+     "qty": 16,
      "scale": "node",
      "cur": "VND",
-     "price": 100000,
+     "price": 12500,
      "tax": 0,
-     "conf": "Ước tính",
+     "conf": "Ước tính (Ben 25/12: 100.000 đ cho 8 sợi)",
      "note": "Đo lại pha bằng VNA mượn. Mua cuộn cáp + đầu bấm rẻ hơn sợi dựng sẵn. LỆCH BOARD: cáp board SP8T → Butler (14 sợi/node) tính riêng ở mục MCU và linh kiện.",
      "qty3": ""
     }
@@ -756,6 +756,12 @@
   "Giá linh kiện tra ngày 24/12 trên LCSC (cả IC chính: PE42582A-X, STM32H743, TPS54302; phương án 1 của Ben: gộp một đơn LCSC + JLCPCB, bỏ DigiKey/Mouser) (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển tính theo báo giá thật JLCPCB 24/12 (54,30 USD với via ≥0,3 mm)."
  ],
  "todo": [
+  {
+   "item": "Bộ chia 1→2 của mảng",
+   "do": "Mỗi cột mảng có 2 hàng nên cần bộ chia 1→2 cho từng phân cực; chưa thiết kế, chưa có trong dự toán",
+   "who": "Ben",
+   "impact": "Chưa rõ, cộng thêm khi có thiết kế"
+  },
   {
    "item": "Via board điều khiển",
    "do": "Đã đẩy mọi via lên 0,30 mm trong file khoan (bản sửa ở tab Anten > Board MCU, Ben chốt 24/12). Còn việc: Khang đổi rule via trong Altium cho lần xuất sau, xem lại 91 via pad 0,40–0,42 mm (ring 0,05–0,06 mm) và 2 cặp lỗ chồng nhau; Ben upload Gerber sửa lên JLCPCB để xác nhận giá 54,30 USD",
