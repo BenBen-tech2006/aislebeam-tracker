@@ -1,10 +1,10 @@
 {
   "id": "mcu-sp8t",
   "title": "Board MCU + SP8T (Khang)",
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "owner": "tv3",
   "task": "T-016",
-  "status": "Bộ file gia công (Gerber + khoan) do Khang xuất từ Altium ngày 24/12. Ben yêu cầu đẩy mọi via nhỏ lên 0,30 mm để bỏ phụ phí via nhỏ của JLCPCB: đã làm bản sửa riêng (bên dưới). Chưa đặt in.",
+  "status": "Ben chốt 25/12: board theo bản mới của Khang, 117,4 × 122 mm (hiện mới có mô hình 3D). Ảnh, thông số và file tải ở trang này vẫn là bản cũ 142 × 122 mm, KHÔNG đặt in theo; chờ Khang xuất Gerber bản mới. Về bản cũ: bộ file gia công (Gerber + khoan) do Khang xuất từ Altium ngày 24/12. Ben yêu cầu đẩy mọi via nhỏ lên 0,30 mm để bỏ phụ phí via nhỏ của JLCPCB: đã làm bản sửa riêng (bên dưới). Chưa đặt in.",
   "summary": "Board điều khiển nút AisleBeam: hai SP8T PE42582 chọn cổng Butler theo lệnh của MCU, kèm ESP32-S3 (đẩy dữ liệu lên web) và STM32H743VIT6. 16 đầu nối SMA cạnh phải: H_B1..B8 và V_B1..B8, mỗi phân cực một Butler.",
   "download": {
     "path": "data/board/mcu-sp8t/Fabrication_Outputs.zip",
@@ -196,7 +196,7 @@
   "render_note": "Ảnh dựng lại từ Gerber bằng gerbonara (tools/board/render_gerber.py), chỉ để xem nhanh. Màu chỉ phân biệt lớp, không phải màu thật của board. Không thay cho bộ xem Gerber của nhà sản xuất.",
   "download_fix": {
     "path": "data/board/mcu-sp8t/Fabrication_Outputs_via0p3.zip",
-    "label": "Tải bản via 0,30 mm (dùng để đặt)",
+    "label": "Tải bản cũ, via 0,30 mm",
     "size_kb": 350,
     "note": "Chỉ sửa file khoan RoundHoles-Plated: 797 lỗ 0,20/0,25/0,28 mm thành 0,30 mm, gộp với 77 lỗ 0,30 mm sẵn có (874 lỗ, một cỡ). Gerber, mặt nạ, viền và hai file khoan kia giữ nguyên. Vị trí lỗ và pad đồng không đổi. File Altium chưa sửa: Khang cần đổi rule via trong Altium, nếu không lần xuất sau sẽ quay về lỗ nhỏ."
   },
