@@ -1,5 +1,11 @@
 [
   {
+    "date": "2026-12-25",
+    "member": "ben",
+    "task": "",
+    "text": "Ngân sách: tính đủ đầu nối và cáp cho 2 Butler mỗi nút, cáp RG316 100.000 đ cho 8 sợi (Ben chốt). Một nút 8,97 → 8,47 triệu, ba nút 16,84 → 15,33 triệu. Chưa gồm bộ chia 1→2 của mảng."
+  },
+  {
     "date": "2026-12-24",
     "member": "ben",
     "task": "T-006",
