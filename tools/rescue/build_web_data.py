@@ -105,9 +105,17 @@ def mk_beam(b):
     return {"idx": b["beam_idx"], "angle_deg": b["dinh_deg"], "geom_deg": None, "hpbw_deg": None, "gain_dbi": b.get("gain_dbi_sau_butler"),
             "label_deg": NOMINAL[b["beam_idx"]], "butler": b.get("cong_butler", BUTLER_PORT[b["beam_idx"]])}
 
+def monopole_note(m):
+    """Một câu dưới các ô KPI: cùng cấu hình thuyết minh (12 dB, pn_L4_dw10) nhưng robot dùng monopole đỉnh 2 dBi (rescue_summary_monopole.json)."""
+    n, p = m["xuyen_ke_12dB/nen|m2"], m["xuyen_ke_12dB/pn_L4_dw10|m2"]
+    f = lambda x, d: f"{x:.{d}f}".replace(".", ",")
+    return (f"Các số trên tính với anten robot đẳng hướng 0 dBi. Nếu robot dùng anten monopole (giả định gain đỉnh 2 dBi): "
+            f"mất sóng trong dãy {f(n['mat_song_trong_day_pct'], 1)}% → {f(p['mat_song_trong_day_pct'], 1)}%, thông lượng 5% xấu nhất {f(p['tp_p5'], 2)} Mbps (không có AisleBeam: {f(n['tp_p5'], 2)}).")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--grid", required=True); ap.add_argument("--summary"); ap.add_argument("--events"); ap.add_argument("--preempt")
+    ap.add_argument("--grid", required=True); ap.add_argument("--summary"); ap.add_argument("--events"); ap.add_argument("--preempt"); ap.add_argument("--monopole")
     ap.add_argument("--out", default="data/rescue/rescue.json")
     a = ap.parse_args()
     g = json.load(open(a.grid, encoding="utf-8"))
@@ -135,6 +143,8 @@ def main():
         sm = json.load(open(a.summary, encoding="utf-8"))
         out.update(from_summary_v9g07(sm, prev, json.load(open(a.preempt, encoding="utf-8")) if a.preempt else None) if "fleet_30AGV_12seed" in sm else from_summary(sm, a.events))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    if a.monopole: out["kpi_note"] = monopole_note(json.load(open(a.monopole, encoding="utf-8")))
+    elif prev.get("kpi_note"): out["kpi_note"] = prev["kpi_note"]
     json.dump(out, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     n_lost = sum(1 for b in before if b is not None and b < th["mat_song_db"]); n_all = sum(1 for b in before if b is not None)
     print(f"ô lối đi {n_all}, ô mất sóng (<{th['mat_song_db']} dB) {n_lost} ({100*n_lost/n_all:.1f}%) -> {a.out}")

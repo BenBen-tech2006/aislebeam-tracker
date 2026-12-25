@@ -7,7 +7,7 @@
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue("--ab-" + n).trim();
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const f1 = (x, n = 1) => (x == null || Number.isNaN(x) ? "—" : Number(x).toFixed(n).replace(".", ",").replace("-", "−"));
-  const VER = "20261223c";
+  const VER = "20261225a";
 
   let D = null, loading = null;
   const load = () => (loading ||= fetch("data/rescue/rescue.json?v=" + VER).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (D = j)));
@@ -258,6 +258,7 @@
       const a = d.assumptions || {};
       root.innerHTML = `
         ${d.kpis ? `<div class="rs-kpis">${d.kpis.map((k) => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join("")}</div>` : ""}
+        ${d.kpi_note ? `<p class="rs-note rs-kpi-note">${esc(d.kpi_note)}</p>` : ""}
         <div class="rs-sys" id="sysDiagram"></div>
         <details class="rs-fold" id="rsFold"><summary><b>Mô phỏng tương tác</b><span>bấm ô đỏ trên bản đồ để xem robot được cứu</span></summary>
         <div class="rs-grid">

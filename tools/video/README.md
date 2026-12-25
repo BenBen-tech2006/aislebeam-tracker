@@ -1,5 +1,7 @@
 # Video nguyên lý cứu sóng (`assets/video/aislebeam-cuu-song.mp4`)
 
+Từ 25/12/2026 tab Tổng quan dùng clip thuyết minh `assets/video/aislebeam-thuyet-minh.mp4` (nén 720p từ clip bản 3.1); video nguyên lý này không còn hiện trên web, giữ lại để tham khảo.
+
 Dựng bằng PIL → ffmpeg, lồng tiếng bằng piper (vi_VN-vais1000, length_scale 0,87). Số liệu lấy từ `data/rescue/rescue.json` (mô phỏng cứu sóng); `numbers.json` giữ các số hiển thị trong cảnh.
 
 Chạy trong một thư mục có `vo/` (chứa `tts.py`, `narr.json`) và `rescue.json`, `numbers.json`:

@@ -3,6 +3,12 @@
     "date": "2026-12-25",
     "member": "ben",
     "task": "",
+    "text": "Đưa clip thuyết minh bản 3.1 lên tab Tổng quan (thay video nguyên lý). Thêm kết quả mô phỏng khi robot dùng anten monopole dưới các ô số liệu."
+  },
+  {
+    "date": "2026-12-25",
+    "member": "ben",
+    "task": "",
     "text": "Ngân sách: tính đủ đầu nối và cáp cho 2 Butler mỗi nút, cáp RG316 100.000 đ cho 8 sợi (Ben chốt). Một nút 8,97 → 8,47 triệu, ba nút 16,84 → 15,33 triệu. Chưa gồm bộ chia 1→2 của mảng."
   },
   {
