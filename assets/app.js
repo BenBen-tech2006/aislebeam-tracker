@@ -546,7 +546,7 @@
             <h2>AisleBeam là lớp <em>cứu sóng</em> khi robot mất tín hiệu</h2>
             <p>Robot đi vào dải mất sóng giữa hai cell. Tracker có sẵn báo vị trí liên tục, MCU đoán robot sắp vào dải đó và bật beam trước, rồi nhả khi robot ra khỏi vùng.</p>
           </div>
-          <div class="rs-video"><video controls playsinline preload="metadata" poster="assets/video/aislebeam-thuyet-minh.jpg?v=20261225" aria-label="Clip thuyết minh AisleBeam 5G, có phụ đề"><source src="assets/video/aislebeam-thuyet-minh.mp4?v=20261225" type="video/mp4"></video><small>Clip thuyết minh, gần 3 phút, có tiếng. Số liệu là mô phỏng.</small></div>
+          <div class="rs-video"><video controls playsinline preload="metadata" poster="assets/video/aislebeam-thuyet-minh.jpg?v=20261225" aria-label="Clip thuyết minh AisleBeam 5G, có phụ đề"><source src="assets/video/aislebeam-thuyet-minh.mp4?v=20261225b" type="video/mp4"></video><small>Clip thuyết minh, gần 3 phút, có tiếng. Số liệu là mô phỏng.</small></div>
         </div>
         <div class="rs-body" id="rescueMount"></div>
       </section>
