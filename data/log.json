@@ -2,6 +2,12 @@
   {
     "date": "2026-12-25",
     "member": "ben",
+    "task": "T-013",
+    "text": "Chuyển Đang làm → Xong (đổi trên web)"
+  },
+  {
+    "date": "2026-12-25",
+    "member": "ben",
     "task": "",
     "text": "Tổng quan đổi sang số mô phỏng có handover (bản cũ giữ robot ở cell cũ khi có beam). 30 AGV, hai vùng yếu, mỗi robot mỗi giờ: mất sóng 263 → 149 s (−43%); thông lượng 5% thấp nhất 4,22 → 5,18 Mbps, trung bình 29,0 → 26,1 Mbps. Điều kiện: handover trong 0,5 s. Video trên web thay bằng clip 3.3 (số và giá mới)."
   },

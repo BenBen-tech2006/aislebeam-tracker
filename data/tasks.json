@@ -282,10 +282,10 @@
     "title": "PoC đồng bộ gNB: srsRAN + ZMQ (giả lập, không RF)",
     "description": "Ben chốt 10/12: không có USRP, PoC chạy hoàn toàn bằng mô phỏng. srsRAN gNB + srsUE + Open5GS nối qua ZMQ, broker kênh áp SINR theo vị trí từ ray tracing và đổi beam theo slot; so sánh thông lượng từng UE khi có/không đồng bộ beam. Code và kết quả: system/poc-srsran/ (README). Dự phòng: quay vòng beam theo lịch cố định.",
     "owner": "ben",
-    "status": "doing",
+    "status": "done",
     "priority": "high",
     "due": "2027-02-15",
-    "progress": 60,
+    "progress": 100,
     "tags": [
       "5G",
       "srsRAN",
@@ -294,7 +294,7 @@
     "depends_on": [
       "T-005"
     ],
-    "updated": "2026-12-14",
+    "updated": "2026-12-25",
     "checklist": [
       {
         "text": "Chạy srsRAN gNB + srsUE + Open5GS qua ZMQ, UE attach + PDU session (máy Ben, WSL2)",
