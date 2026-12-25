@@ -2,6 +2,7 @@
 Mảng, Butler, board điều khiển theo bản thiết kế; vỏ hộp, cáp và khối RF là minh họa."""
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ant import *
+from mcu_step import mcu_step
 import wh
 A=args();S=reset();FPS=24;N=8*FPS;S.frame_start=1;S.frame_end=N
 M=mats();[emis(m).__getitem__('Metallic').__setattr__('default_value',.25) for m in(M.gold,M.cu)];stage(.7,z=-15);H=empty()
@@ -9,7 +10,7 @@ wht=mat('vo','#e9ecea',.42,coat=.25);dk=mat('den','#15211d',.5);led=mat('led','#
 def part():e=empty(parent=H);r=empty(parent=e);r.rotation_euler=(math.pi/2,0,math.pi);return e,r   # trục z của mạch -> +y (mặt trước)
 E={}
 E['bezel'],_=part();E['arr'],ra=part();E['bh'],rb=part();E['bv'],rv=part();E['mcu'],rm=part();E['rf'],_=part();E['shell'],_=part()
-G=array(M,ra);cu,PH=butler(M,rb);_,PV=butler(M,rv);Q=mcu(M,rm)
+G=array(M,ra);cu,PH=butler(M,rb);_,PV=butler(M,rv);Q=mcu_step(M,rm)
 def frame(b,W,Z,w,z,y0,y1,m):   # khung chữ nhật có cửa sổ
     for x,wx in(((W+w)/4,(W-w)/2),(-(W+w)/4,(W-w)/2)):b.box((x,(y0+y1)/2,0),(wx,y1-y0,Z),m)
     for q in((Z+z)/4,-(Z+z)/4):b.box((0,(y0+y1)/2,q),(w,y1-y0,(Z-z)/2),m)
@@ -37,10 +38,10 @@ for f in range(1,N+1):
 cb=bpy.data.curves.new('cap','CURVE');cb.dimensions='3D';cb.bevel_depth=.13;cb.bevel_resolution=2;cb.resolution_u=10;cb.materials.append(cab);co=bpy.data.objects.new('cap',cb);S.collection.objects.link(co);co.parent=H
 rt=lambda x,y,z:(-x,z,y)              # tọa độ mạch -> tọa độ hộp (cùng phép quay với part())
 CB=[]
-sm=[(1050,65+62.5*i) for i in range(7)]+[(1050,515+62.6*i) for i in range(7)]
+BN=(8,6,5,4,3,2,1)                     # thứ tự SMA từ trên xuống ở mỗi phân cực; cổng B7 nối tải
 for g,(P,k) in enumerate(((PH,'bh'),(PV,'bv'))):
     for i in range(7):
-        a=Q(*sm[7*g+i]);p=P[f'B{i+1}'];CB.append(('mcu',rt(*a,.95),k,rt(p[0],p[1],-.95),1,-1,None))
+        a=Q(136.5,(114.7,55.8)[g]-8.2*i);p=P[f'B{BN[i]}'];CB.append(('mcu',rt(*a,.95),k,rt(p[0],p[1],-.95),1,-1,None))
     s=1 if g==0 else -1
     for i in range(8):
         p=P[f'A{i+1}'];CB.append((k,rt(p[0],p[1],-.95),'arr',rt((i-3.5)*3.75,-2.4*s,-.15),-1,-1,s))

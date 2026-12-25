@@ -4,7 +4,7 @@ import json,sys,os,wave,glob,subprocess,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));W=os.environ.get('WORK','/home/user/out');os.makedirs(W,exist_ok=True)
 N=json.load(open(H+'/../src/narr.json'))
 # cảnh: độ dài tối thiểu (s), trễ trước câu đầu, thư mục khung, ngắt/mờ
-SC=[('s0',8,4.4),('s1',9.4,.5),('se',9,.4),('s2',12.6,.4),('s3a',4.2,.25),('s3n',6.3,.3),('s3b',11.2,.7),('s3c',4.6,.5),('s3d',7.6,.3),('s4a',9.7,.3),('s4b',6.4,.3),('s4c',4.7,.3),('s4d',6.2,.3),('s5a',8,.4),('s5',13.4,.4),('s6',11,.4),('s8',9.4,.4),('s7',30,.5)]
+SC=[('s0',8,2.8),('s1',9.4,.5),('se',9,.4),('s2',12.6,.4),('s3a',4.2,.25),('s3n',6.3,.3),('s3b',11.2,.7),('s3c',4.6,.5),('s3d',7.6,.3),('s4a',9.7,.3),('s4b',6.4,.3),('s4c',4.7,.3),('s4d',6.2,.3),('s5a',8,.4),('s5',13.4,.4),('s6',11,.4),('s8',9.4,.4),('s7',30,.5)]
 MV={'se':('s1',150,288),'s5a':('s4b',60,200),'s5':('s4b',60,200),'s8':('s3c',10,110),'s7':('s1',150,288)}   # nền mờ chuyển động
 FIRST={'s0','s1','se','s2','s3a','s4a','s5a','s6','s8','s7'};LAST={'s0','s1','se','s2','s3d','s4d','s5','s6','s8','s7'};GAP=.45
 def dur(p):
@@ -59,7 +59,7 @@ if sys.argv[1]=='audio':
                 if s0>=n:break
                 e=min(n,s0+d);pan=.35+.3*(q%2);m[s0:e,0]+=g[:e-s0]*(1-pan);m[s0:e,1]+=g[:e-s0]*pan
     # nhạc mở đầu: to hơn lúc chưa có lời, thêm tiếng chuông khi bộ phát ghép xong (tự tổng hợp)
-    m*=(1+.35*np.clip((5-t)/1.2,0,1))[:,None].astype(np.float32)
+    m*=(1+.35*np.clip((3.4-t)/1.2,0,1))[:,None].astype(np.float32)
     for a,p in((4.62,69),(4.72,76),(4.82,81),(4.95,88)):
         k=int(a*sr);d=int(2.6*sr);x=np.arange(d)/sr;g=(np.sin(2*np.pi*hz(p)*x)+.35*np.sin(2*np.pi*hz(p)*2.76*x)*np.exp(-x*5))*np.exp(-x*2.2)*np.clip(x/.004,0,1)*.05;m[k:k+d,0]+=g;m[k:k+d,1]+=g
     # tiếng động nhẹ theo cảnh
