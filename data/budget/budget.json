@@ -654,7 +654,7 @@
      "id": "m-33",
      "block": "PCB",
      "ref": "",
-     "part": "PCB board điều khiển Khang: 117,4×122 mm, 4 lớp FR-4 1,6 mm (7628), ENIG, CPWG 50 Ω W 0,36 / G 0,15 mm, via 0,30 mm, 5 tấm/đơn",
+     "part": "PCB board điều khiển Khang: 117,4×122 mm, 4 lớp FR-4 1,6 mm (7628), ENIG, CPWG 50 Ω W 0,36 / G 0,15 mm, 5 tấm/đơn",
      "store": "JLCPCB",
      "url": "https://cart.jlcpcb.com/quote",
      "pkg": "PCB 4 lớp",
@@ -662,10 +662,10 @@
      "qty3": "",
      "scale": "fixed",
      "cur": "USD",
-     "price": 54.3,
+     "price": 91.57,
      "tax": 1,
-     "conf": "Báo giá JLCPCB 24/12 của bản cũ 142×122 mm; bản mới chưa báo giá lại",
-     "note": "Board mới 117,4×122 mm (25/12) nhỏ hơn 17% diện tích, giữ giá bản cũ tới khi có Gerber mới để báo giá lại. JLCPCB Instant Quote 24/12, 5 tấm 142×122 mm, 4 lớp, 1,6 mm, ENIG, via ≥0,3 mm: phí kỹ thuật 25 + ENIG 18,60 + board 10,70 = 54,30 USD (bỏ phụ phí via nhỏ 0,2 mm 18,69, 4-Wire Kelvin Test 17,69 và vật liệu TG155 3,74). Ben chốt 24/12 đẩy mọi via lên 0,30 mm: bản gốc của Khang có 193 lỗ 0,20 mm, 581 lỗ 0,25 mm và 23 lỗ 0,28 mm (báo giá bản gốc 94,42 USD); đã làm bản sửa file khoan, xem tab Anten > Board MCU. Giá 54,30 lấy từ báo giá 24/12 với thông số via lớn, CHƯA upload Gerber sửa lên JLCPCB nên chưa biết trang báo giá có tính thêm gì khác (Kelvin test, TG155 đi kèm via nhỏ theo báo giá hôm đó). 5 tấm đủ cho 3 node."
+     "conf": "Báo giá thật JLCPCB 25/12 cho Gerber mới 117,4×122 mm (via nhỏ 0,20/0,25 mm)",
+     "note": "JLCPCB Instant Quote 25/12 (nhập tay thông số, không đăng nhập), Gerber mới của Khang 117,4×122 mm, 5 tấm, 4 lớp, 1,6 mm, ENIG, FR4 TG135, giao 3–4 ngày: phí kỹ thuật 25 + ENIG 18,20 + board 8,90 + phụ phí via nhỏ 18,32 + 4-Wire Kelvin Test 17,49 + vật liệu TG155 3,66 = 91,57 USD. File khoan Gerber mới vẫn còn 50 lỗ 0,20 mm và 336 lỗ 0,25 mm (573 lỗ 0,30 mm) nên bị tính phụ phí; chọn mức 0,25 mm cũng ra đúng 91,57. Ben chấp nhận giá này (25/12). Nếu Khang đẩy mọi via lên ≥0,30 mm thì chỉ còn 52,10 USD (25 + 18,20 + 8,90), tổng một nút xuống khoảng 8,40 triệu. 5 tấm đủ cho 3 node."
     },
     {
      "id": "m-35",
@@ -753,7 +753,7 @@
   "Mảng 2×8 giả định 3 lớp FR4 (stacked patch + khe khí). Số lớp thật phụ thuộc cấu trúc A9 chốt cuối.",
   "Danh sách linh kiện mục MCU và linh kiện lấy từ sơ đồ board Khang v2 (24/12): ESP32-S3 + STM32H743, 2× SP8T PE42582A-X (Ben chốt lại 24/12 05:39Z, theo board Khang), 2× 74HC138D, LED, nút, DIP. Butler KHÔNG nằm trên board này: mỗi node có 2 Butler riêng (Pol-H, Pol-V), nối bằng 14 sợi RG316.",
   "Năm dòng Nguồn 12V lấy từ bảng của Ben; link mua hàng chưa có URL, dán vào ô Link.",
-  "Giá linh kiện tra ngày 24/12 trên LCSC (cả IC chính: PE42582A-X, STM32H743, TPS54302; phương án 1 của Ben: gộp một đơn LCSC + JLCPCB, bỏ DigiKey/Mouser) (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển tính theo báo giá thật JLCPCB 24/12 (54,30 USD với via ≥0,3 mm)."
+  "Giá linh kiện tra ngày 24/12 trên LCSC (cả IC chính: PE42582A-X, STM32H743, TPS54302; phương án 1 của Ben: gộp một đơn LCSC + JLCPCB, bỏ DigiKey/Mouser) (link ở cột Link mua), thường là giá thấp nhất hoặc mua 1 cái; mua lẻ ở Việt Nam sẽ cao hơn. Tụ, điện trở, ferrite, header là ước tính vài trăm đồng/cái vì sơ đồ chưa ghi mã cụ thể. PCB board điều khiển tính theo báo giá thật JLCPCB 25/12 cho Gerber mới (91,57 USD, còn via 0,20/0,25 mm)."
  ],
  "todo": [
   {
@@ -764,9 +764,9 @@
   },
   {
    "item": "Via board điều khiển",
-   "do": "Đã đẩy mọi via lên 0,30 mm trong file khoan (bản sửa ở tab Anten > Board MCU, Ben chốt 24/12). Còn việc: Khang đổi rule via trong Altium cho lần xuất sau, xem lại 91 via pad 0,40–0,42 mm (ring 0,05–0,06 mm) và 2 cặp lỗ chồng nhau; Ben upload Gerber sửa lên JLCPCB để xác nhận giá 54,30 USD",
+   "do": "Gerber mới (25/12) của Khang vẫn còn 50 lỗ 0,20 mm và 336 lỗ 0,25 mm nên JLCPCB tính 91,57 USD; Ben chấp nhận giá này. Nếu Khang đổi rule via trong Altium lên ≥0,30 mm (bản sửa file khoan cũ làm được việc này ở tab Anten > Board MCU) và xuất lại thì còn 52,10 USD",
    "who": "Khang / Ben",
-   "impact": "94,42 → 54,30 USD (−40 USD ≈ −1,2 triệu)"
+   "impact": "91,57 → 52,10 USD (−39,5 USD ≈ −1,26 triệu, một nút còn ~8,40 triệu)"
   },
   {
    "item": "Vận chuyển gộp",
