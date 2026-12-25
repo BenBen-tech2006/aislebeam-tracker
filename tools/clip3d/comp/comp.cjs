@@ -1,7 +1,7 @@
 // comp.cjs FRAMES_DIR TRACK_DIR "a-b"|"f1,f2" out.mp4|outdir   (WORK=thư mục có tl.json)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http'),{spawn}=require('child_process');
 const [,,FR,TR,R,OUT]=process.argv,W=process.env.WORK||'/home/user/out';
-(async()=>{const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const p=u.startsWith('/r/')?path.join(FR,u.slice(3)):path.join(__dirname,u);fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':p.endsWith('.html')?'text/html':p.endsWith('.js')?'text/javascript':p.endsWith('.jpg')?'image/jpeg':'font/otf','cache-control':'max-age=3600'});r.end(d)})}).listen(0);
+(async()=>{const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const p=u.startsWith('/r/')?path.join(FR,u.slice(3)):path.join(__dirname,u);fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':p.endsWith('.html')?'text/html':p.endsWith('.js')?'text/javascript':p.endsWith('.jpg')?'image/jpeg':p.endsWith('.png')?'image/png':'font/otf','cache-control':'max-age=3600'});r.end(d)})}).listen(0);
 const b=await chromium.launch(),p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto(`http://localhost:${srv.address().port}/comp.html`);const tl=JSON.parse(fs.readFileSync(W+'/tl.json'));const trk={};for(const f of fs.readdirSync(TR))trk[f.replace('.json','')]=JSON.parse(fs.readFileSync(path.join(TR,f)));
 await p.evaluate(([a,b])=>init(a,b),[tl,trk]);

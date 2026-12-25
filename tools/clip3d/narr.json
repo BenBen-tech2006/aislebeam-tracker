@@ -1,39 +1,45 @@
 [
 [
+"n0",
+"s0",
+"AisleBeam 5G: sóng đến đúng chỗ, trước khi robot cần!",
+"@Sóng đến đúng chỗ, trước khi robot cần!"
+],
+[
 "n1",
 "s1",
-"Trong kho kệ cao, robot nhận lệnh qua sóng 5G. Mất sóng, nó dừng ngay giữa lối, và các xe phía sau cũng phải dừng theo.",
+"Trong kho kệ cao, robot nhận lệnh qua sóng 5G. Chỉ cần mất sóng, nó đứng khựng giữa lối, và cả đoàn xe phía sau cũng phải dừng theo!",
 null
 ],
 [
 "ne",
 "se",
-"Ở nhà máy Toyota Miyagi, xe tự hành ra khỏi vùng phủ mất kết nối gần 10 giây. Tại Việt Nam, Pegatron Hải Phòng đã dùng 5G riêng.",
-"Ở nhà máy Toyota Mi-ya-ghi, xe tự hành ra khỏi vùng phủ mất kết nối gần mười giây. Tại Việt Nam, Pê-ga-tron Hải Phòng đã dùng 5G riêng."
+"Chuyện này có thật! Ở nhà máy Toyota Miyagi, xe tự hành ra khỏi vùng phủ là mất kết nối gần 10 giây. Còn tại Việt Nam, Pegatron Hải Phòng đã dùng 5G riêng.",
+"Chuyện này có thật! Ở nhà máy Toyota Mi-ya-ghi, xe tự hành ra khỏi vùng phủ là mất kết nối gần mười giây. Còn tại Việt Nam, Pê-ga-tron Hải Phòng đã dùng 5G riêng."
 ],
 [
 "n2a",
 "s2",
-"Đây là mô phỏng một kho có ba trạm 5G trên trần.",
+"Hãy nhìn một kho có ba trạm 5G trên trần, phủ sóng ra mọi hướng.",
 null
 ],
 [
 "n2b",
 "s2",
-"Ở chỗ hai trạm giáp nhau, sóng gây nhiễu lẫn nhau, tạo ra hai vùng yếu màu đỏ.",
+"Nhưng ở chỗ hai trạm giáp nhau, sóng lại gây nhiễu lẫn nhau, tạo ra hai vùng yếu màu đỏ.",
 null
 ],
 [
 "n2c",
 "s2",
-"Trong hai vùng này, mỗi robot mất sóng hơn bốn phút mỗi giờ.",
+"Trong hai vùng này, mỗi robot mất sóng hơn bốn phút mỗi giờ!",
 null
 ],
 [
 "n3a",
 "s3a",
 "AisleBeam 5G xử lý đúng chỗ đó, bằng nút anten gắn ở đầu dãy kệ.",
-"Aisle Beam 5G xử lý đúng chỗ đó, bằng nút anten gắn ở đầu dãy kệ."
+"@Xử lý đúng chỗ đó, bằng nút anten gắn ở đầu dãy kệ."
 ],
 [
 "ns",
@@ -50,13 +56,13 @@ null
 [
 "n3e",
 "s3b",
-"Bộ điều khiển tra bảng, rồi chiếu sẵn búp sóng bốn giây trước khi robot vào vùng yếu.",
+"Bộ điều khiển tra bảng, rồi chiếu sẵn búp sóng, bốn giây trước khi robot vào vùng yếu.",
 null
 ],
 [
 "n3c",
 "s3c",
-"Robot chạy qua mà vẫn giữ được kết nối.",
+"Và robot chạy qua, vẫn giữ được kết nối!",
 null
 ],
 [
@@ -68,14 +74,14 @@ null
 [
 "n3f",
 "s3d",
-"Nếu mất dữ liệu vị trí, mạng trên trần vẫn chạy như cũ.",
+"Còn nếu mất dữ liệu vị trí, mạng trên trần vẫn chạy như cũ.",
 null
 ],
 [
 "n4a",
 "s4a",
-"Mỗi nút có một mảng anten 2×8, phân cực kép, do nhóm tự thiết kế, gồm ba lớp mạch FR4 và một khung phản xạ kim loại.",
-"Mỗi nút có một mảng ăng-ten hai nhân tám, phân cực kép, do nhóm tự thiết kế, gồm ba lớp mạch ép rờ bốn và một khung phản xạ kim loại."
+"Bên trong mỗi nút là mảng anten 2×8, phân cực kép, do nhóm tự thiết kế, gồm ba lớp mạch FR4 và một khung phản xạ kim loại.",
+"Bên trong mỗi nút là mảng ăng-ten hai nhân tám, phân cực kép, do nhóm tự thiết kế, gồm ba lớp mạch ép rờ bốn và một khung phản xạ kim loại."
 ],
 [
 "n4b",
@@ -86,20 +92,20 @@ null
 [
 "n4c",
 "s4c",
-"Vi điều khiển chỉ việc chọn cổng, qua một chuyển mạch cao tần.",
+"Vi điều khiển chỉ cần chọn cổng, bằng một bộ chuyển mạch cao tần.",
 null
 ],
 [
 "n4d",
 "s4d",
-"Mỗi cổng cho một hướng. Bảy búp sóng trải từ −49° đến +49°.",
-"Mỗi cổng cho một hướng. Bảy búp sóng trải từ âm bốn mươi chín đến dương bốn mươi chín độ."
+"Mỗi cổng cho một hướng. Bảy búp sóng, trải từ −49° đến +49°.",
+"Mỗi cổng cho một hướng. Bảy búp sóng, trải từ âm bốn mươi chín đến dương bốn mươi chín độ."
 ],
 [
 "n5a",
 "s5a",
-"Nhóm đã kiểm thử bằng mô phỏng. Mạch Butler suy hao 3,43 dB, đạt chỉ tiêu.",
-"Nhóm đã kiểm thử bằng mô phỏng. Mạch Butler suy hao ba phẩy bốn ba đề-xi-ben, đạt chỉ tiêu."
+"Vậy cả hệ thống phát mạnh đến đâu? Tính cả suy hao, bảy búp sóng đạt gain từ 9,6 đến 13,6 dBi.",
+"Vậy cả hệ thống phát mạnh đến đâu? Tính cả suy hao, bảy búp sóng đạt gain từ chín phẩy sáu đến mười ba phẩy sáu đê bê i."
 ],
 [
 "n5b",
@@ -110,8 +116,8 @@ null
 [
 "n5c",
 "s5",
-"Bật sau khi đã mất sóng một giây, được 6 lần. Bật sẵn từ trước, đủ cả 20 lần.",
-"Bật sau khi đã mất sóng một giây, được sáu lần. Bật sẵn từ trước, đủ cả hai mươi lần."
+"Bật sau khi đã mất sóng một giây, được 6 lần. Còn bật sẵn từ trước, đủ cả 20 lần!",
+"Bật sau khi đã mất sóng một giây, được sáu lần. Còn bật sẵn từ trước, đủ cả hai mươi lần!"
 ],
 [
 "n6a",
@@ -122,8 +128,8 @@ null
 [
 "n6b",
 "s6",
-"Có AisleBeam, còn 192 giây, giảm 26%.",
-"Có Aisle Beam, còn một trăm chín mươi hai giây, giảm hai mươi sáu phần trăm."
+"AisleBeam 5G kéo xuống còn 192 giây, giảm 26%!",
+"@Kéo xuống còn một trăm chín mươi hai giây, giảm hai mươi sáu phần trăm!"
 ],
 [
 "n8",
@@ -140,26 +146,20 @@ null
 [
 "n7a",
 "s7",
-"Phạm Hoàng Huy làm mạch Butler và mô phỏng hệ thống. Trần Lê Phúc Khang làm ứng dụng 3D và bộ điều khiển. Nguyễn Đỗ Côsin làm phần tử và mảng anten.",
-"Phạm Hoàng Huy làm mạch Butler và mô phỏng hệ thống. Trần Lê Phúc Khang làm ứng dụng ba đê và bộ điều khiển. Nguyễn Đỗ Cô Sin làm phần tử và mảng ăng-ten."
+"Phạm Hoàng Huy phụ trách mạch Butler, dựng mảng anten và mô phỏng hệ thống. Trần Lê Phúc Khang phụ trách ứng dụng 3D và bộ điều khiển. Nguyễn Đỗ Côsin thiết kế cấu trúc phần tử anten.",
+"Phạm Hoàng Huy phụ trách mạch Butler, dựng mảng ăng-ten và mô phỏng hệ thống. Trần Lê Phúc Khang phụ trách ứng dụng ba đê và bộ điều khiển. Nguyễn Đỗ Cô Sin thiết kế cấu trúc phần tử ăng-ten."
 ],
 [
 "n7c",
 "s7",
-"Mạch và linh kiện cho ba nút khoảng 16,8 triệu đồng, chưa tính nguồn RF và lắp đặt. Lắp thêm một cell khoảng 92 đến 151 triệu, theo giá ở Mỹ.",
-"Mạch và linh kiện cho ba nút khoảng mười sáu phẩy tám triệu đồng, chưa tính nguồn cao tần và lắp đặt. Lắp thêm một cell khoảng chín mươi hai đến một trăm năm mươi mốt triệu, theo giá ở Mỹ."
+"Một nút mẫu tốn gần 9 triệu đồng, ba nút khoảng 16,8 triệu, chưa tính nguồn RF và lắp đặt. Còn lắp thêm một cell khoảng 92 đến 151 triệu, theo giá ở Mỹ.",
+"Một nút mẫu tốn gần chín triệu đồng, ba nút khoảng mười sáu phẩy tám triệu, chưa tính nguồn cao tần và lắp đặt. Còn lắp thêm một cell khoảng chín mươi hai đến một trăm năm mươi mốt triệu, theo giá ở Mỹ."
 ],
 [
 "n7e",
 "s7",
 "Bước tiếp theo, nhóm chế tạo một nút, đo kiểm, rồi khảo sát kho thật.",
 null
-],
-[
-"n7d",
-"s7",
-"AisleBeam 5G: sóng đến đúng chỗ, trước khi robot cần.",
-"Aisle Beam 5G. Sóng đến đúng chỗ, trước khi robot cần."
 ],
 [
 "n7f",

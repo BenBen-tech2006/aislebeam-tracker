@@ -1,0 +1,170 @@
+[
+[
+"n1",
+"s1",
+"Trong kho kệ cao, robot nhận lệnh qua sóng 5G. Mất sóng, nó dừng ngay giữa lối, và các xe phía sau cũng phải dừng theo.",
+null
+],
+[
+"ne",
+"se",
+"Ở nhà máy Toyota Miyagi, xe tự hành ra khỏi vùng phủ mất kết nối gần 10 giây. Tại Việt Nam, Pegatron Hải Phòng đã dùng 5G riêng.",
+"Ở nhà máy Toyota Mi-ya-ghi, xe tự hành ra khỏi vùng phủ mất kết nối gần mười giây. Tại Việt Nam, Pê-ga-tron Hải Phòng đã dùng 5G riêng."
+],
+[
+"n2a",
+"s2",
+"Đây là mô phỏng một kho có ba trạm 5G trên trần.",
+null
+],
+[
+"n2b",
+"s2",
+"Ở chỗ hai trạm giáp nhau, sóng gây nhiễu lẫn nhau, tạo ra hai vùng yếu màu đỏ.",
+null
+],
+[
+"n2c",
+"s2",
+"Trong hai vùng này, mỗi robot mất sóng hơn bốn phút mỗi giờ.",
+null
+],
+[
+"n3a",
+"s3a",
+"AisleBeam 5G xử lý đúng chỗ đó, bằng nút anten gắn ở đầu dãy kệ.",
+"Aisle Beam 5G xử lý đúng chỗ đó, bằng nút anten gắn ở đầu dãy kệ."
+],
+[
+"ns",
+"s3n",
+"Mỗi nút chuyển tiếp tín hiệu của một trạm trên trần, và chỉ phát khi robot sắp vào vùng yếu.",
+null
+],
+[
+"n3b",
+"s3b",
+"Giả sử kho đã có hệ thống theo dõi vị trí robot.",
+null
+],
+[
+"n3e",
+"s3b",
+"Bộ điều khiển tra bảng, rồi chiếu sẵn búp sóng bốn giây trước khi robot vào vùng yếu.",
+null
+],
+[
+"n3c",
+"s3c",
+"Robot chạy qua mà vẫn giữ được kết nối.",
+null
+],
+[
+"n3d",
+"s3d",
+"Khi robot ra khỏi vùng yếu, búp sóng tự tắt.",
+null
+],
+[
+"n3f",
+"s3d",
+"Nếu mất dữ liệu vị trí, mạng trên trần vẫn chạy như cũ.",
+null
+],
+[
+"n4a",
+"s4a",
+"Mỗi nút có một mảng anten 2×8, phân cực kép, do nhóm tự thiết kế, gồm ba lớp mạch FR4 và một khung phản xạ kim loại.",
+"Mỗi nút có một mảng ăng-ten hai nhân tám, phân cực kép, do nhóm tự thiết kế, gồm ba lớp mạch ép rờ bốn và một khung phản xạ kim loại."
+],
+[
+"n4b",
+"s4b",
+"Mạch Butler 8×8 tạo sẵn độ lệch pha cho từng hướng, nên không cần bộ dịch pha chủ động.",
+"Mạch Butler tám nhân tám tạo sẵn độ lệch pha cho từng hướng, nên không cần bộ dịch pha chủ động."
+],
+[
+"n4c",
+"s4c",
+"Vi điều khiển chỉ việc chọn cổng, qua một chuyển mạch cao tần.",
+null
+],
+[
+"n4d",
+"s4d",
+"Mỗi cổng cho một hướng. Bảy búp sóng trải từ −49° đến +49°.",
+"Mỗi cổng cho một hướng. Bảy búp sóng trải từ âm bốn mươi chín đến dương bốn mươi chín độ."
+],
+[
+"n5a",
+"s5a",
+"Nhóm đã kiểm thử bằng mô phỏng. Mạch Butler suy hao 3,43 dB, đạt chỉ tiêu.",
+"Nhóm đã kiểm thử bằng mô phỏng. Mạch Butler suy hao ba phẩy bốn ba đề-xi-ben, đạt chỉ tiêu."
+],
+[
+"n5b",
+"s5",
+"Về giao thức, một thiết bị 5G ảo đi qua vùng khuất 20 giây. Không có búp sóng, kết nối chỉ giữ được 5 trên 20 lần.",
+"Về giao thức, một thiết bị 5G ảo đi qua vùng khuất hai mươi giây. Không có búp sóng, kết nối chỉ giữ được năm trên hai mươi lần."
+],
+[
+"n5c",
+"s5",
+"Bật sau khi đã mất sóng một giây, được 6 lần. Bật sẵn từ trước, đủ cả 20 lần.",
+"Bật sau khi đã mất sóng một giây, được sáu lần. Bật sẵn từ trước, đủ cả hai mươi lần."
+],
+[
+"n6a",
+"s6",
+"Với 30 robot, mỗi robot mất sóng 259 giây mỗi giờ trong hai vùng yếu.",
+"Với ba mươi robot, mỗi robot mất sóng hai trăm năm mươi chín giây mỗi giờ trong hai vùng yếu."
+],
+[
+"n6b",
+"s6",
+"Có AisleBeam, còn 192 giây, giảm 26%.",
+"Có Aisle Beam, còn một trăm chín mươi hai giây, giảm hai mươi sáu phần trăm."
+],
+[
+"n8",
+"s8",
+"5G riêng giữ độ trễ ổn định khi nhiều robot cùng truyền.",
+null
+],
+[
+"n8b",
+"s8",
+"Điểm mới của nhóm là chọn hướng và thời điểm phát theo vị trí robot.",
+null
+],
+[
+"n7a",
+"s7",
+"Phạm Hoàng Huy làm mạch Butler và mô phỏng hệ thống. Trần Lê Phúc Khang làm ứng dụng 3D và bộ điều khiển. Nguyễn Đỗ Côsin làm phần tử và mảng anten.",
+"Phạm Hoàng Huy làm mạch Butler và mô phỏng hệ thống. Trần Lê Phúc Khang làm ứng dụng ba đê và bộ điều khiển. Nguyễn Đỗ Cô Sin làm phần tử và mảng ăng-ten."
+],
+[
+"n7c",
+"s7",
+"Mạch và linh kiện cho ba nút khoảng 16,8 triệu đồng, chưa tính nguồn RF và lắp đặt. Lắp thêm một cell khoảng 92 đến 151 triệu, theo giá ở Mỹ.",
+"Mạch và linh kiện cho ba nút khoảng mười sáu phẩy tám triệu đồng, chưa tính nguồn cao tần và lắp đặt. Lắp thêm một cell khoảng chín mươi hai đến một trăm năm mươi mốt triệu, theo giá ở Mỹ."
+],
+[
+"n7e",
+"s7",
+"Bước tiếp theo, nhóm chế tạo một nút, đo kiểm, rồi khảo sát kho thật.",
+null
+],
+[
+"n7d",
+"s7",
+"AisleBeam 5G: sóng đến đúng chỗ, trước khi robot cần.",
+"Aisle Beam 5G. Sóng đến đúng chỗ, trước khi robot cần."
+],
+[
+"n7f",
+"s7",
+"Kết quả của nhóm là mô phỏng. Nhóm có dùng AI và chịu trách nhiệm về nội dung.",
+"Kết quả của nhóm là mô phỏng. Nhóm có dùng ây ai và chịu trách nhiệm về nội dung."
+]
+]
