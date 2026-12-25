@@ -2,6 +2,12 @@
   {
     "date": "2026-12-25",
     "member": "ben",
+    "task": "T-013",
+    "text": "Chuyển Đang làm → Xong (đổi trên web)"
+  },
+  {
+    "date": "2026-12-25",
+    "member": "ben",
     "task": "",
     "text": "Ngân sách: báo giá thật JLCPCB cho Gerber board MCU mới 117,4 × 122 mm là 91,57 USD (file vẫn còn lỗ 0,20/0,25 mm nên tính phụ phí via nhỏ, Kelvin test, TG155), Ben chấp nhận. Một nút 8,47 → 9,66 triệu, ba nút 15,33 → 16,52 triệu. Nếu via ≥0,30 mm còn 52,10 USD, một nút ~8,40 triệu."
   },
