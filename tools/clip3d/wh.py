@@ -95,13 +95,19 @@ def build(M,ceiling=True,wall0=True,seed=3,fill=.93,wall1=True):
                     if rng.random()<fill:
                         h=rng.uniform(.8,1.0) if lv<6 else rng.uniform(.75,1.05)
                         place(rng.choice(LD),(x+.6+rng.uniform(-.03,.03),5+i*2.8+d+rng.uniform(-.04,.04),lv),(0,0,rng.choice((0,math.pi))+rng.uniform(-.02,.02)),scale=(1,1,h))
-    for c in CELLS:
-        b=MB();b.cyl((0,0,0),.16,.05,M.white,40);b.cyl((0,0,.12),.02,.2,M.steel);o=b.obj('cell',(c[0],c[1],9.45),bevel=.01)
+    for c in CELLS:cell(M,c)
     for i,n in enumerate(NODES):node(M,n)
     w=S.world
     try:w.use_nodes=True
     except Exception:pass
     bg=next((x for x in w.node_tree.nodes if x.type=='BACKGROUND'),None) or w.node_tree.nodes.new('ShaderNodeBackground');bg.inputs[0].default_value=srgb('#aebfcd');bg.inputs[1].default_value=.35
+def cell(M,c):
+    """Trạm 5G treo trần, vẽ lớn hơn thật cho dễ nhìn (cùng mô hình với hình bìa thuyết minh)."""
+    cr=mat('cellring','#00463c',rough=.35);cl=mat('cellled','#7ee2a8',emit='#7ee2a8',es=3.5);p=(c[0],c[1],9.45)
+    b=MB();b.cyl((0,0,0),.62,.2,M.white,56);b.cyl((0,0,0),.635,.08,cr,56);b.cyl((0,0,.115),.34,.04,M.white,56);b.cyl((0,0,.14),.14,.02,cl,32)
+    b.cyl((0,0,.3),.055,.36,M.steel);b.cyl((0,0,.5),.16,.05,M.steel,32);o=b.obj('cell',p,bevel=.02)
+    for R,w in((.98,.045),(1.38,.035)):bpy.ops.mesh.primitive_torus_add(major_radius=R,minor_radius=w,major_segments=72,location=p);bpy.context.object.data.materials.append(cl)
+    return o
 def node(M,p):
     """Vỏ nút AisleBeam: mảng 300×96 mm phía trước, hộp mạch phía sau, giá đỡ lên cột."""
     e=empty(p);e.rotation_euler=(-math.radians(TILT),0,0)

@@ -1,0 +1,3 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch();const W=1174,H=1220;const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:4});
+for(const k of ['GTL','GBL','GTS','GBS','GTO','GBO','RoundHoles-Plated','RoundHoles-NonPlated','SlotHoles-Plated']){const s=fs.readFileSync(`gbt/${k}.svg`,'utf8').replace(/<\?xml[^>]*>/,'').replace('width="117.4mm" height="122.0mm"',`width="${W}" height="${H}"`);await p.setContent(`<body style="margin:0;background:#000">${s}`);await p.screenshot({path:`gbt/${k}.png`,timeout:120000});}
+await b.close()})()
