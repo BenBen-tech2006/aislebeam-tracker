@@ -2,6 +2,7 @@
 """Đổi đầu ra mô phỏng cứu sóng (rev-wic/sim/rescue/) sang data/rescue/rescue.json cho web (assets/rescue.js).
 Chạy:  python tools/rescue/build_web_data.py --grid rescue_grid.json [--summary rescue_summary.json] [--out data/rescue/rescue.json]
 (bản anten chốt 23/12: --grid rescue_grid_v9g07.json --summary rescue_summary_v9g07.json [--preempt rescue_summary_preempt.json cho chính sách bật trước 4 s]; kệ, nút, cell, vùng mất sóng lấy lại từ --out hiện có)
+Số đội xe hiện hành (25/12): thêm --handover dyn_handover.json.
 Không tự bịa số: thứ gì không có trong file nguồn thì bỏ trống và web hiện "chờ số liệu"."""
 import argparse, json, math
 from pathlib import Path
@@ -113,11 +114,28 @@ def monopole_note(m):
             f"mất sóng trong dãy {f(n['mat_song_trong_day_pct'], 1)}% → {f(p['mat_song_trong_day_pct'], 1)}%, thông lượng 5% xấu nhất {f(p['tp_p5'], 2)} Mbps (không có AisleBeam: {f(n['tp_p5'], 2)}).")
 
 
+def apply_handover(out, h):
+    """Số hiện hành (Ben duyệt 25/12): mô phỏng có handover (dyn_handover.json), thay hai ô KPI đội xe và câu ghi chú. Mô hình cũ giữ robot ở cell trần cũ khi có beam nên thấp hơn thực tế."""
+    n, p, mn, mp, cn, cp = (h["12/" + k] for k in ("nen", "ab", "nen_m2", "ab_m2", "nen_ch", "ab_ch"))
+    s = lambda x: f"{x['z3_moi_xe_gio']:.0f}"
+    cut = lambda a, b: f"{100 * (1 - b['z3_moi_xe_gio'] / a['z3_moi_xe_gio']):.0f}%"
+    out["kpis"][2:4] = [
+        {"v": f"{s(n)} → {s(p)} s", "l": f"thời gian mất sóng (SINR < 3 dB) của mỗi robot mỗi giờ trong hai vùng yếu, 30 AGV: không có → có AisleBeam (giảm {cut(n, p)})"},
+        {"v": f"{num(p['p5'], 2)} Mbps", "l": f"thông lượng của 5% thấp nhất cả đội (mục tiêu 4 Mbps; không có AisleBeam: {num(n['p5'], 2)}). Đổi lại, trung bình giảm {num(n['mean'])} → {num(p['mean'])} Mbps"},
+    ]
+    out["kpi_note"] = (f"Mô phỏng giả định robot chuyển sang cell mạnh hơn (handover) trong 0,5 s và chưa tính gián đoạn lúc chuyển; nếu chậm thêm 0,5 s thì mất sóng giảm {cut(cn, cp)}. "
+                       f"Anten robot là đẳng hướng 0 dBi; với monopole (giả định gain đỉnh 2 dBi): mất sóng {s(mn)} → {s(mp)} s, thông lượng 5% thấp nhất {num(mn['p5'], 2)} → {num(mp['p5'], 2)} Mbps.")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--grid", required=True); ap.add_argument("--summary"); ap.add_argument("--events"); ap.add_argument("--preempt"); ap.add_argument("--monopole")
+    ap.add_argument("--grid"); ap.add_argument("--handover", help="dyn_handover.json; dùng một mình để chỉ cập nhật KPI của file --out"); ap.add_argument("--summary"); ap.add_argument("--events"); ap.add_argument("--preempt"); ap.add_argument("--monopole")
     ap.add_argument("--out", default="data/rescue/rescue.json")
     a = ap.parse_args()
+    if not a.grid:
+        if not a.handover: ap.error("cần --grid hoặc --handover")
+        out = json.load(open(a.out, encoding="utf-8")); apply_handover(out, json.load(open(a.handover, encoding="utf-8")))
+        json.dump(out, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); print("cập nhật KPI ->", a.out); return
     g = json.load(open(a.grid, encoding="utf-8"))
     gi = g["grid"]; th = g["thresholds"]
     before = flat(g["sinr_truoc"]); after = flat(g["sinr_sau"])
@@ -145,6 +163,7 @@ def main():
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     if a.monopole: out["kpi_note"] = monopole_note(json.load(open(a.monopole, encoding="utf-8")))
     elif prev.get("kpi_note"): out["kpi_note"] = prev["kpi_note"]
+    if a.handover: apply_handover(out, json.load(open(a.handover, encoding="utf-8")))
     json.dump(out, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     n_lost = sum(1 for b in before if b is not None and b < th["mat_song_db"]); n_all = sum(1 for b in before if b is not None)
     print(f"ô lối đi {n_all}, ô mất sóng (<{th['mat_song_db']} dB) {n_lost} ({100*n_lost/n_all:.1f}%) -> {a.out}")
