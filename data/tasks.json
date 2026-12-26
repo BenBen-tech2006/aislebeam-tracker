@@ -124,10 +124,10 @@
     "title": "Làm video 2–3 phút",
     "description": "Kịch bản → hình mô phỏng/animation beam quét theo AGV → lồng tiếng → dựng. Không phát sóng thật khi quay.",
     "owner": "ben",
-    "status": "todo",
+    "status": "done",
     "priority": "high",
     "due": "2026-12-29",
-    "progress": 0,
+    "progress": 100,
     "tags": [
       "hồ sơ vòng 1",
       "video"
@@ -135,7 +135,7 @@
     "depends_on": [
       "T-007"
     ],
-    "updated": "2026-12-10"
+    "updated": "2026-12-26"
   },
   {
     "id": "T-009",
@@ -479,10 +479,10 @@
     "title": "Mô phỏng lại nhà kho 3D bằng pattern thật của mảng AisleBeam và chế độ cứu sóng (web + app)",
     "description": "App 3D (repo tk5309078-lgtm/aislebeam-3d-sim, web Pages + exe) phải mô phỏng bằng đúng anten của nhóm: (1) nạp pattern HFSS 7 beam của mảng FR4 g2 + Butler (BẢN CHỐT 23/12: mảng g2 + Butler FR4 v9-g07 vòng 8, mô phỏng; thay bản tạm TAM-g2-v4e nếu đã chép), (2) thêm chế độ cứu sóng: 3 cell trần omni làm mạng nền, AisleBeam mặc định KHÔNG phát beam, khi tracker báo xe mất tín hiệu (tín hiệu tracker là GIẢ ĐỊNH, không làm tracker) thì MCU tra bảng (x, y) → (nút, beam), bật beam, nhả khi xe ra vùng mất sóng; hàng đợi khi nhiều xe mất sóng. HƯỚNG DẪN ĐẦY ĐỦ cho Antigravity (đường dẫn từng file, việc từng bước, số Python đối chiếu): https://github.com/BenBen-tech2006/aislebeam-tracker/blob/main/docs/T-017-antigravity.md . Trong Antigravity gõ /t017 hoặc dán prompt C.9 ở HUONG_DAN.md. Pattern: system/app-3d/pattern-g2-butler-v9g07/ (CSV bước 1°, sau và trước IL Butler). Xong khi: bảng KPI app vs Python (g2, xuyên kệ 6/12/18 dB) lệch ≤ 5 điểm % ở mất sóng và ≤ 0,7 Mbps ở thông lượng 5% xấu nhất, có nguyên nhân nếu lệch hơn; Pages và exe chạy; Ben nhận clip 30–60 s.",
     "owner": "tv3",
-    "status": "todo",
+    "status": "done",
     "priority": "high",
     "due": "2026-12-25",
-    "progress": 0,
+    "progress": 100,
     "tags": [
       "app",
       "3D",
@@ -493,7 +493,7 @@
       "T-015",
       "T-016"
     ],
-    "updated": "2026-12-23",
+    "updated": "2026-12-26",
     "checklist": [
       {
         "text": "git pull cả hai repo, tạo nhánh feat/t017-pattern-that ở repo app; chép system/app-3d/pattern-g2-butler-v9g07 và data/rescue/rescue.json vào public/ của app",
